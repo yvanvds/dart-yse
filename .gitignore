@@ -71,3 +71,6 @@ packages/yse_flutter_libs/.dart_tool/
 docs/build/
 docs/source/api/_generated/
 docs/source/api/patcher_objects/
+
+# Local path overrides (e.g. yse -> ../dart-yse) are per-machine; never commit.
+pubspec_overrides.yaml

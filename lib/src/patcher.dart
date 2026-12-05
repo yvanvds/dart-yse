@@ -606,9 +606,17 @@ class PHandle {
   /// When [guiValueIsSettable] is `true`, [restoreGuiValue] with this
   /// string puts the state back. Not to be confused with [getGuiProperty],
   /// which is editor decoration persisted with the patch, not live state.
-  String get guiValue => fetchString(
+  ///
+  /// Each read is one native call (#106), so a consume-on-read press is
+  /// reported to the poll that took it. Only a state that outgrows the
+  /// handle's read buffer is read again, whole, after the buffer grows.
+  String get guiValue => _guiRead.read(
     (buf, cap) => bindings.phandle_get_gui_value(_handle, buf, cap),
   );
+
+  /// Single-sample reader for the GUI value reads; it keeps the buffer size
+  /// a large state (a `.multislider` bank, a `~scope` trace) has grown it to.
+  final _guiRead = SingleReadString();
 
   /// How many cells the object's GUI state has: 1 for a scalar control, the
   /// bank size for a `.multislider`, and so on. Objects without GUI state
@@ -630,7 +638,7 @@ class PHandle {
   /// Throws [RangeError] for a negative [index].
   String guiValueAt(int index) {
     RangeError.checkNotNegative(index, 'index');
-    return fetchString(
+    return _guiRead.read(
       (buf, cap) => bindings.phandle_get_gui_value_at(_handle, index, buf, cap),
     );
   }

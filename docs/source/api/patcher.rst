@@ -58,7 +58,10 @@ cells. Scalar controls (``.slider``, ``.i``, ``.f``, ``.dial``,
   ``sendList(0, ...)``.
 
 Polls can be **destructive**: ``.b`` reports a pending press and clears
-it, which is also why ``.b`` is not settable. For a given object, poll
+it, which is also why ``.b`` is not settable (a momentary ``.led`` /
+``.textbutton`` does the same with ``1`` / ``0``). Each ``guiValue`` and
+``guiValueAt`` read is a single engine call, so a press is reported once,
+to the poll that takes it. For a given object, poll
 either the whole-state read *or* the per-cell reads once per frame, never
 both. Cell strings are engine-formatted (zero reads ``0.``); parse them
 rather than comparing text.

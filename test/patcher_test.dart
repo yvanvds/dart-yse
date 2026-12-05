@@ -462,6 +462,54 @@ void main() {
       expect(() => b.restoreGuiValue('on'), throwsStateError);
       expect(() => b.setGuiValueAt(0, 'on'), throwsStateError);
     });
+
+    // A consume-on-read press is reported once, to the poll that takes it
+    // (#106). Reading it twice per poll used to hand the press to the size
+    // query and the idle state to the caller.
+    group('a destructive poll reports the press once (#106)', () {
+      test('.b reads on, then off', () {
+        final p = newPatcher();
+        final b = p.createObject(Obj.gButton);
+        b.sendBang(0);
+        expect(b.guiValue, 'on');
+        expect(b.guiValue, 'off');
+      });
+
+      test('.b through the per-cell read', () {
+        final p = newPatcher();
+        final b = p.createObject(Obj.gButton);
+        b.sendBang(0);
+        expect(b.guiValueAt(0), 'on');
+        expect(b.guiValueAt(0), 'off');
+      });
+
+      for (final type in [Obj.gLed, Obj.gTextbutton]) {
+        test('$type momentary reads 1, then 0', () {
+          final p = newPatcher();
+          final h = p.createObject(type, args: 'momentary go');
+          h.sendInt(0, 1);
+          expect(h.guiValue, '1');
+          expect(h.guiValue, '0');
+        });
+      }
+
+      test('a latching .led is not consumed by a poll', () {
+        final p = newPatcher();
+        final led = p.createObject(Obj.gLed);
+        led.sendInt(0, 1);
+        expect(led.guiValue, '1');
+        expect(led.guiValue, '1');
+      });
+
+      test('a state larger than the first buffer reads whole', () {
+        final p = newPatcher();
+        final ms = p.createObject(Obj.gMultislider, args: '200 0 1');
+        ms.restoreGuiValue(List.generate(200, (i) => '0.5').join(' '));
+        final cells = ms.guiValue.split(' ');
+        expect(cells, hasLength(200));
+        expect(cells.map(double.parse), everyElement(0.5));
+      });
+    });
   });
 
   group('libYSE 3.2 behaviour (#116)', () {

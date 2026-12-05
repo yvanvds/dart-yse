@@ -21,6 +21,7 @@ import 'package:test/test.dart';
 import 'package:yse/yse.dart';
 
 import 'support/engine_pin.dart';
+import 'support/sound_ready.dart';
 
 void main() {
   setUpAll(noticeUnpinnedEngine);
@@ -62,6 +63,167 @@ void main() {
       // Inherited dspObject surface still works on the subclass.
       comp.impact = 0.5;
       expect(comp.impact, closeTo(0.5, 1e-6));
+    });
+
+    test('the libYSE 3.2 controls start at their defaults', () {
+      final comp = Compressor();
+      addTearDown(comp.dispose);
+
+      expect(comp.range, closeTo(120, 1e-3));
+      expect(comp.freeze, isFalse);
+      expect(comp.progressiveRelease, isFalse);
+      expect(comp.gainSmoothing, closeTo(0, 1e-6));
+      expect(comp.gate, isFalse);
+      expect(comp.gateThreshold, closeTo(-60, 1e-3));
+      expect(comp.lookahead, 0);
+      expect(comp.latency, 0);
+      expect(comp.maxLookahead, 512);
+      expect(comp.maxChannels, 8);
+      expect(comp.sidechainFilter, isFalse);
+      expect(comp.sidechainFrequency, closeTo(100, 1e-3));
+      expect(comp.linked, isTrue);
+    });
+
+    test('the libYSE 3.2 controls round-trip, clamp and ignore non-finite '
+        'values', () {
+      final comp = Compressor();
+      addTearDown(comp.dispose);
+
+      comp.range = 12;
+      expect(comp.range, closeTo(12, 1e-3));
+      comp.range = 500;
+      expect(comp.range, closeTo(120, 1e-3));
+      comp.range = -3;
+      expect(comp.range, closeTo(0, 1e-3));
+      comp.range = 24;
+      comp.range = double.nan;
+      expect(comp.range, closeTo(24, 1e-3));
+
+      comp.freeze = true;
+      expect(comp.freeze, isTrue);
+      comp.freeze = false;
+      expect(comp.freeze, isFalse);
+
+      comp.progressiveRelease = true;
+      expect(comp.progressiveRelease, isTrue);
+
+      comp.gainSmoothing = 20;
+      expect(comp.gainSmoothing, closeTo(20, 1e-3));
+      comp.gainSmoothing = 5000;
+      expect(comp.gainSmoothing, closeTo(1000, 1e-3));
+      comp.gainSmoothing = -1;
+      expect(comp.gainSmoothing, closeTo(0, 1e-6));
+      comp.gainSmoothing = 15;
+      comp.gainSmoothing = double.infinity;
+      expect(comp.gainSmoothing, closeTo(15, 1e-3));
+
+      comp.gate = true;
+      expect(comp.gate, isTrue);
+      comp.gateThreshold = -40;
+      expect(comp.gateThreshold, closeTo(-40, 1e-3));
+      comp.gateThreshold = -200;
+      expect(comp.gateThreshold, closeTo(-96, 1e-3));
+      comp.gateThreshold = 6;
+      expect(comp.gateThreshold, closeTo(0, 1e-3));
+      comp.gateThreshold = -50;
+      comp.gateThreshold = double.negativeInfinity;
+      expect(comp.gateThreshold, closeTo(-50, 1e-3));
+
+      comp.lookahead = 128;
+      expect(comp.lookahead, 128);
+      expect(comp.latency, comp.lookahead);
+      comp.lookahead = 100000;
+      expect(comp.lookahead, comp.maxLookahead);
+      expect(comp.latency, comp.lookahead);
+      comp.lookahead = -5;
+      expect(comp.lookahead, 0);
+      expect(comp.latency, 0);
+
+      comp.sidechainFilter = true;
+      expect(comp.sidechainFilter, isTrue);
+      comp.sidechainFrequency = 250;
+      expect(comp.sidechainFrequency, closeTo(250, 1e-2));
+      comp.sidechainFrequency = 1;
+      expect(comp.sidechainFrequency, closeTo(10, 1e-2));
+      comp.sidechainFrequency = 300;
+      comp.sidechainFrequency = double.nan;
+      expect(comp.sidechainFrequency, closeTo(300, 1e-2));
+
+      comp.linked = false;
+      expect(comp.linked, isFalse);
+      comp.linked = true;
+      expect(comp.linked, isTrue);
+    });
+
+    test('maxLookahead / maxChannels size the compressor, clamped', () {
+      final big = Compressor(maxLookahead: 4096, maxChannels: 2);
+      addTearDown(big.dispose);
+      expect(big.maxLookahead, 4096);
+      expect(big.maxChannels, 2);
+      big.lookahead = 3000;
+      expect(big.lookahead, 3000);
+      expect(big.latency, 3000);
+
+      // Only one given: the other keeps the plain constructor's default.
+      final onlyChannels = Compressor(maxChannels: 4);
+      addTearDown(onlyChannels.dispose);
+      expect(onlyChannels.maxLookahead, 512);
+      expect(onlyChannels.maxChannels, 4);
+
+      final clamped = Compressor(maxLookahead: 1 << 20, maxChannels: 1000);
+      addTearDown(clamped.dispose);
+      expect(clamped.maxLookahead, 65536);
+      expect(clamped.maxChannels, 64);
+
+      final zeroChannels = Compressor(maxChannels: 0);
+      addTearDown(zeroChannels.dispose);
+      expect(zeroChannels.maxChannels, 1);
+
+      expect(() => Compressor(maxLookahead: -1), throwsRangeError);
+      expect(() => Compressor(maxChannels: -1), throwsRangeError);
+    });
+
+    test('range caps the gain reduction of a rendered signal', () {
+      final ch = Channel.create('comp-range', parent: Channel.master);
+      addTearDown(ch.dispose);
+      final comp = Compressor()
+        ..threshold = -40
+        ..ratio = 20
+        ..attack = 0.1
+        ..release = 50;
+      addTearDown(comp.dispose);
+      ch.dsp = comp;
+      addTearDown(() => ch.dsp = null);
+
+      // A loud DC signal far above the threshold.
+      final buffer = DspBuffer.plain(length: 1024)..fill(0.5);
+      final sound = Sound.fromBuffer(buffer, loop: true, channel: ch);
+      addTearDown(() {
+        sound.dispose();
+        // Let the engine release the sound before its buffer goes.
+        sys.update();
+        sys.renderOffline(4);
+        buffer.dispose();
+      });
+      sound.play();
+      pumpUntilReady(sys, sound);
+
+      // Long enough for the 50 ms release to settle on the new curve.
+      double settle() {
+        for (var i = 0; i < 200; i++) {
+          sys.update();
+          sys.renderOffline(1);
+        }
+        return comp.gainReductionDb;
+      }
+
+      final unlimited = settle();
+      expect(unlimited, lessThan(-20));
+
+      comp.range = 6;
+      final limited = settle();
+      // The gain ramp approaches the -6 dB floor exponentially.
+      expect(limited, closeTo(-6, 0.05));
     });
   });
 

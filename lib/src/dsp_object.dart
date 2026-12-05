@@ -497,8 +497,8 @@ class DspObject implements Finalizable {
   }
 }
 
-/// Feed-forward, stereo-linked dynamics compressor — a mix-grade
-/// [DspObject] for a channel insert or a send return.
+/// Feed-forward dynamics compressor, stereo-linked by default ([linked]) —
+/// a mix-grade [DspObject] for a channel insert or a send return.
 ///
 /// Attach with `Channel.dsp` or [Sound.setDsp]; the inherited [impact]
 /// controls the wet/dry balance and [bypass] the compression. All setters
@@ -509,9 +509,39 @@ class Compressor extends DspObject {
     : super._(bindings, handle, _DspKind.compressor);
 
   /// Construct a compressor with the engine's default curve.
-  factory Compressor() => Compressor._(
-    _created(bindings.dsp_compressor_create(), 'yse_dsp_compressor_create'),
-  );
+  ///
+  /// [maxLookahead] (samples) sizes the lookahead delay line and
+  /// [maxChannels] the per-channel state (sidechain filter, lookahead,
+  /// unlinked detection). Both are fixed here, so the compressor allocates
+  /// nothing afterwards. The engine clamps [maxLookahead] to at most 65536
+  /// (default 512) and [maxChannels] to 1..64 (default 8); read the result
+  /// back with [maxLookahead] and [maxChannels]. When neither is given the
+  /// plain `yse_dsp_compressor_create` is used.
+  ///
+  /// Throws [RangeError] for a negative value and [YseException] if the
+  /// engine cannot allocate the compressor.
+  factory Compressor({int? maxLookahead, int? maxChannels}) {
+    if (maxLookahead == null && maxChannels == null) {
+      return Compressor._(
+        _created(bindings.dsp_compressor_create(), 'yse_dsp_compressor_create'),
+      );
+    }
+    final lookahead = maxLookahead ?? 512;
+    final channels = maxChannels ?? 8;
+    RangeError.checkValueInInterval(lookahead, 0, 0xFFFFFFFF, 'maxLookahead');
+    RangeError.checkValueInInterval(channels, 0, 0xFFFFFFFF, 'maxChannels');
+    final b = bindings;
+    final h = b.dsp_compressor_create_ex(lookahead, channels);
+    if (h.address == 0) {
+      final cstr = b.last_error();
+      final detail = cstr.address == 0
+          ? 'yse_dsp_compressor_create_ex returned null'
+          : cstr.cast<Utf8>().toDartString();
+      b.clear_last_error();
+      throw YseException(detail);
+    }
+    return Compressor._(h);
+  }
 
   /// Level-detector mode (peak vs. RMS).
   CompressorDetector get detector => CompressorDetector.values.firstWhere(
@@ -545,6 +575,90 @@ class Compressor extends DspObject {
   /// processed sample.
   double get gainReductionDb =>
       _b.dsp_compressor_get_gain_reduction_db(_handle);
+
+  // ─── further controls (libYSE 3.2) ───────────────────────────────────
+  //
+  // Each is off by default, and with all of them at their defaults the
+  // output is what it was without them. A setter given a non-finite value
+  // ignores it.
+
+  /// Deepest gain reduction of the static curve, in dB. Clamped to 0..120;
+  /// 120 (the default) is no limit.
+  double get range => _b.dsp_compressor_get_range(_handle);
+  set range(double db) => _b.dsp_compressor_set_range(_handle, db);
+
+  /// Holds the gain where it is while `true`; the detector keeps running.
+  /// Default `false`.
+  bool get freeze => _b.dsp_compressor_get_freeze(_handle) != 0;
+  set freeze(bool on) => _b.dsp_compressor_set_freeze(_handle, on ? 1 : 0);
+
+  /// Speeds the release up with the gain reduction while `true`: 6 dB of
+  /// reduction releases twice as fast, 12 dB three times as fast. Default
+  /// `false`.
+  bool get progressiveRelease =>
+      _b.dsp_compressor_get_progressive_release(_handle) != 0;
+  set progressiveRelease(bool on) =>
+      _b.dsp_compressor_set_progressive_release(_handle, on ? 1 : 0);
+
+  /// Time constant of a further smoother on the gain, in ms. Clamped to
+  /// 0..1000; 0 (the default) is off.
+  double get gainSmoothing => _b.dsp_compressor_get_gain_smoothing(_handle);
+  set gainSmoothing(double ms) =>
+      _b.dsp_compressor_set_gain_smoothing(_handle, ms);
+
+  /// Noise gate: while `true`, below [gateThreshold] the signal fades out
+  /// over the [release] time, and back in over the [attack] time. Default
+  /// `false`.
+  bool get gate => _b.dsp_compressor_get_gate(_handle) != 0;
+  set gate(bool on) => _b.dsp_compressor_set_gate(_handle, on ? 1 : 0);
+
+  /// Level under which the [gate] closes, in dBFS. Clamped to -96..0;
+  /// the default is -60.
+  double get gateThreshold => _b.dsp_compressor_get_gate_threshold(_handle);
+  set gateThreshold(double db) =>
+      _b.dsp_compressor_set_gate_threshold(_handle, db);
+
+  /// Delay of the signal behind the detector, in samples. Clamped to
+  /// [maxLookahead]; a negative value is clamped to 0. Takes effect at the
+  /// next block, which clears the delay line. Default 0.
+  int get lookahead => _b.dsp_compressor_get_lookahead(_handle);
+  set lookahead(int samples) => _b.dsp_compressor_set_lookahead(
+    _handle,
+    samples < 0 ? 0 : (samples > 0xFFFFFFFF ? 0xFFFFFFFF : samples),
+  );
+
+  /// Read-only: how much later than its input the output is, in samples
+  /// (the [lookahead]).
+  int get latency => _b.dsp_compressor_get_latency(_handle);
+
+  /// Read-only: the longest [lookahead], in samples, fixed when the
+  /// compressor was created (see the `maxLookahead` constructor argument).
+  int get maxLookahead => _b.dsp_compressor_get_max_lookahead(_handle);
+
+  /// Read-only: the channels with per-channel state (sidechain filter,
+  /// lookahead, unlinked detection), fixed when the compressor was created
+  /// (see the `maxChannels` constructor argument).
+  int get maxChannels => _b.dsp_compressor_get_max_channels(_handle);
+
+  /// While `true` the detector hears a 12 dB/octave high-pass of its input
+  /// (at [sidechainFrequency]), so low frequencies do not drive the gain
+  /// down. Default `false`.
+  bool get sidechainFilter =>
+      _b.dsp_compressor_get_sidechain_filter(_handle) != 0;
+  set sidechainFilter(bool on) =>
+      _b.dsp_compressor_set_sidechain_filter(_handle, on ? 1 : 0);
+
+  /// Cutoff of the sidechain high-pass, in Hz. Clamped to 10..20000 and
+  /// below half the sample rate; the default is 100.
+  double get sidechainFrequency =>
+      _b.dsp_compressor_get_sidechain_frequency(_handle);
+  set sidechainFrequency(double hz) =>
+      _b.dsp_compressor_set_sidechain_frequency(_handle, hz);
+
+  /// `true` (the default) shares one detector and gain across every
+  /// channel; `false` gives each channel its own.
+  bool get linked => _b.dsp_compressor_get_linked(_handle) != 0;
+  set linked(bool on) => _b.dsp_compressor_set_linked(_handle, on ? 1 : 0);
 }
 
 /// Four-band parametric EQ (low shelf, two peaks, high shelf) — a mix-grade

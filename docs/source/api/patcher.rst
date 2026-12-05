@@ -104,6 +104,31 @@ including messages still in flight when :py:meth:`Patcher.dispose` or
 
 .. include:: _generated/patcher_message.rst
 
+Files a patch reads and writes
+------------------------------
+
+Objects such as ``.coll``, ``.textfile``, ``~buffer``, ``~sfplay`` and
+``~sfrecord`` name files in the patch. A relative name resolves against
+the process working directory, on every platform (on Windows since libYSE
+3.2; before, it resolved next to the executable).
+
+- **Reads** take any path, absolute or relative.
+- **Writes are confined to the working directory** (since libYSE 3.2). An
+  absolute name, or one that climbs out of the working directory with
+  ``..``, is refused: nothing is written, and the engine logs a warning
+  (``patcher: write refused, ...``; set :py:attr:`Log.level` to
+  ``LogLevel.warning`` or ``LogLevel.debug`` to see it). This covers
+  ``.coll``, ``.textfile`` and the other text writers, and the sound-file
+  writes of ``~sfrecord``, ``~buffer`` and ``~polybuffer``. A patch is
+  data a user may have downloaded, and a write truncates whatever it
+  names.
+
+The engine lets a host lift the confinement with a path resolver that
+maps every name a patch uses; the wrapper does not expose it yet
+(`#107 <https://github.com/yvanvds/dart-yse/issues/107>`_). Until then,
+run the process in the folder a patch should write to. Upstream:
+:yse-cpp:`File input and output <patcher/files.html>`.
+
 OutType
 -------
 

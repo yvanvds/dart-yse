@@ -44,10 +44,11 @@ class Sound implements Finalizable {
   /// Construct a sound backed by an audio file.
   ///
   /// [filename] is an absolute path or a path relative to the working
-  /// directory. [channel] routes the sound through that mixer node;
-  /// pass `null` to use the master mix. [streaming] streams the audio
-  /// from disk instead of loading it into memory — use for large one-off
-  /// assets, avoid for sounds played repeatedly.
+  /// directory, on every platform (up to libYSE 3.1 Windows looked it up
+  /// next to the executable instead). [channel] routes the sound through
+  /// that mixer node; pass `null` to use the master mix. [streaming]
+  /// streams the audio from disk instead of loading it into memory — use
+  /// for large one-off assets, avoid for sounds played repeatedly.
   ///
   /// Throws [YseException] if the file cannot be loaded.
   factory Sound.fromFile(
@@ -95,6 +96,13 @@ class Sound implements Finalizable {
   /// sound (the engine keeps rendering the graph it already took over, but
   /// every control call — [Patcher.passBang], [Patcher.messages], edits —
   /// is gone with the handle).
+  ///
+  /// Each `~dac` inlet feeds one of the patcher's `mainOutputs` channels:
+  /// a bare `~dac` one inlet per channel, `~dac 3 4` channels 3 and 4
+  /// (counted from 1). Since libYSE 3.2, `stop` or 0 sent to any `~dac` /
+  /// `~adc` turns the patcher's audio off (the sound renders silence while
+  /// messages and timers keep running) and `start` or a non-zero number
+  /// turns it back on.
   ///
   /// Throws [YseException] if the sound cannot be created, or if [patcher]
   /// is already driving another sound.

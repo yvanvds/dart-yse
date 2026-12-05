@@ -35,9 +35,10 @@ What just happened
   ``initOffline()``, see :doc:`sessions_and_devices`.
 - ``Sound.fromFile('drone.ogg', loop: true)`` asynchronously loads
   ``drone.ogg`` and returns a :class:`Sound` handle. The file path is
-  relative to the working directory; an absolute path is more
-  predictable. :py:meth:`Sound.play` is safe to call before the load
-  finishes — the start is queued.
+  relative to the working directory, on Windows too (libYSE 3.1 looked
+  next to the executable there); an absolute path is more predictable.
+  :py:meth:`Sound.play` is safe to call before the load finishes — the
+  start is queued.
 - The ``update`` / ``sleep`` loop pumps engine state from Dart code.
   If you prefer event-driven scheduling, call
   :py:meth:`System.startUpdateTimer` instead — it runs ``update()``

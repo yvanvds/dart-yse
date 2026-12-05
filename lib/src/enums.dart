@@ -11,7 +11,9 @@ import 'bindings/yse_bindings.g.dart' as raw;
 /// `YseEngine/headers/enums.hpp`) so the Dart enum value cast equals
 /// the underlying C enum.
 enum ChannelType {
-  /// Pick stereo when possible.
+  /// Derive the layout from the output count. [System.openDevice] opens
+  /// every output when the device's count has a layout of its own (1, 2,
+  /// 4, 6, 7 or 8 outputs) and two otherwise.
   auto(raw.YseChannelType.YSE_CT_AUTO),
   mono(raw.YseChannelType.YSE_CT_MONO),
   stereo(raw.YseChannelType.YSE_CT_STEREO),
@@ -30,6 +32,7 @@ enum ChannelType {
   surround71(raw.YseChannelType.YSE_CT_71),
 
   /// Custom layout — the caller is expected to set speaker positions.
+  /// [System.openDevice] opens every output the device advertises.
   custom(raw.YseChannelType.YSE_CT_CUSTOM);
 
   /// The raw FFI enum value passed to the C ABI.

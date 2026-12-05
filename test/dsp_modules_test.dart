@@ -493,6 +493,12 @@ void main() {
         delay.setDelayTap(DelayTap.second, timeMs: 120, gain: 0.4);
         expect(delay.delayTime(DelayTap.second), closeTo(120, 1e-2));
         expect(delay.delayGain(DelayTap.second), closeTo(0.4, 1e-3));
+
+        // libYSE 3.2 (upstream #1212): a tap is at most 2 s.
+        delay.setDelayTap(DelayTap.third, timeMs: 5000, gain: 0.2);
+        expect(delay.delayTime(DelayTap.third), closeTo(2000, 1e-2));
+        delay.setDelayTap(DelayTap.first, timeMs: -10, gain: 0.2);
+        expect(delay.delayTime(DelayTap.first), closeTo(0, 1e-2));
       }
 
       final phaser = DspObject.phaser();

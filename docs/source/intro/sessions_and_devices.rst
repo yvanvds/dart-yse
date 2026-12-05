@@ -173,7 +173,7 @@ devices and open one with :py:meth:`System.openDevice`:
        ..output = chosen
        ..bufferSize = 0;   // 0: let the backend choose
      try {
-       sys.openDevice(setup, layout: ChannelType.auto);
+       sys.openDevice(setup, layout: ChannelType.surround51);
      } on YseException {
        // Refused and logged; the previous device is still playing.
      }
@@ -232,11 +232,25 @@ layout alone, when:
   refuses the session rate);
 - the backend was never started (see `Offline sessions`_).
 
-On success the speaker layout follows the device: ``layout`` is applied
-with that device's output-channel count, and ``ChannelType.auto`` derives
-the layout from the count. A different number of outputs makes the next
-block reallocate the mix buffers, so switch devices at setup, not while
-something audible plays.
+On success the stream opens with the outputs ``layout`` uses, never more
+than the device has (:py:attr:`DeviceSetup.outputChannels` is every
+output the device advertises), and the speaker layout is set for that
+count:
+
+- ``ChannelType.mono`` to ``ChannelType.surround71`` take their own
+  speaker count, narrowed on a device with fewer outputs.
+- ``ChannelType.auto`` takes every output when the device's count has a
+  layout of its own (1, 2, 4, 6, 7 or 8) and two otherwise.
+- ``ChannelType.custom`` takes every output.
+
+A device's count is not always a set of speakers: ALSA's ``default`` and
+``pipewire`` devices on a PipeWire desktop advertise 128 outputs, so
+``auto`` opens two of them there. Name the layout you want (as above)
+rather than relying on ``auto`` when you need more than stereo. Up to
+libYSE 3.1 every layout opened all the outputs the device advertised.
+
+A different number of outputs makes the next block reallocate the mix
+buffers, so switch devices at setup, not while something audible plays.
 
 On Android there is a single device ("Android Audio", stereo, through
 Oboe); ``openDevice()`` only applies the speaker layout there.

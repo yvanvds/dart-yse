@@ -112,6 +112,19 @@ void main() {
       expect(sys.sessionSampleRate, 32000);
     });
 
+    test('no request runs at 48 kHz after a session at another rate', () {
+      // libYSE 3.2 (upstream #1033): an offline session with no request no
+      // longer inherits the previous session's rate.
+      sys.requestedSampleRate = 22050;
+      sys.initOffline();
+      expect(sys.sessionSampleRate, 22050);
+      sys.close();
+
+      sys.requestedSampleRate = 0;
+      offlineSession();
+      expect(sys.sessionSampleRate, 48000);
+    });
+
     test('a negative rate is rejected', () {
       expect(() => sys.requestedSampleRate = -1, throwsArgumentError);
       expect(sys.requestedSampleRate, 0);

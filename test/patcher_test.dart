@@ -8,6 +8,9 @@
 @TestOn('vm')
 library;
 
+import 'dart:async';
+import 'dart:io';
+
 import 'package:test/test.dart';
 import 'package:yse/yse.dart';
 
@@ -458,6 +461,180 @@ void main() {
       expect(b.guiValueIsSettable, isFalse);
       expect(() => b.restoreGuiValue('on'), throwsStateError);
       expect(() => b.setGuiValueAt(0, 'on'), throwsStateError);
+    });
+  });
+
+  group('libYSE 3.2 behaviour (#116)', () {
+    /// Master post-fader peak over a few update + render cycles.
+    double renderPeak() {
+      var peak = 0.0;
+      for (var i = 0; i < 20; i++) {
+        sys.update();
+        sys.renderOffline(4);
+        final level = Channel.master.peakLinearPost();
+        if (level > peak) peak = level;
+      }
+      return peak;
+    }
+
+    /// Collects every engine log line, warnings included, until the test
+    /// ends.
+    List<String> captureLog() {
+      final log = Log.instance;
+      final level = log.level;
+      log.level = LogLevel.warning;
+      addTearDown(() => log.level = level);
+      final lines = <String>[];
+      final sub = Log.instance.messages.listen(lines.add);
+      addTearDown(sub.cancel);
+      return lines;
+    }
+
+    /// Pumps the engine (and the event loop, so log lines arrive) until
+    /// [condition] holds or [timeout] passes.
+    Future<void> pumpUntil(
+      bool Function() condition, {
+      Duration timeout = const Duration(seconds: 5),
+    }) async {
+      final deadline = DateTime.now().add(timeout);
+      while (!condition()) {
+        if (DateTime.now().isAfter(deadline)) {
+          fail('condition not met within $timeout');
+        }
+        sys.update();
+        sys.renderOffline(1);
+        await Future<void>.delayed(const Duration(milliseconds: 2));
+      }
+    }
+
+    test('several signal cords into one inlet are all kept', () {
+      // Upstream #1036: the inlet sums its sources. Up to 3.1 the second
+      // cord was refused.
+      final p = newPatcher();
+      final a = p.createObject(Obj.dSine, args: '440');
+      final b = p.createObject(Obj.dSine, args: '660');
+      final dac = p.createObject(Obj.dDac);
+      p.connect(a, outlet: 0, to: dac, inlet: 0);
+      p.connect(b, outlet: 0, to: dac, inlet: 0);
+
+      expect(a.connectionCount(0), 1);
+      expect(b.connectionCount(0), 1);
+      expect(b.connectionTargetId(0, 0), dac.id);
+    });
+
+    test('a cord that closes a signal loop is refused and logged', () async {
+      // Upstream #1038: the loop would never render. Use ~tapin / ~tapout.
+      final log = captureLog();
+      final p = newPatcher();
+      final a = p.createObject(Obj.dMultiply, args: '1');
+      final b = p.createObject(Obj.dMultiply, args: '1');
+      p.connect(a, outlet: 0, to: b, inlet: 0);
+      p.connect(b, outlet: 0, to: a, inlet: 0);
+
+      expect(a.connectionCount(0), 1);
+      expect(b.connectionCount(0), 0, reason: 'the closing cord is refused');
+      await pumpUntil(
+        () => log.any((l) => l.contains('would close a signal loop')),
+      );
+    });
+
+    test('~/ by 0 outputs silence', () {
+      // Upstream #1044: up to 3.1 a 0 divisor passed the signal through.
+      final p = newPatcher();
+      final sine = p.createObject(Obj.dSine, args: '440');
+      final div = p.createObject(Obj.dDivide, args: '0');
+      final dac = p.createObject(Obj.dDac);
+      p.connect(sine, outlet: 0, to: div, inlet: 0);
+      p.connect(div, outlet: 0, to: dac, inlet: 0);
+      p.connect(div, outlet: 0, to: dac, inlet: 1);
+
+      final sound = Sound.fromPatcher(p)
+        ..position = const Pos(0, 0, 1)
+        ..play();
+      addTearDown(sound.dispose);
+      pumpUntilReady(sys, sound);
+      expect(renderPeak(), lessThan(1e-4));
+
+      // A non-zero divisor lets it through, so the silence is the divisor's.
+      div.sendFloat(1, 2);
+      expect(renderPeak(), greaterThan(0.01));
+    });
+
+    test('stop and start on a ~dac switch the patcher audio', () {
+      // Upstream #1043.
+      final p = newPatcher();
+      final sine = p.createObject(Obj.dSine, args: '440');
+      final dac = p.createObject(Obj.dDac, args: '1 2');
+      p.connect(sine, outlet: 0, to: dac, inlet: 0);
+      p.connect(sine, outlet: 0, to: dac, inlet: 1);
+
+      final sound = Sound.fromPatcher(p)
+        ..position = const Pos(0, 0, 1)
+        ..play();
+      addTearDown(sound.dispose);
+      pumpUntilReady(sys, sound);
+      expect(renderPeak(), greaterThan(0.01));
+
+      dac.sendList(0, 'stop');
+      renderPeak(); // let the release settle
+      expect(renderPeak(), lessThan(1e-4), reason: 'audio off');
+
+      dac.sendList(0, 'start');
+      expect(renderPeak(), greaterThan(0.01), reason: 'audio back on');
+    });
+
+    group('patch file writes', () {
+      late Directory work;
+      late Directory outside;
+      late Directory savedCwd;
+
+      setUp(() {
+        // Writes resolve against the working directory (on Windows too,
+        // since upstream #1249), so run each test in a scratch one.
+        savedCwd = Directory.current;
+        work = Directory.systemTemp.createTempSync('yse_patch_write_');
+        outside = Directory.systemTemp.createTempSync('yse_patch_outside_');
+        Directory.current = work;
+        addTearDown(() {
+          Directory.current = savedCwd;
+          work.deleteSync(recursive: true);
+          outside.deleteSync(recursive: true);
+        });
+      });
+
+      PHandle coll(Patcher p) {
+        final c = p.createObject(Obj.gColl);
+        c.sendList(0, 'store 1 hello');
+        return c;
+      }
+
+      test('a relative name is written in the working directory', () async {
+        final p = newPatcher();
+        coll(p).sendList(0, 'write inside.txt');
+        final file = File('${work.path}/inside.txt');
+        await pumpUntil(file.existsSync);
+        await pumpUntil(() => file.readAsStringSync().contains('hello'));
+      });
+
+      test('an absolute name is refused with a warning', () async {
+        // Upstream #1315: with no path resolver a patch cannot write
+        // outside the working directory.
+        final log = captureLog();
+        final p = newPatcher();
+        final target = File('${outside.path}/abs.txt');
+        coll(p).sendList(0, 'write ${target.path}');
+        await pumpUntil(() => log.any((l) => l.contains('write refused')));
+        expect(target.existsSync(), isFalse);
+      });
+
+      test('a name that climbs out with .. is refused', () async {
+        final log = captureLog();
+        final p = newPatcher();
+        final sibling = outside.path.split(Platform.pathSeparator).last;
+        coll(p).sendList(0, 'write ../$sibling/up.txt');
+        await pumpUntil(() => log.any((l) => l.contains('write refused')));
+        expect(File('${outside.path}/up.txt').existsSync(), isFalse);
+      });
     });
   });
 

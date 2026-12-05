@@ -129,6 +129,16 @@ _PATCHER_CATEGORIES = [
      "Audio-rate sources: oscillators, noise and ramps."),
     ("FILTER", "filters", "Filters",
      "Audio-rate filters."),
+    ("DELAY", "delay", "Delay",
+     "Delay lines, taps and feedback structures."),
+    ("DYNAMICS", "dynamics", "Dynamics",
+     "Compressors, limiters, gates and envelope followers."),
+    ("SAMPLING", "sampling", "Sampling",
+     "Recording audio into buffers and playing it back."),
+    ("SPECTRAL", "spectral", "Spectral",
+     "FFT and frequency-domain processing."),
+    ("ANALYSIS", "analysis", "Analysis",
+     "Measuring signals: levels, pitch, zero crossings and snapshots."),
     ("MATH", "math", "Math",
      "Arithmetic, comparison, conversion, scaling and analysis of numbers."),
     ("RANDOM", "random", "Random",
@@ -396,6 +406,9 @@ def _render_patcher_objects(app):
         trim_blocks=False,
         lstrip_blocks=False,
     )
+    # Registry text is plain prose, not RST: a `|` in it (`|b2| < 1` in
+    # ~biquad's ranges) would otherwise start a substitution reference.
+    env.filters["rst_text"] = lambda s: s.replace("|", "\\|") if s else s
 
     out_dir.mkdir(parents=True, exist_ok=True)
     for stale in out_dir.glob("*.rst"):

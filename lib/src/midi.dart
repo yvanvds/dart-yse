@@ -450,6 +450,75 @@ class MidiIn implements Finalizable {
     return MidiIn._(b, h);
   }
 
+  /// The highest input port a patcher's MIDI input objects can listen on;
+  /// [inject] accepts ports `0..maxPatcherPort`.
+  static const int maxPatcherPort = 7;
+
+  /// Hand one MIDI message to the patcher's MIDI input objects (`.notein`,
+  /// `.ctlin`, `.midiin`, `.sysexin`, ...) listening on input [port], as if
+  /// it had arrived from a device on that port (libYSE 3.2, upstream #1247).
+  ///
+  /// This drives or tests a patch's MIDI input without hardware or a
+  /// loopback port. No [MidiIn] is involved, so this is static. The objects
+  /// decode, filter and emit exactly as they would for a device, on the next
+  /// audio block that runs their patcher (the patcher must be playing in a
+  /// [Sound], or rendered with [System.renderOffline]).
+  ///
+  /// Those blocks run on the audio thread, and so does everything the
+  /// objects trigger. A `.s` they drive reaches the `.r`s in the patch and
+  /// [Bus] subscribers (int and float values, as `patcher.<name>.<slot>`),
+  /// but never [Patcher.messages], whose send callback is not called from
+  /// the audio thread. GUI values (`.i`, `.f`, ...) show the result too.
+  ///
+  /// ```dart
+  /// // [.notein 1] reports pitch 60, velocity 100, channel 1.
+  /// MidiIn.inject(1, [0x90, 60, 100]);
+  /// ```
+  ///
+  /// [port] is the objects' `port` argument, `0..`[maxPatcherPort]. [bytes]
+  /// is one complete message and is copied for the call. Its status byte is
+  /// wire-level, so channel 1 is `0x_0` here although the objects report it
+  /// as `1`. A SysEx dump is delivered whole or, past the objects' 8192-byte
+  /// limit, dropped and logged, never cut short. A port no object listens to
+  /// accepts the message and drops it.
+  ///
+  /// The message is checked like [MidiOut.raw] before it reaches the engine,
+  /// and an [ArgumentError] is thrown for a value outside `0..255` or a
+  /// malformed message (see [MidiOut.raw] for the rules). A negative [port]
+  /// throws a [RangeError].
+  ///
+  /// Throws [YseException] when the engine refuses the message:
+  ///
+  /// * `YSE_ERR_INVALID_ARGUMENT` for empty [bytes] or a [port] past
+  ///   [maxPatcherPort];
+  /// * `YSE_ERR_MIDI` when the engine holds [port] open on a real device.
+  ///   An object on input port `n` opens device `n` when there is one (see
+  ///   [System.midiInDeviceCount]), and that device's input thread is then
+  ///   the only producer the port's queues allow. Inject on a port with no
+  ///   device behind it;
+  /// * `YSE_ERR_MIDI` on builds without MIDI device support (macOS,
+  ///   Android), where the patcher has no MIDI input objects either.
+  ///
+  /// Call it from the isolate that called [System.init], never from an
+  /// audio or device callback.
+  static void inject(int port, List<int> bytes) {
+    if (port < 0) {
+      throw RangeError.range(port, 0, maxPatcherPort, 'port');
+    }
+    final b = bindings;
+    if (bytes.isEmpty) {
+      // The engine refuses it with YSE_ERR_INVALID_ARGUMENT and says why.
+      checkStatus(b.midi_in_inject(port, nullptr, 0), b);
+      return;
+    }
+    validateMidiRaw(bytes);
+    using((arena) {
+      final native = arena.allocate<UnsignedChar>(bytes.length);
+      native.cast<Uint8>().asTypedList(bytes.length).setAll(0, bytes);
+      checkStatus(b.midi_in_inject(port, native, bytes.length), b);
+    });
+  }
+
   /// Whether the underlying RtMidi port is currently open.
   bool get isOpen => _b.midi_in_is_open(_handle) != 0;
 

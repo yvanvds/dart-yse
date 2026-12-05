@@ -200,9 +200,6 @@ void main() {
       final sound = Sound.fromBuffer(buffer, loop: true, channel: ch);
       addTearDown(() {
         sound.dispose();
-        // Let the engine release the sound before its buffer goes.
-        sys.update();
-        sys.renderOffline(4);
         buffer.dispose();
       });
       sound.play();

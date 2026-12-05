@@ -30,15 +30,11 @@ void main() {
 
   final sys = System.instance;
 
-  /// Bring up an offline session at a known rate and close it when the test
-  /// ends.
+  /// Bring up an offline session (48 kHz, the offline default) and close it
+  /// when the test ends.
   void offlineSession() {
-    sys.requestedSampleRate = 48000;
     sys.initOffline();
-    addTearDown(() {
-      sys.close();
-      sys.requestedSampleRate = 0;
-    });
+    addTearDown(sys.close);
   }
 
   /// A looping, audible DC sound at [at] with occlusion enabled, playing and

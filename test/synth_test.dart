@@ -18,10 +18,8 @@
 // `renderOffline()` (with short sleeps) until `voiceCount` reflects the cloned
 // pool, exactly as an app would poll a file-backed sound for readiness.
 //
-// Every voiced synth is created through `newSynth`, which first waits out any
-// synth setup job left queued by the previous test. libYSE v3.1.0 lets such a
-// job claim a new synth before its voices are added, leaving it with none
-// (issue #81, upstream yvanvds/yse-soundengine#1177).
+// The engine clones a synth's voices only once a sound attaches it, so every
+// voiced test attaches its synth with `Sound.fromSynth` before it pumps.
 @TestOn('vm')
 library;
 
@@ -163,7 +161,7 @@ void main() {
 
   group('Sine voices + playback', () {
     test('voices clone, a sound wraps the synth, and notes play', () {
-      final synth = newSynth(sys);
+      final synth = newSynth();
       synth.addSineVoices(6, channel: 0, attack: 0.005, release: 0.05);
 
       // Cloning is async on the setup pool; it starts once a sound renders the
@@ -196,7 +194,7 @@ void main() {
 
   group('Virtual-analog voices', () {
     test('VA voices clone and every VA setter is a safe no-throw', () {
-      final synth = newSynth(sys);
+      final synth = newSynth();
       synth.addVaVoices(4);
       final sound = Sound.fromSynth(synth);
       addTearDown(sound.dispose);
@@ -242,7 +240,7 @@ void main() {
 
   group('FM voices', () {
     test('FM voices clone and every headline FM setter is a safe no-throw', () {
-      final synth = newSynth(sys);
+      final synth = newSynth();
       synth.addFmVoices(4);
       final sound = Sound.fromSynth(synth);
       addTearDown(sound.dispose);
@@ -287,7 +285,7 @@ void main() {
       );
       expect(inst.isValid, isTrue);
 
-      final synth = newSynth(sys);
+      final synth = newSynth();
       synth.addSamplerVoices(inst, 3);
       // The voice group retains its own share, so disposing the instrument
       // right after add-voices is safe.
@@ -318,7 +316,7 @@ void main() {
         high: 72,
       );
 
-      final synth = newSynth(sys);
+      final synth = newSynth();
 
       // Split three pools across three channels + key ranges — the point of
       // #41 is that each non-sine pool can register on its own MIDI channel.
@@ -355,7 +353,7 @@ void main() {
 
   group('Per-note position handlers', () {
     test('attaching handlers and steering positions never throws', () {
-      final synth = newSynth(sys);
+      final synth = newSynth();
       synth.addSineVoices(4, channel: 0);
       synth.setPositionHandler(const PositionHandler.orbit(radius: 2, rate: 1));
 
@@ -373,7 +371,7 @@ void main() {
     test(
       'getVoicePosition returns the origin for a note that is not sounding',
       () {
-        final synth = newSynth(sys);
+        final synth = newSynth();
         synth.addSineVoices(2, channel: 0);
         final sound = Sound.fromSynth(synth);
         addTearDown(sound.dispose);
@@ -456,11 +454,9 @@ void main() {
     test('an indexOf result selects the patch into an FM synth', () {
       final bank = Dx7Bank.fromBytes(bankBytes);
       addTearDown(bank.dispose);
-      final synth = newSynth(sys);
+      final synth = newSynth();
       synth.addFmVoices(2);
       synth.setFmPatch(bank, bank.indexOf('E.PIANO 1')!);
-      // Attach before disposing: destroying a never-attached VA/FM synth
-      // crashes the next synth attach (yvanvds/yse-soundengine#1175).
       final sound = Sound.fromSynth(synth);
       addTearDown(sound.dispose);
       expect(pumpVoices(sys, synth, 2), 2);
@@ -471,7 +467,7 @@ void main() {
     const where = Pos(1, 2, 3);
 
     test('channel, rounded pitch and release map through to the voice', () {
-      final synth = newSynth(sys);
+      final synth = newSynth();
       synth.addSineVoices(4, channel: 0, attack: 0.001, release: 0.005);
       // A fixed handler parks every sounding voice at `where`, so
       // getVoicePosition doubles as a "is (channel, note) sounding" probe.
@@ -521,7 +517,7 @@ void main() {
     test('a clip connects and disconnects an internal synth', () {
       final clock = DomainClock('synth-clip', tempo: 120);
       addTearDown(clock.dispose);
-      final synth = newSynth(sys);
+      final synth = newSynth();
       synth.addSineVoices(4, channel: 0);
       final sound = Sound.fromSynth(synth);
       addTearDown(sound.dispose);
@@ -545,7 +541,7 @@ void main() {
 
     test('a clock disposed before its clip: no crash, the clip stops '
         'firing (#67)', () {
-      final synth = newSynth(sys);
+      final synth = newSynth();
       synth.addSineVoices(2, channel: 0, attack: 0.001, release: 0.005);
       synth.setPositionHandler(const PositionHandler.fixed(1, 2, 3));
       final sound = Sound.fromSynth(synth);
@@ -591,15 +587,17 @@ void main() {
     });
   });
 
-  group('Voice pool setup race (#81)', () {
-    test('adding voices or a handler after the pool is built throws', () {
-      final synth = newSynth(sys);
+  group('Voice pool sealing (#81, #114)', () {
+    test('adding voices or a handler after the attach throws', () {
+      final synth = newSynth();
       synth.addSineVoices(2, channel: 0);
+      expect(synth.isAttached, isFalse);
       final sound = Sound.fromSynth(synth);
       addTearDown(sound.dispose);
-      expect(pumpVoices(sys, synth, 2), 2);
+      expect(synth.isAttached, isTrue);
 
-      // The engine would drop these with only a log warning.
+      // Straight after the attach, before any block renders: the engine has
+      // sealed the pool and would drop these with only a log warning.
       expect(() => synth.addSineVoices(2), throwsStateError);
       expect(() => synth.addVaVoices(2), throwsStateError);
       expect(() => synth.addFmVoices(2), throwsStateError);
@@ -610,28 +608,66 @@ void main() {
         () => synth.setPositionHandler(const PositionHandler.fixed(0, 0, 0)),
         throwsStateError,
       );
-      expect(synth.voiceCount, 2);
+      expect(pumpVoices(sys, synth, 2), 2, reason: 'only the first group');
     });
 
-    test('settleSynthSetup drains a pending setup job before the next '
-        'synth', () {
-      // Leave a synth setup job queued on an idle worker: let the worker go
-      // idle (it then polls in 1 ms sleeps), create a voiceless synth and
-      // render one block, whose synth-manager update queues the job. That job
-      // builds every synth it finds, so a synth created before it runs is
-      // built with no voices and keeps none (upstream
-      // yvanvds/yse-soundengine#1177). Created with a plain Synth() instead
-      // of newSynth, `synth` below ends with 0 voices in 10 of 10 runs.
-      newSynth(sys);
+    test('a synth is not built before it is attached, however long its '
+        'voices take to arrive (upstream #1177)', () {
+      // Leave a synth setup job queued on an idle worker: build one synth,
+      // let the worker go idle (it then polls in 1 ms sleeps) and render a
+      // block with a fresh synth waiting. libYSE 3.1 let that job build the
+      // waiting synth before its voices were added, so with 30 ms between
+      // `Synth()` and `addSineVoices` it kept 0 voices in 10 of 10 runs.
+      final first = newSynth()..addSineVoices(2);
+      final firstSound = Sound.fromSynth(first);
+      addTearDown(firstSound.dispose);
+      expect(pumpVoices(sys, first, 2), 2);
       sleep(const Duration(milliseconds: 20));
-      sys.renderOffline(1);
 
-      final synth = newSynth(sys);
+      final synth = newSynth();
+      sys.update();
+      sys.renderOffline(1);
       sleep(const Duration(milliseconds: 30));
+      sys.renderOffline(1);
       synth.addSineVoices(4, channel: 0);
+      synth.addSineVoices(2, channel: 2);
       final sound = Sound.fromSynth(synth);
       addTearDown(sound.dispose);
+      expect(pumpVoices(sys, synth, 6), 6);
+    });
+
+    test('a synth that is never attached never builds its pool', () {
+      final synth = newSynth()..addSineVoices(4);
+      for (var i = 0; i < 10; i++) {
+        sys.update();
+        sys.renderOffline(16);
+        sleep(const Duration(milliseconds: 5));
+      }
+      expect(synth.voiceCount, 0);
+      expect(synth.isAttached, isFalse);
+      synth.addSineVoices(2); // still open: nothing sealed it
+    });
+
+    test('disposing a never-attached VA or FM synth leaves the next attach '
+        'working (upstream #1175)', () {
+      // libYSE 3.1 crashed the process while the next attached synth cloned.
+      final bank = Dx7Bank.fromBytes(buildDx7Bank({0: 'FM'}));
+      addTearDown(bank.dispose);
+      (Synth()..addVaVoices(2)).dispose();
+      (Synth()
+            ..addFmVoices(2)
+            ..setFmPatch(bank, 0))
+          .dispose();
+      sys.update();
+      sys.renderOffline(4);
+
+      final synth = newSynth()..addSineVoices(4);
+      final sound = Sound.fromSynth(synth)..play();
+      addTearDown(sound.dispose);
       expect(pumpVoices(sys, synth, 4), 4);
+      synth.noteOn(60);
+      sys.renderOffline(64);
+      synth.allNotesOff();
     });
   });
 }

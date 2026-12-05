@@ -77,10 +77,7 @@ Patcher sinePatcher() {
     sleep(const Duration(milliseconds: 5));
   }
   expect(synth.voiceCount, 4, reason: 'voices should clone');
-  // No voices on the control: destroying a never-attached synth that has a
-  // voice group crashes the engine on the next update (upstream
-  // yvanvds/yse-soundengine#1175).
-  final control = Synth();
+  final control = Synth()..addSineVoices(4);
   return (sound, WeakReference(synth), WeakReference(control));
 }
 
@@ -151,8 +148,6 @@ void disposeTarget(WeakReference<DspObject> fx) => fx.target!.dispose();
   return (WeakReference(fx), WeakReference(DspObject.lowpass()));
 }
 
-/// A voice-less synth: destroying a never-attached synth is only unsafe once
-/// it has a voice group (upstream yvanvds/yse-soundengine#1175).
 @pragma('vm:never-inline')
 (WeakReference<Synth>, WeakReference<MidiOut>, WeakReference<Synth>)
 connectClipSinks(ClipTransport clip) {
@@ -225,8 +220,7 @@ List<int> get emptyMidiFile => [
 
 // ─── #85: Player borrows its synth, scales and motifs ────────────────────
 
-/// A player over a fresh voice-less synth (safe to destroy unattached,
-/// upstream yvanvds/yse-soundengine#1175), with every strong reference to the
+/// A player over a fresh voice-less synth, with every strong reference to the
 /// synth dropped. Returns weak handles on it and on an unused control synth.
 @pragma('vm:never-inline')
 (Player, WeakReference<Synth>, WeakReference<Synth>) playerOverSynth() {
@@ -254,6 +248,23 @@ List<int> get emptyMidiFile => [
 @pragma('vm:never-inline')
 void removePlayerMotif(Player player, WeakReference<Motif> motif) =>
     player.removeMotif(motif.target!);
+
+/// A disposed player with a scale and a motif, with every strong reference
+/// to it and what it borrowed dropped.
+@pragma('vm:never-inline')
+(
+  WeakReference<Synth>,
+  WeakReference<Scale>,
+  WeakReference<Motif>,
+  WeakReference<Player>,
+)
+disposedPlayer() {
+  final (player, synth, _) = playerOverSynth();
+  final (scale, _) = setPlayerScale(player);
+  final (motif, _) = addPlayerMotif(player);
+  player.dispose();
+  return (synth, scale, motif, WeakReference(player));
+}
 
 /// A player and its synth, with every strong reference to both dropped.
 @pragma('vm:never-inline')
@@ -516,19 +527,16 @@ void main() {
       expect(collectUntilCleared(motif), isTrue);
     });
 
-    test('dispose releases scales and motifs but keeps the synth', () {
-      final (player, synth, _) = playerOverSynth();
-      final (scale, _) = setPlayerScale(player);
-      final (motif, _) = addPlayerMotif(player);
-      player.dispose();
+    test('dispose releases the synth, scales and motifs at once', () {
+      // libYSE 3.2 (upstream #1181): a retiring player no longer touches its
+      // synth, so dispose stops holding it. Collected with no event-loop
+      // turn: nothing waits for a Dart finalizer.
+      final (synth, scale, motif, player) = disposedPlayer();
 
       expect(collectUntilCleared(scale), isTrue);
       expect(collectUntilCleared(motif), isTrue);
-      expect(
-        synth.target,
-        isNotNull,
-        reason: 'the retiring player still sends note-offs to its synth',
-      );
+      expect(collectUntilCleared(synth), isTrue);
+      expect(player.target, isNull);
     });
   });
 

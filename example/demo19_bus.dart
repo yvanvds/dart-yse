@@ -53,7 +53,7 @@ Future<void> main() async {
   ).listen((f) => print('[demo.status] ${f.value}'));
 
   // 2) Name things. Bus names only take effect between init and close.
-  //    Add a synth's voices right after Synth().
+  //    Add a synth's voices before Sound.fromSynth attaches it.
   final synth = Synth()..addSineVoices(8, attack: 0.01, release: 0.3);
   synth.busName = 'lead';
   final lead = Sound.fromSynth(synth, volume: 0.5)..play();

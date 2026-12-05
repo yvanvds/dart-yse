@@ -27,15 +27,11 @@ void main() {
 
   final sys = System.instance;
 
-  /// Bring up an offline session at a known rate and close it when the test
-  /// ends.
+  /// Bring up an offline session (48 kHz, the offline default) and close it
+  /// when the test ends.
   void offlineSession() {
-    sys.requestedSampleRate = 48000;
     sys.initOffline();
-    addTearDown(() {
-      sys.close();
-      sys.requestedSampleRate = 0;
-    });
+    addTearDown(sys.close);
   }
 
   tearDownAll(() {
@@ -86,7 +82,6 @@ void main() {
     /// in a fresh offline session seeded with [seed].
     List<String> draw(int seed, {int count = 16}) {
       System.randomSeed(seed);
-      sys.requestedSampleRate = 48000;
       sys.initOffline();
       try {
         final p = Patcher(mainOutputs: 2);
@@ -106,7 +101,6 @@ void main() {
         }
       } finally {
         sys.close();
-        sys.requestedSampleRate = 0;
       }
     }
 

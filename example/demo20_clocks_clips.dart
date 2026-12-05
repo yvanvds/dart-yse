@@ -49,8 +49,8 @@ Future<void> main() async {
   // second DomainClock('main') would throw while this one lives.
   final clock = DomainClock('main', tempo: 120);
 
-  // The clip plays into a synth behind a sound. Add the voices right after
-  // Synth().
+  // The clip plays into a synth behind a sound. Add the voices before
+  // Sound.fromSynth attaches the synth.
   final synth = Synth()..addSineVoices(8, attack: 0.01, release: 0.2);
   final sound = Sound.fromSynth(synth, volume: 0.5)..play();
 

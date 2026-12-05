@@ -214,7 +214,8 @@ class Sound implements Finalizable {
   /// Mirrors the engine's `YSE::sound::create(synth&, channel*, volume)`: the
   /// sound supplies the single 3D position, [channel] routing and master
   /// play/stop intent for every voice. Build the synth's voices (with its
-  /// `add*Voices` methods) before constructing this sound.
+  /// `add*Voices` methods) before constructing this sound: attaching seals
+  /// the voice pool, and the engine starts cloning it only now.
   ///
   /// **Lifetime contract:** [synth] must outlive this sound — the audio thread
   /// renders its voices on every callback. The sound holds a Dart reference to
@@ -236,10 +237,7 @@ class Sound implements Finalizable {
     final s = Sound._(b, h);
     try {
       final chHandle = channel?.handle ?? nullptr;
-      checkStatus(
-        b.synth_attach_to_sound(synth.handle, h, chHandle, volume),
-        b,
-      );
+      checkStatus(synth.attachToSound(h, chHandle, volume), b);
       s._borrows[_source] = synth;
       return s;
     } catch (_) {

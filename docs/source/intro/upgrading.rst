@@ -311,15 +311,15 @@ Music, synth and MIDI
       final sound = Sound.fromSynth(synth)..play();
       final player = Player(synth)..play();
 
-   Dispose the player before the synth, and let one audio block run in
-   between (see `Known upstream issues`_).
+   Dispose the player before the synth (see `Engine issues fixed in libYSE
+   3.2`_).
 
 Late voice groups throw (#81)
    ``Synth.addSineVoices`` / ``addVaVoices`` / ``addFmVoices`` /
    ``addSamplerVoices`` and ``setPositionHandler`` throw ``StateError``
-   once :py:attr:`Synth.voiceCount` is non-zero. The engine would have
-   dropped the call with only a log line. Add every voice group right
-   after ``Synth()``.
+   once the synth is attached with ``Sound.fromSynth``. The engine would
+   have dropped the call with only a log line. Add every voice group
+   before attaching the synth.
 
 ``MidiOut`` channels are clamped (upstream #1014)
    An out-of-range channel is clamped to ``0..15`` instead of corrupting the
@@ -371,45 +371,28 @@ Bus and live coding
    channel on the bus, set ``Channel.busName``; ``Sound.busName`` and
    ``Synth.busName`` work the same way. ``close()`` forgets them.
 
-Known upstream issues
----------------------
+Engine issues fixed in libYSE 3.2
+---------------------------------
 
-These engine issues were found while wrapping libYSE v3.1.0. They are open
-upstream; the wrapper documents them, and works around them where it can
-detect them.
+These engine issues were found while wrapping libYSE v3.1.0. libYSE 3.2
+fixes them, and the wrapper no longer works around them.
 
 - `#1033 <https://github.com/yvanvds/yse-soundengine/issues/1033>`_ —
-  **The sample rate carries over between sessions.** An offline session
-  with no ``requestedSampleRate`` runs at the previous session's rate,
-  not 48 kHz. Set ``requestedSampleRate`` whenever an offline render must
-  run at a known rate. Also, ``setChannelConfiguration`` takes effect only
-  on a block that mixes a sound, so ``Channel.master.numOutputs`` keeps
-  its old value until a sound is alive.
+  an offline session with no ``requestedSampleRate`` ran at the previous
+  session's rate. It now runs at 48 kHz.
 - `#1175 <https://github.com/yvanvds/yse-soundengine/issues/1175>`_ —
-  **Destroying a never-attached synth that has VA or FM voices crashes
-  the next synth attach.** Attach every voiced synth to a sound before
-  disposing it (sine-only and voice-less synths are not affected).
+  disposing a never-attached synth with VA or FM voices crashed the next
+  synth attach.
 - `#1176 <https://github.com/yvanvds/yse-soundengine/issues/1176>`_ —
-  **Clearing a MIDI-in callback can race a dispatch in progress.** The
-  engine's clear does not wait for a callback that is about to run, so
-  when ``MidiIn.rawMessages`` loses its last listener (or the port is
-  disposed) while MIDI is arriving, one in-flight message can still race
-  the wrapper's teardown. Every message queued before the clear is drained
-  and freed exactly once.
+  clearing a MIDI-in callback did not wait for a call already in
+  progress, so a message could race ``MidiIn``'s teardown.
 - `#1177 <https://github.com/yvanvds/yse-soundengine/issues/1177>`_ —
-  **A synth can be built before its voices are added.** The setup job may
-  claim a new synth before ``add*Voices`` runs; that synth keeps 0 voices
-  with no error. Add voice groups right after ``Synth()``. The wrapper
-  throws ``StateError`` for a group that arrives after the pool is built
-  (when it can tell), but cannot detect a pool built empty: if
-  ``voiceCount`` stays 0 after the sound plays, build a new synth.
+  the setup job could build a new synth before its voices were added,
+  leaving it with none. The engine now builds a synth only once it is
+  attached to a sound.
 - `#1181 <https://github.com/yvanvds/yse-soundengine/issues/1181>`_ —
-  **A disposed player touches its synth on the next audio block.** The
-  engine retires a destroyed ``Player`` on its next block and still sends
-  note-offs to the synth then. ``Player`` keeps its synth alive until the
-  wrapper is collected; if you dispose the synth yourself, let one block
-  run (an ``update()`` plus a device callback or ``renderOffline(1)``)
-  after ``player.dispose()``.
+  a disposed ``Player`` touched its synth on the next audio block, so the
+  synth could not be disposed right after the player.
 
 Where to go next
 ----------------

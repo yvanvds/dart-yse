@@ -83,11 +83,8 @@ The sample rate is fixed for a whole session. Choose it with
 - **Without a request** (or after ``requestedSampleRate = 0``), ``init()``
   opens the device at its default rate.
 - **Offline**, there is no device to ask, so the session runs at exactly
-  the requested rate. With no request it keeps the engine's current rate:
-  **48 kHz** in a fresh process (libYSE 2.4 used 44.1 kHz), but the
-  previous session's rate in a process that already ran one
-  (upstream `#1033 <https://github.com/yvanvds/yse-soundengine/issues/1033>`_).
-  Request a rate whenever an offline render must run at a known one.
+  the requested rate. With no request it runs at **48 kHz** (libYSE 2.4
+  used 44.1 kHz), whatever rate an earlier session in the process ran at.
 
 A request made during a session is only stored for the next one; to change
 a running engine's rate, ``close()`` and init again. The request survives
@@ -114,8 +111,7 @@ sounds never start:
 
 .. code-block:: dart
 
-   sys.requestedSampleRate = 48000;
-   sys.initOffline();
+   sys.initOffline();                                        // 48 kHz
    sys.setChannelConfiguration(ChannelType.surround51, 6);   // optional
 
    // ... create sounds, channels, patchers ...
@@ -134,7 +130,7 @@ call). ``outputs`` must be at least 1 (``ArgumentError`` otherwise), and
 yourself. The new layout is applied by the next block **that mixes a
 sound**: with no sound alive the engine skips the mix and the resize with
 it, so ``Channel.master.numOutputs`` reports the old count until a sound
-exists (upstream #1033). In a device session use ``openDevice()``
+exists. In a device session use ``openDevice()``
 instead, which derives the layout from the device.
 
 **An offline session stays offline.** ``resume()`` restarts the device a

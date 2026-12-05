@@ -32,12 +32,8 @@ void main() {
   final sys = System.instance;
 
   void offlineSession() {
-    sys.requestedSampleRate = 48000;
     sys.initOffline();
-    addTearDown(() {
-      sys.close();
-      sys.requestedSampleRate = 0;
-    });
+    addTearDown(sys.close);
   }
 
   /// Let queued broadcast-stream events reach their listeners. Deliberately
@@ -181,7 +177,6 @@ void main() {
   group('lifecycle', () {
     test('System.close() closes bus streams; re-subscribing after re-init '
         'works', () async {
-      sys.requestedSampleRate = 48000;
       sys.initOffline();
       var subDone = false;
       var tapDone = false;

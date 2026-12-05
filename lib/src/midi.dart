@@ -494,15 +494,7 @@ class MidiIn implements Finalizable {
     final controller = StreamController<MidiInRawMessage>.broadcast(
       onCancel: () {
         if (_rawController?.hasListener ?? false) return;
-        // Every call made before the clear is queued ahead of the drain
-        // marker. Upstream yvanvds/yse-soundengine#1176: the clear does
-        // not yet wait for a dispatch that already copied the old
-        // callback, so one in-flight message can still race the marker.
-        _b.midi_in_set_raw_callback(_handle, nullptr, nullptr);
-        _rawBridge?.retire();
-        _rawBridge = null;
-        _rawController?.close();
-        _rawController = null;
+        _uninstallRaw();
       },
     );
     final bridge = MidiInRawBridge(controller.add);
@@ -521,11 +513,7 @@ class MidiIn implements Finalizable {
     final controller = StreamController<MidiInParsedMessage>.broadcast(
       onCancel: () {
         if (_parsedController?.hasListener ?? false) return;
-        _b.midi_in_set_parsed_callback(_handle, nullptr, nullptr);
-        _parsedCallable?.close();
-        _parsedCallable = null;
-        _parsedController?.close();
-        _parsedController = null;
+        _uninstallParsed();
       },
     );
     final callable = NativeCallable<YseMidiInParsedCallbackFunction>.listener((
@@ -551,19 +539,36 @@ class MidiIn implements Finalizable {
   void dispose() {
     if (_handle.address == 0) return;
     _finalizer.detach(this);
-    _b.midi_in_set_raw_callback(_handle, nullptr, nullptr);
-    _b.midi_in_set_parsed_callback(_handle, nullptr, nullptr);
-    // Destroying the port stops RtMidi's input thread, so after this no
-    // call can still be on its way into either callable.
+    _uninstallRaw();
+    _uninstallParsed();
     _b.midi_in_destroy(_handle);
     _handle = nullptr;
     _synths.release();
+  }
+
+  // Clearing a callback waits out a call already in progress on RtMidi's
+  // input thread (libYSE 3.2, upstream yvanvds/yse-soundengine#1176): once
+  // the setter returns, no thread is inside the old callback or about to
+  // call it, so its callable can be retired or closed straight away.
+
+  /// Clear the raw callback, retire its bridge and close [rawMessages].
+  void _uninstallRaw() {
+    _b.midi_in_set_raw_callback(_handle, nullptr, nullptr);
+    // The bridge's drain marker is now the last call its port receives, so
+    // every buffer queued ahead of it is freed (#76).
     _rawBridge?.retire();
     _rawBridge = null;
-    _parsedCallable?.close();
-    _parsedCallable = null;
     _rawController?.close();
     _rawController = null;
+  }
+
+  /// Clear the parsed callback, close its callable and [parsedMessages].
+  void _uninstallParsed() {
+    _b.midi_in_set_parsed_callback(_handle, nullptr, nullptr);
+    // Nothing is owned by a parsed message, so the calls still queued can
+    // be dropped with the callable.
+    _parsedCallable?.close();
+    _parsedCallable = null;
     _parsedController?.close();
     _parsedController = null;
   }
@@ -631,7 +636,9 @@ class MidiInRawBridge {
   }
 
   /// Stop delivering and close the callable once its queue has drained.
-  /// Call only after the engine can no longer invoke it.
+  /// Call only after the engine can no longer invoke it: after the native
+  /// raw callback has been cleared (the clear waits out a call in progress)
+  /// or the port destroyed.
   void retire() {
     _sink = null;
     _callable.nativeFunction.asFunction<DartYseMidiInRawCallbackFunction>()(

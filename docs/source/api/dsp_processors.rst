@@ -3,16 +3,18 @@ DSP processors
 
 Standalone signal processors: the engine's ``YSE::DSP`` class library, the
 classes behind the patcher's ``~`` objects, as objects your code runs one
-block at a time on its own samples. They live in their own library:
+block at a time on its own samples. They live in their own library, the
+Dart counterpart of the ``YSE::DSP`` namespace, imported with the prefix
+``dsp``:
 
 .. code-block:: dart
 
-   import 'package:yse/dsp.dart';
+   import 'package:yse/dsp.dart' as dsp;
 
-   final lowpass = Lores()
+   final lowpass = dsp.Lores()
      ..cutoff = 800
      ..resonance = 0.3;
-   final block = DspBlock(128);
+   final block = dsp.DspBlock(128);
    // ... fill block.samples ...
    lowpass.process(block, block); // in place
    lowpass.dispose();
@@ -31,7 +33,7 @@ headers).
 Core
 ----
 
-Samples cross in :class:`DspBlock`\ s: native float arrays you allocate once
+Samples cross in :class:`dsp.DspBlock`\ s: native float arrays you allocate once
 and reuse, with a ``Float32List`` view (``samples``) of the same memory.
 Every ``process`` call reads its inputs from blocks and writes its outputs
 into blocks, copies nothing on the Dart side and returns the number of
@@ -45,68 +47,68 @@ settings), ``processSignal`` (a block whose settings are read per sample
 from more blocks, which also update the getters) and ``processSample``
 (one sample, for a per-sample loop).
 
-.. include:: _generated/dsp_processor.rst
+.. include:: _generated/dsp/dsp_processor.rst
 
-.. include:: _generated/dsp_block.rst
+.. include:: _generated/dsp/dsp_block.rst
 
 Filters
 -------
 
-.. include:: _generated/one_pole.rst
+.. include:: _generated/dsp/one_pole.rst
 
-.. include:: _generated/lores.rst
+.. include:: _generated/dsp/lores.rst
 
-.. include:: _generated/reson.rst
+.. include:: _generated/dsp/reson.rst
 
-.. include:: _generated/state_variable_filter.rst
+.. include:: _generated/dsp/state_variable_filter.rst
 
-.. include:: _generated/allpass.rst
+.. include:: _generated/dsp/allpass.rst
 
-.. include:: _generated/phase_shift.rst
+.. include:: _generated/dsp/phase_shift.rst
 
-.. include:: _generated/biquad_cascade.rst
+.. include:: _generated/dsp/biquad_cascade.rst
 
-.. include:: _generated/crossover.rst
+.. include:: _generated/dsp/crossover.rst
 
-.. include:: _generated/filter_bank.rst
+.. include:: _generated/dsp/filter_bank.rst
 
-.. include:: _generated/filter_coefficients.rst
+.. include:: _generated/dsp/filter_coefficients.rst
 
-.. include:: _generated/slide.rst
+.. include:: _generated/dsp/slide.rst
 
-.. include:: _generated/ramp_smooth.rst
+.. include:: _generated/dsp/ramp_smooth.rst
 
-.. include:: _generated/slew_limiter.rst
+.. include:: _generated/dsp/slew_limiter.rst
 
 Filter design
 -------------
 
 These classes process no samples. They hold a design or an editor's state
-and produce coefficient lists for a :class:`BiquadCascade`: five values per
+and produce coefficient lists for a :class:`dsp.BiquadCascade`: five values per
 section, ``a0 a1 a2 b1 b2``, the feedback coefficients subtracted.
 
-.. include:: _generated/filter_design.rst
+.. include:: _generated/dsp/filter_design.rst
 
-.. include:: _generated/filter_response.rst
+.. include:: _generated/dsp/filter_response.rst
 
-.. include:: _generated/filter_bands.rst
+.. include:: _generated/dsp/filter_bands.rst
 
-.. include:: _generated/z_plane.rst
+.. include:: _generated/dsp/z_plane.rst
 
 Enums
 -----
 
-.. include:: _generated/frequency_mode.rst
+.. include:: _generated/dsp/frequency_mode.rst
 
-.. include:: _generated/filter_type.rst
+.. include:: _generated/dsp/filter_type.rst
 
-.. include:: _generated/design_response.rst
+.. include:: _generated/dsp/design_response.rst
 
-.. include:: _generated/design_topology.rst
+.. include:: _generated/dsp/design_topology.rst
 
-.. include:: _generated/design_units.rst
+.. include:: _generated/dsp/design_units.rst
 
-.. include:: _generated/band_mode.rst
+.. include:: _generated/dsp/band_mode.rst
 
 Design decisions
 ----------------
@@ -118,20 +120,31 @@ categories that follow (#120 oscillators, envelopes and the phasor toolkit,
 #121 operators and analysis, #122 delay, dynamics and routing, #123 sample
 buffers and sampling, #124 streaming, #125 spectral).
 
-1. Layout: a library of its own
-   ``package:yse/dsp.dart`` exports the processors; ``package:yse/yse.dart``
-   does not. 140 classes with short, generic names (``Scale``, ``Delta``,
-   ``Round``, ``Phasor``, ``Cycle``, ...) would crowd the engine surface and
-   collide with it (``Scale`` and ``DelayTap`` already exist there), and an
-   application that never runs a processor should not see them. Under
-   ``lib/src/`` the code is organised per category, as CLAUDE.md asks:
-   ``dsp_processor.dart`` holds the base class and the block type, and each
-   category header gets one hand-written library (``dsp_filters.dart``)
-   plus its generated part (``dsp_filters.g.dart``). The enums join the
-   others in ``enums.dart``. The two public libraries share no names, so
-   they can be imported side by side without a prefix; a test enforces
-   that, so a later class whose natural name is taken on the engine side
-   gets a distinct one.
+1. Layout: a library of its own, imported as a namespace
+   The C++ engine keeps its host-facing classes (``sound``, ``channel``,
+   ``patcher``, ``synth``, ...) directly in ``YSE::`` and its processor
+   classes in ``YSE::DSP``. The Dart package follows that split:
+   ``package:yse/yse.dart`` is ``YSE::`` and ``package:yse/dsp.dart`` is
+   ``YSE::DSP``. Dart has no namespaces; the counterpart is a library
+   imported with a prefix, so the documented form is
+   ``import 'package:yse/dsp.dart' as dsp;`` and ``YSE::DSP::onePole``
+   reads ``dsp.OnePole``. The API pages are titled that way.
+
+   The processors keep their C++ names, even where the engine library
+   already uses one: ``dsp.Scale`` (``YSE::DSP::scale``) next to the music
+   ``Scale`` (``YSE::scale``), ``dsp.DelayTap`` next to the basic delay's
+   ``DelayTap``. Code that imports both libraries without a prefix still
+   compiles; Dart reports an ambiguous name only where it is used, and a
+   prefix or a ``hide`` resolves it.
+
+   The engine library does not re-export the processors: some 140 short,
+   generic names (``Delta``, ``Round``, ``Phasor``, ``Cycle``, ...) would
+   crowd it, and an application that never runs a processor should not see
+   them. Under ``lib/src/`` the code is organised per category, as
+   CLAUDE.md asks: ``dsp_processor.dart`` holds the base class and the
+   block type, and each category header gets one hand-written library
+   (``dsp_filters.dart``) plus its generated part
+   (``dsp_filters.g.dart``). The enums join the others in ``enums.dart``.
 
 2. Base class and lifetime
    ``abstract base class DspProcessor implements Finalizable``, with an
@@ -141,11 +154,10 @@ buffers and sampling, #124 streaming, #125 spectral).
    constructor, so a handle never reaches another class's functions; the
    cross-class calls (``FilterResponse.analyseDesign``,
    ``FilterBands.response``) take the typed Dart object. A disposed
-   processor throws ``StateError`` rather than passing NULL along. Unlike a
-   sound's source (#130, ``EngineSettle``), a processor is released at once:
-   the engine never holds a processor pointer (it is not in the audio graph
-   and no engine thread runs it), so nothing can read it after the destroy
-   returns and there is no settle window to wait out.
+   processor throws ``StateError`` rather than passing NULL along. A
+   processor is released at once: the engine never holds a processor pointer
+   (it is not in the audio graph and no engine thread runs it), so nothing
+   can read it after the destroy returns.
 
 3. Block I/O: ``DspBlock``, caller-allocated native memory
    A Dart-heap ``Float32List`` cannot be handed to the C ABI through the
@@ -159,7 +171,7 @@ buffers and sampling, #124 streaming, #125 spectral).
    that view (``asTypedList`` with a native finalizer), so a view you keep
    never outlives its memory and the block needs no ``dispose``. It is
    zero-copy, explicit, and reusable across a chain. Measured on Linux x64
-   (Dart 3.13, the pinned v3.2.0 engine, ``test/dsp_processor_test.dart``):
+   (Dart 3.13, libYSE 3.2, ``test/dsp_processor_test.dart``):
    a 128-sample ``OnePole.process`` call takes about 470 ns, of which the
    wrapper and the FFI transition are about 18 ns (the same call with
    ``length: 0``) and a property read about 17 ns. Copying 128 samples in

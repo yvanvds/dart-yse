@@ -84,7 +84,7 @@ abstract base class DspProcessor implements Finalizable {
   /// Frees the native processor. Idempotent.
   ///
   /// The engine never holds a processor (it is not in the audio graph), so
-  /// the processor is destroyed at once, not after a settle window.
+  /// the processor is destroyed at once.
   void dispose() {
     final h = _handle;
     if (h.address == 0) return;

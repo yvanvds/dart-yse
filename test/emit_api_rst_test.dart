@@ -107,53 +107,110 @@ final class Thing extends Base with _ThingGenerated {
       expect(page, isNot(contains('_hidden')));
     });
 
-    test('mergeReExports unions the public libraries', () {
-      final merged = mergeReExports([
-        parseReExports("export 'src/a.dart' show A;"),
-        parseReExports("export 'src/b.dart' show B;\nexport 'src/c.dart';"),
-      ]);
-      expect(merged.names, {'A', 'B'});
-      expect(merged.withoutShow, ['src/c.dart']);
+    test('parseExportsByUri keeps each export\'s names apart', () {
+      expect(
+        parseExportsByUri(
+          "export 'src/a.dart' show A, B;\n"
+          "export 'src/b.dart' show C;\n"
+          "export 'src/c.dart';",
+        ),
+        {
+          'src/a.dart': {'A', 'B'},
+          'src/b.dart': {'C'},
+        },
+      );
+    });
+  });
+
+  group('libraries as namespaces (#113)', () {
+    test('a name both libraries export gets a page in each', () {
+      final lib = Directory.systemTemp.createTempSync('emit_api_rst_');
+      addTearDown(() => lib.deleteSync(recursive: true));
+      Directory('${lib.path}/src').createSync();
+      File(
+        '${lib.path}/src/music.dart',
+      ).writeAsStringSync('/// A musical scale.\nclass Scale {}\n');
+      File(
+        '${lib.path}/src/dsp_operators.dart',
+      ).writeAsStringSync('/// Scales a signal.\nfinal class Scale {}\n');
+      final engine = collectLibraryPages(
+        lib: lib,
+        library: publicLibraries.firstWhere((l) => l.file == 'yse.dart'),
+        exportsByUri: parseExportsByUri("export 'src/music.dart' show Scale;"),
+      );
+      final dsp = collectLibraryPages(
+        lib: lib,
+        library: publicLibraries.firstWhere((l) => l.file == 'dsp.dart'),
+        exportsByUri: parseExportsByUri(
+          "export 'src/dsp_operators.dart' show Scale;",
+        ),
+      );
+      expect(engine.pages.keys, ['scale']);
+      expect(dsp.pages.keys, ['dsp/scale']);
+      expect(engine.pages['scale'], startsWith('Scale\n=====\n'));
+      expect(engine.pages['scale'], contains('A musical scale.'));
+      expect(dsp.pages['dsp/scale'], startsWith('dsp.Scale\n=========\n'));
+      expect(dsp.pages['dsp/scale'], contains('Scales a signal.'));
+      expect(engine.emitted, {'Scale'});
+      expect(dsp.emitted, {'Scale'});
+    });
+
+    test('a public class declared in a part file gets its page', () {
+      final lib = Directory.systemTemp.createTempSync('emit_api_rst_');
+      addTearDown(() => lib.deleteSync(recursive: true));
+      Directory('${lib.path}/src').createSync();
+      File('${lib.path}/src/a.dart').writeAsStringSync("part 'a_part.dart';\n");
+      File('${lib.path}/src/a_part.dart').writeAsStringSync(
+        "part of 'a.dart';\n\n/// In a part.\nclass InPart {}\n",
+      );
+      final found = collectLibraryPages(
+        lib: lib,
+        library: publicLibraries.first,
+        exportsByUri: parseExportsByUri("export 'src/a.dart' show InPart;"),
+      );
+      expect(found.emitted, {'InPart'});
+    });
+
+    test('apiPageSlug files a namespaced page under its namespace', () {
+      expect(apiPageSlug('OnePole'), 'one_pole');
+      expect(apiPageSlug('OnePole', namespace: 'dsp'), 'dsp/one_pole');
     });
   });
 
   group('the real public surface', () {
-    final exports = mergeReExports([
-      for (final library in publicLibraries)
-        parseReExports(File('lib/$library').readAsStringSync()),
-    ]);
-    final files = Directory('lib/src')
-        .listSync()
-        .whereType<File>()
-        .where((f) => f.path.endsWith('.dart'))
-        .toList();
+    final lib = Directory('lib');
     final mixins = {
-      for (final f in files) ...collectPrivateMixins(f.readAsStringSync()),
+      for (final f in Directory('lib/src').listSync().whereType<File>())
+        if (f.path.endsWith('.dart'))
+          ...collectPrivateMixins(f.readAsStringSync()),
     };
     final pages = <String, String>{};
-    for (final f in files) {
-      if (f.path.endsWith('.g.dart')) continue;
-      pages.addAll(
-        collectApiPages(f.readAsStringSync(), exports.names, mixins: mixins),
+    final coverage = <String, List<String>>{};
+    for (final library in publicLibraries) {
+      final content = File('lib/${library.file}').readAsStringSync();
+      final found = collectLibraryPages(
+        lib: lib,
+        library: library,
+        exportsByUri: parseExportsByUri(content),
+        mixins: mixins,
+      );
+      pages.addAll(found.pages);
+      coverage[library.file] = coverageErrors(
+        exports: parseReExports(content),
+        emitted: found.emitted,
       );
     }
 
-    test('lib/yse.dart and lib/dsp.dart share no names (#113)', () {
-      final yse = parseReExports(File('lib/yse.dart').readAsStringSync());
-      final dsp = parseReExports(File('lib/dsp.dart').readAsStringSync());
-      expect(yse.names.intersection(dsp.names), isEmpty);
-    });
-
     test('a DSP processor page lists its generated members', () {
-      expect(pages['OnePole'], contains('double get frequency'));
-      expect(pages['OnePole'], contains('int processSignal('));
+      expect(pages['dsp/one_pole'], startsWith('dsp.OnePole\n'));
+      expect(pages['dsp/one_pole'], contains('double get frequency'));
+      expect(pages['dsp/one_pole'], contains('int processSignal('));
     });
 
     test('every public library export gets an API page', () {
-      expect(
-        coverageErrors(exports: exports, emitted: pages.keys.toSet()),
-        isEmpty,
-      );
+      for (final MapEntry(key: library, value: errors) in coverage.entries) {
+        expect(errors, isEmpty, reason: 'lib/$library');
+      }
     });
 
     test('every generated page is included from docs/source/api', () {
@@ -169,7 +226,7 @@ final class Thing extends Base with _ThingGenerated {
         }
       }
       final orphans = pages.keys
-          .where((name) => !included.contains(apiPageSlug(name)))
+          .where((slug) => !included.contains(slug))
           .toList();
       expect(orphans, isEmpty, reason: 'pages no .rst includes');
     });

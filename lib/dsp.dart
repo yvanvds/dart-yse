@@ -7,21 +7,26 @@
 /// rendering, analysis, or a processing loop of your own. Samples cross in
 /// [DspBlock]s, native float arrays allocated once and reused.
 ///
-/// ```dart
-/// import 'package:yse/dsp.dart';
+/// This library is the Dart counterpart of the C++ `YSE::DSP` namespace, as
+/// `package:yse/yse.dart` is of `YSE::`. Import it with the prefix `dsp`,
+/// so `YSE::DSP::onePole` reads `dsp.OnePole`:
 ///
-/// final lowpass = Lores()
+/// ```dart
+/// import 'package:yse/dsp.dart' as dsp;
+///
+/// final lowpass = dsp.Lores()
 ///   ..cutoff = 800
 ///   ..resonance = 0.3;
-/// final block = DspBlock(128);
+/// final block = dsp.DspBlock(128);
 /// // ... fill block.samples ...
 /// lowpass.process(block, block); // in place
 /// lowpass.dispose();
 /// ```
 ///
-/// This library is separate from `package:yse/yse.dart` (the engine,
-/// sounds, channels and patchers) and shares no names with it, so the two
-/// can be imported side by side without a prefix.
+/// The processors keep their C++ names, even where `package:yse/yse.dart`
+/// (the engine, sounds, channels and patchers) uses the same one:
+/// `dsp.Scale` is `YSE::DSP::scale`, `Scale` the music scale. Without the
+/// prefix, Dart reports such a name as ambiguous where it is used.
 library;
 
 export 'src/dsp_filter_design.dart'

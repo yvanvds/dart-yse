@@ -1,5 +1,6 @@
 // Walks every Dart file in lib/src/ that backs a public declaration (class,
-// enum or typedef) re-exported from lib/yse.dart, then emits one
+// enum or typedef) re-exported from a public library (lib/yse.dart, and
+// lib/dsp.dart, whose pages go under `dsp/`), then emits one
 // reStructuredText page per declaration into
 // `docs/source/api/_generated/`. The Sphinx site `include::`s those pages
 // from per-subsystem RST files under `docs/source/api/`.
@@ -45,15 +46,6 @@ void main(List<String> args) {
     return;
   }
 
-  // Use the public surface in lib/yse.dart and lib/dsp.dart (the standalone
-  // DSP processors, #113) to decide which declarations are part of the
-  // documented API. Anything not re-exported there is internal.
-  final exports = mergeReExports([
-    for (final library in publicLibraries)
-      if (File('${root.path}/lib/$library').existsSync())
-        parseReExports(File('${root.path}/lib/$library').readAsStringSync()),
-  ]);
-
   final sources = [
     for (final entry in libsrc.listSync(recursive: false))
       if (entry is File && entry.path.endsWith('.dart')) entry,
@@ -66,42 +58,65 @@ void main(List<String> args) {
       ...collectPrivateMixins(file.readAsStringSync()),
   };
 
-  final emitted = <String>{};
-  for (final entry in sources) {
-    if (entry.path.endsWith('.g.dart')) continue;
-    final pages = collectApiPages(
-      entry.readAsStringSync(),
-      exports.names,
+  // Each public library is documented on its own: its re-exports decide
+  // which declarations are API (anything not re-exported is internal), and
+  // its namespace files the pages, so `Scale` (package:yse/yse.dart) and
+  // `dsp.Scale` (package:yse/dsp.dart) each get a page of their own.
+  final lib = Directory('${root.path}/lib');
+  var count = 0;
+  final errors = <String>[];
+  for (final library in publicLibraries) {
+    final file = File('${lib.path}/${library.file}');
+    if (!file.existsSync()) continue;
+    final content = file.readAsStringSync();
+    final exports = parseReExports(content);
+    final found = collectLibraryPages(
+      lib: lib,
+      library: library,
+      exportsByUri: parseExportsByUri(content),
       mixins: mixins,
     );
-    for (final MapEntry(key: name, value: rst) in pages.entries) {
-      File('${outDir.path}/${apiPageSlug(name)}.rst').writeAsStringSync(rst);
-      emitted.add(name);
+    for (final MapEntry(key: slug, value: rst) in found.pages.entries) {
+      File('${outDir.path}/$slug.rst')
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(rst);
     }
+    count += found.pages.length;
+    // Fail loudly rather than quietly ship a partial site (#75).
+    errors.addAll([
+      for (final error in coverageErrors(
+        exports: exports,
+        emitted: found.emitted,
+      ))
+        'lib/${library.file}: $error',
+    ]);
   }
 
-  // Fail loudly rather than quietly ship a partial site (#75).
-  final errors = coverageErrors(exports: exports, emitted: emitted);
   for (final error in errors) {
     stderr.writeln('ERROR: $error');
   }
   if (errors.isNotEmpty) exitCode = 1;
 
-  print('Emitted ${emitted.length} API page(s) into ${outDir.path}');
+  print('Emitted $count API page(s) into ${outDir.path}');
 }
 
-/// The package's public libraries under lib/, whose re-exports make up the
-/// documented API.
-const publicLibraries = ['yse.dart', 'dsp.dart'];
+/// A public library under lib/ whose re-exports make up the documented API,
+/// and the namespace its pages are filed under (#113). `package:yse/yse.dart`
+/// is the engine, `YSE::` in C++, and has none. `package:yse/dsp.dart` is
+/// `YSE::DSP`: it is meant to be imported `as dsp`, so its pages are titled
+/// `dsp.OnePole` and live under `_generated/dsp/`, and its names may repeat
+/// the engine library's (`Scale`, `DelayTap`) as they do in C++.
+typedef PublicLibrary = ({String file, String namespace});
 
-/// The public surface declared by lib/yse.dart (and lib/dsp.dart).
+/// The package's public libraries under lib/.
+const publicLibraries = <PublicLibrary>[
+  (file: 'yse.dart', namespace: ''),
+  (file: 'dsp.dart', namespace: 'dsp'),
+];
+
+/// The public surface declared by one public library (lib/yse.dart,
+/// lib/dsp.dart).
 typedef ReExports = ({Set<String> names, List<String> withoutShow});
-
-/// The union of several libraries' [ReExports].
-ReExports mergeReExports(List<ReExports> all) => (
-  names: {for (final e in all) ...e.names},
-  withoutShow: [for (final e in all) ...e.withoutShow],
-);
 
 /// The private mixins (`mixin _X`) declared in [source], by name.
 Map<String, MixinDeclaration> collectPrivateMixins(String source) {
@@ -113,7 +128,8 @@ Map<String, MixinDeclaration> collectPrivateMixins(String source) {
   };
 }
 
-/// Pull the set of names re-exported from lib/yse.dart. The file uses
+/// Pull the set of names a public library (lib/yse.dart, lib/dsp.dart)
+/// re-exports. The file uses
 /// ``export 'src/foo.dart' show A, B, C;`` — we keep the names from the
 /// ``show`` clause. Exports without a ``show`` clause are listed in
 /// `withoutShow`: the generator can't tell which of their names are public,
@@ -138,6 +154,71 @@ ReExports parseReExports(String content) {
   return (names: names, withoutShow: withoutShow);
 }
 
+/// The names each `export '<uri>' show ...` of a public library shows, by
+/// uri (relative to lib/). Exports without a show clause are left out; see
+/// [parseReExports].
+Map<String, Set<String>> parseExportsByUri(String content) {
+  final byUri = <String, Set<String>>{};
+  final result = parseString(content: content, throwIfDiagnostics: false);
+  for (final directive in result.unit.directives) {
+    if (directive is! ExportDirective) continue;
+    final uri = directive.uri.stringValue;
+    if (uri == null) continue;
+    for (final combinator
+        in directive.combinators.whereType<ShowCombinator>()) {
+      (byUri[uri] ??= {}).addAll(combinator.shownNames.map((id) => id.name));
+    }
+  }
+  return byUri;
+}
+
+/// The API pages of one public [library], keyed by page slug
+/// ([apiPageSlug]), and the names they cover.
+///
+/// Each export's names are looked up in the file it exports (and that
+/// file's parts), so two libraries can export the same name from different
+/// files and each gets its own page.
+({Map<String, String> pages, Set<String> emitted}) collectLibraryPages({
+  required Directory lib,
+  required PublicLibrary library,
+  required Map<String, Set<String>> exportsByUri,
+  Map<String, MixinDeclaration> mixins = const {},
+}) {
+  final pages = <String, String>{};
+  final emitted = <String>{};
+  for (final MapEntry(key: uri, value: names) in exportsByUri.entries) {
+    final file = File('${lib.path}/$uri');
+    if (!file.existsSync()) continue; // coverageErrors names what is missing
+    for (final source in _withParts(file)) {
+      final found = collectApiPages(
+        source,
+        names,
+        mixins: mixins,
+        namespace: library.namespace,
+      );
+      for (final MapEntry(key: name, value: rst) in found.entries) {
+        pages[apiPageSlug(name, namespace: library.namespace)] = rst;
+        emitted.add(name);
+      }
+    }
+  }
+  return (pages: pages, emitted: emitted);
+}
+
+/// The source of [file] followed by the sources of the parts it declares.
+List<String> _withParts(File file) {
+  final source = file.readAsStringSync();
+  final unit = parseString(content: source, throwIfDiagnostics: false).unit;
+  return [
+    source,
+    for (final directive in unit.directives)
+      if (directive is PartDirective && directive.uri.stringValue != null)
+        if (File.fromUri(file.uri.resolve(directive.uri.stringValue!))
+            case final part when part.existsSync())
+          part.readAsStringSync(),
+  ];
+}
+
 /// Parses one lib/src Dart file and renders an RST page for every
 /// declaration in it whose name is in [wanted]. Returns name → RST.
 ///
@@ -145,16 +226,21 @@ ReExports parseReExports(String content) {
 /// function-typedef form).
 ///
 /// [mixins] are private mixins (from [collectPrivateMixins]) whose members
-/// are listed on the page of a class that mixes them in.
+/// are listed on the page of a class that mixes them in. A non-empty
+/// [namespace] (see [PublicLibrary]) prefixes the page titles: `dsp.OnePole`.
 Map<String, String> collectApiPages(
   String source,
   Set<String> wanted, {
   Map<String, MixinDeclaration> mixins = const {},
+  String namespace = '',
 }) {
   final result = parseString(content: source, throwIfDiagnostics: false);
   final visitor = _ClassVisitor(wanted, mixins);
   result.unit.accept(visitor);
-  return {for (final cls in visitor.classes) cls.name: _renderClassRst(cls)};
+  return {
+    for (final cls in visitor.classes)
+      cls.name: _renderClassRst(cls, namespace: namespace),
+  };
 }
 
 /// Everything that should fail the docs build: re-exported names with no
@@ -499,8 +585,11 @@ String _methodSignature(MethodDeclaration node) {
       '$ret $name$params';
 }
 
-/// The `_generated/<slug>.rst` basename for the page of API name [name].
-String apiPageSlug(String name) => _slug(name);
+/// The `_generated/<slug>.rst` path, without the extension, of the page of
+/// API name [name] in the library of [namespace]: `one_pole` in the engine
+/// library, `dsp/one_pole` in package:yse/dsp.dart.
+String apiPageSlug(String name, {String namespace = ''}) =>
+    namespace.isEmpty ? _slug(name) : '$namespace/${_slug(name)}';
 
 String _slug(String name) {
   // CamelCase → snake_case for filenames so they sort like a directory
@@ -517,15 +606,16 @@ String _slug(String name) {
   return buf.toString();
 }
 
-String _renderClassRst(_ClassInfo info) {
+String _renderClassRst(_ClassInfo info, {String namespace = ''}) {
   final buf = StringBuffer();
 
-  // Title.
+  // Title, qualified the way the library is meant to be imported.
+  final qualified = namespace.isEmpty ? info.name : '$namespace.${info.name}';
   final title = info.isEnum
-      ? 'enum ${info.name}'
+      ? 'enum $qualified'
       : info.typedefSignature != null
-      ? 'typedef ${info.name}'
-      : info.name;
+      ? 'typedef $qualified'
+      : qualified;
   buf.writeln(title);
   buf.writeln('=' * title.length);
   buf.writeln();

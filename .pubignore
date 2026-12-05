@@ -7,6 +7,7 @@ third_party/
 
 # Local Claude IDE config — never publish.
 .claude/
+.worktreeinclude
 YSElog.txt
 
 # Sibling Flutter plugin and its Android sample app are published as a

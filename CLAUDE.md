@@ -147,3 +147,25 @@ tool/fetch_engine.dart`.
 There is a Claude Code memory store for this project under
 `~/.claude/projects/d--dart-yse/memory/`. It captures durable
 preferences and project facts that survive between sessions.
+
+## Workflow
+
+Read by the global `/work-issues` skill and its per-issue workers.
+
+- Integration branch: `main`.
+- Gates, as CI runs them: `dart format --output=none --set-exit-if-changed .`,
+  `dart analyze`, `dart test` with `YSE_DLL_PATH` set as in "Running locally".
+
+### Parallel
+
+- max-lanes: 3
+- Setup (new lane): `git submodule update --init` (a worktree doesn't check
+  out submodules); `.worktreeinclude` copies `.engine/`; `dart pub get`;
+  `dart run tool/fetch_engine.dart` (a no-op when the pinned tag is there).
+  Point `YSE_DLL_PATH` at the lane's own `.engine/<tag>/...`, never at the main
+  checkout.
+- Setup (every batch): `git submodule update --init`, `dart pub get`,
+  `dart run tool/fetch_engine.dart`.
+- Isolation: engine tests run offline (`initOffline()`), one file at a time
+  per process (`dart_test.yaml`); lanes are separate processes and share no
+  engine state or audio device.

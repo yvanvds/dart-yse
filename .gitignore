@@ -32,7 +32,9 @@ doc/api/
 # publish validator applies this file to submodule paths too, and the
 # yse-soundengine submodule checks in its own .claude/ skills — an
 # unanchored pattern makes `dart pub publish` warn about them (#99).
-/.claude/
+/.claude/*
+# ...except the project skills, which are shared work (.pubignore keeps them out of the package).
+!/.claude/skills/
 
 # YSE runtime log — written to cwd on engine startup
 YSElog.txt

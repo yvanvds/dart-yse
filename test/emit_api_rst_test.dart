@@ -70,15 +70,86 @@ typedef Hidden = int;
     });
   });
 
+  group('private mixins (#113)', () {
+    test('their members are listed on the class that mixes them in', () {
+      const generated = '''
+base mixin _ThingGenerated on Base {
+  /// The level.
+  double get level => 0;
+
+  /// Clears it.
+  void clear() {}
+
+  void _hidden() {}
+}
+
+mixin Public {}
+''';
+      const library = '''
+/// A thing.
+final class Thing extends Base with _ThingGenerated {
+  /// Makes one.
+  Thing();
+
+  /// Runs it.
+  void run() {}
+}
+''';
+      final mixins = collectPrivateMixins(generated);
+      expect(mixins.keys, ['_ThingGenerated']);
+      final page = collectApiPages(library, {
+        'Thing',
+      }, mixins: mixins)['Thing']!;
+      expect(page, contains('double get level'));
+      expect(page, contains('The level.'));
+      expect(page, contains('void clear()'));
+      expect(page, contains('void run()'));
+      expect(page, isNot(contains('_hidden')));
+    });
+
+    test('mergeReExports unions the public libraries', () {
+      final merged = mergeReExports([
+        parseReExports("export 'src/a.dart' show A;"),
+        parseReExports("export 'src/b.dart' show B;\nexport 'src/c.dart';"),
+      ]);
+      expect(merged.names, {'A', 'B'});
+      expect(merged.withoutShow, ['src/c.dart']);
+    });
+  });
+
   group('the real public surface', () {
-    final exports = parseReExports(File('lib/yse.dart').readAsStringSync());
+    final exports = mergeReExports([
+      for (final library in publicLibraries)
+        parseReExports(File('lib/$library').readAsStringSync()),
+    ]);
+    final files = Directory('lib/src')
+        .listSync()
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.dart'))
+        .toList();
+    final mixins = {
+      for (final f in files) ...collectPrivateMixins(f.readAsStringSync()),
+    };
     final pages = <String, String>{};
-    for (final f in Directory('lib/src').listSync().whereType<File>()) {
-      if (!f.path.endsWith('.dart') || f.path.endsWith('.g.dart')) continue;
-      pages.addAll(collectApiPages(f.readAsStringSync(), exports.names));
+    for (final f in files) {
+      if (f.path.endsWith('.g.dart')) continue;
+      pages.addAll(
+        collectApiPages(f.readAsStringSync(), exports.names, mixins: mixins),
+      );
     }
 
-    test('every lib/yse.dart export gets an API page', () {
+    test('lib/yse.dart and lib/dsp.dart share no names (#113)', () {
+      final yse = parseReExports(File('lib/yse.dart').readAsStringSync());
+      final dsp = parseReExports(File('lib/dsp.dart').readAsStringSync());
+      expect(yse.names.intersection(dsp.names), isEmpty);
+    });
+
+    test('a DSP processor page lists its generated members', () {
+      expect(pages['OnePole'], contains('double get frequency'));
+      expect(pages['OnePole'], contains('int processSignal('));
+    });
+
+    test('every public library export gets an API page', () {
       expect(
         coverageErrors(exports: exports, emitted: pages.keys.toSet()),
         isEmpty,

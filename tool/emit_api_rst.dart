@@ -45,16 +45,35 @@ void main(List<String> args) {
     return;
   }
 
-  // Use the public surface in lib/yse.dart to decide which declarations are
-  // part of the documented API. Anything not re-exported there is internal.
-  final yseDart = File('${root.path}/lib/yse.dart').readAsStringSync();
-  final exports = parseReExports(yseDart);
+  // Use the public surface in lib/yse.dart and lib/dsp.dart (the standalone
+  // DSP processors, #113) to decide which declarations are part of the
+  // documented API. Anything not re-exported there is internal.
+  final exports = mergeReExports([
+    for (final library in publicLibraries)
+      if (File('${root.path}/lib/$library').existsSync())
+        parseReExports(File('${root.path}/lib/$library').readAsStringSync()),
+  ]);
+
+  final sources = [
+    for (final entry in libsrc.listSync(recursive: false))
+      if (entry is File && entry.path.endsWith('.dart')) entry,
+  ];
+  // Members a public class mixes in from a private mixin (the generated
+  // DSP processor accessors live in `*.g.dart` part files, #113) belong on
+  // its page.
+  final mixins = <String, MixinDeclaration>{
+    for (final file in sources)
+      ...collectPrivateMixins(file.readAsStringSync()),
+  };
 
   final emitted = <String>{};
-  for (final entry in libsrc.listSync(recursive: false)) {
-    if (entry is! File || !entry.path.endsWith('.dart')) continue;
+  for (final entry in sources) {
     if (entry.path.endsWith('.g.dart')) continue;
-    final pages = collectApiPages(entry.readAsStringSync(), exports.names);
+    final pages = collectApiPages(
+      entry.readAsStringSync(),
+      exports.names,
+      mixins: mixins,
+    );
     for (final MapEntry(key: name, value: rst) in pages.entries) {
       File('${outDir.path}/${apiPageSlug(name)}.rst').writeAsStringSync(rst);
       emitted.add(name);
@@ -71,8 +90,28 @@ void main(List<String> args) {
   print('Emitted ${emitted.length} API page(s) into ${outDir.path}');
 }
 
-/// The public surface declared by lib/yse.dart.
+/// The package's public libraries under lib/, whose re-exports make up the
+/// documented API.
+const publicLibraries = ['yse.dart', 'dsp.dart'];
+
+/// The public surface declared by lib/yse.dart (and lib/dsp.dart).
 typedef ReExports = ({Set<String> names, List<String> withoutShow});
+
+/// The union of several libraries' [ReExports].
+ReExports mergeReExports(List<ReExports> all) => (
+  names: {for (final e in all) ...e.names},
+  withoutShow: [for (final e in all) ...e.withoutShow],
+);
+
+/// The private mixins (`mixin _X`) declared in [source], by name.
+Map<String, MixinDeclaration> collectPrivateMixins(String source) {
+  final result = parseString(content: source, throwIfDiagnostics: false);
+  return {
+    for (final d in result.unit.declarations)
+      if (d is MixinDeclaration && d.name.lexeme.startsWith('_'))
+        d.name.lexeme: d,
+  };
+}
 
 /// Pull the set of names re-exported from lib/yse.dart. The file uses
 /// ``export 'src/foo.dart' show A, B, C;`` — we keep the names from the
@@ -104,9 +143,16 @@ ReExports parseReExports(String content) {
 ///
 /// Covers classes, enums and typedefs (both `typedef X = T;` and the legacy
 /// function-typedef form).
-Map<String, String> collectApiPages(String source, Set<String> wanted) {
+///
+/// [mixins] are private mixins (from [collectPrivateMixins]) whose members
+/// are listed on the page of a class that mixes them in.
+Map<String, String> collectApiPages(
+  String source,
+  Set<String> wanted, {
+  Map<String, MixinDeclaration> mixins = const {},
+}) {
   final result = parseString(content: source, throwIfDiagnostics: false);
-  final visitor = _ClassVisitor(wanted);
+  final visitor = _ClassVisitor(wanted, mixins);
   result.unit.accept(visitor);
   return {for (final cls in visitor.classes) cls.name: _renderClassRst(cls)};
 }
@@ -174,9 +220,10 @@ class _EnumValueInfo {
 
 class _ClassVisitor extends RecursiveAstVisitor<void> {
   final Set<String> wanted;
+  final Map<String, MixinDeclaration> mixins;
   final List<_ClassInfo> classes = [];
 
-  _ClassVisitor(this.wanted);
+  _ClassVisitor(this.wanted, this.mixins);
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {
@@ -194,6 +241,13 @@ class _ClassVisitor extends RecursiveAstVisitor<void> {
     );
     for (final member in node.members) {
       _addMember(info, member);
+    }
+    for (final type in node.withClause?.mixinTypes ?? const <NamedType>[]) {
+      final mixin = mixins[type.name2.lexeme];
+      if (mixin == null) continue;
+      for (final member in mixin.members) {
+        _addMember(info, member);
+      }
     }
     classes.add(info);
   }

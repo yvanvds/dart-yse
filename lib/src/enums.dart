@@ -495,3 +495,155 @@ enum WaveformUnit {
   final raw.YseDspWaveformUnit native;
   const WaveformUnit(this.native);
 }
+
+// ─── standalone DSP processors (package:yse/dsp.dart, #113) ───────────────
+
+/// How a filter processor ([OnePole], [StateVariableFilter]) reads its
+/// frequency.
+///
+/// Values match `YSE::DSP::onePole::FREQUENCY_MODE`.
+enum FrequencyMode {
+  /// A frequency in Hz.
+  hz(raw.YseDspFrequencyMode.YSE_DSP_FREQUENCY_HZ),
+
+  /// 0 .. 1 spanning 0 .. a quarter of the sample rate.
+  linear(raw.YseDspFrequencyMode.YSE_DSP_FREQUENCY_LINEAR),
+
+  /// 0 .. 1 read as the filter's frequency coefficient.
+  radians(raw.YseDspFrequencyMode.YSE_DSP_FREQUENCY_RADIANS);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspFrequencyMode native;
+  const FrequencyMode(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static FrequencyMode fromNative(raw.YseDspFrequencyMode native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// The biquad designs a [FilterCoefficients] processor computes.
+///
+/// The `gain*` types scale the response by the linear gain. Values match
+/// `YSE::DSP::filterCoefficients::TYPE`.
+enum FilterType {
+  /// No filter: the coefficients pass the input unchanged.
+  off(raw.YseDspFilterType.YSE_DSP_FILTER_OFF),
+  lowpass(raw.YseDspFilterType.YSE_DSP_FILTER_LOWPASS),
+  highpass(raw.YseDspFilterType.YSE_DSP_FILTER_HIGHPASS),
+  bandpass(raw.YseDspFilterType.YSE_DSP_FILTER_BANDPASS),
+  bandstop(raw.YseDspFilterType.YSE_DSP_FILTER_BANDSTOP),
+
+  /// A peak or notch: boost or cut around the frequency.
+  peakNotch(raw.YseDspFilterType.YSE_DSP_FILTER_PEAKNOTCH),
+  lowShelf(raw.YseDspFilterType.YSE_DSP_FILTER_LOWSHELF),
+  highShelf(raw.YseDspFilterType.YSE_DSP_FILTER_HIGHSHELF),
+  resonant(raw.YseDspFilterType.YSE_DSP_FILTER_RESONANT),
+  allpass(raw.YseDspFilterType.YSE_DSP_FILTER_ALLPASS),
+  gainLowpass(raw.YseDspFilterType.YSE_DSP_FILTER_GAINLPASS),
+  gainHighpass(raw.YseDspFilterType.YSE_DSP_FILTER_GAINHPASS),
+  gainBandpass(raw.YseDspFilterType.YSE_DSP_FILTER_GAINBPASS),
+  gainBandstop(raw.YseDspFilterType.YSE_DSP_FILTER_GAINBSTOP),
+  gainResonant(raw.YseDspFilterType.YSE_DSP_FILTER_GAINRESONANT),
+  gainAllpass(raw.YseDspFilterType.YSE_DSP_FILTER_GAINAPASS);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspFilterType native;
+  const FilterType(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static FilterType fromNative(raw.YseDspFilterType native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// The shape of a [FilterDesign]'s response.
+///
+/// Values match `YSE::DSP::filterDesign::RESPONSE`.
+enum DesignResponse {
+  lowpass(raw.YseDspDesignResponse.YSE_DSP_DESIGN_LOWPASS),
+  highpass(raw.YseDspDesignResponse.YSE_DSP_DESIGN_HIGHPASS),
+  bandpass(raw.YseDspDesignResponse.YSE_DSP_DESIGN_BANDPASS),
+  bandstop(raw.YseDspDesignResponse.YSE_DSP_DESIGN_BANDSTOP);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspDesignResponse native;
+  const DesignResponse(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static DesignResponse fromNative(raw.YseDspDesignResponse native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// The family of the analog prototype a [FilterDesign] starts from.
+///
+/// Values match `YSE::DSP::filterDesign::TOPOLOGY`.
+enum DesignTopology {
+  /// Flat passband, monotonic stopband.
+  butterworth(raw.YseDspDesignTopology.YSE_DSP_DESIGN_BUTTERWORTH),
+
+  /// Passband ripple ([FilterDesign.passbandRipple]), the steepest
+  /// transition.
+  chebyshev1(raw.YseDspDesignTopology.YSE_DSP_DESIGN_CHEBYSHEV_1),
+
+  /// Flat passband, stopband ripple
+  /// ([FilterDesign.stopbandAttenuation]).
+  chebyshev2(raw.YseDspDesignTopology.YSE_DSP_DESIGN_CHEBYSHEV_2);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspDesignTopology native;
+  const DesignTopology(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static DesignTopology fromNative(raw.YseDspDesignTopology native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// How a [FilterDesign] reads its frequencies.
+///
+/// Values match `YSE::DSP::filterDesign::UNITS`.
+enum DesignUnits {
+  /// Hz, against [FilterDesign.sampleRate].
+  hertz(raw.YseDspDesignUnits.YSE_DSP_DESIGN_HERTZ),
+
+  /// 0 .. 1, where 1 is the Nyquist frequency.
+  normalized(raw.YseDspDesignUnits.YSE_DSP_DESIGN_NORMALIZED),
+
+  /// 0 .. pi, where pi is the Nyquist frequency.
+  radians(raw.YseDspDesignUnits.YSE_DSP_DESIGN_RADIANS);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspDesignUnits native;
+  const DesignUnits(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static DesignUnits fromNative(raw.YseDspDesignUnits native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// What one band of a [FilterBands] editor is.
+///
+/// [lowpass] .. [allpass] are the [FilterType] designs of the same name;
+/// [display] is a band given as five coefficients. Values match
+/// `YSE::DSP::filterBands::MODE`.
+enum BandMode {
+  /// A band given as coefficients ([FilterBands.setCoefficients]).
+  display(raw.YseDspBandMode.YSE_DSP_BAND_DISPLAY),
+  lowpass(raw.YseDspBandMode.YSE_DSP_BAND_LOWPASS),
+  highpass(raw.YseDspBandMode.YSE_DSP_BAND_HIGHPASS),
+  bandpass(raw.YseDspBandMode.YSE_DSP_BAND_BANDPASS),
+  bandstop(raw.YseDspBandMode.YSE_DSP_BAND_BANDSTOP),
+
+  /// A peak or notch: boost or cut around the frequency.
+  peakNotch(raw.YseDspBandMode.YSE_DSP_BAND_PEAKNOTCH),
+  lowShelf(raw.YseDspBandMode.YSE_DSP_BAND_LOWSHELF),
+  highShelf(raw.YseDspBandMode.YSE_DSP_BAND_HIGHSHELF),
+  resonant(raw.YseDspBandMode.YSE_DSP_BAND_RESONANT),
+  allpass(raw.YseDspBandMode.YSE_DSP_BAND_ALLPASS);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspBandMode native;
+  const BandMode(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static BandMode fromNative(raw.YseDspBandMode native) =>
+      values.firstWhere((e) => e.native == native);
+}

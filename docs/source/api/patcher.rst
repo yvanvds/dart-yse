@@ -75,6 +75,96 @@ They are not live control state.
 All of these are synchronous engine calls on the isolate that called
 ``System.init()``; none involves a callback.
 
+Display objects
+---------------
+
+libYSE 3.2 adds signal objects that measure or hold data for the host to
+draw: ``~meter``, ``~levelmeter``, ``~gridmeter``, ``~number``,
+``~scope``, ``~spectroscope``, ``~plot`` and ``~waveform``. The engine
+only measures; how the result looks is up to the host. Each publishes its
+state as a GUI value of space-separated numbers, laid out as its entry on
+the :doc:`patcher_objects/analysis` page describes (``~waveform``, on the
+:doc:`patcher_objects/sampling` page, has its layout listed field by field
+on :class:`WaveformViewState`), and a typed reader on :class:`PHandle`
+decodes it:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Object
+     - Reader
+     - Result
+   * - ``~meter``
+     - :py:meth:`PHandle.readMeter`
+     - :class:`MeterState`, amplitudes
+   * - ``~levelmeter``
+     - :py:meth:`PHandle.readLevelMeter`
+     - :class:`MeterState`, dB (silence reads -200)
+   * - ``~gridmeter``
+     - :py:meth:`PHandle.readGridMeter`
+     - :class:`GridMeterState`
+   * - ``~number``
+     - :py:meth:`PHandle.readSignalNumber`
+     - :class:`SignalNumberState`
+   * - ``~scope``
+     - :py:meth:`PHandle.readScope`
+     - :class:`ScopeTrace`
+   * - ``~spectroscope``
+     - :py:meth:`PHandle.readSpectrum`
+     - :class:`SpectrumFrame`
+   * - ``~plot``
+     - :py:meth:`PHandle.readPlot`
+     - :class:`PlotFrame`
+   * - ``~waveform``
+     - :py:meth:`PHandle.readWaveform`
+     - :class:`WaveformViewState`
+
+Each read is **one** engine call, decoded straight from the bytes the engine
+wrote, without building or splitting a string. So every field of a result
+comes from the same trace or frame, never half from one and half from the
+next, and a host can poll at frame rate. Point arrays (a trace's
+minimums and maximums, a frame's bins, a subplot's values) are
+``Float32List``.
+
+- A ``~scope`` reports an empty trace (``0 0 0``, :py:attr:`ScopeTrace.isEmpty`)
+  before its first one finishes, a ``~spectroscope`` an empty frame.
+- :py:attr:`ScopeTrace.traceNumber`, :py:attr:`SpectrumFrame.frameNumber`,
+  :py:attr:`PlotFrame.frameNumber` and :py:attr:`WaveformViewState.changeNumber`
+  go up with every new trace, frame or change. Compare one with the last
+  drawn to skip a redraw; a sonogram can tell from the jump how many
+  frames it missed.
+- A reader on an object of another type throws ``StateError``, and a value
+  that does not have the documented shape a ``FormatException``.
+
+.. code-block:: dart
+
+   final scope = patcher.createObject(Obj.dScope, args: '2 64 0 1 0.5');
+   var drawn = 0;
+   // Every frame:
+   final trace = scope.readScope();
+   if (trace.traceNumber != drawn) {
+     drawn = trace.traceNumber;
+     // draw trace.mins / trace.maxs, trace.points pairs
+   }
+
+.. include:: _generated/meter_state.rst
+
+.. include:: _generated/grid_meter_state.rst
+
+.. include:: _generated/signal_number_state.rst
+
+.. include:: _generated/scope_trace.rst
+
+.. include:: _generated/spectrum_frame.rst
+
+.. include:: _generated/plot_frame.rst
+
+.. include:: _generated/plot_subplot.rst
+
+.. include:: _generated/plot_axis.rst
+
+.. include:: _generated/waveform_view_state.rst
+
 Host I/O
 --------
 

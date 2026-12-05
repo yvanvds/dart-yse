@@ -29,6 +29,17 @@ export 'src/bus.dart'
 export 'src/channel.dart' show Channel;
 export 'src/clip.dart' show ClipEvent, ClipTransport;
 export 'src/device.dart' show Device, DeviceSetup;
+export 'src/displays.dart'
+    show
+        GridMeterState,
+        MeterState,
+        PlotAxis,
+        PlotFrame,
+        PlotSubplot,
+        ScopeTrace,
+        SignalNumberState,
+        SpectrumFrame,
+        WaveformViewState;
 export 'src/dsp_buffer.dart'
     show DspBuffer, DrawableBuffer, DspMultiBuffer, FileBuffer, Wavetable;
 export 'src/dsp_object.dart'
@@ -53,10 +64,17 @@ export 'src/enums.dart'
         LogLevel,
         OutType,
         PCategory,
+        PlotFilter,
+        PlotScale,
         ReconnectState,
         ReverbPreset,
+        ScopeMode,
+        SpectrumMode,
         SweepShape,
-        VaWaveform;
+        VaWaveform,
+        WaveformMode,
+        WaveformSnap,
+        WaveformUnit;
 export 'src/exception.dart' show YseException;
 export 'src/listener.dart' show Listener;
 export 'src/live_coding.dart' show LiveCoding;

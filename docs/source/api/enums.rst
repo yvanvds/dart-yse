@@ -30,3 +30,17 @@ Type-safe Dart enums that wrap the engine's C-side enum values.
 .. include:: _generated/eq_band.rst
 
 .. include:: _generated/compressor_detector.rst
+
+.. include:: _generated/scope_mode.rst
+
+.. include:: _generated/spectrum_mode.rst
+
+.. include:: _generated/plot_scale.rst
+
+.. include:: _generated/plot_filter.rst
+
+.. include:: _generated/waveform_mode.rst
+
+.. include:: _generated/waveform_snap.rst
+
+.. include:: _generated/waveform_unit.rst

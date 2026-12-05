@@ -512,6 +512,217 @@ void main() {
     });
   });
 
+  group('display objects (#115)', () {
+    /// Plays [p] as a sound and renders about a second of audio, offline.
+    void render(Patcher p) {
+      final sound = Sound.fromPatcher(p)..play();
+      addTearDown(sound.dispose);
+      pumpUntilReady(sys, sound);
+      for (var i = 0; i < 100; i++) {
+        sys.update();
+        sys.renderOffline(4);
+      }
+    }
+
+    test('[~phasor 100] -> [~scope 2 64 0 1 0.5]: a rising ramp from 0.5', () {
+      final p = newPatcher();
+      final phasor = p.createObject(Obj.dPhasor, args: '100');
+      final scope = p.createObject(Obj.dScope, args: '2 64 0 1 0.5');
+      p.connect(phasor, outlet: 0, to: scope, inlet: 0);
+
+      // `0 0 0` before the first trace.
+      final before = scope.readScope();
+      expect(before.isEmpty, isTrue);
+      expect(before.traceNumber, 0);
+      expect(before.points, 0);
+      expect(before.mode, ScopeMode.waveform);
+
+      render(p);
+      final t = scope.readScope();
+      expect(t.isEmpty, isFalse);
+      expect(t.mode, ScopeMode.waveform);
+      expect(t.points, 64);
+      expect(t.traceNumber, greaterThan(0));
+      // Triggered on the rise through 0.5, 2 samples a point: 128 samples of
+      // a 480-sample ramp, so it climbs from 0.5 without wrapping.
+      expect(t.mins.first, closeTo(0.5, 0.01));
+      for (var i = 0; i < t.points; i++) {
+        expect(t.mins[i], lessThanOrEqualTo(t.maxs[i]), reason: 'point $i');
+        if (i > 0) expect(t.mins[i], greaterThan(t.mins[i - 1]));
+      }
+      expect(t.maxs.last, inInclusiveRange(0.7, 0.8));
+
+      // The same trace until a newer one finishes.
+      final again = scope.readScope();
+      expect(again.traceNumber, greaterThanOrEqualTo(t.traceNumber));
+    });
+
+    test('~scope with both inlets is X/Y', () {
+      final p = newPatcher();
+      final phasor = p.createObject(Obj.dPhasor, args: '100');
+      final scope = p.createObject(Obj.dScope, args: '2 16');
+      p.connect(phasor, outlet: 0, to: scope, inlet: 0);
+      p.connect(phasor, outlet: 0, to: scope, inlet: 1);
+      render(p);
+      final t = scope.readScope();
+      expect(t.mode, ScopeMode.xy);
+      expect(t.points, 16);
+      expect(t.xs, t.ys, reason: 'the same signal on X and Y');
+    });
+
+    test('[~cycle 440] -> [~* 0.5] -> [~meter]: 0.5', () {
+      final p = newPatcher();
+      final cycle = p.createObject(Obj.dCycle, args: '440');
+      final gain = p.createObject(Obj.dMultiply, args: '0.5');
+      final meter = p.createObject(Obj.dMeter);
+      p.connect(cycle, outlet: 0, to: gain, inlet: 0);
+      p.connect(gain, outlet: 0, to: meter, inlet: 0);
+
+      expect(
+        meter.readMeter(),
+        const MeterState(level: 0, heldPeak: 0, clip: false),
+      );
+      render(p);
+      final m = meter.readMeter();
+      expect(m.level, closeTo(0.5, 0.01));
+      expect(m.heldPeak, greaterThanOrEqualTo(m.level));
+      expect(m.clip, isFalse);
+    });
+
+    test('~levelmeter reads -200 in silence, a level in dB after', () {
+      final p = newPatcher();
+      final cycle = p.createObject(Obj.dCycle, args: '1000');
+      final meter = p.createObject(Obj.dLevelmeter, args: '1');
+      p.connect(cycle, outlet: 0, to: meter, inlet: 0);
+      expect(meter.readLevelMeter().level, -200);
+      render(p);
+      final m = meter.readLevelMeter();
+      // A full-scale sine on a VU meter: well above its 0 (-20 dBFS).
+      expect(m.level, inInclusiveRange(5, 25));
+      expect(m.clip, isFalse);
+    });
+
+    test('~gridmeter: a level per cell and the mute states', () {
+      final p = newPatcher();
+      final cycle = p.createObject(Obj.dCycle, args: '1000');
+      final grid = p.createObject(Obj.dGridmeter, args: '2');
+      p.connect(cycle, outlet: 0, to: grid, inlet: 0);
+      grid.sendList(0, 'mute 2 1');
+      render(p);
+      final g = grid.readGridMeter();
+      expect(g.cells, 2);
+      expect(g.levels[0], greaterThan(0.9));
+      expect(g.levels[1], 0);
+      expect(g.muted, [false, true]);
+    });
+
+    test('~number: monitor mode by default, output mode after mode 1', () {
+      final p = newPatcher();
+      final number = p.createObject(Obj.dNumber);
+      expect(
+        number.readSignalNumber(),
+        const SignalNumberState(
+          value: 0,
+          monitoring: true,
+          canOutput: true,
+          canMonitor: true,
+        ),
+      );
+      number.sendFloat(0, 0.25);
+      number.sendList(0, 'mode 1');
+      final n = number.readSignalNumber();
+      expect(n.monitoring, isFalse);
+      expect(n.value, 0.25);
+    });
+
+    test('~spectroscope: a 3 kHz sine peaks in its bin', () {
+      final p = newPatcher();
+      final cycle = p.createObject(Obj.dCycle, args: '3000');
+      final spectrum = p.createObject(Obj.dSpectroscope, args: '20 0 1024');
+      p.connect(cycle, outlet: 0, to: spectrum, inlet: 0);
+
+      final before = spectrum.readSpectrum();
+      expect(before.isEmpty, isTrue);
+      expect(before.bins, isEmpty);
+
+      render(p);
+      final f = spectrum.readSpectrum();
+      expect(f.mode, SpectrumMode.amplitude);
+      expect(f.fftSize, 1024);
+      expect(f.bins, hasLength(513));
+      expect(f.frameNumber, greaterThan(0));
+      expect(f.sampleRate, greaterThan(0));
+      var peak = 0;
+      for (var j = 1; j < f.bins.length; j++) {
+        if (f.bins[j] > f.bins[peak]) peak = j;
+      }
+      final binWidth = f.sampleRate / f.fftSize;
+      expect(f.binFrequency(peak), closeTo(3000, binWidth));
+      expect(f.bins[peak], closeTo(1, 0.1), reason: 'reads its amplitude');
+    });
+
+    test('[~cycle 750] -> [~plot 64 1 0 30]: frames of the signal', () {
+      final p = newPatcher();
+      // 64 samples are one whole cycle at 48 kHz, so every frame reaches
+      // the peaks wherever it starts.
+      final cycle = p.createObject(Obj.dCycle, args: '750');
+      final plot = p.createObject(Obj.dPlot, args: '64 1 0 30');
+      p.connect(cycle, outlet: 0, to: plot, inlet: 0);
+      plot.sendList(0, 'definerange 0 10 log');
+      render(p);
+      final f = plot.readPlot();
+      expect(f.points, 64);
+      expect(f.frameNumber, greaterThan(0));
+      expect(f.subplots, hasLength(1));
+      final s = f.subplots.single;
+      expect(
+        s.domain,
+        const PlotAxis(start: 0, end: 1, scale: PlotScale.linear),
+      );
+      expect(s.range, const PlotAxis(start: 0, end: 10, scale: PlotScale.log));
+      expect(s.filter, PlotFilter.none);
+      expect(s.values, hasLength(64));
+      expect(s.values, everyElement(inInclusiveRange(-1.0001, 1.0001)));
+      expect(s.values.any((v) => v.abs() > 0.9), isTrue);
+    });
+
+    test('~waveform: the view of a ~buffer', () {
+      final p = newPatcher();
+      p.createObject(Obj.dBuffer, args: 'drums 100');
+      final view = p.createObject(Obj.dWaveform, args: 'drums');
+      final w = view.readWaveform();
+      expect(w.bufferId, greaterThan(0));
+      expect(w.channel, 1);
+      expect(w.displayLength, 0, reason: 'the whole buffer');
+      expect(w.mode, WaveformMode.select);
+      expect(w.unit, WaveformUnit.ms);
+      expect(w.snap, WaveformSnap.none);
+      expect(w.grid, 1000);
+      expect(w.bpm, 120);
+      expect(w.beats, 4);
+      expect(w.verticalZoom, 1);
+
+      view.sendFloat(2, 10); // selection start
+      final after = view.readWaveform();
+      expect(after.selectionStart, 10);
+      expect(after.changeNumber, greaterThan(w.changeNumber));
+    });
+
+    test('a reader on an object of another type throws', () {
+      final p = newPatcher();
+      final meter = p.createObject(Obj.dMeter);
+      final level = p.createObject(Obj.dLevelmeter);
+      final slider = p.createObject(Obj.gSlider);
+      expect(meter.readScope, throwsStateError);
+      expect(level.readMeter, throwsStateError);
+      expect(meter.readLevelMeter, throwsStateError);
+      expect(slider.readPlot, throwsStateError);
+      expect(slider.readWaveform, throwsStateError);
+      // The right reader still works on the same handle.
+      expect(meter.readMeter().clip, isFalse);
+    });
+  });
+
   group('libYSE 3.2 behaviour (#116)', () {
     /// Master post-fader peak over a few update + render cycles.
     double renderPeak() {

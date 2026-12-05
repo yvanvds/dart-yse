@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:ffi';
+import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
 
@@ -251,22 +253,35 @@ final class SingleReadString {
   int get capacity => _capacity;
 
   /// One sample of the string [fetch] returns; see the class doc.
-  String read(int Function(Pointer<Char> buf, int cap) fetch) {
+  String read(int Function(Pointer<Char> buf, int cap) fetch) =>
+      readBytes(fetch, (bytes) => bytes.isEmpty ? '' : utf8.decode(bytes));
+
+  /// One sample of [fetch], handed to [decode] as the raw bytes the engine
+  /// wrote (no terminator) without first building a Dart string; the
+  /// result of [decode] is returned.
+  ///
+  /// [bytes] is a view of native memory freed when [decode] returns, so
+  /// [decode] must copy out whatever it keeps. Only a sample that fits is
+  /// decoded: a truncated one is discarded and read again, as in [read].
+  T readBytes<T>(
+    int Function(Pointer<Char> buf, int cap) fetch,
+    T Function(Uint8List bytes) decode,
+  ) {
+    // malloc, not calloc: the engine writes every byte up to the length it
+    // returns, and only those are read, so the buffer needs no zeroing.
     return using((arena) {
       while (true) {
         final cap = _capacity;
         final buf = arena<Char>(cap);
         final length = fetch(buf, cap);
         if (length < cap) {
-          return length == 0
-              ? ''
-              : buf.cast<Utf8>().toDartString(length: length);
+          return decode(buf.cast<Uint8>().asTypedList(length < 0 ? 0 : length));
         }
         // Truncated. Double at least, so a value that keeps growing (a
         // longer trace each frame) settles after a few reads.
         final needed = length + 1;
         _capacity = needed > cap * 2 ? needed : cap * 2;
       }
-    });
+    }, malloc);
   }
 }

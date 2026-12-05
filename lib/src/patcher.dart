@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi';
+import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
 
 import 'bindings/yse_bindings.g.dart';
 import 'bus.dart' show BusBang, BusFloat, BusInt, BusString, BusValue;
+import 'displays.dart';
 import 'enums.dart';
 import 'exception.dart';
 import 'ffi_helpers.dart';
@@ -689,6 +691,88 @@ class PHandle {
     if (!guiValueIsSettable) {
       throw StateError('$op: a $type object does not accept its GUI value');
     }
+  }
+
+  // ─── display objects (#115) ──────────────────────────────────────────────
+  //
+  // Typed reads of the objects that measure or hold data for the host to
+  // draw. Each is one native read of the GUI value, decoded from the bytes
+  // the engine wrote, so the fields of one result always come from the same
+  // trace or frame. A host polls these once per frame instead of [guiValue].
+
+  /// The level, held peak and clip indicator of a `~meter` ([Obj.dMeter]),
+  /// as amplitudes (1 is 0 dBFS).
+  ///
+  /// Throws [StateError] on a handle of another type, and
+  /// [FormatException] when the engine's value does not have the
+  /// documented shape.
+  MeterState readMeter() =>
+      _readDisplay('readMeter', Obj.dMeter, decodeMeterState);
+
+  /// The reading, held peak and clip indicator of a `~levelmeter`
+  /// ([Obj.dLevelmeter]), in dB relative to the meter's offset; silence
+  /// reads -200.
+  ///
+  /// Throws as [readMeter] does.
+  MeterState readLevelMeter() =>
+      _readDisplay('readLevelMeter', Obj.dLevelmeter, decodeMeterState);
+
+  /// Every cell's brightness and mute state of a `~gridmeter`
+  /// ([Obj.dGridmeter]).
+  ///
+  /// Throws as [readMeter] does.
+  GridMeterState readGridMeter() =>
+      _readDisplay('readGridMeter', Obj.dGridmeter, decodeGridMeterState);
+
+  /// The number a `~number` ([Obj.dNumber]) shows and its display mode.
+  ///
+  /// Throws as [readMeter] does.
+  SignalNumberState readSignalNumber() =>
+      _readDisplay('readSignalNumber', Obj.dNumber, decodeSignalNumberState);
+
+  /// The newest finished trace of a `~scope` ([Obj.dScope]): an empty
+  /// trace ([ScopeTrace.isEmpty]) before the first one.
+  ///
+  /// Compare [ScopeTrace.traceNumber] with the last one drawn to skip a
+  /// redraw of the same trace.
+  ///
+  /// Throws as [readMeter] does.
+  ScopeTrace readScope() =>
+      _readDisplay('readScope', Obj.dScope, decodeScopeTrace);
+
+  /// The newest frame of a `~spectroscope` ([Obj.dSpectroscope]): an empty
+  /// frame ([SpectrumFrame.isEmpty]) before the first one.
+  ///
+  /// Throws as [readMeter] does.
+  SpectrumFrame readSpectrum() =>
+      _readDisplay('readSpectrum', Obj.dSpectroscope, decodeSpectrumFrame);
+
+  /// The newest frame of a `~plot` ([Obj.dPlot]): every subplot's axes and
+  /// values.
+  ///
+  /// Throws as [readMeter] does.
+  PlotFrame readPlot() => _readDisplay('readPlot', Obj.dPlot, decodePlotFrame);
+
+  /// The view state of a `~waveform` ([Obj.dWaveform]): the part of the
+  /// buffer shown, the selection, and the mouse mode.
+  ///
+  /// Throws as [readMeter] does.
+  WaveformViewState readWaveform() =>
+      _readDisplay('readWaveform', Obj.dWaveform, decodeWaveformViewState);
+
+  /// The object's type, read once: it does not change for the life of the
+  /// object, and the display reads check it every frame.
+  late final String _fixedType = type;
+
+  T _readDisplay<T>(String op, String expected, T Function(Uint8List) decode) {
+    final actual = _fixedType;
+    if (actual != expected) {
+      throw StateError('$op needs a $expected object, not a $actual');
+    }
+    return _guiRead.readBytes(
+      (buf, cap) => bindings.phandle_get_gui_value(_handle, buf, cap),
+      decode,
+    );
   }
 
   /// Patcher-assigned ID, or `null` when this handle refers to no object

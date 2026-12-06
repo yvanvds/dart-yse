@@ -39,13 +39,18 @@ Applied to every issue.
 - **layer:** `layer:system`, `layer:listener`, `layer:sound`,
   `layer:channel`, `layer:reverb`, `layer:device`, `layer:dsp-buffer`,
   `layer:dsp-object`, `layer:patcher`, `layer:midi`, `layer:music`,
-  `layer:log`, `layer:buffer-io`, `layer:bindings`, `layer:infra`
+  `layer:log`, `layer:buffer-io`, `layer:bindings`, `layer:infra`,
+  `layer:dsp-processor`, `layer:synth`, `layer:live-coding`
 - **priority:** `priority:p0-now`, `priority:p1-soon`, `priority:p2-later`,
   `priority:p3-maybe`
 - **status:** `status:triaged`, `status:blocked`, `status:in-progress`
 
-Pick at least one `type:` and one `layer:`. Priority and status are
-maintainer-applied.
+Pick at least one `type:` and one `layer:`, and fix any missing or
+legacy (`bug`, `enhancement`) label on an issue you work. Priority is
+maintainer-applied. Status labels are kept current by whoever works the
+issue, Claude included: add `status:blocked` when the work waits on an
+upstream or external change (link it in a comment), and remove it when
+that change lands.
 
 ## Running locally
 

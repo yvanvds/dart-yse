@@ -53,6 +53,18 @@ their own control (the morphed presets' dry/wet, and the depth).
 insert you can place anywhere in a chain; it is independent of the engine's
 own instance driven by ``System.underwaterFx`` / ``System.underwaterDepth``.
 
+Since libYSE 3.2 the :class:`Compressor` has the controls of a patch's
+``~comp`` beyond threshold, ratio, times and makeup: a gain-reduction
+``range``, ``freeze``, ``progressiveRelease``, ``gainSmoothing``, a noise
+``gate`` with its ``gateThreshold``, ``lookahead`` (reported as
+``latency``), a sidechain high-pass (``sidechainFilter``,
+``sidechainFrequency``) and unlinked per-channel detection (``linked``).
+The lookahead line and the per-channel state are sized once, by
+``Compressor(maxLookahead: ..., maxChannels: ...)``, so the compressor
+allocates nothing on the audio thread. A lookahead limiter and a
+multiband compressor that run on your own samples are among the dynamics
+:doc:`DSP processors <dsp_processors>`.
+
 .. include:: _generated/compressor.rst
 
 .. include:: _generated/parametric_eq.rst

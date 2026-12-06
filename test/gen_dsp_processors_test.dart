@@ -320,6 +320,70 @@ YSE_C_API void yse_dsp_meter_set_region(YseDspProcessor* p, unsigned int plot,
     });
   });
 
+  group('generateCategory, sample buffer shapes (#123)', () {
+    const header = '''
+YSE_C_API YseDspSampleBuffer* yse_dsp_tape_create(unsigned int frames);
+YSE_C_API void yse_dsp_tape_destroy(YseDspSampleBuffer* tape);
+YSE_C_API unsigned int yse_dsp_tape_get_frames(YseDspSampleBuffer* tape);
+YSE_C_API YseDspSampleSet* yse_dsp_reel_acquire(const char* name);
+YSE_C_API YseDspProcessor* yse_dsp_deck_create(void);
+YSE_C_API YseStatus yse_dsp_deck_set_buffer(YseDspProcessor* p, YseDspSampleBuffer* buffer);
+/** The outputs. Allocates. */
+YSE_C_API YseStatus yse_dsp_deck_set_channels(YseDspProcessor* p, unsigned int channels);
+YSE_C_API unsigned int yse_dsp_deck_get_channels(YseDspProcessor* p);
+/** Whether a map is set. */
+YSE_C_API int yse_dsp_deck_has_map(YseDspProcessor* p);
+/** Rewinds. */
+YSE_C_API YseStatus yse_dsp_deck_rewind(YseDspProcessor* p);
+''';
+    late GeneratedCategory gen;
+    setUp(
+      () => gen = generateCategory(
+        const DspCategory(
+          header: 'deck.h',
+          library: 'deck.dart',
+          classes: {'deck': 'Deck'},
+          handles: {'tape': 'Tape', 'reel': 'Reel'},
+        ),
+        parseHeader(header),
+      ),
+    );
+
+    test('leaves a handle that is not a processor to the library', () {
+      expect(gen.source, isNot(contains('_TapeGenerated')));
+      expect(gen.source, isNot(contains('_ReelGenerated')));
+      expect(
+        gen.handWritten,
+        containsAll([
+          'yse_dsp_tape_create',
+          'yse_dsp_tape_destroy',
+          'yse_dsp_tape_get_frames',
+          'yse_dsp_reel_acquire',
+        ]),
+      );
+    });
+
+    test('binds a sample buffer with set_buffer', () {
+      final src = gen.source;
+      expect(src, contains('void setBuffer(SampleBuffer? buffer) {'));
+      expect(src, contains('buffer?.handle ?? nullptr'));
+      expect(src, contains('keepAlive(buffer);'));
+      // The shared doc of every set_buffer.
+      expect(_joined(src), contains('takes a share of the buffer of its own'));
+    });
+
+    test('checks the status of a setter and an action', () {
+      final src = _joined(gen.source);
+      expect(src, contains('int get channels =>'));
+      expect(src, contains('set channels(int value) => checkStatus('));
+      expect(src, contains('void rewind() => checkStatus('));
+    });
+
+    test('reads a has_X flag as a bool getter', () {
+      expect(gen.source, contains('bool get hasMap =>'));
+    });
+  });
+
   group('generateCategory refuses', () {
     test('a member without docs', () {
       const header = '''

@@ -60,20 +60,32 @@ Full documentation, tutorials and the API reference:
 **Pre-release.** v0.x supports **Windows, Linux, and Android**; iOS / macOS
 have no engine release yet.
 
-**0.2.0 binds libYSE v3.1.0** (0.1.0 bound libYSE 2.4). This is a breaking
-upgrade: `System.init()` now throws when no audio device opens, the
-default session rate is 48 kHz, `DspBuffer` subclasses are real classes,
-patcher IDs are `int?` and the patcher's bus slots moved under
-`patcher.`. The [upgrade guide](https://yvanvds.github.io/dart-yse/intro/upgrading.html)
+**0.3.0 binds libYSE v3.2.1.** No Dart signature changed from 0.2.0, but
+the engine changed behaviour: several patcher objects now work like their
+Max/MSP counterparts (`~line`, `~saw`, `~/`, summed signal inlets, refused
+signal loops, `~dac` start / stop), patch file writes are confined to the
+working directory, `openDevice` opens only the outputs the speaker layout
+uses, and log lines are escaped. The
+[0.3.0 upgrade guide](https://yvanvds.github.io/dart-yse/intro/upgrading_0_3.html)
 lists every change with before / after code, and the
-[changelog](https://pub.dev/packages/yse/changelog) has the full release notes.
+[changelog](https://pub.dev/packages/yse/changelog) has the full release
+notes. New in 0.3.0: the standalone DSP processors
+(`package:yse/dsp.dart`), sample buffers shared with patches, 508 patcher
+objects, typed readers for the display objects, `MidiIn.inject` and the
+compressor's further controls. Coming from 0.1.0 (libYSE 2.4), read the
+[0.2.0 upgrade guide](https://yvanvds.github.io/dart-yse/intro/upgrading.html)
+first.
 
-The full C++ API is wrapped except for one upstream-deferred area:
+The full C++ API is wrapped except for these areas:
 
 - **Custom DSP sources** (`dspSourceObject` subclassing) and the
   **callback-based `YSE::io` VFS** — these need audio-thread-safe
   callback plumbing that lands in a later release. `BufferIO` covers
   the common asset-pack use case in the meantime.
+- Two libYSE 3.2 host features are not wrapped yet: the patcher's
+  **file path resolver** ([#107](https://github.com/yvanvds/dart-yse/issues/107)),
+  which would lift the patch write confinement, and **host-owned clocks**
+  ([#108](https://github.com/yvanvds/dart-yse/issues/108)).
 
 ## How the engine gets into your app
 
@@ -190,21 +202,21 @@ bit-identical); the Android sample does this.
 | Subsystem | Coverage | Notes |
 |-----------|----------|-------|
 | `System`     | Device and offline sessions, `requestedSampleRate`, headless speaker layout, device listing without a stream (`refreshDevices`), auto-reconnect with outcome (`reconnectState`, `activeDevice`), render threads, block size, RNG seeding, occlusion callback, MIDI device enumeration, global reverb, underwater FX, update loop, version / CPU load | full |
-| `DomainClock` / `ClipTransport` | Named, rampable beat clocks; beat-timed clips played on the audio thread into synths and MIDI ports | full |
+| `DomainClock` / `ClipTransport` | Named, rampable beat clocks; beat-timed clips played on the audio thread into synths and MIDI ports | full minus host-owned clocks ([#108](https://github.com/yvanvds/dart-yse/issues/108)) |
 | `Listener`   | Position, velocity, orientation | full |
 | `Sound`      | File / buffer / multichannel buffer / patcher / synth sources, transport, 3D, occlusion, mixing, DSP-chain attachment, `busName` | full |
 | `Channel`    | Pre-built singletons, user channels, aux sends and return buses, insert DSP, peak metering, virtualisation, reverb attach, `busName` | full |
 | `Reverb`     | Positioned + global, presets, full parameter surface, preset values + morph (`ReverbPresetValues`) | full |
 | `Device`     | Read-only descriptors + owned `DeviceSetup` builder | full |
 | `DspBuffer`  | `DspBuffer` / `DrawableBuffer` / `FileBuffer` / `Wavetable` subclasses, bulk Float32List I/O, drawing, load/save, buffer math, copy/swap, band-limited wavetable generators; `DspMultiBuffer` for multichannel sources | full |
-| `DspObject`  | 11 base effects (lowpass, highpass, bandpass, sweep, basicDelay + lp/hp variants, phaser, ringMod, difference, granulator) with the inherited bypass/impact/LFO surface, chain walking; mix-grade `Compressor`, `ParametricEq`, `Chorus`, `PlateReverb`, `FeedbackDelay`, `MorphingReverb`, `Underwater`; patcher inserts | full |
-| DSP processors (`package:yse/dsp.dart`, imported `as dsp`) | Standalone `YSE::DSP` classes, the `dsp` namespace with their C++ names, run on your own `DspBlock`s, on any isolate: filters (`OnePole`, `Lores`, `Reson`, `StateVariableFilter`, `Allpass`, `PhaseShift`, `BiquadCascade`, `Crossover`, `FilterBank`, `FilterCoefficients`, `Slide`, `RampSmooth`, `SlewLimiter`) and filter design (`FilterDesign`, `FilterResponse`, `FilterBands`, `ZPlane`); oscillators and noise (`Phasor`, `Cycle`, `BlSaw`, `BlRect`, `BlTri`, `PinkNoise`, `BandLimitedRandom`, `Click`, `PulseTrain`, `Kink`, `OscillatorBank`, `TriangleShape`, `TrapezoidShape`, `SampleCounter`); envelopes and sequencers (`Adsr`, `CurveSegments`, `LineSegments`, `Zigzag`, `Techno`, `EventSequencer`, `Updown`, `ShapeEnvelope`, `TriggeredRamp`); the phasor toolkit and clock followers (`PhasorRate`, `PhasorSubdiv`, `PhasorStepDiv`, `PhasorSwing`, `PhasorTwist`, `PhasorWhere`, `PhasorWhat`, `StepCounter`, `StepFunction`, `SampleHoldMemory`, `SignalStash`, `Snowfall`, `BeatSpan`, `ClockFollower`); operators (`Accumulator`, `ReverseSubtract`, `ReverseDivide`, `Modulo`, `Bitwise`, `Bitnot`, `Bitshift`, `Bitsafe`, `Compare`, `Minimum`, `Maximum`, `Degrade`, `Delta`, `Downsample`, `Fold`, `Overdrive`, `CartToPolar`, `PolarToCart`, `PhaseWrap`, `Round`, `Trunc`, `Scale`, `Trig`, `ArcTangent2`, `AmpToDb`, `DbToAmp`, `MsToSamples`, `SamplesToMs`); analysis and meters (`Direction`, `EdgeDetector`, `SchmittTrigger`, `SpikeDetector`, `ZeroCrossing`, `PeakTracker`, `MovingAverage`, `MinMax`, `LoudnessMeter`, `PitchTracker`, `SampleCapture`, `LevelMeter`, `ScopeCapture`, `SpectrumAnalyzer`, `PlotData`, positions in `DspReports`); delays and shifters (`Comb`, `DelayLine`, `DelayTap`, `SampleDelay`, `PitchShifter`, `Tuning`, `Retune`, `FrequencyShifter`); dynamics (`Limiter`, `MultibandCompressor`, `GainFader`, `Normalize`); routing (`SignalSelector`, `MixMatrix`, `VoiceAllocator`) | filters, filter design, oscillators, envelopes, phasor toolkit, operators, analysis, delay, dynamics, routing (`Cycle.setBuffer` and `PlotData`'s buffer frames wait for the sample buffers); the other categories follow |
-| `Patcher`    | Max/MSP-style graph: all 305 objects as `Obj` constants, connect, names and `patcher.<name>.<slot>` bus slots, subpatchers, `messages` stream (the C++ `oscHandler`), GUI value protocol, JSON round-trip, full `PHandle` and registry introspection | full |
-| `Synth`      | Sine / virtual-analog / FM (DX7 banks from file or memory) / SFZ sampler voice pools, per-note 3D positions, `busName` | full minus audio-thread hooks (note-rewrite callback, custom voices) |
+| `DspObject`  | 11 base effects (lowpass, highpass, bandpass, sweep, basicDelay + lp/hp variants, phaser, ringMod, difference, granulator) with the inherited bypass/impact/LFO surface, chain walking; mix-grade `Compressor` (with the libYSE 3.2 range, freeze, gate, lookahead, sidechain-filter and linking controls), `ParametricEq`, `Chorus`, `PlateReverb`, `FeedbackDelay`, `MorphingReverb`, `Underwater`; patcher inserts | full |
+| DSP processors (`package:yse/dsp.dart`, imported `as dsp`) | Standalone `YSE::DSP` classes, the `dsp` namespace with their C++ names, run on your own `DspBlock`s, on any isolate: filters (`OnePole`, `Lores`, `Reson`, `StateVariableFilter`, `Allpass`, `PhaseShift`, `BiquadCascade`, `Crossover`, `FilterBank`, `FilterCoefficients`, `Slide`, `RampSmooth`, `SlewLimiter`) and filter design (`FilterDesign`, `FilterResponse`, `FilterBands`, `ZPlane`); oscillators and noise (`Phasor`, `Cycle`, `BlSaw`, `BlRect`, `BlTri`, `PinkNoise`, `BandLimitedRandom`, `Click`, `PulseTrain`, `Kink`, `OscillatorBank`, `TriangleShape`, `TrapezoidShape`, `SampleCounter`); envelopes and sequencers (`Adsr`, `CurveSegments`, `LineSegments`, `Zigzag`, `Techno`, `EventSequencer`, `Updown`, `ShapeEnvelope`, `TriggeredRamp`); the phasor toolkit and clock followers (`PhasorRate`, `PhasorSubdiv`, `PhasorStepDiv`, `PhasorSwing`, `PhasorTwist`, `PhasorWhere`, `PhasorWhat`, `StepCounter`, `StepFunction`, `SampleHoldMemory`, `SignalStash`, `Snowfall`, `BeatSpan`, `ClockFollower`); operators (`Accumulator`, `ReverseSubtract`, `ReverseDivide`, `Modulo`, `Bitwise`, `Bitnot`, `Bitshift`, `Bitsafe`, `Compare`, `Minimum`, `Maximum`, `Degrade`, `Delta`, `Downsample`, `Fold`, `Overdrive`, `CartToPolar`, `PolarToCart`, `PhaseWrap`, `Round`, `Trunc`, `Scale`, `Trig`, `ArcTangent2`, `AmpToDb`, `DbToAmp`, `MsToSamples`, `SamplesToMs`); analysis and meters (`Direction`, `EdgeDetector`, `SchmittTrigger`, `SpikeDetector`, `ZeroCrossing`, `PeakTracker`, `MovingAverage`, `MinMax`, `LoudnessMeter`, `PitchTracker`, `SampleCapture`, `LevelMeter`, `ScopeCapture`, `SpectrumAnalyzer`, `PlotData`, positions in `DspReports`); delays and shifters (`Comb`, `DelayLine`, `DelayTap`, `SampleDelay`, `PitchShifter`, `Tuning`, `Retune`, `FrequencyShifter`); dynamics (`Limiter`, `MultibandCompressor`, `GainFader`, `Normalize`); routing (`SignalSelector`, `MixMatrix`, `VoiceAllocator`); shared sample buffers, the host side of a patch's `~buffer` (`SampleBuffer`, `SampleSet`, `SampleReader`, `SampleWriter`); sampling (`BufferPlayer`, `GroovePlayer`, `BufferRecorder`, `SampleAccess`, `SampleIndexReader`, `SampleIndexWriter`, `TableLookup`, `TransferLookup`, `WaveReader`, `FirFilter`, `Stutter`, `TimeStretch`, `WaveformView`); streaming from disk, each file task a `Future` (`FileStreamPlayer` with `FileStreamCues` tables, `FilePlaylist`, `FileRecorder`, `SfzSampler`); spectral processing (`StreamingFft`, `StreamingInverseFft`, `Stft` with a per-frame Dart callback on `StftFrame`s, `StftAnalysis`, `StftSynthesis`, `FrameClock`, `Vectral`, `FrameDelta`, `FrameAccumulate`, `FrameAverage`, `FrameSmooth`, `FrameSource`, `FrameSnapshot`, `SpectralPitchShift`, `SpectralFreqShift`) | full: all 14 category headers (the engine's named signal buses stay inside the patcher) |
+| `Patcher`    | Max/MSP-style graph: all 508 objects as `Obj` constants, connect, names and `patcher.<name>.<slot>` bus slots, subpatchers, `messages` stream (the C++ `oscHandler`), GUI value protocol (one read per poll), typed readers for the display objects (`~meter`, `~scope`, `~spectroscope`, `~plot`, `~waveform`, ...), JSON round-trip, full `PHandle` and registry introspection (including the `YSE::DSP` classes an object runs) | full minus the file path resolver ([#107](https://github.com/yvanvds/dart-yse/issues/107)) |
+| `Synth`      | Sine / virtual-analog / FM (DX7 banks from file or memory) / SFZ sampler voice pools, per-note 3D positions, `busName`, `isAttached` | full minus audio-thread hooks (note-rewrite callback, custom voices) |
 | `Bus`        | Host publish, exact-address subscribe, prefix tap | full |
 | `MidiFile`   | Load / play / pause / stop, synth sink | full |
 | `MidiOut`    | Note / pressure / control / program / `raw3` + `raw` (any length, SysEx) / reset / all-notes-off | full (Windows/Linux) |
-| `MidiIn`     | Raw and parsed message streams, synth sink | full (Windows/Linux) |
+| `MidiIn`     | Raw and parsed message streams, synth sink; `inject` drives a patch's MIDI input objects without a device | full (Windows/Linux) |
 | `Note`/`PNote`/`Scale`/`Motif` | Pitch/volume/length/channel, position, has/nearest/clear, transpose, setFirstPitch | full |
 | `Player`     | Generative sequencer on a `Synth`: pitch / velocity / gap / length ranges, voices, scale (with cross-fade), weighted motifs | full |
 | `LiveCoding` | Submit scripts to the embedded Python interpreter, error stream | full (needs `YSE_ENABLE_PYTHON=ON`) |
@@ -212,15 +224,25 @@ bit-identical); the Android sample does this.
 | `BufferIO`   | Register `Uint8List` bytes under an ID; load by ID | full |
 
 [`example/main.dart`](https://github.com/yvanvds/dart-yse/blob/main/example/main.dart)
-is the minimal program; 13 more demos under
+is the minimal program; 15 more demos under
 [`example/`](https://github.com/yvanvds/dart-yse/tree/main/example) are ports of the C++
 demos shipped with yse-soundengine, plus a few extras (`demo19_bus.dart`,
-`demo20_clocks_clips.dart`, live coding, log + buffer I/O).
+`demo20_clocks_clips.dart`, live coding, log + buffer I/O). Two run with no
+audio device: `demo21_dsp_processors.dart` renders a filtered oscillator
+with the standalone DSP processors and writes it to a WAV file, and
+`demo22_shared_buffer.dart` fills a sample buffer from Dart that a patch
+plays, and reads back what the patch recorded.
 
 ## Threading
 
 - All Dart calls must come from the **same isolate** that called
   `System.init()`. The engine maintains internal queues per-thread.
+- **Exception:** the standalone DSP processors (`package:yse/dsp.dart`)
+  need no session and may be created and used on any isolate. Each stays
+  on the isolate that made it (it cannot be sent), and its calls run on
+  the calling thread. See the
+  [DSP processors](https://yvanvds.github.io/dart-yse/api/dsp_processors.html)
+  page.
 - The audio callback runs on a private thread the wrapper never
   exposes — never call into `yse` from a callback you didn't
   install.

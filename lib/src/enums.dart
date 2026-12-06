@@ -473,6 +473,10 @@ enum WaveformMode {
   /// The raw FFI enum value used by the C ABI.
   final raw.YseDspWaveformMode native;
   const WaveformMode(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static WaveformMode fromNative(raw.YseDspWaveformMode native) =>
+      values.firstWhere((e) => e.native == native);
 }
 
 /// What a `~waveform` selection snaps to ([WaveformViewState.snap]).
@@ -493,6 +497,10 @@ enum WaveformSnap {
   /// The raw FFI enum value used by the C ABI.
   final raw.YseDspWaveformSnap native;
   const WaveformSnap(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static WaveformSnap fromNative(raw.YseDspWaveformSnap native) =>
+      values.firstWhere((e) => e.native == native);
 }
 
 /// What a `~waveform` grid and play-position line are counted in
@@ -515,6 +523,10 @@ enum WaveformUnit {
   /// The raw FFI enum value used by the C ABI.
   final raw.YseDspWaveformUnit native;
   const WaveformUnit(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static WaveformUnit fromNative(raw.YseDspWaveformUnit native) =>
+      values.firstWhere((e) => e.native == native);
 }
 
 // ─── standalone DSP processors (package:yse/dsp.dart, #113) ───────────────
@@ -1447,7 +1459,8 @@ enum ScopeTrigger {
       values.firstWhere((e) => e.native == native);
 }
 
-/// The algorithm of a [PitchShifter] or a [Retune].
+/// The algorithm of a [PitchShifter], a [Retune], or the pitch shifter of a
+/// [FileStreamPlayer] or a [FilePlaylist].
 ///
 /// Values match `YSE::DSP::pitchShifter::QUALITY`.
 enum PitchQuality {
@@ -1513,5 +1526,520 @@ enum MixExclusive {
 
   /// Maps a raw C-side value to its Dart enum.
   static MixExclusive fromNative(raw.YseDspMixExclusive native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// The window [SampleBuffer.applyWindow] multiplies a buffer by.
+///
+/// Values match `YSE::DSP::SAMPLE_WINDOW` (see
+/// `dsp/sampling/sampleBuffer.hpp`).
+enum SampleWindow {
+  triangle(raw.YseDspSampleWindow.YSE_DSP_WINDOW_TRIANGLE),
+
+  hamming(raw.YseDspSampleWindow.YSE_DSP_WINDOW_HAMMING),
+
+  hanning(raw.YseDspSampleWindow.YSE_DSP_WINDOW_HANNING),
+
+  blackman(raw.YseDspSampleWindow.YSE_DSP_WINDOW_BLACKMAN),
+
+  welch(raw.YseDspSampleWindow.YSE_DSP_WINDOW_WELCH),
+
+  /// Shaped by the `beta` of [SampleBuffer.applyWindow].
+  kaiser(raw.YseDspSampleWindow.YSE_DSP_WINDOW_KAISER);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspSampleWindow native;
+  const SampleWindow(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static SampleWindow fromNative(raw.YseDspSampleWindow native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// The file format [SampleBuffer.write] saves a buffer as.
+///
+/// Values match `YSE::DSP::SAMPLE_FILE`.
+enum SampleFile {
+  /// From the extension: `.aif` / `.aiff` is AIFF, `.flac` FLAC, anything else WAV.
+  auto(raw.YseDspSampleFile.YSE_DSP_SAMPLE_FILE_AUTO),
+
+  /// WAV, 32-bit float.
+  wav(raw.YseDspSampleFile.YSE_DSP_SAMPLE_FILE_WAV),
+
+  /// AIFF, 32-bit float.
+  aiff(raw.YseDspSampleFile.YSE_DSP_SAMPLE_FILE_AIFF),
+
+  /// FLAC, 24-bit integer.
+  flac(raw.YseDspSampleFile.YSE_DSP_SAMPLE_FILE_FLAC);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspSampleFile native;
+  const SampleFile(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static SampleFile fromNative(raw.YseDspSampleFile native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// What a [GroovePlayer] does at its loop points.
+///
+/// Values match `YSE::DSP::GROOVE_LOOP` (see
+/// `dsp/sampling/groovePlayer.hpp`).
+enum GrooveLoop {
+  /// Play through them, to an end of the buffer (the default).
+  off(raw.YseDspGrooveLoop.YSE_DSP_GROOVE_LOOP_OFF),
+
+  /// Jump back to the other loop point.
+  on(raw.YseDspGrooveLoop.YSE_DSP_GROOVE_LOOP_ON),
+
+  /// Turn round: back and forth.
+  pendulum(raw.YseDspGrooveLoop.YSE_DSP_GROOVE_LOOP_PENDULUM);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspGrooveLoop native;
+  const GrooveLoop(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static GrooveLoop fromNative(raw.YseDspGrooveLoop native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// How a [TableLookup] reads between two entries.
+///
+/// Values match `YSE::DSP::tableLookup::interpolation`.
+enum TableInterp {
+  /// The entry at or below the index (the default).
+  none(raw.YseDspTableInterp.YSE_DSP_TABLE_INTERP_NONE),
+
+  /// A straight line between the two around it.
+  linear(raw.YseDspTableInterp.YSE_DSP_TABLE_INTERP_LINEAR),
+
+  /// The nearest entry.
+  round(raw.YseDspTableInterp.YSE_DSP_TABLE_INTERP_ROUND);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspTableInterp native;
+  const TableInterp(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static TableInterp fromNative(raw.YseDspTableInterp native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// What a [TableLookup] reads outside its table.
+///
+/// Values match `YSE::DSP::tableLookup::outOfRange`.
+enum TableExtend {
+  /// 0 (the default).
+  zero(raw.YseDspTableExtend.YSE_DSP_TABLE_ZERO),
+
+  /// The first or the last entry.
+  extend(raw.YseDspTableExtend.YSE_DSP_TABLE_EXTEND),
+
+  /// The entry a repeating table reaches.
+  wrap(raw.YseDspTableExtend.YSE_DSP_TABLE_WRAP),
+
+  /// The output as it was.
+  hold(raw.YseDspTableExtend.YSE_DSP_TABLE_HOLD);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspTableExtend native;
+  const TableExtend(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static TableExtend fromNative(raw.YseDspTableExtend native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// What the input of a [TableLookup] is.
+///
+/// Values match `YSE::DSP::tableLookup::inputMode`.
+enum TableMode {
+  /// The input is the index (the default).
+  lookup(raw.YseDspTableMode.YSE_DSP_TABLE_LOOKUP),
+
+  /// A trigger steps to the next entry.
+  increment(raw.YseDspTableMode.YSE_DSP_TABLE_INCREMENT),
+
+  /// A trigger draws an entry at random, in proportion to its value.
+  random(raw.YseDspTableMode.YSE_DSP_TABLE_RANDOM);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspTableMode native;
+  const TableMode(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static TableMode fromNative(raw.YseDspTableMode native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// What a [TableLookup] counts as a trigger in [TableMode.increment] and
+/// [TableMode.random].
+///
+/// Values match `YSE::DSP::tableLookup::triggerMode`.
+enum TableTrigger {
+  /// A change from 0 to anything else (the default).
+  rising(raw.YseDspTableTrigger.YSE_DSP_TABLE_TRIGGER_RISING),
+
+  /// Any change.
+  change(raw.YseDspTableTrigger.YSE_DSP_TABLE_TRIGGER_CHANGE);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspTableTrigger native;
+  const TableTrigger(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static TableTrigger fromNative(raw.YseDspTableTrigger native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// How a [WaveReader] reads between two samples.
+///
+/// Values match `YSE::DSP::waveReader::interpolation`.
+enum WaveInterp {
+  none(raw.YseDspWaveInterp.YSE_DSP_WAVE_INTERP_NONE),
+
+  /// The default.
+  linear(raw.YseDspWaveInterp.YSE_DSP_WAVE_INTERP_LINEAR),
+
+  /// Reads as [linear].
+  linearLow(raw.YseDspWaveInterp.YSE_DSP_WAVE_INTERP_LINEAR_LOW),
+
+  cosine(raw.YseDspWaveInterp.YSE_DSP_WAVE_INTERP_COSINE),
+
+  cubic(raw.YseDspWaveInterp.YSE_DSP_WAVE_INTERP_CUBIC),
+
+  spline(raw.YseDspWaveInterp.YSE_DSP_WAVE_INTERP_SPLINE),
+
+  /// Shaped by [WaveReader.bias] and [WaveReader.tension].
+  hermite(raw.YseDspWaveInterp.YSE_DSP_WAVE_INTERP_HERMITE);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspWaveInterp native;
+  const WaveInterp(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static WaveInterp fromNative(raw.YseDspWaveInterp native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// The analysis frame and overlap of a [TimeStretch].
+///
+/// Values match `YSE::DSP::timeStretch::QUALITY`.
+enum StretchQuality {
+  /// 1024-sample frames, overlap 4.
+  basic(raw.YseDspStretchQuality.YSE_DSP_STRETCH_BASIC),
+
+  /// 2048-sample frames, overlap 4.
+  good(raw.YseDspStretchQuality.YSE_DSP_STRETCH_GOOD),
+
+  /// 2048-sample frames, overlap 8 (the default).
+  better(raw.YseDspStretchQuality.YSE_DSP_STRETCH_BETTER),
+
+  /// 4096-sample frames, overlap 8.
+  best(raw.YseDspStretchQuality.YSE_DSP_STRETCH_BEST);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspStretchQuality native;
+  const StretchQuality(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static StretchQuality fromNative(raw.YseDspStretchQuality native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// The material a [TimeStretch] is tuned for: its frame size relative to
+/// the [StretchQuality] and how it treats transients.
+///
+/// Values match `YSE::DSP::timeStretch::MODE`.
+enum StretchMode {
+  /// The quality's frame, no transient handling (the default).
+  basic(raw.YseDspStretchMode.YSE_DSP_STRETCH_MODE_BASIC),
+
+  /// Half frames, for one voice.
+  monophonic(raw.YseDspStretchMode.YSE_DSP_STRETCH_MONOPHONIC),
+
+  /// Half frames, transients kept, sensitive.
+  rhythmic(raw.YseDspStretchMode.YSE_DSP_STRETCH_RHYTHMIC),
+
+  /// The quality's frame, transients kept.
+  general(raw.YseDspStretchMode.YSE_DSP_STRETCH_GENERAL),
+
+  /// Double frames, transients kept.
+  polyphonic(raw.YseDspStretchMode.YSE_DSP_STRETCH_POLYPHONIC),
+
+  /// Double frames, no transient handling.
+  pads(raw.YseDspStretchMode.YSE_DSP_STRETCH_PADS),
+
+  /// Four times the frame, for very long stretches.
+  extreme(raw.YseDspStretchMode.YSE_DSP_STRETCH_EXTREME),
+
+  /// Half frames at an overlap of 4.
+  efficient(raw.YseDspStretchMode.YSE_DSP_STRETCH_EFFICIENT);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspStretchMode native;
+  const StretchMode(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static StretchMode fromNative(raw.YseDspStretchMode native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// Why [TimeStretch.setMarkers] refused a marker list.
+///
+/// Values match `YSE::DSP::timeStretch::MARKER_ERROR`.
+enum StretchMarkerError {
+  /// Accepted.
+  ok(raw.YseDspStretchMarkerError.YSE_DSP_MARKERS_OK),
+
+  /// A time is not a finite number.
+  notFinite(raw.YseDspStretchMarkerError.YSE_DSP_MARKER_NOT_FINITE),
+
+  /// A time is below 0.
+  negative(raw.YseDspStretchMarkerError.YSE_DSP_MARKER_NEGATIVE),
+
+  /// A source time is not after the one before.
+  sourceOrder(raw.YseDspStretchMarkerError.YSE_DSP_MARKER_SOURCE_ORDER),
+
+  /// A destination time is not after the one before.
+  destinationOrder(
+    raw.YseDspStretchMarkerError.YSE_DSP_MARKER_DESTINATION_ORDER,
+  ),
+
+  /// A segment's stretch is out of range.
+  stretch(raw.YseDspStretchMarkerError.YSE_DSP_MARKER_STRETCH),
+
+  /// A pitch is below 0 or not finite.
+  pitch(raw.YseDspStretchMarkerError.YSE_DSP_MARKER_PITCH);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspStretchMarkerError native;
+  const StretchMarkerError(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static StretchMarkerError fromNative(raw.YseDspStretchMarkerError native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// When a [WaveformView] gesture reports the selection.
+///
+/// Values match `YSE::DSP::waveformView::OUTPUT`.
+enum WaveformOutput {
+  /// Never.
+  none(raw.YseDspWaveformOutput.YSE_DSP_WAVEFORM_OUTPUT_NONE),
+
+  /// When the button goes down.
+  down(raw.YseDspWaveformOutput.YSE_DSP_WAVEFORM_OUTPUT_DOWN),
+
+  /// When the button comes up.
+  up(raw.YseDspWaveformOutput.YSE_DSP_WAVEFORM_OUTPUT_UP),
+
+  /// When the button goes down and when it comes up.
+  downup(raw.YseDspWaveformOutput.YSE_DSP_WAVEFORM_OUTPUT_DOWNUP),
+
+  /// Down, every drag and up (the default).
+  continuous(raw.YseDspWaveformOutput.YSE_DSP_WAVEFORM_OUTPUT_CONTINUOUS);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspWaveformOutput native;
+  const WaveformOutput(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static WaveformOutput fromNative(raw.YseDspWaveformOutput native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// A mouse state passed to [WaveformView.mouse].
+///
+/// Values match `YSE::DSP::waveformView::MOUSE`.
+enum WaveformMouse {
+  /// The button came up.
+  up(raw.YseDspWaveformMouse.YSE_DSP_WAVEFORM_UP),
+
+  /// The button went down.
+  down(raw.YseDspWaveformMouse.YSE_DSP_WAVEFORM_DOWN),
+
+  /// The mouse moved with the button down.
+  drag(raw.YseDspWaveformMouse.YSE_DSP_WAVEFORM_DRAG);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspWaveformMouse native;
+  const WaveformMouse(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static WaveformMouse fromNative(raw.YseDspWaveformMouse native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// A setting a [FilePlaylist] clip may have of its own
+/// ([FilePlaylist.setSetting]) rather than follow the playlist's.
+///
+/// Values match `YSE::DSP::filePlaylist::SETTING`.
+enum PlaylistSetting {
+  /// Whether the clip loops: 0 or not 0.
+  loop(raw.YseDspPlaylistSetting.YSE_DSP_PLAYLIST_LOOP),
+
+  /// The playback speed: 1 normal, below 0 backward.
+  speed(raw.YseDspPlaylistSetting.YSE_DSP_PLAYLIST_SPEED),
+
+  /// The pitch shift as a ratio, above 0.
+  pitchShift(raw.YseDspPlaylistSetting.YSE_DSP_PLAYLIST_PITCHSHIFT),
+
+  /// The pitch shift in cents, on top of [pitchShift].
+  pitchShiftCents(raw.YseDspPlaylistSetting.YSE_DSP_PLAYLIST_PITCHSHIFTCENT),
+
+  /// Whether the speed changes only the tempo: 0 or not 0.
+  timeStretch(raw.YseDspPlaylistSetting.YSE_DSP_PLAYLIST_TIMESTRETCH),
+
+  /// The pitch shifter's algorithm, a [PitchQuality] index (0 to 3).
+  quality(raw.YseDspPlaylistSetting.YSE_DSP_PLAYLIST_QUALITY);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspPlaylistSetting native;
+  const PlaylistSetting(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static PlaylistSetting fromNative(raw.YseDspPlaylistSetting native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// The kind of file a [FileRecorder] makes ([FileRecorder.open]).
+///
+/// Values match `YSE::DSP::fileRecorder::FILE_TYPE`.
+enum RecorderFileType {
+  /// From the path's extension; AIFF for an extension it does not know.
+  auto(raw.YseDspRecorderFileType.YSE_DSP_RECORDER_FILE_AUTO),
+  aiff(raw.YseDspRecorderFileType.YSE_DSP_RECORDER_FILE_AIFF),
+  wav(raw.YseDspRecorderFileType.YSE_DSP_RECORDER_FILE_WAV),
+
+  /// 8, 16 or 24-bit integers; 24-bit for any other sample type.
+  flac(raw.YseDspRecorderFileType.YSE_DSP_RECORDER_FILE_FLAC),
+
+  /// Ogg Vorbis; it takes no sample type.
+  ogg(raw.YseDspRecorderFileType.YSE_DSP_RECORDER_FILE_OGG),
+  au(raw.YseDspRecorderFileType.YSE_DSP_RECORDER_FILE_AU),
+  caf(raw.YseDspRecorderFileType.YSE_DSP_RECORDER_FILE_CAF),
+  w64(raw.YseDspRecorderFileType.YSE_DSP_RECORDER_FILE_W64),
+
+  /// Raw samples without a header.
+  headerless(raw.YseDspRecorderFileType.YSE_DSP_RECORDER_FILE_RAW);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspRecorderFileType native;
+  const RecorderFileType(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static RecorderFileType fromNative(raw.YseDspRecorderFileType native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// How a [FileRecorder] stores each sample of the next file.
+///
+/// Values match `YSE::DSP::fileRecorder::SAMPLE_TYPE`.
+enum RecorderSampleType {
+  int8(raw.YseDspRecorderSampleType.YSE_DSP_RECORDER_INT8),
+
+  /// The default.
+  int16(raw.YseDspRecorderSampleType.YSE_DSP_RECORDER_INT16),
+  int24(raw.YseDspRecorderSampleType.YSE_DSP_RECORDER_INT24),
+  int32(raw.YseDspRecorderSampleType.YSE_DSP_RECORDER_INT32),
+  float32(raw.YseDspRecorderSampleType.YSE_DSP_RECORDER_FLOAT32),
+  float64(raw.YseDspRecorderSampleType.YSE_DSP_RECORDER_FLOAT64),
+  mulaw(raw.YseDspRecorderSampleType.YSE_DSP_RECORDER_MULAW),
+  alaw(raw.YseDspRecorderSampleType.YSE_DSP_RECORDER_ALAW);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspRecorderSampleType native;
+  const RecorderSampleType(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static RecorderSampleType fromNative(raw.YseDspRecorderSampleType native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// What a [FileRecorder] adds before it quantizes integer samples.
+///
+/// Values match `YSE::DSP::fileRecorder::DITHER`.
+enum RecorderDither {
+  /// Nothing (the default).
+  off(raw.YseDspRecorderDither.YSE_DSP_RECORDER_DITHER_OFF),
+
+  /// Triangular noise of one step either way.
+  triangular(raw.YseDspRecorderDither.YSE_DSP_RECORDER_DITHER_TRIANGULAR),
+
+  /// Triangular noise with first-order error feedback.
+  noiseShaped(raw.YseDspRecorderDither.YSE_DSP_RECORDER_DITHER_NOISE_SHAPED);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspRecorderDither native;
+  const RecorderDither(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static RecorderDither fromNative(raw.YseDspRecorderDither native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// How a [FileRecorder] quantizes integer samples.
+///
+/// Values match `YSE::DSP::fileRecorder::QUANTIZE`.
+enum RecorderQuantize {
+  /// To the nearest step (the default).
+  round(raw.YseDspRecorderQuantize.YSE_DSP_RECORDER_ROUND),
+
+  /// To the step below.
+  floor(raw.YseDspRecorderQuantize.YSE_DSP_RECORDER_FLOOR);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspRecorderQuantize native;
+  const RecorderQuantize(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static RecorderQuantize fromNative(raw.YseDspRecorderQuantize native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// The window a short-time Fourier transform ([Stft], [StftAnalysis],
+/// [StftSynthesis]) weights its frames with.
+///
+/// Values match `YSE::DSP::stftWindow::TYPE`.
+enum StftWindow {
+  /// 1 everywhere: no window.
+  square(raw.YseDspStftWindow.YSE_DSP_STFT_SQUARE),
+  triangle(raw.YseDspStftWindow.YSE_DSP_STFT_TRIANGLE),
+
+  /// The default.
+  hanning(raw.YseDspStftWindow.YSE_DSP_STFT_HANNING),
+  hamming(raw.YseDspStftWindow.YSE_DSP_STFT_HAMMING),
+  blackman(raw.YseDspStftWindow.YSE_DSP_STFT_BLACKMAN);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspStftWindow native;
+  const StftWindow(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static StftWindow fromNative(raw.YseDspStftWindow native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// How a [Vectral] smooths a value against the frames before.
+///
+/// Values match `YSE::DSP::vectral::MODE`.
+enum VectralMode {
+  /// A straight ramp over a number of frames.
+  rampSmooth(raw.YseDspVectralMode.YSE_DSP_VECTRAL_RAMPSMOOTH),
+
+  /// A part of the distance each frame.
+  slide(raw.YseDspVectralMode.YSE_DSP_VECTRAL_SLIDE),
+
+  /// A limited change per frame.
+  deltaClip(raw.YseDspVectralMode.YSE_DSP_VECTRAL_DELTACLIP);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspVectralMode native;
+  const VectralMode(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static VectralMode fromNative(raw.YseDspVectralMode native) =>
       values.firstWhere((e) => e.native == native);
 }

@@ -1,5 +1,9 @@
+import 'dart:ffi';
+
 import 'dsp_phasor_toolkit.dart';
 import 'dsp_processor.dart';
+import 'dsp_sample_buffer.dart';
+import 'exception.dart';
 import 'library.dart';
 
 part 'dsp_oscillators.g.dart';
@@ -84,6 +88,32 @@ final class Cycle extends DspProcessor with _CycleGenerated {
 
   /// The block passed to the last [setTable], or null.
   DspBlock? get table => _table;
+
+  /// Reads channel 0 of [buffer] as the waveform, from frame [offset] for
+  /// [size] frames (0, the default: 512; negative: to the end of the
+  /// buffer; cut short at the end). An empty buffer, or an offset past its
+  /// end, is silence.
+  ///
+  /// The buffer is read afresh every 128-sample block, so an edit or a
+  /// reload is heard from the next block. The oscillator takes a share of
+  /// the buffer of its own: the buffer lives on after every [SampleBuffer]
+  /// handle on it is disposed. [setTable] and [cosine] switch to another
+  /// table but keep the binding until the next [setBuffer]; null lets go
+  /// of it (and goes back to the cosine when the buffer was the table in
+  /// use). Allocates and locks: call it off a real-time loop.
+  void setBuffer(SampleBuffer? buffer, {int offset = 0, int size = 0}) {
+    RangeError.checkValueInInterval(size, -0x80000000, 0x7FFFFFFF, 'size');
+    checkStatus(
+      bindings.dsp_cycle_set_buffer(
+        handle,
+        buffer?.handle ?? nullptr,
+        checkUnsigned(offset, 'offset'),
+        size,
+      ),
+      bindings,
+    );
+    keepAlive(buffer);
+  }
 }
 
 /// An antialiased sawtooth, rising from -1 to 1 once per cycle: the bright

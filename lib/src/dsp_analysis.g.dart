@@ -794,7 +794,7 @@ base mixin _PlotDataGenerated on DspProcessor {
   /// The subplots, fixed at construction.
   int get plots => bindings.dsp_plot_data_get_plots(handle);
 
-  /// The most values a subplot stores, fixed at construction.thread.
+  /// The most values a subplot stores, fixed at construction.
   int get capacity => bindings.dsp_plot_data_get_capacity(handle);
 
   /// The values each subplot shows, clamped to 1 .. [capacity]; 4 (or the

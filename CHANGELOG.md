@@ -231,6 +231,17 @@ re-export them.
   remove the resolver; requests still queued to the isolate are refused,
   and every native request block is freed once.
 
+### Flutter 3.38 to 3.44 resolve again (#104)
+
+- 0.2.0 required `hooks` / `code_assets` 2.x, which pulled in
+  `record_use` 1.x and so `meta ^1.19.0`. Flutter pins `meta` (1.17.0 in
+  3.38 to 3.41, 1.18.0 in 3.44), so on those releases `flutter pub add
+  yse` failed to resolve despite the declared Dart 3.10 floor; Flutter
+  3.47 was the first that worked. The constraints are now `hooks` and
+  `code_assets` `>=1.0.0 <3.0.0`, which the build hook works with
+  unchanged, and the documented floor (Dart 3.10, Flutter 3.38) holds
+  again. CI's consumer smoke now resolves with `meta` pinned to 1.17.0.
+
 ### Known upstream issues
 
 Open in yvanvds/yse-soundengine:

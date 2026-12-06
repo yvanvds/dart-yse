@@ -1,7 +1,9 @@
 /// Dart bindings for the YSE sound engine.
 ///
 /// All API calls must be made from the same isolate that called
-/// [System.instance].`init()`. Call [System.instance].`update()` once per
+/// [System.instance].`init()`. The standalone DSP processors of
+/// `package:yse/dsp.dart` are the exception: they need no session and may
+/// be used on any isolate. Call [System.instance].`update()` once per
 /// frame to drive state transitions and listener-velocity updates, or use
 /// [System.instance].`startUpdateTimer()` for a convenient periodic timer.
 ///

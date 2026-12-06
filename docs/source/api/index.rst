@@ -2,11 +2,14 @@ API Reference
 =============
 
 The public ``dart-yse`` API lives in the ``yse`` package and is
-imported through a single library:
+imported through two libraries: the engine, and the standalone DSP
+processors (:doc:`dsp_processors`). The second is the Dart counterpart of
+the C++ ``YSE::DSP`` namespace and is imported with the prefix ``dsp``:
 
 .. code-block:: dart
 
    import 'package:yse/yse.dart';
+   import 'package:yse/dsp.dart' as dsp;
 
 The pages below are generated from each class's dartdoc comments by
 ``tool/emit_api_rst.dart`` (run by ``make api`` and ``make html``).
@@ -33,6 +36,7 @@ you can read both views of the API side by side. Look for the
    :caption: DSP
 
    dsp
+   dsp_processors
 
 .. toctree::
    :maxdepth: 1

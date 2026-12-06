@@ -279,6 +279,15 @@
 
 
 
+
+
+
+
+
+
+
+
+
 <li class="toctree-l2 has-children"><a class="reference internal" href="../api/patcher_objects/index.html">Patcher object reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/filters.html">Filters</a></li>
@@ -323,6 +332,13 @@
 <li class="toctree-l2"><a class="reference internal" href="../api/live_coding.html">LiveCoding</a></li>
 
 <li class="toctree-l2"><a class="reference internal" href="../api/enums.html">Enums</a></li>
+
+
+
+
+
+
+
 
 
 
@@ -547,7 +563,7 @@
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#music-synth-and-midi">Music, synth and MIDI</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#bus-and-live-coding">Bus and live coding</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#known-upstream-issues">Known upstream issues</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#engine-issues-fixed-in-libyse-3-2">Engine issues fixed in libYSE 3.2</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#where-to-go-next">Where to go next</a></li>
 </ul>
             </nav>
@@ -844,14 +860,14 @@ player plays on; attach that synth to a playing sound to hear it:</p>
 <span class="kd">final</span><span class="w"> </span><span class="n">player</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Player</span><span class="p">(</span><span class="n">synth</span><span class="p">)..</span><span class="n">play</span><span class="p">();</span>
 </pre></div>
 </div>
-<p>Dispose the player before the synth, and let one audio block run in
-between (see <a class="reference internal" href="#known-upstream-issues">Known upstream issues</a>).</p>
+<p>Dispose the player before the synth (see <a class="reference internal" href="#engine-issues-fixed-in-libyse-3-2">Engine issues fixed in libYSE
+3.2</a>).</p>
 </dd>
 <dt>Late voice groups throw (#81)</dt><dd><p><code class="docutils literal notranslate"><span class="pre">Synth.addSineVoices</span></code> / <code class="docutils literal notranslate"><span class="pre">addVaVoices</span></code> / <code class="docutils literal notranslate"><span class="pre">addFmVoices</span></code> /
 <code class="docutils literal notranslate"><span class="pre">addSamplerVoices</span></code> and <code class="docutils literal notranslate"><span class="pre">setPositionHandler</span></code> throw <code class="docutils literal notranslate"><span class="pre">StateError</span></code>
-once <code class="xref py py-attr docutils literal notranslate"><span class="pre">Synth.voiceCount</span></code> is non-zero. The engine would have
-dropped the call with only a log line. Add every voice group right
-after <code class="docutils literal notranslate"><span class="pre">Synth()</span></code>.</p>
+once the synth is attached with <code class="docutils literal notranslate"><span class="pre">Sound.fromSynth</span></code>. The engine would
+have dropped the call with only a log line. Add every voice group
+before attaching the synth.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">MidiOut</span></code> channels are clamped (upstream #1014)</dt><dd><p>An out-of-range channel is clamped to <code class="docutils literal notranslate"><span class="pre">0..15</span></code> instead of corrupting the
 status byte. <code class="docutils literal notranslate"><span class="pre">raw3</span></code> still sends exactly three bytes; use the new
@@ -900,44 +916,27 @@ channel on the bus, set <code class="docutils literal notranslate"><span class="
 </dd>
 </dl>
 </section>
-<section id="known-upstream-issues">
-<h2>Known upstream issues<a class="headerlink" href="#known-upstream-issues" title="Link to this heading">#</a></h2>
-<p>These engine issues were found while wrapping libYSE v3.1.0. They are open
-upstream; the wrapper documents them, and works around them where it can
-detect them.</p>
+<section id="engine-issues-fixed-in-libyse-3-2">
+<h2>Engine issues fixed in libYSE 3.2<a class="headerlink" href="#engine-issues-fixed-in-libyse-3-2" title="Link to this heading">#</a></h2>
+<p>These engine issues were found while wrapping libYSE v3.1.0. libYSE 3.2
+fixes them, and the wrapper no longer works around them.</p>
 <ul class="simple">
 <li><p><a class="reference external" href="https://github.com/yvanvds/yse-soundengine/issues/1033">#1033</a> —
-<strong>The sample rate carries over between sessions.</strong> An offline session
-with no <code class="docutils literal notranslate"><span class="pre">requestedSampleRate</span></code> runs at the previous session’s rate,
-not 48 kHz. Set <code class="docutils literal notranslate"><span class="pre">requestedSampleRate</span></code> whenever an offline render must
-run at a known rate. Also, <code class="docutils literal notranslate"><span class="pre">setChannelConfiguration</span></code> takes effect only
-on a block that mixes a sound, so <code class="docutils literal notranslate"><span class="pre">Channel.master.numOutputs</span></code> keeps
-its old value until a sound is alive.</p></li>
+an offline session with no <code class="docutils literal notranslate"><span class="pre">requestedSampleRate</span></code> ran at the previous
+session’s rate. It now runs at 48 kHz.</p></li>
 <li><p><a class="reference external" href="https://github.com/yvanvds/yse-soundengine/issues/1175">#1175</a> —
-<strong>Destroying a never-attached synth that has VA or FM voices crashes
-the next synth attach.</strong> Attach every voiced synth to a sound before
-disposing it (sine-only and voice-less synths are not affected).</p></li>
+disposing a never-attached synth with VA or FM voices crashed the next
+synth attach.</p></li>
 <li><p><a class="reference external" href="https://github.com/yvanvds/yse-soundengine/issues/1176">#1176</a> —
-<strong>Clearing a MIDI-in callback can race a dispatch in progress.</strong> The
-engine’s clear does not wait for a callback that is about to run, so
-when <code class="docutils literal notranslate"><span class="pre">MidiIn.rawMessages</span></code> loses its last listener (or the port is
-disposed) while MIDI is arriving, one in-flight message can still race
-the wrapper’s teardown. Every message queued before the clear is drained
-and freed exactly once.</p></li>
+clearing a MIDI-in callback did not wait for a call already in
+progress, so a message could race <code class="docutils literal notranslate"><span class="pre">MidiIn</span></code>’s teardown.</p></li>
 <li><p><a class="reference external" href="https://github.com/yvanvds/yse-soundengine/issues/1177">#1177</a> —
-<strong>A synth can be built before its voices are added.</strong> The setup job may
-claim a new synth before <code class="docutils literal notranslate"><span class="pre">add*Voices</span></code> runs; that synth keeps 0 voices
-with no error. Add voice groups right after <code class="docutils literal notranslate"><span class="pre">Synth()</span></code>. The wrapper
-throws <code class="docutils literal notranslate"><span class="pre">StateError</span></code> for a group that arrives after the pool is built
-(when it can tell), but cannot detect a pool built empty: if
-<code class="docutils literal notranslate"><span class="pre">voiceCount</span></code> stays 0 after the sound plays, build a new synth.</p></li>
+the setup job could build a new synth before its voices were added,
+leaving it with none. The engine now builds a synth only once it is
+attached to a sound.</p></li>
 <li><p><a class="reference external" href="https://github.com/yvanvds/yse-soundengine/issues/1181">#1181</a> —
-<strong>A disposed player touches its synth on the next audio block.</strong> The
-engine retires a destroyed <code class="docutils literal notranslate"><span class="pre">Player</span></code> on its next block and still sends
-note-offs to the synth then. <code class="docutils literal notranslate"><span class="pre">Player</span></code> keeps its synth alive until the
-wrapper is collected; if you dispose the synth yourself, let one block
-run (an <code class="docutils literal notranslate"><span class="pre">update()</span></code> plus a device callback or <code class="docutils literal notranslate"><span class="pre">renderOffline(1)</span></code>)
-after <code class="docutils literal notranslate"><span class="pre">player.dispose()</span></code>.</p></li>
+a disposed <code class="docutils literal notranslate"><span class="pre">Player</span></code> touched its synth on the next audio block, so the
+synth could not be disposed right after the player.</p></li>
 </ul>
 </section>
 <section id="where-to-go-next">
@@ -1008,7 +1007,7 @@ patcher, which grew from 42 to 305 objects.</p></li>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#music-synth-and-midi">Music, synth and MIDI</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#bus-and-live-coding">Bus and live coding</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#known-upstream-issues">Known upstream issues</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#engine-issues-fixed-in-libyse-3-2">Engine issues fixed in libYSE 3.2</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#where-to-go-next">Where to go next</a></li>
 </ul>
   </nav></div>

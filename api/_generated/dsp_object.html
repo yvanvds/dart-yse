@@ -279,6 +279,15 @@
 
 
 
+
+
+
+
+
+
+
+
+
 <li class="toctree-l2 has-children"><a class="reference internal" href="../patcher_objects/index.html">Patcher object reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/filters.html">Filters</a></li>
@@ -323,6 +332,13 @@
 <li class="toctree-l2"><a class="reference internal" href="../live_coding.html">LiveCoding</a></li>
 
 <li class="toctree-l2"><a class="reference internal" href="../enums.html">Enums</a></li>
+
+
+
+
+
+
+
 
 
 
@@ -794,6 +810,10 @@ longer held by this object.</p>
 </pre></div>
 </div>
 <p>basicDelay / lowpassDelay / highpassDelay: configure one of three taps.</p>
+<p>[timeMs] is clamped to 0..2000: a tap is at most 2 s (the engine’s
+<cite>MAX_DELAY_MS</cite>, since libYSE 3.2, which allocates the delay lines once
+instead of growing them on the audio thread). [delayTime] reads the
+clamped value back.</p>
 <p>Throws [YseException] on any other kind.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">double</span><span class="w"> </span><span class="n">delayTime</span><span class="p">(</span><span class="n">DelayTap</span><span class="w"> </span><span class="n">tap</span><span class="p">)</span>
 </pre></div>

@@ -21,10 +21,11 @@ Constructors
 Construct a sound backed by an audio file.
 
 [filename] is an absolute path or a path relative to the working
-directory. [channel] routes the sound through that mixer node;
-pass `null` to use the master mix. [streaming] streams the audio
-from disk instead of loading it into memory — use for large one-off
-assets, avoid for sounds played repeatedly.
+directory, on every platform (up to libYSE 3.1 Windows looked it up
+next to the executable instead). [channel] routes the sound through
+that mixer node; pass `null` to use the master mix. [streaming]
+streams the audio from disk instead of loading it into memory — use
+for large one-off assets, avoid for sounds played repeatedly.
 
 Throws [YseException] if the file cannot be loaded.
 
@@ -42,6 +43,13 @@ sound (the engine keeps rendering the graph it already took over, but
 every control call — [Patcher.passBang], [Patcher.messages], edits —
 is gone with the handle).
 
+Each `~dac` inlet feeds one of the patcher's `mainOutputs` channels:
+a bare `~dac` one inlet per channel, `~dac 3 4` channels 3 and 4
+(counted from 1). Since libYSE 3.2, `stop` or 0 sent to any `~dac` /
+`~adc` turns the patcher's audio off (the sound renders silence while
+messages and timers keep running) and `start` or a non-zero number
+turns it back on.
+
 Throws [YseException] if the sound cannot be created, or if [patcher]
 is already driving another sound.
 
@@ -52,9 +60,11 @@ is already driving another sound.
 Construct a sound backed by an in-memory [DspBuffer].
 
 **Lifetime contract:** [buffer] must outlive this sound — the audio
-thread reads from it on every callback. The sound holds a Dart
-reference to it, so garbage collection never frees the buffer under a
-live sound; don't `.dispose()` the buffer before disposing the sound.
+thread reads from it on every callback, without a copy. The sound holds
+a Dart reference to it, so garbage collection never frees the buffer
+under a live sound; don't `.dispose()` the buffer before disposing the
+sound. Right after is safe: the engine stops reading the buffer once
+[dispose] returns.
 
 .. code-block:: dart
 
@@ -71,9 +81,10 @@ point. [channel] routes it through that mixer node; pass `null` for
 the master mix.
 
 **Lifetime contract:** [buffer] must outlive this sound — the audio
-thread reads from it on every callback. The sound holds a Dart
-reference to it, so garbage collection never frees it under a live
-sound; don't `.dispose()` it before disposing the sound.
+thread reads from it on every callback, without a copy. The sound holds
+a Dart reference to it, so garbage collection never frees it under a
+live sound; don't `.dispose()` it before disposing the sound. Right
+after is safe: the engine stops reading it once [dispose] returns.
 
 Throws [YseException] if the sound cannot be created or loaded (for
 example from a disposed [buffer]).
@@ -87,7 +98,8 @@ Construct a positioned sound that renders a [Synth]'s voice pool.
 Mirrors the engine's `YSE::sound::create(synth&, channel*, volume)`: the
 sound supplies the single 3D position, [channel] routing and master
 play/stop intent for every voice. Build the synth's voices (with its
-`add*Voices` methods) before constructing this sound.
+`add*Voices` methods) before constructing this sound: attaching seals
+the voice pool, and the engine starts cloning it only now.
 
 **Lifetime contract:** [synth] must outlive this sound — the audio thread
 renders its voices on every callback. The sound holds a Dart reference to
@@ -267,11 +279,12 @@ Length of the source in samples.
 Attach a DSP effect chain to this sound.
 
 Pass `null` to clear. The engine holds a borrowed reference to [dsp]
-for as long as the sound is live; [dsp] must outlive this sound and
-the engine's slow-pool delete tick that follows its destruction. The
-sound holds a Dart reference to the assigned head, and each effect
-holds the one [DspObject.link]ed after it, so garbage collection never
-frees any part of the chain under a live sound (#80, #84).
+for as long as the sound is live; [dsp] must outlive this sound. Once
+[dispose] returns the engine no longer runs the chain, so it may be
+disposed at once (libYSE 3.2.1, upstream #1340). The sound holds a Dart
+reference to the assigned head, and each effect holds the one
+[DspObject.link]ed after it, so garbage collection never frees any part
+of the chain under a live sound (#80, #84).
 
 .. code-block:: dart
 
@@ -360,4 +373,10 @@ Move this sound to a different channel.
 Destroy the underlying native sound and detach the finalizer.
 
 Idempotent. After [dispose] the sound is unusable.
+
+Once it returns, the engine no longer reads the sound's source or runs
+its [dsp] chain (a sound still playing fades out over the next block
+without reading the source again), so a [DspBuffer], [DspMultiBuffer]
+or effect it used may be disposed right after it (libYSE 3.2.1,
+upstream yvanvds/yse-soundengine#1337 and #1340).
 

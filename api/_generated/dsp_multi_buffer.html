@@ -279,6 +279,15 @@
 
 
 
+
+
+
+
+
+
+
+
+
 <li class="toctree-l2 has-children"><a class="reference internal" href="../patcher_objects/index.html">Patcher object reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/filters.html">Filters</a></li>
@@ -323,6 +332,13 @@
 <li class="toctree-l2"><a class="reference internal" href="../live_coding.html">LiveCoding</a></li>
 
 <li class="toctree-l2"><a class="reference internal" href="../enums.html">Enums</a></li>
+
+
+
+
+
+
+
 
 
 
@@ -569,7 +585,8 @@ of the shortest.</p>
 <p><strong>Lifetime:</strong> the engine reads this storage for as long as a sound
 plays it. A [Sound] built from it holds a Dart reference, so garbage
 collection never frees it under a live sound; don’t call [dispose]
-before disposing every sound made from it.</p>
+before disposing every sound made from it (right after is safe: the
+engine stops reading it once <cite>Sound.dispose</cite> returns).</p>
 <section id="constructors">
 <h2>Constructors<a class="headerlink" href="#constructors" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">factory</span><span class="w"> </span><span class="n">DspMultiBuffer</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">DspBuffer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">channels</span><span class="p">)</span>

@@ -35,7 +35,8 @@ Constructors
 Construct a player that plays its notes on [synth].
 
 [synth] must be live (not disposed). The player holds it until the
-player is disposed or collected. Throws [YseException] if the engine
+player is disposed or collected; after [dispose] the synth may be
+disposed at once. Throws [YseException] if the engine
 refuses to create the player.
 
 Properties
@@ -43,7 +44,7 @@ Properties
 
 .. code-block:: dart
 
-   Synth get synth
+   final Synth synth
 
 The synth this player plays its notes on.
 
@@ -183,10 +184,9 @@ Probability that motif notes are quantised to the active scale (0..1).
 
 Destroy the underlying native player and detach the finalizer.
 
-The scales and motifs are released at once. The synth stays held until
-this wrapper is collected: the engine retires a destroyed player on its
-next audio block, and that step still sends note-offs to the synth
-(upstream yvanvds/yse-soundengine#1181). If you dispose the synth
-yourself, let at least one audio block run after this call first (in an
-offline session, render one) — and before `System.close`.
+The synth, scales and motifs are released at once, and any of them may
+be disposed right after this call, even while the player still had
+notes sounding: the note-offs the engine sends for a destroyed player
+no longer go through the synth's handle (libYSE 3.2, upstream
+yvanvds/yse-soundengine#1181).
 

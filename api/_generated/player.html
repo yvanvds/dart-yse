@@ -279,6 +279,15 @@
 
 
 
+
+
+
+
+
+
+
+
+
 <li class="toctree-l2 has-children"><a class="reference internal" href="../patcher_objects/index.html">Patcher object reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/filters.html">Filters</a></li>
@@ -323,6 +332,13 @@
 <li class="toctree-l2"><a class="reference internal" href="../live_coding.html">LiveCoding</a></li>
 
 <li class="toctree-l2"><a class="reference internal" href="../enums.html">Enums</a></li>
+
+
+
+
+
+
+
 
 
 
@@ -580,12 +596,13 @@ player is alive.</p>
 </div>
 <p>Construct a player that plays its notes on [synth].</p>
 <p>[synth] must be live (not disposed). The player holds it until the
-player is disposed or collected. Throws [YseException] if the engine
+player is disposed or collected; after [dispose] the synth may be
+disposed at once. Throws [YseException] if the engine
 refuses to create the player.</p>
 </section>
 <section id="properties">
 <h2>Properties<a class="headerlink" href="#properties" title="Link to this heading">#</a></h2>
-<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">Synth</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">synth</span>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">Synth</span><span class="w"> </span><span class="n">synth</span>
 </pre></div>
 </div>
 <p>The synth this player plays its notes on.</p>
@@ -682,12 +699,11 @@ don’t <cite>.dispose()</cite> the motif before then.</p>
 </pre></div>
 </div>
 <p>Destroy the underlying native player and detach the finalizer.</p>
-<p>The scales and motifs are released at once. The synth stays held until
-this wrapper is collected: the engine retires a destroyed player on its
-next audio block, and that step still sends note-offs to the synth
-(upstream yvanvds/yse-soundengine#1181). If you dispose the synth
-yourself, let at least one audio block run after this call first (in an
-offline session, render one) — and before <cite>System.close</cite>.</p>
+<p>The synth, scales and motifs are released at once, and any of them may
+be disposed right after this call, even while the player still had
+notes sounding: the note-offs the engine sends for a destroyed player
+no longer go through the synth’s handle (libYSE 3.2, upstream
+yvanvds/yse-soundengine#1181).</p>
 </section>
 </section>
 

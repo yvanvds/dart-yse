@@ -90,6 +90,10 @@ When [guiValueIsSettable] is `true`, [restoreGuiValue] with this
 string puts the state back. Not to be confused with [getGuiProperty],
 which is editor decoration persisted with the patch, not live state.
 
+Each read is one native call (#106), so a consume-on-read press is
+reported to the poll that took it. Only a state that outgrows the
+handle's read buffer is read again, whole, after the buffer grows.
+
 .. code-block:: dart
 
    int get guiValueCount
@@ -191,6 +195,83 @@ this wrapper rejects one past the count it reads now.
 
 Throws [StateError] when [guiValueIsSettable] is `false`, and
 [RangeError] when [index] is outside `0 <= index < guiValueCount`.
+
+.. code-block:: dart
+
+   MeterState readMeter()
+
+The level, held peak and clip indicator of a `~meter` ([Obj.dMeter]),
+as amplitudes (1 is 0 dBFS).
+
+Throws [StateError] on a handle of another type, and
+[FormatException] when the engine's value does not have the
+documented shape.
+
+.. code-block:: dart
+
+   MeterState readLevelMeter()
+
+The reading, held peak and clip indicator of a `~levelmeter`
+([Obj.dLevelmeter]), in dB relative to the meter's offset; silence
+reads -200.
+
+Throws as [readMeter] does.
+
+.. code-block:: dart
+
+   GridMeterState readGridMeter()
+
+Every cell's brightness and mute state of a `~gridmeter`
+([Obj.dGridmeter]).
+
+Throws as [readMeter] does.
+
+.. code-block:: dart
+
+   SignalNumberState readSignalNumber()
+
+The number a `~number` ([Obj.dNumber]) shows and its display mode.
+
+Throws as [readMeter] does.
+
+.. code-block:: dart
+
+   ScopeTrace readScope()
+
+The newest finished trace of a `~scope` ([Obj.dScope]): an empty
+trace ([ScopeTrace.isEmpty]) before the first one.
+
+Compare [ScopeTrace.traceNumber] with the last one drawn to skip a
+redraw of the same trace.
+
+Throws as [readMeter] does.
+
+.. code-block:: dart
+
+   SpectrumFrame readSpectrum()
+
+The newest frame of a `~spectroscope` ([Obj.dSpectroscope]): an empty
+frame ([SpectrumFrame.isEmpty]) before the first one.
+
+Throws as [readMeter] does.
+
+.. code-block:: dart
+
+   PlotFrame readPlot()
+
+The newest frame of a `~plot` ([Obj.dPlot]): every subplot's axes and
+values.
+
+Throws as [readMeter] does.
+
+.. code-block:: dart
+
+   WaveformViewState readWaveform()
+
+The view state of a `~waveform` ([Obj.dWaveform]): the part of the
+buffer shown, the selection, and the mouse mode.
+
+Throws as [readMeter] does.
 
 .. code-block:: dart
 

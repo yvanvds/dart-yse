@@ -279,6 +279,15 @@
 
 
 
+
+
+
+
+
+
+
+
+
 <li class="toctree-l2 has-children"><a class="reference internal" href="patcher_objects/index.html">Patcher object reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="patcher_objects/signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="patcher_objects/filters.html">Filters</a></li>
@@ -323,6 +332,13 @@
 <li class="toctree-l2"><a class="reference internal" href="live_coding.html">LiveCoding</a></li>
 
 <li class="toctree-l2"><a class="reference internal" href="enums.html">Enums</a></li>
+
+
+
+
+
+
+
 
 
 
@@ -568,6 +584,17 @@
 <h1>Reverb<a class="headerlink" href="#reverb" title="Link to this heading">#</a></h1>
 <p>Positioned reverb zones. The engine blends every reverb whose roll-off
 radius overlaps the listener into a single shared reverb processor.</p>
+<p>The shared processor sits on <strong>no</strong> channel by default: it is computed but
+not heard until a channel takes it with <code class="xref py py-meth docutils literal notranslate"><span class="pre">Channel.attachReverb()</span></code>.
+Call it on <code class="xref py py-attr docutils literal notranslate"><span class="pre">Channel.master</span></code> to reverb the whole mix. Only one
+channel holds the reverb at a time; attaching it elsewhere moves it, and
+disposing the holding channel detaches it again.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">System</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">globalReverb</span>
+<span class="w">  </span><span class="p">..</span><span class="n">active</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">  </span><span class="p">..</span><span class="n">preset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ReverbPreset</span><span class="p">.</span><span class="n">generic</span><span class="p">;</span>
+<span class="n">Channel</span><span class="p">.</span><span class="n">master</span><span class="p">.</span><span class="n">attachReverb</span><span class="p">();</span>
+</pre></div>
+</div>
 <p>Upstream: <a class="extlink-yse-cpp reference external" href="https://yvanvds.github.io/yse-soundengine/api/core.html">YSE::reverb</a>.</p>
 <p>The named presets are also available as plain values:
 <code class="xref py py-meth docutils literal notranslate"><span class="pre">ReverbPresetValues.fromPreset()</span></code> returns the exact parameter set

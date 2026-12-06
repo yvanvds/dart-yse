@@ -279,6 +279,15 @@
 
 
 
+
+
+
+
+
+
+
+
+
 <li class="toctree-l2 has-children"><a class="reference internal" href="../patcher_objects/index.html">Patcher object reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/filters.html">Filters</a></li>
@@ -323,6 +332,13 @@
 <li class="toctree-l2"><a class="reference internal" href="../live_coding.html">LiveCoding</a></li>
 
 <li class="toctree-l2"><a class="reference internal" href="../enums.html">Enums</a></li>
+
+
+
+
+
+
+
 
 
 
@@ -728,10 +744,17 @@ mirrors <cite>Sound.dsp</cite> at the channel level.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="n">attachReverb</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>Move the global reverb effect onto this channel.</p>
-<p>libYSE runs a single reverb instance for performance reasons. By
-default it sits on the master channel; call this to restrict reverb
-to a subtree.</p>
+<p>Move the engine’s reverb onto this channel.</p>
+<p>libYSE runs a single reverb instance (the global reverb blended with
+any positioned [Reverb] zones) for performance reasons. By default it
+sits on <strong>no</strong> channel: it is computed but not heard until this is
+called. Call it on [Channel.master] to reverb the whole mix, or on
+another channel to restrict it to that subtree. The reverb processes
+the channel’s summed bus (its own sounds and every subchannel) after
+the insert [dsp] and before the channel [volume].</p>
+<p>Only one channel holds the reverb at a time: calling this on another
+channel moves it there, and disposing the holding channel detaches it,
+back to no channel.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">double</span><span class="w"> </span><span class="n">peakLinearPre</span><span class="p">({</span><span class="kt">int</span><span class="o">?</span><span class="w"> </span><span class="n">output</span><span class="p">})</span>
 </pre></div>
 </div>

@@ -279,6 +279,15 @@
 
 
 
+
+
+
+
+
+
+
+
+
 <li class="toctree-l2 has-children"><a class="reference internal" href="../patcher_objects/index.html">Patcher object reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/filters.html">Filters</a></li>
@@ -323,6 +332,13 @@
 <li class="toctree-l2"><a class="reference internal" href="../live_coding.html">LiveCoding</a></li>
 
 <li class="toctree-l2"><a class="reference internal" href="../enums.html">Enums</a></li>
+
+
+
+
+
+
+
 
 
 
@@ -568,10 +584,11 @@ buffer-backed and DSP-source variants ship in later milestones.</p>
 </div>
 <p>Construct a sound backed by an audio file.</p>
 <p>[filename] is an absolute path or a path relative to the working
-directory. [channel] routes the sound through that mixer node;
-pass <cite>null</cite> to use the master mix. [streaming] streams the audio
-from disk instead of loading it into memory — use for large one-off
-assets, avoid for sounds played repeatedly.</p>
+directory, on every platform (up to libYSE 3.1 Windows looked it up
+next to the executable instead). [channel] routes the sound through
+that mixer node; pass <cite>null</cite> to use the master mix. [streaming]
+streams the audio from disk instead of loading it into memory — use
+for large one-off assets, avoid for sounds played repeatedly.</p>
 <p>Throws [YseException] if the file cannot be loaded.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">factory</span><span class="w"> </span><span class="n">Sound</span><span class="p">.</span><span class="n">fromPatcher</span><span class="p">(</span><span class="n">Patcher</span><span class="w"> </span><span class="n">patcher</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="n">Channel</span><span class="o">?</span><span class="w"> </span><span class="n">channel</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">volume</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">1.0</span><span class="p">})</span>
 </pre></div>
@@ -584,6 +601,12 @@ under a live sound; don’t <cite>.dispose()</cite> the patcher before disposing
 sound (the engine keeps rendering the graph it already took over, but
 every control call — [Patcher.passBang], [Patcher.messages], edits —
 is gone with the handle).</p>
+<p>Each <cite>~dac</cite> inlet feeds one of the patcher’s <cite>mainOutputs</cite> channels:
+a bare <cite>~dac</cite> one inlet per channel, <cite>~dac 3 4</cite> channels 3 and 4
+(counted from 1). Since libYSE 3.2, <cite>stop</cite> or 0 sent to any <cite>~dac</cite> /
+<cite>~adc</cite> turns the patcher’s audio off (the sound renders silence while
+messages and timers keep running) and <cite>start</cite> or a non-zero number
+turns it back on.</p>
 <p>Throws [YseException] if the sound cannot be created, or if [patcher]
 is already driving another sound.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">factory</span><span class="w"> </span><span class="n">Sound</span><span class="p">.</span><span class="n">fromBuffer</span><span class="p">(</span><span class="n">DspBuffer</span><span class="w"> </span><span class="n">buffer</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="n">Channel</span><span class="o">?</span><span class="w"> </span><span class="n">channel</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">loop</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">volume</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">1.0</span><span class="p">})</span>
@@ -591,9 +614,11 @@ is already driving another sound.</p>
 </div>
 <p>Construct a sound backed by an in-memory [DspBuffer].</p>
 <p><strong>Lifetime contract:</strong> [buffer] must outlive this sound — the audio
-thread reads from it on every callback. The sound holds a Dart
-reference to it, so garbage collection never frees the buffer under a
-live sound; don’t <cite>.dispose()</cite> the buffer before disposing the sound.</p>
+thread reads from it on every callback, without a copy. The sound holds
+a Dart reference to it, so garbage collection never frees the buffer
+under a live sound; don’t <cite>.dispose()</cite> the buffer before disposing the
+sound. Right after is safe: the engine stops reading the buffer once
+[dispose] returns.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">factory</span><span class="w"> </span><span class="n">Sound</span><span class="p">.</span><span class="n">fromMultiBuffer</span><span class="p">(</span><span class="n">DspMultiBuffer</span><span class="w"> </span><span class="n">buffer</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="n">Channel</span><span class="o">?</span><span class="w"> </span><span class="n">channel</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">loop</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">volume</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">1.0</span><span class="p">})</span>
 </pre></div>
 </div>
@@ -606,9 +631,10 @@ right); at the default spread of 0 every channel pans to the same
 point. [channel] routes it through that mixer node; pass <cite>null</cite> for
 the master mix.</p>
 <p><strong>Lifetime contract:</strong> [buffer] must outlive this sound — the audio
-thread reads from it on every callback. The sound holds a Dart
-reference to it, so garbage collection never frees it under a live
-sound; don’t <cite>.dispose()</cite> it before disposing the sound.</p>
+thread reads from it on every callback, without a copy. The sound holds
+a Dart reference to it, so garbage collection never frees it under a
+live sound; don’t <cite>.dispose()</cite> it before disposing the sound. Right
+after is safe: the engine stops reading it once [dispose] returns.</p>
 <p>Throws [YseException] if the sound cannot be created or loaded (for
 example from a disposed [buffer]).</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">factory</span><span class="w"> </span><span class="n">Sound</span><span class="p">.</span><span class="n">fromSynth</span><span class="p">(</span><span class="n">Synth</span><span class="w"> </span><span class="n">synth</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="n">Channel</span><span class="o">?</span><span class="w"> </span><span class="n">channel</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">volume</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">1.0</span><span class="p">})</span>
@@ -618,7 +644,8 @@ example from a disposed [buffer]).</p>
 <p>Mirrors the engine’s <cite>YSE::sound::create(synth&amp;, channel*, volume)</cite>: the
 sound supplies the single 3D position, [channel] routing and master
 play/stop intent for every voice. Build the synth’s voices (with its
-<cite>add*Voices</cite> methods) before constructing this sound.</p>
+<cite>add*Voices</cite> methods) before constructing this sound: attaching seals
+the voice pool, and the engine starts cloning it only now.</p>
 <p><strong>Lifetime contract:</strong> [synth] must outlive this sound — the audio thread
 renders its voices on every callback. The sound holds a Dart reference to
 it, so garbage collection never frees the synth under a live sound;
@@ -744,11 +771,12 @@ the sound keeps the last value it received (0 initially).</p>
 </div>
 <p>Attach a DSP effect chain to this sound.</p>
 <p>Pass <cite>null</cite> to clear. The engine holds a borrowed reference to [dsp]
-for as long as the sound is live; [dsp] must outlive this sound and
-the engine’s slow-pool delete tick that follows its destruction. The
-sound holds a Dart reference to the assigned head, and each effect
-holds the one [DspObject.link]ed after it, so garbage collection never
-frees any part of the chain under a live sound (#80, #84).</p>
+for as long as the sound is live; [dsp] must outlive this sound. Once
+[dispose] returns the engine no longer runs the chain, so it may be
+disposed at once (libYSE 3.2.1, upstream #1340). The sound holds a Dart
+reference to the assigned head, and each effect holds the one
+[DspObject.link]ed after it, so garbage collection never frees any part
+of the chain under a live sound (#80, #84).</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">String</span><span class="o">?</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">busName</span>
 </pre></div>
 </div>
@@ -813,6 +841,11 @@ through this wrapper, matching <cite>Synth.busName</cite>.</p>
 </div>
 <p>Destroy the underlying native sound and detach the finalizer.</p>
 <p>Idempotent. After [dispose] the sound is unusable.</p>
+<p>Once it returns, the engine no longer reads the sound’s source or runs
+its [dsp] chain (a sound still playing fades out over the next block
+without reading the source again), so a [DspBuffer], [DspMultiBuffer]
+or effect it used may be disposed right after it (libYSE 3.2.1,
+upstream yvanvds/yse-soundengine#1337 and #1340).</p>
 </section>
 </section>
 

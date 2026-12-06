@@ -279,6 +279,15 @@
 
 
 
+
+
+
+
+
+
+
+
+
 <li class="toctree-l2 has-children"><a class="reference internal" href="patcher_objects/index.html">Patcher object reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="patcher_objects/signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="patcher_objects/filters.html">Filters</a></li>
@@ -323,6 +332,13 @@
 <li class="toctree-l2"><a class="reference internal" href="live_coding.html">LiveCoding</a></li>
 
 <li class="toctree-l2"><a class="reference internal" href="enums.html">Enums</a></li>
+
+
+
+
+
+
+
 
 
 
@@ -613,6 +629,24 @@ been subscribed.</p>
 callback that forwards every message into the stream. The first
 subscription installs the bridge; subsequent subscribers share
 the same stream.</p>
+<p>Every message is a single line of valid UTF-8 (since libYSE 3.2), so
+text from outside the engine, such as a file name or a patch string,
+cannot forge extra log lines or display as something it is not:</p>
+<ul class="simple">
+<li><p>C0 control characters and DEL arrive as visible backslash escapes:
+<cite>n</cite>, <cite>r</cite> and <cite>t</cite> by name, the rest as <cite>xHH</cite>.</p></li>
+<li><p>Bytes that are not well-formed UTF-8 arrive as <cite>xHH</cite>, one per byte.</p></li>
+<li><p>C1 controls (U+0080 to U+009F), the line and paragraph separators
+U+2028 / U+2029 and the bidirectional controls arrive as
+<cite>u{XXXX}</cite>.</p></li>
+<li><p>All other text, including non-ASCII such as an accented file name,
+arrives unchanged. Backslashes are not doubled, so the escapes are a
+display safeguard, not a reversible encoding.</p></li>
+</ul>
+<p>Messages are not escaped for any markup language: a UI that renders
+them as HTML or rich text must escape them itself. The [logfile] sink
+gets the same escaped lines. Up to libYSE 3.1 a message was passed on
+as raw bytes and could span several lines.</p>
 <p>Cancel the last subscription to release the callback. Callbacks
 run on whichever thread emitted the log message —
 <cite>NativeCallable.listener</cite> posts them back to this isolate via a
@@ -628,6 +662,9 @@ released.</p>
 </div>
 <p>Send an application-level message to the YSE log. Emitted at
 error-level so it survives filters set above [LogLevel.debug].</p>
+<p>The engine writes [message] as one line, escaped as described on
+[messages]: a newline in it arrives as the two characters <cite>n</cite>, not
+as a second log line.</p>
 </section>
 </section>
 

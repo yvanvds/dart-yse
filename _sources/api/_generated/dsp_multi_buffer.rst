@@ -19,7 +19,8 @@ of the shortest.
 **Lifetime:** the engine reads this storage for as long as a sound
 plays it. A [Sound] built from it holds a Dart reference, so garbage
 collection never frees it under a live sound; don't call [dispose]
-before disposing every sound made from it.
+before disposing every sound made from it (right after is safe: the
+engine stops reading it once `Sound.dispose` returns).
 
 Constructors
 ------------

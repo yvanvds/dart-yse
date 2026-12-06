@@ -18,7 +18,9 @@ Values
 
 ``auto``
 
-   Pick stereo when possible.
+   Derive the layout from the output count. [System.openDevice] opens
+   every output when the device's count has a layout of its own (1, 2,
+   4, 6, 7 or 8 outputs) and two otherwise.
 
 .. _channel_type.mono:
 
@@ -61,6 +63,7 @@ Values
 ``custom``
 
    Custom layout — the caller is expected to set speaker positions.
+   [System.openDevice] opens every output the device advertises.
 
 Constructors
 ------------

@@ -279,6 +279,15 @@
 
 
 
+
+
+
+
+
+
+
+
+
 <li class="toctree-l2 has-children"><a class="reference internal" href="../patcher_objects/index.html">Patcher object reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/filters.html">Filters</a></li>
@@ -323,6 +332,13 @@
 <li class="toctree-l2"><a class="reference internal" href="../live_coding.html">LiveCoding</a></li>
 
 <li class="toctree-l2"><a class="reference internal" href="../enums.html">Enums</a></li>
+
+
+
+
+
+
+
 
 
 
@@ -700,6 +716,18 @@ is resolved to the boundary object inside it that claims that index,
 and the connection is recorded straight to that boundary object (so
 walking the graph or [dumpJson] reports the boundary object’s ID).
 Connecting to a pin no boundary object claims is refused.</p>
+<p>Several signal cords into one inlet are summed (since libYSE 3.2; up
+to 3.1 the second one was refused), and a signal inlet with no cord
+reads the object’s last number or argument.</p>
+<p>A refused cord is not an exception: the engine logs the reason (see
+<cite>Log.messages</cite>) and leaves the graph unchanged, so check
+[PHandle.connectionCount] when it matters. Among the refusals are a
+duplicate cord, a cord that crosses a <cite>~poly</cite> or <cite>~pfft</cite> boundary,
+and, since libYSE 3.2, a signal cord that would close a signal loop
+(the log line names the objects in it). Such a loop would never
+render; feed a signal back through <cite>~tapin</cite> / <cite>~tapout</cite> instead. A
+saved patch with a signal loop loses the cord that closes it, with the
+same log line, when [parseJson] loads it.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="n">disconnect</span><span class="p">(</span><span class="n">PHandle</span><span class="w"> </span><span class="n">from</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="kd">required</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">outlet</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="n">PHandle</span><span class="w"> </span><span class="n">to</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">inlet</span><span class="p">})</span>
 </pre></div>
 </div>

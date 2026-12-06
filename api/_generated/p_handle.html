@@ -279,6 +279,15 @@
 
 
 
+
+
+
+
+
+
+
+
+
 <li class="toctree-l2 has-children"><a class="reference internal" href="../patcher_objects/index.html">Patcher object reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/filters.html">Filters</a></li>
@@ -323,6 +332,13 @@
 <li class="toctree-l2"><a class="reference internal" href="../live_coding.html">LiveCoding</a></li>
 
 <li class="toctree-l2"><a class="reference internal" href="../enums.html">Enums</a></li>
+
+
+
+
+
+
+
 
 
 
@@ -618,6 +634,9 @@ one and not the other.</p>
 <p>When [guiValueIsSettable] is <cite>true</cite>, [restoreGuiValue] with this
 string puts the state back. Not to be confused with [getGuiProperty],
 which is editor decoration persisted with the patch, not live state.</p>
+<p>Each read is one native call (#106), so a consume-on-read press is
+reported to the poll that took it. Only a state that outgrows the
+handle’s read buffer is read again, whole, after the buffer grows.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">guiValueCount</span>
 </pre></div>
 </div>
@@ -692,6 +711,58 @@ and so has no <cite>set</cite> form — [value] is sent as the whole state inste
 this wrapper rejects one past the count it reads now.</p>
 <p>Throws [StateError] when [guiValueIsSettable] is <cite>false</cite>, and
 [RangeError] when [index] is outside <cite>0 &lt;= index &lt; guiValueCount</cite>.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">MeterState</span><span class="w"> </span><span class="n">readMeter</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>The level, held peak and clip indicator of a <cite>~meter</cite> ([Obj.dMeter]),
+as amplitudes (1 is 0 dBFS).</p>
+<p>Throws [StateError] on a handle of another type, and
+[FormatException] when the engine’s value does not have the
+documented shape.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">MeterState</span><span class="w"> </span><span class="n">readLevelMeter</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>The reading, held peak and clip indicator of a <cite>~levelmeter</cite>
+([Obj.dLevelmeter]), in dB relative to the meter’s offset; silence
+reads -200.</p>
+<p>Throws as [readMeter] does.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">GridMeterState</span><span class="w"> </span><span class="n">readGridMeter</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>Every cell’s brightness and mute state of a <cite>~gridmeter</cite>
+([Obj.dGridmeter]).</p>
+<p>Throws as [readMeter] does.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">SignalNumberState</span><span class="w"> </span><span class="n">readSignalNumber</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>The number a <cite>~number</cite> ([Obj.dNumber]) shows and its display mode.</p>
+<p>Throws as [readMeter] does.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">ScopeTrace</span><span class="w"> </span><span class="n">readScope</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>The newest finished trace of a <cite>~scope</cite> ([Obj.dScope]): an empty
+trace ([ScopeTrace.isEmpty]) before the first one.</p>
+<p>Compare [ScopeTrace.traceNumber] with the last one drawn to skip a
+redraw of the same trace.</p>
+<p>Throws as [readMeter] does.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">SpectrumFrame</span><span class="w"> </span><span class="n">readSpectrum</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>The newest frame of a <cite>~spectroscope</cite> ([Obj.dSpectroscope]): an empty
+frame ([SpectrumFrame.isEmpty]) before the first one.</p>
+<p>Throws as [readMeter] does.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">PlotFrame</span><span class="w"> </span><span class="n">readPlot</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>The newest frame of a <cite>~plot</cite> ([Obj.dPlot]): every subplot’s axes and
+values.</p>
+<p>Throws as [readMeter] does.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">WaveformViewState</span><span class="w"> </span><span class="n">readWaveform</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>The view state of a <cite>~waveform</cite> ([Obj.dWaveform]): the part of the
+buffer shown, the selection, and the mouse mode.</p>
+<p>Throws as [readMeter] does.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">bool</span><span class="w"> </span><span class="n">isDspInput</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">inlet</span><span class="p">)</span>
 </pre></div>
 </div>

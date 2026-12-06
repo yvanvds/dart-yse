@@ -105,10 +105,9 @@ the requested rate. A device session asks the device for it; a device
 that refuses is a log line plus the rate it negotiates instead, never
 an error — [sessionSampleRate] reports what the session actually got.
 Setting 0 clears the request: a device session then opens at the
-device default, and an offline session keeps the engine's current
-rate (48 kHz in a fresh process, otherwise the previous session's
-rate). Request a rate explicitly when an offline render must run at a
-known one.
+device default, and an offline session runs at 48 kHz, whatever rate
+an earlier session in the process ran at (since libYSE 3.2; 3.1 kept
+the previous session's rate).
 
 Setting this on a running session only stores the request for the next
 one; to change a running session's rate, [close] and init again. The
@@ -314,8 +313,8 @@ pause; use [activeSampleRate] for live device-state UI.
 
 Chosen with [requestedSampleRate] before init. With no request a
 device session runs at the rate the device negotiates, and an offline
-session at 48 kHz in a fresh process (the libYSE 3 default; 2.4 used
-44.1 kHz) or otherwise at the previous session's rate.
+session at 48 kHz (the libYSE 3 default; 2.4 used 44.1 kHz), whatever
+rate an earlier session in the process ran at.
 
 .. code-block:: dart
 
@@ -413,10 +412,10 @@ Initialise the engine without opening an audio device.
 
 For benchmarks, automated tests, and headless tooling. Drive the
 engine via [renderOffline] rather than the audio callback. The session
-runs exactly at [requestedSampleRate]; with no request it keeps the
-engine's current rate — 48 kHz in a fresh process, otherwise the rate
-of the previous session. The speaker layout is stereo; change it with
-[setChannelConfiguration].
+runs exactly at [requestedSampleRate]; with no request it runs at
+48 kHz, whatever rate an earlier session in the process ran at (up to
+libYSE 3.1 it kept the previous session's rate). The speaker layout is
+stereo; change it with [setChannelConfiguration].
 
 .. code-block:: dart
 
@@ -643,6 +642,21 @@ throws.
 The stream opens at the locked [sessionSampleRate];
 [DeviceSetup.sampleRate] cannot change a running session's rate (see
 [requestedSampleRate]).
+
+The stream opens with the outputs [layout] uses, never more than the
+device has ([DeviceSetup.outputChannels]):
+
+- [ChannelType.mono] to [ChannelType.surround71] take their own
+  speaker count (a device with fewer outputs narrows it).
+- [ChannelType.auto] takes every output when the device's count has a
+  layout of its own (1, 2, 4, 6, 7 or 8 outputs) and two otherwise.
+- [ChannelType.custom] takes every output the device advertises.
+
+A device's count can be a plugin ceiling rather than speakers: ALSA's
+`default` and `pipewire` PCMs report 128 on a PipeWire desktop, so an
+`auto` or stereo session on them opens two outputs and a `custom` one
+opens 128. Up to libYSE 3.1 every layout opened all the outputs the
+device advertised.
 
 .. code-block:: dart
 

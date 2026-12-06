@@ -279,6 +279,15 @@
 
 
 
+
+
+
+
+
+
+
+
+
 <li class="toctree-l2 has-children"><a class="reference internal" href="../patcher_objects/index.html">Patcher object reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/filters.html">Filters</a></li>
@@ -323,6 +332,13 @@
 <li class="toctree-l2"><a class="reference internal" href="../live_coding.html">LiveCoding</a></li>
 
 <li class="toctree-l2"><a class="reference internal" href="../enums.html">Enums</a></li>
+
+
+
+
+
+
+
 
 
 
@@ -556,18 +572,27 @@
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">class</span><span class="w"> </span><span class="nc">Compressor</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">DspObject</span>
 </pre></div>
 </div>
-<p>Feed-forward, stereo-linked dynamics compressor — a mix-grade
-[DspObject] for a channel insert or a send return.</p>
+<p>Feed-forward dynamics compressor, stereo-linked by default ([linked]) —
+a mix-grade [DspObject] for a channel insert or a send return.</p>
 <p>Attach with <cite>Channel.dsp</cite> or [Sound.setDsp]; the inherited [impact]
 controls the wet/dry balance and [bypass] the compression. All setters
 take effect immediately; the engine ramps the internal gain to keep
 moves click-free.</p>
 <section id="constructors">
 <h2>Constructors<a class="headerlink" href="#constructors" title="Link to this heading">#</a></h2>
-<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">factory</span><span class="w"> </span><span class="n">Compressor</span><span class="p">()</span>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">factory</span><span class="w"> </span><span class="n">Compressor</span><span class="p">({</span><span class="kt">int</span><span class="o">?</span><span class="w"> </span><span class="n">maxLookahead</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="o">?</span><span class="w"> </span><span class="n">maxChannels</span><span class="p">})</span>
 </pre></div>
 </div>
 <p>Construct a compressor with the engine’s default curve.</p>
+<p>[maxLookahead] (samples) sizes the lookahead delay line and
+[maxChannels] the per-channel state (sidechain filter, lookahead,
+unlinked detection). Both are fixed here, so the compressor allocates
+nothing afterwards. The engine clamps [maxLookahead] to at most 65536
+(default 512) and [maxChannels] to 1..64 (default 8); read the result
+back with [maxLookahead] and [maxChannels]. When neither is given the
+plain <cite>yse_dsp_compressor_create</cite> is used.</p>
+<p>Throws [RangeError] for a negative value and [YseException] if the
+engine cannot allocate the compressor.</p>
 </section>
 <section id="properties">
 <h2>Properties<a class="headerlink" href="#properties" title="Link to this heading">#</a></h2>
@@ -618,6 +643,106 @@ moves click-free.</p>
 </div>
 <p>Read-only meter: the gain reduction (in dB, <cite>&lt;= 0</cite>) applied to the last
 processed sample.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">double</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">range</span>
+</pre></div>
+</div>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">set</span><span class="w"> </span><span class="n">range</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">db</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Deepest gain reduction of the static curve, in dB. Clamped to 0..120;
+120 (the default) is no limit.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">bool</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">freeze</span>
+</pre></div>
+</div>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">set</span><span class="w"> </span><span class="n">freeze</span><span class="p">(</span><span class="kt">bool</span><span class="w"> </span><span class="kd">on</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Holds the gain where it is while <cite>true</cite>; the detector keeps running.
+Default <cite>false</cite>.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">bool</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">progressiveRelease</span>
+</pre></div>
+</div>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">set</span><span class="w"> </span><span class="n">progressiveRelease</span><span class="p">(</span><span class="kt">bool</span><span class="w"> </span><span class="kd">on</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Speeds the release up with the gain reduction while <cite>true</cite>: 6 dB of
+reduction releases twice as fast, 12 dB three times as fast. Default
+<cite>false</cite>.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">double</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">gainSmoothing</span>
+</pre></div>
+</div>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">set</span><span class="w"> </span><span class="n">gainSmoothing</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">ms</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Time constant of a further smoother on the gain, in ms. Clamped to
+0..1000; 0 (the default) is off.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">bool</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">gate</span>
+</pre></div>
+</div>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">set</span><span class="w"> </span><span class="n">gate</span><span class="p">(</span><span class="kt">bool</span><span class="w"> </span><span class="kd">on</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Noise gate: while <cite>true</cite>, below [gateThreshold] the signal fades out
+over the [release] time, and back in over the [attack] time. Default
+<cite>false</cite>.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">double</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">gateThreshold</span>
+</pre></div>
+</div>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">set</span><span class="w"> </span><span class="n">gateThreshold</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">db</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Level under which the [gate] closes, in dBFS. Clamped to -96..0;
+the default is -60.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">lookahead</span>
+</pre></div>
+</div>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">set</span><span class="w"> </span><span class="n">lookahead</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">samples</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Delay of the signal behind the detector, in samples. Clamped to
+[maxLookahead]; a negative value is clamped to 0. Takes effect at the
+next block, which clears the delay line. Default 0.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">latency</span>
+</pre></div>
+</div>
+<p>Read-only: how much later than its input the output is, in samples
+(the [lookahead]).</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">maxLookahead</span>
+</pre></div>
+</div>
+<p>Read-only: the longest [lookahead], in samples, fixed when the
+compressor was created (see the <cite>maxLookahead</cite> constructor argument).</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">maxChannels</span>
+</pre></div>
+</div>
+<p>Read-only: the channels with per-channel state (sidechain filter,
+lookahead, unlinked detection), fixed when the compressor was created
+(see the <cite>maxChannels</cite> constructor argument).</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">bool</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">sidechainFilter</span>
+</pre></div>
+</div>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">set</span><span class="w"> </span><span class="n">sidechainFilter</span><span class="p">(</span><span class="kt">bool</span><span class="w"> </span><span class="kd">on</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>While <cite>true</cite> the detector hears a 12 dB/octave high-pass of its input
+(at [sidechainFrequency]), so low frequencies do not drive the gain
+down. Default <cite>false</cite>.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">double</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">sidechainFrequency</span>
+</pre></div>
+</div>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">set</span><span class="w"> </span><span class="n">sidechainFrequency</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">hz</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Cutoff of the sidechain high-pass, in Hz. Clamped to 10..20000 and
+below half the sample rate; the default is 100.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">bool</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">linked</span>
+</pre></div>
+</div>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">set</span><span class="w"> </span><span class="n">linked</span><span class="p">(</span><span class="kt">bool</span><span class="w"> </span><span class="kd">on</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><cite>true</cite> (the default) shares one detector and gain across every
+channel; <cite>false</cite> gives each channel its own.</p>
 </section>
 </section>
 

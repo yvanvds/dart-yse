@@ -278,6 +278,15 @@
 
 
 
+
+
+
+
+
+
+
+
+
 <li class="toctree-l2 has-children"><a class="reference internal" href="patcher_objects/index.html">Patcher object reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="patcher_objects/signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="patcher_objects/filters.html">Filters</a></li>
@@ -322,6 +331,13 @@
 <li class="toctree-l2"><a class="reference internal" href="live_coding.html">LiveCoding</a></li>
 
 <li class="toctree-l2 current active"><a class="current reference internal" href="#">Enums</a></li>
+
+
+
+
+
+
+
 
 
 
@@ -626,6 +642,48 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id42">Properties</a></li>
 </ul>
 </li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#enum-scopemode">enum ScopeMode</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id43">Values</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id44">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id45">Properties</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#enum-spectrummode">enum SpectrumMode</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id46">Values</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id47">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id48">Properties</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#enum-plotscale">enum PlotScale</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id49">Values</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id50">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id51">Properties</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#enum-plotfilter">enum PlotFilter</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id52">Values</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id53">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id54">Properties</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#enum-waveformmode">enum WaveformMode</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id55">Values</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id56">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id57">Properties</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#enum-waveformsnap">enum WaveformSnap</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id58">Values</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id59">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id60">Properties</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#enum-waveformunit">enum WaveformUnit</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id61">Values</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id62">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id63">Properties</a></li>
+</ul>
+</li>
 </ul>
 
             </nav>
@@ -655,7 +713,9 @@ the underlying C enum.</p>
 <h2>Values<a class="headerlink" href="#values" title="Link to this heading">#</a></h2>
 <p id="channel-type-auto"><code class="docutils literal notranslate"><span class="pre">auto</span></code></p>
 <blockquote>
-<div><p>Pick stereo when possible.</p>
+<div><p>Derive the layout from the output count. [System.openDevice] opens
+every output when the device’s count has a layout of its own (1, 2,
+4, 6, 7 or 8 outputs) and two otherwise.</p>
 </div></blockquote>
 <p id="channel-type-mono"><code class="docutils literal notranslate"><span class="pre">mono</span></code></p>
 <p id="channel-type-stereo"><code class="docutils literal notranslate"><span class="pre">stereo</span></code></p>
@@ -678,7 +738,8 @@ the underlying C enum.</p>
 </div></blockquote>
 <p id="channel-type-custom"><code class="docutils literal notranslate"><span class="pre">custom</span></code></p>
 <blockquote>
-<div><p>Custom layout — the caller is expected to set speaker positions.</p>
+<div><p>Custom layout — the caller is expected to set speaker positions.
+[System.openDevice] opens every output the device advertises.</p>
 </div></blockquote>
 </section>
 <section id="constructors">
@@ -1265,6 +1326,258 @@ filtered subclasses).</p>
 </div>
 </section>
 </section>
+<section id="enum-scopemode">
+<h1>enum ScopeMode<a class="headerlink" href="#enum-scopemode" title="Link to this heading">#</a></h1>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">enum</span><span class="w"> </span><span class="n">ScopeMode</span>
+</pre></div>
+</div>
+<p>What the points of a [ScopeTrace] hold.</p>
+<p>Values match <cite>YSE::DSP::scopeCapture::MODE</cite> (see
+<cite>dsp/analysis/scopeCapture.hpp</cite>).</p>
+<section id="id43">
+<h2>Values<a class="headerlink" href="#id43" title="Link to this heading">#</a></h2>
+<p id="scope-mode-waveform"><code class="docutils literal notranslate"><span class="pre">waveform</span></code></p>
+<blockquote>
+<div><p>One signal: each point holds the minimum and the maximum of its
+samples ([ScopeTrace.mins], [ScopeTrace.maxs]).</p>
+</div></blockquote>
+<p id="scope-mode-xy"><code class="docutils literal notranslate"><span class="pre">xy</span></code></p>
+<blockquote>
+<div><p>Two signals: each point holds the first X sample and the Y sample
+beside it ([ScopeTrace.xs], [ScopeTrace.ys]).</p>
+</div></blockquote>
+</section>
+<section id="id44">
+<h2>Constructors<a class="headerlink" href="#id44" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">ScopeMode</span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="kd">native</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="id45">
+<h2>Properties<a class="headerlink" href="#id45" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">raw</span><span class="p">.</span><span class="n">YseDspScopeMode</span><span class="w"> </span><span class="kd">native</span>
+</pre></div>
+</div>
+<p>The raw FFI enum value used by the C ABI.</p>
+</section>
+</section>
+<section id="enum-spectrummode">
+<h1>enum SpectrumMode<a class="headerlink" href="#enum-spectrummode" title="Link to this heading">#</a></h1>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">enum</span><span class="w"> </span><span class="n">SpectrumMode</span>
+</pre></div>
+</div>
+<p>What the bins of a [SpectrumFrame] hold.</p>
+<p>Values match <cite>YSE::DSP::spectrumAnalyzer::MODE</cite> (see
+<cite>dsp/analysis/spectrumAnalyzer.hpp</cite>).</p>
+<section id="id46">
+<h2>Values<a class="headerlink" href="#id46" title="Link to this heading">#</a></h2>
+<p id="spectrum-mode-amplitude"><code class="docutils literal notranslate"><span class="pre">amplitude</span></code></p>
+<blockquote>
+<div><p>Each bin’s amplitude, scaled so a sine reads its own amplitude.</p>
+</div></blockquote>
+<p id="spectrum-mode-phase"><code class="docutils literal notranslate"><span class="pre">phase</span></code></p>
+<blockquote>
+<div><p>Each bin’s phase in radians.</p>
+</div></blockquote>
+</section>
+<section id="id47">
+<h2>Constructors<a class="headerlink" href="#id47" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">SpectrumMode</span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="kd">native</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="id48">
+<h2>Properties<a class="headerlink" href="#id48" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">raw</span><span class="p">.</span><span class="n">YseDspSpectrumMode</span><span class="w"> </span><span class="kd">native</span>
+</pre></div>
+</div>
+<p>The raw FFI enum value used by the C ABI.</p>
+</section>
+</section>
+<section id="enum-plotscale">
+<h1>enum PlotScale<a class="headerlink" href="#enum-plotscale" title="Link to this heading">#</a></h1>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">enum</span><span class="w"> </span><span class="n">PlotScale</span>
+</pre></div>
+</div>
+<p>How a [PlotAxis] is spread.</p>
+<p>Values match <cite>YSE::DSP::plotData::SCALE</cite> (see
+<cite>dsp/analysis/plotData.hpp</cite>).</p>
+<section id="id49">
+<h2>Values<a class="headerlink" href="#id49" title="Link to this heading">#</a></h2>
+<p id="plot-scale-linear"><code class="docutils literal notranslate"><span class="pre">linear</span></code></p>
+<p id="plot-scale-log"><code class="docutils literal notranslate"><span class="pre">log</span></code></p>
+</section>
+<section id="id50">
+<h2>Constructors<a class="headerlink" href="#id50" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">PlotScale</span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="kd">native</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="id51">
+<h2>Properties<a class="headerlink" href="#id51" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">raw</span><span class="p">.</span><span class="n">YseDspPlotScale</span><span class="w"> </span><span class="kd">native</span>
+</pre></div>
+</div>
+<p>The raw FFI enum value used by the C ABI.</p>
+</section>
+</section>
+<section id="enum-plotfilter">
+<h1>enum PlotFilter<a class="headerlink" href="#enum-plotfilter" title="Link to this heading">#</a></h1>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">enum</span><span class="w"> </span><span class="n">PlotFilter</span>
+</pre></div>
+</div>
+<p>What the values of a [PlotSubplot] are.</p>
+<p>Values match <cite>YSE::DSP::plotData::FILTER</cite> (see
+<cite>dsp/analysis/plotData.hpp</cite>).</p>
+<section id="id52">
+<h2>Values<a class="headerlink" href="#id52" title="Link to this heading">#</a></h2>
+<p id="plot-filter-none"><code class="docutils literal notranslate"><span class="pre">none</span></code></p>
+<blockquote>
+<div><p>The values as they are.</p>
+</div></blockquote>
+<p id="plot-filter-atodb"><code class="docutils literal notranslate"><span class="pre">atodb</span></code></p>
+<blockquote>
+<div><p>Every value converted from an amplitude to decibels.</p>
+</div></blockquote>
+</section>
+<section id="id53">
+<h2>Constructors<a class="headerlink" href="#id53" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">PlotFilter</span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="kd">native</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="id54">
+<h2>Properties<a class="headerlink" href="#id54" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">raw</span><span class="p">.</span><span class="n">YseDspPlotFilter</span><span class="w"> </span><span class="kd">native</span>
+</pre></div>
+</div>
+<p>The raw FFI enum value used by the C ABI.</p>
+</section>
+</section>
+<section id="enum-waveformmode">
+<h1>enum WaveformMode<a class="headerlink" href="#enum-waveformmode" title="Link to this heading">#</a></h1>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">enum</span><span class="w"> </span><span class="n">WaveformMode</span>
+</pre></div>
+</div>
+<p>What a mouse gesture does on a <cite>~waveform</cite> display
+([WaveformViewState.mode]).</p>
+<p>Values match <cite>YSE::DSP::waveformView::MODE</cite> (see
+<cite>dsp/sampling/waveformView.hpp</cite>).</p>
+<section id="id55">
+<h2>Values<a class="headerlink" href="#id55" title="Link to this heading">#</a></h2>
+<p id="waveform-mode-none"><code class="docutils literal notranslate"><span class="pre">none</span></code></p>
+<blockquote>
+<div><p>Nothing but the mouse outlet: display only.</p>
+</div></blockquote>
+<p id="waveform-mode-select"><code class="docutils literal notranslate"><span class="pre">select</span></code></p>
+<blockquote>
+<div><p>The selection runs from the click to the mouse.</p>
+</div></blockquote>
+<p id="waveform-mode-loop"><code class="docutils literal notranslate"><span class="pre">loop</span></code></p>
+<blockquote>
+<div><p>The selection edge nearer the click follows the mouse.</p>
+</div></blockquote>
+<p id="waveform-mode-move"><code class="docutils literal notranslate"><span class="pre">move</span></code></p>
+<blockquote>
+<div><p>Dragging scrolls and zooms the display.</p>
+</div></blockquote>
+<p id="waveform-mode-draw"><code class="docutils literal notranslate"><span class="pre">draw</span></code></p>
+<blockquote>
+<div><p>Dragging writes the samples under the mouse into the buffer.</p>
+</div></blockquote>
+</section>
+<section id="id56">
+<h2>Constructors<a class="headerlink" href="#id56" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">WaveformMode</span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="kd">native</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="id57">
+<h2>Properties<a class="headerlink" href="#id57" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">raw</span><span class="p">.</span><span class="n">YseDspWaveformMode</span><span class="w"> </span><span class="kd">native</span>
+</pre></div>
+</div>
+<p>The raw FFI enum value used by the C ABI.</p>
+</section>
+</section>
+<section id="enum-waveformsnap">
+<h1>enum WaveformSnap<a class="headerlink" href="#enum-waveformsnap" title="Link to this heading">#</a></h1>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">enum</span><span class="w"> </span><span class="n">WaveformSnap</span>
+</pre></div>
+</div>
+<p>What a <cite>~waveform</cite> selection snaps to ([WaveformViewState.snap]).</p>
+<p>Values match <cite>YSE::DSP::waveformView::SNAP</cite>.</p>
+<section id="id58">
+<h2>Values<a class="headerlink" href="#id58" title="Link to this heading">#</a></h2>
+<p id="waveform-snap-none"><code class="docutils literal notranslate"><span class="pre">none</span></code></p>
+<p id="waveform-snap-grid"><code class="docutils literal notranslate"><span class="pre">grid</span></code></p>
+<blockquote>
+<div><p>The grid.</p>
+</div></blockquote>
+<p id="waveform-snap-tick"><code class="docutils literal notranslate"><span class="pre">tick</span></code></p>
+<blockquote>
+<div><p>The grid divided by [WaveformViewState.ticks].</p>
+</div></blockquote>
+<p id="waveform-snap-zero"><code class="docutils literal notranslate"><span class="pre">zero</span></code></p>
+<blockquote>
+<div><p>The nearest zero crossing of the channel shown.</p>
+</div></blockquote>
+</section>
+<section id="id59">
+<h2>Constructors<a class="headerlink" href="#id59" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">WaveformSnap</span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="kd">native</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="id60">
+<h2>Properties<a class="headerlink" href="#id60" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">raw</span><span class="p">.</span><span class="n">YseDspWaveformSnap</span><span class="w"> </span><span class="kd">native</span>
+</pre></div>
+</div>
+<p>The raw FFI enum value used by the C ABI.</p>
+</section>
+</section>
+<section id="enum-waveformunit">
+<h1>enum WaveformUnit<a class="headerlink" href="#enum-waveformunit" title="Link to this heading">#</a></h1>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">enum</span><span class="w"> </span><span class="n">WaveformUnit</span>
+</pre></div>
+</div>
+<p>What a <cite>~waveform</cite> grid and play-position line are counted in
+([WaveformViewState.unit]).</p>
+<p>Values match <cite>YSE::DSP::waveformView::UNIT</cite>.</p>
+<section id="id61">
+<h2>Values<a class="headerlink" href="#id61" title="Link to this heading">#</a></h2>
+<p id="waveform-unit-ms"><code class="docutils literal notranslate"><span class="pre">ms</span></code></p>
+<blockquote>
+<div><p>Milliseconds.</p>
+</div></blockquote>
+<p id="waveform-unit-samples"><code class="docutils literal notranslate"><span class="pre">samples</span></code></p>
+<blockquote>
+<div><p>Samples at the buffer’s own rate.</p>
+</div></blockquote>
+<p id="waveform-unit-phase"><code class="docutils literal notranslate"><span class="pre">phase</span></code></p>
+<blockquote>
+<div><p>A fraction of the buffer’s length.</p>
+</div></blockquote>
+<p id="waveform-unit-bpm"><code class="docutils literal notranslate"><span class="pre">bpm</span></code></p>
+<blockquote>
+<div><p>Bars (the grid) and beats (the line) at [WaveformViewState.bpm].</p>
+</div></blockquote>
+</section>
+<section id="id62">
+<h2>Constructors<a class="headerlink" href="#id62" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">WaveformUnit</span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="kd">native</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="id63">
+<h2>Properties<a class="headerlink" href="#id63" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">raw</span><span class="p">.</span><span class="n">YseDspWaveformUnit</span><span class="w"> </span><span class="kd">native</span>
+</pre></div>
+</div>
+<p>The raw FFI enum value used by the C ABI.</p>
+</section>
+</section>
 
 
                 </article>
@@ -1391,6 +1704,48 @@ filtered subclasses).</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id40">Values</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id41">Constructors</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id42">Properties</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#enum-scopemode">enum ScopeMode</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id43">Values</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id44">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id45">Properties</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#enum-spectrummode">enum SpectrumMode</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id46">Values</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id47">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id48">Properties</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#enum-plotscale">enum PlotScale</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id49">Values</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id50">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id51">Properties</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#enum-plotfilter">enum PlotFilter</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id52">Values</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id53">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id54">Properties</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#enum-waveformmode">enum WaveformMode</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id55">Values</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id56">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id57">Properties</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#enum-waveformsnap">enum WaveformSnap</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id58">Values</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id59">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id60">Properties</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#enum-waveformunit">enum WaveformUnit</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id61">Values</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id62">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id63">Properties</a></li>
 </ul>
 </li>
 </ul>

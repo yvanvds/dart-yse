@@ -279,6 +279,15 @@
 
 
 
+
+
+
+
+
+
+
+
+
 <li class="toctree-l2 has-children"><a class="reference internal" href="patcher_objects/index.html">Patcher object reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="patcher_objects/signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="patcher_objects/filters.html">Filters</a></li>
@@ -323,6 +332,13 @@
 <li class="toctree-l2"><a class="reference internal" href="live_coding.html">LiveCoding</a></li>
 
 <li class="toctree-l2"><a class="reference internal" href="enums.html">Enums</a></li>
+
+
+
+
+
+
+
 
 
 
@@ -711,9 +727,14 @@ given rate, set [System.requestedSampleRate] before init instead.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">outputChannels</span>
 </pre></div>
 </div>
-<p>Output channel count of the device selected with [output] — the count
-[System.openDevice] opens the stream with. 0 before an output device
-is set.</p>
+<p>Output channel count of the device selected with [output]: every
+output the device advertises. 0 before an output device is set.</p>
+<p>This is not necessarily the stream width. [System.openDevice] opens
+only the outputs its layout uses, a share of this count (see
+[System.openDevice]). Since libYSE 3.2 the two can differ widely: ALSA’s
+<cite>default</cite> and <cite>pipewire</cite> PCMs on a PipeWire desktop advertise 128
+outputs, and a stereo session on them opens two. Up to libYSE 3.1 the
+stream opened with every one of them.</p>
 </section>
 <section id="id3">
 <h2>Methods<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>

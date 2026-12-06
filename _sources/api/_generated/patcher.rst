@@ -191,6 +191,20 @@ and the connection is recorded straight to that boundary object (so
 walking the graph or [dumpJson] reports the boundary object's ID).
 Connecting to a pin no boundary object claims is refused.
 
+Several signal cords into one inlet are summed (since libYSE 3.2; up
+to 3.1 the second one was refused), and a signal inlet with no cord
+reads the object's last number or argument.
+
+A refused cord is not an exception: the engine logs the reason (see
+`Log.messages`) and leaves the graph unchanged, so check
+[PHandle.connectionCount] when it matters. Among the refusals are a
+duplicate cord, a cord that crosses a `~poly` or `~pfft` boundary,
+and, since libYSE 3.2, a signal cord that would close a signal loop
+(the log line names the objects in it). Such a loop would never
+render; feed a signal back through `~tapin` / `~tapout` instead. A
+saved patch with a signal loop loses the cord that closes it, with the
+same log line, when [parseJson] loads it.
+
 .. code-block:: dart
 
    void disconnect(PHandle from, {required int outlet, required PHandle to, required int inlet})

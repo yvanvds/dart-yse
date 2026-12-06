@@ -276,6 +276,15 @@
 
 
 
+
+
+
+
+
+
+
+
+
 <li class="toctree-l2 has-children"><a class="reference internal" href="api/patcher_objects/index.html">Patcher object reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="api/patcher_objects/signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/patcher_objects/filters.html">Filters</a></li>
@@ -320,6 +329,13 @@
 <li class="toctree-l2"><a class="reference internal" href="api/live_coding.html">LiveCoding</a></li>
 
 <li class="toctree-l2"><a class="reference internal" href="api/enums.html">Enums</a></li>
+
+
+
+
+
+
+
 
 
 
@@ -601,7 +617,7 @@ then <a class="reference internal" href="intro/hello_sound.html"><span class="do
 <li class="toctree-l2"><a class="reference internal" href="intro/upgrading.html#patcher">Patcher</a></li>
 <li class="toctree-l2"><a class="reference internal" href="intro/upgrading.html#music-synth-and-midi">Music, synth and MIDI</a></li>
 <li class="toctree-l2"><a class="reference internal" href="intro/upgrading.html#bus-and-live-coding">Bus and live coding</a></li>
-<li class="toctree-l2"><a class="reference internal" href="intro/upgrading.html#known-upstream-issues">Known upstream issues</a></li>
+<li class="toctree-l2"><a class="reference internal" href="intro/upgrading.html#engine-issues-fixed-in-libyse-3-2">Engine issues fixed in libYSE 3.2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="intro/upgrading.html#where-to-go-next">Where to go next</a></li>
 </ul>
 </li>
@@ -632,7 +648,7 @@ then <a class="reference internal" href="intro/hello_sound.html"><span class="do
 <li class="toctree-l2"><a class="reference internal" href="api/core.html#id3">Pos</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/core.html#yseexception">YseException</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/sounds.html">Sound</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/sounds.html#id1">Sound</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/sounds.html#id3">Sound</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/channels.html">Channel</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/channels.html#id1">Channel</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/devices.html">Devices</a></li>
@@ -667,7 +683,7 @@ then <a class="reference internal" href="intro/hello_sound.html"><span class="do
 <li class="toctree-l2"><a class="reference internal" href="api/clip.html#cliptransport">ClipTransport</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/clip.html#clipevent">ClipEvent</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/synth.html">Synth</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/synth.html#id3">Synth</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/synth.html#id1">Synth</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/synth.html#sfzinstrument">SfzInstrument</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/synth.html#dx7bank">Dx7Bank</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/synth.html#positionhandler">PositionHandler</a></li>
@@ -680,6 +696,15 @@ then <a class="reference internal" href="intro/hello_sound.html"><span class="do
 <li class="toctree-l2"><a class="reference internal" href="api/patcher.html">Patcher</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/patcher.html#id2">Patcher</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/patcher.html#id3">PHandle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/patcher.html#meterstate">MeterState</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/patcher.html#gridmeterstate">GridMeterState</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/patcher.html#signalnumberstate">SignalNumberState</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/patcher.html#scopetrace">ScopeTrace</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/patcher.html#spectrumframe">SpectrumFrame</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/patcher.html#plotframe">PlotFrame</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/patcher.html#plotsubplot">PlotSubplot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/patcher.html#plotaxis">PlotAxis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/patcher.html#waveformviewstate">WaveformViewState</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/patcher.html#patchermessage">PatcherMessage</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/patcher.html#enum-outtype">enum OutType</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/patcher.html#patcherregistry">PatcherRegistry</a></li>
@@ -722,6 +747,13 @@ then <a class="reference internal" href="intro/hello_sound.html"><span class="do
 <li class="toctree-l2"><a class="reference internal" href="api/enums.html#enum-chorusmode">enum ChorusMode</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/enums.html#enum-eqband">enum EqBand</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/enums.html#enum-compressordetector">enum CompressorDetector</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/enums.html#enum-scopemode">enum ScopeMode</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/enums.html#enum-spectrummode">enum SpectrumMode</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/enums.html#enum-plotscale">enum PlotScale</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/enums.html#enum-plotfilter">enum PlotFilter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/enums.html#enum-waveformmode">enum WaveformMode</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/enums.html#enum-waveformsnap">enum WaveformSnap</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/enums.html#enum-waveformunit">enum WaveformUnit</a></li>
 </ul>
 </li>
 </ul>

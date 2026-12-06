@@ -61,6 +61,25 @@ callback that forwards every message into the stream. The first
 subscription installs the bridge; subsequent subscribers share
 the same stream.
 
+Every message is a single line of valid UTF-8 (since libYSE 3.2), so
+text from outside the engine, such as a file name or a patch string,
+cannot forge extra log lines or display as something it is not:
+
+- C0 control characters and DEL arrive as visible backslash escapes:
+  `\n`, `\r` and `\t` by name, the rest as `\xHH`.
+- Bytes that are not well-formed UTF-8 arrive as `\xHH`, one per byte.
+- C1 controls (U+0080 to U+009F), the line and paragraph separators
+  U+2028 / U+2029 and the bidirectional controls arrive as
+  `\u{XXXX}`.
+- All other text, including non-ASCII such as an accented file name,
+  arrives unchanged. Backslashes are not doubled, so the escapes are a
+  display safeguard, not a reversible encoding.
+
+Messages are not escaped for any markup language: a UI that renders
+them as HTML or rich text must escape them itself. The [logfile] sink
+gets the same escaped lines. Up to libYSE 3.1 a message was passed on
+as raw bytes and could span several lines.
+
 Cancel the last subscription to release the callback. Callbacks
 run on whichever thread emitted the log message —
 `NativeCallable.listener` posts them back to this isolate via a
@@ -78,4 +97,8 @@ Methods
 
 Send an application-level message to the YSE log. Emitted at
 error-level so it survives filters set above [LogLevel.debug].
+
+The engine writes [message] as one line, escaped as described on
+[messages]: a newline in it arrives as the two characters `\n`, not
+as a second log line.
 

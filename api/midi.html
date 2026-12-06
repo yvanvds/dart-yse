@@ -279,6 +279,15 @@
 
 
 
+
+
+
+
+
+
+
+
+
 <li class="toctree-l2 has-children"><a class="reference internal" href="patcher_objects/index.html">Patcher object reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="patcher_objects/signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="patcher_objects/filters.html">Filters</a></li>
@@ -323,6 +332,13 @@
 <li class="toctree-l2"><a class="reference internal" href="live_coding.html">LiveCoding</a></li>
 
 <li class="toctree-l2"><a class="reference internal" href="enums.html">Enums</a></li>
+
+
+
+
+
+
+
 
 
 
@@ -552,6 +568,8 @@
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#midiin">MidiIn</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#static-accessors">Static accessors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#static-methods">Static methods</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">Properties</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">Methods</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#message-types">Message types</a></li>
@@ -566,6 +584,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">Constructors</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">Properties</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#channel-numbering">Channel numbering</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#driving-a-patch-s-midi-input">Driving a patch’s MIDI input</a></li>
 </ul>
 </li>
 </ul>
@@ -799,6 +818,61 @@ serialised in the isolate’s event queue.</p>
 </div>
 <p>Open the MIDI input device at [port].</p>
 </section>
+<section id="static-accessors">
+<h2>Static accessors<a class="headerlink" href="#static-accessors" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">maxPatcherPort</span>
+</pre></div>
+</div>
+<p>The highest input port a patcher’s MIDI input objects can listen on;
+[inject] accepts ports <cite>0..maxPatcherPort</cite>.</p>
+</section>
+<section id="static-methods">
+<h2>Static methods<a class="headerlink" href="#static-methods" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">inject</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">port</span><span class="p">,</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">bytes</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Hand one MIDI message to the patcher’s MIDI input objects (<cite>.notein</cite>,
+<cite>.ctlin</cite>, <cite>.midiin</cite>, <cite>.sysexin</cite>, …) listening on input [port], as if
+it had arrived from a device on that port (libYSE 3.2, upstream #1247).</p>
+<p>This drives or tests a patch’s MIDI input without hardware or a
+loopback port. No [MidiIn] is involved, so this is static. The objects
+decode, filter and emit exactly as they would for a device, on the next
+audio block that runs their patcher (the patcher must be playing in a
+[Sound], or rendered with [System.renderOffline]).</p>
+<p>Those blocks run on the audio thread, and so does everything the
+objects trigger. A <cite>.s</cite> they drive reaches the <cite>.r`s in the patch and
+[Bus] subscribers (int and float values, as `patcher.&lt;name&gt;.&lt;slot&gt;</cite>),
+but never [Patcher.messages], whose send callback is not called from
+the audio thread. GUI values (<cite>.i</cite>, <cite>.f</cite>, …) show the result too.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="c1">// [.notein 1] reports pitch 60, velocity 100, channel 1.</span>
+<span class="n">MidiIn</span><span class="p">.</span><span class="n">inject</span><span class="p">(</span><span class="m">1</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="mh">0x90</span><span class="p">,</span><span class="w"> </span><span class="m">60</span><span class="p">,</span><span class="w"> </span><span class="m">100</span><span class="p">]);</span>
+</pre></div>
+</div>
+<p>[port] is the objects’ <cite>port</cite> argument, <cite>0..`[maxPatcherPort]. [bytes]
+is one complete message and is copied for the call. Its status byte is
+wire-level, so channel 1 is `0x_0</cite> here although the objects report it
+as <cite>1</cite>. A SysEx dump is delivered whole or, past the objects’ 8192-byte
+limit, dropped and logged, never cut short. A port no object listens to
+accepts the message and drops it.</p>
+<p>The message is checked like [MidiOut.raw] before it reaches the engine,
+and an [ArgumentError] is thrown for a value outside <cite>0..255</cite> or a
+malformed message (see [MidiOut.raw] for the rules). A negative [port]
+throws a [RangeError].</p>
+<p>Throws [YseException] when the engine refuses the message:</p>
+<ul class="simple">
+<li><p><cite>YSE_ERR_INVALID_ARGUMENT</cite> for empty [bytes] or a [port] past
+[maxPatcherPort];</p></li>
+<li><p><cite>YSE_ERR_MIDI</cite> when the engine holds [port] open on a real device.
+An object on input port <cite>n</cite> opens device <cite>n</cite> when there is one (see
+[System.midiInDeviceCount]), and that device’s input thread is then
+the only producer the port’s queues allow. Inject on a port with no
+device behind it;</p></li>
+<li><p><cite>YSE_ERR_MIDI</cite> on builds without MIDI device support (macOS,
+Android), where the patcher has no MIDI input objects either.</p></li>
+</ul>
+<p>Call it from the isolate that called [System.init], never from an
+audio or device callback.</p>
+</section>
 <section id="id4">
 <h2>Properties<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">bool</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">isOpen</span>
@@ -941,12 +1015,14 @@ same channel on a [Synth] or [ClipEvent], which count <cite>1..16</cite>.</p>
 <tbody>
 <tr class="row-even"><td><p>Wire level (status-byte low nibble)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0..15</span></code></p></td>
-<td><p><code class="xref py py-class docutils literal notranslate"><span class="pre">MidiOut</span></code> sends, <code class="xref py py-class docutils literal notranslate"><span class="pre">MidiInParsedMessage</span></code> <code class="docutils literal notranslate"><span class="pre">channel</span></code></p></td>
+<td><p><code class="xref py py-class docutils literal notranslate"><span class="pre">MidiOut</span></code> sends, <code class="xref py py-class docutils literal notranslate"><span class="pre">MidiInParsedMessage</span></code> <code class="docutils literal notranslate"><span class="pre">channel</span></code>,
+the status byte given to <code class="docutils literal notranslate"><span class="pre">MidiIn.inject</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>Musical layer</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">1..16</span></code>; <code class="docutils literal notranslate"><span class="pre">0</span></code> = omni on a synth call</p></td>
 <td><p><code class="xref py py-class docutils literal notranslate"><span class="pre">Synth</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">ClipEvent</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">Note</span></code> / <code class="xref py py-class docutils literal notranslate"><span class="pre">PNote</span></code>,
-the <code class="docutils literal notranslate"><span class="pre">MidiIn.connectSynth</span></code> <code class="docutils literal notranslate"><span class="pre">channelFilter</span></code></p></td>
+the <code class="docutils literal notranslate"><span class="pre">MidiIn.connectSynth</span></code> <code class="docutils literal notranslate"><span class="pre">channelFilter</span></code>, the channel the
+patcher’s MIDI input objects (<code class="docutils literal notranslate"><span class="pre">.notein</span></code>, …) report</p></td>
 </tr>
 </tbody>
 </table>
@@ -956,6 +1032,36 @@ the <code class="docutils literal notranslate"><span class="pre">MidiIn.connectS
 A <code class="xref py py-class docutils literal notranslate"><span class="pre">ClipTransport</span></code> routed to a <code class="xref py py-class docutils literal notranslate"><span class="pre">MidiOut</span></code> converts for you
 (<code class="docutils literal notranslate"><span class="pre">channel</span> <span class="pre">-</span> <span class="pre">1</span></code> on the wire); add one yourself when feeding a parsed
 <code class="xref py py-class docutils literal notranslate"><span class="pre">MidiIn</span></code> message into a synth by hand.</p>
+</section>
+<section id="driving-a-patch-s-midi-input">
+<h2>Driving a patch’s MIDI input<a class="headerlink" href="#driving-a-patch-s-midi-input" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">MidiIn.inject(port,</span> <span class="pre">bytes)</span></code> hands one message to the patcher objects that
+listen on input <code class="docutils literal notranslate"><span class="pre">port</span></code> (<code class="docutils literal notranslate"><span class="pre">.notein</span></code>, <code class="docutils literal notranslate"><span class="pre">.ctlin</span></code>, <code class="docutils literal notranslate"><span class="pre">.midiin</span></code>,
+<code class="docutils literal notranslate"><span class="pre">.sysexin</span></code>, …), as if a device had sent it. It needs no device or loopback
+port, so a host can drive a patch from its own UI, or test it:</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Patcher</span><span class="p">()..</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'keys'</span><span class="p">;</span>
+<span class="kd">final</span><span class="w"> </span><span class="n">notein</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">createObject</span><span class="p">(</span><span class="n">Obj</span><span class="p">.</span><span class="n">mNotein</span><span class="p">,</span><span class="w"> </span><span class="nl">args:</span><span class="w"> </span><span class="s1">'7'</span><span class="p">);</span>
+<span class="kd">final</span><span class="w"> </span><span class="n">pitch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">createObject</span><span class="p">(</span><span class="n">Obj</span><span class="p">.</span><span class="n">gSend</span><span class="p">,</span><span class="w"> </span><span class="nl">args:</span><span class="w"> </span><span class="s1">'pitch'</span><span class="p">);</span>
+<span class="n">p</span><span class="p">.</span><span class="n">connect</span><span class="p">(</span><span class="n">notein</span><span class="p">,</span><span class="w"> </span><span class="nl">outlet:</span><span class="w"> </span><span class="m">0</span><span class="p">,</span><span class="w"> </span><span class="nl">to:</span><span class="w"> </span><span class="n">pitch</span><span class="p">,</span><span class="w"> </span><span class="nl">inlet:</span><span class="w"> </span><span class="m">0</span><span class="p">);</span>
+<span class="kd">final</span><span class="w"> </span><span class="n">sound</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Sound</span><span class="p">.</span><span class="n">fromPatcher</span><span class="p">(</span><span class="n">p</span><span class="p">)..</span><span class="n">play</span><span class="p">();</span>
+
+<span class="n">Bus</span><span class="p">.</span><span class="n">subscribe</span><span class="p">(</span><span class="s1">'patcher.keys.pitch'</span><span class="p">).</span><span class="n">listen</span><span class="p">((</span><span class="n">f</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">print</span><span class="p">(</span><span class="n">f</span><span class="p">.</span><span class="n">value</span><span class="p">));</span>
+<span class="n">MidiIn</span><span class="p">.</span><span class="n">inject</span><span class="p">(</span><span class="m">7</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="mh">0x90</span><span class="p">,</span><span class="w"> </span><span class="m">60</span><span class="p">,</span><span class="w"> </span><span class="m">100</span><span class="p">]);</span><span class="w"> </span><span class="c1">// note-on, channel 1</span>
+<span class="c1">// A later System.update() prints BusInt(60).</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">port</span></code> is the objects’ <code class="docutils literal notranslate"><span class="pre">port</span></code> argument, <code class="docutils literal notranslate"><span class="pre">0..7</span></code>. An object on port
+<code class="docutils literal notranslate"><span class="pre">n</span></code> opens MIDI input device <code class="docutils literal notranslate"><span class="pre">n</span></code> when there is one, and the engine then
+refuses to inject on that port (<code class="docutils literal notranslate"><span class="pre">YSE_ERR_MIDI</span></code>): pick a port at or past
+<code class="docutils literal notranslate"><span class="pre">System.midiInDeviceCount</span></code>.</p></li>
+<li><p>The objects take the message on the next audio block, and what they
+trigger runs on the audio thread. A <code class="docutils literal notranslate"><span class="pre">.s</span></code> they drive therefore reaches
+<code class="xref py py-class docutils literal notranslate"><span class="pre">Bus</span></code> subscribers (int and float values) and the patch’s <code class="docutils literal notranslate"><span class="pre">.r</span></code>
+objects, not <code class="docutils literal notranslate"><span class="pre">Patcher.messages</span></code>.</p></li>
+<li><p>Builds without MIDI device support (macOS, Android) have no MIDI input
+objects and refuse every injection with <code class="docutils literal notranslate"><span class="pre">YSE_ERR_MIDI</span></code>.</p></li>
+</ul>
 </section>
 </section>
 
@@ -1020,6 +1126,8 @@ A <code class="xref py py-class docutils literal notranslate"><span class="pre">
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#midiin">MidiIn</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#static-accessors">Static accessors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#static-methods">Static methods</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">Properties</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">Methods</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#message-types">Message types</a></li>
@@ -1034,6 +1142,7 @@ A <code class="xref py py-class docutils literal notranslate"><span class="pre">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">Constructors</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">Properties</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#channel-numbering">Channel numbering</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#driving-a-patch-s-midi-input">Driving a patch’s MIDI input</a></li>
 </ul>
 </li>
 </ul>

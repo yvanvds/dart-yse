@@ -235,11 +235,19 @@ Re-parent this channel. All attached sounds and subchannels follow.
 
    void attachReverb()
 
-Move the global reverb effect onto this channel.
+Move the engine's reverb onto this channel.
 
-libYSE runs a single reverb instance for performance reasons. By
-default it sits on the master channel; call this to restrict reverb
-to a subtree.
+libYSE runs a single reverb instance (the global reverb blended with
+any positioned [Reverb] zones) for performance reasons. By default it
+sits on **no** channel: it is computed but not heard until this is
+called. Call it on [Channel.master] to reverb the whole mix, or on
+another channel to restrict it to that subtree. The reverb processes
+the channel's summed bus (its own sounds and every subchannel) after
+the insert [dsp] and before the channel [volume].
+
+Only one channel holds the reverb at a time: calling this on another
+channel moves it there, and disposing the holding channel detaches it,
+back to no channel.
 
 .. code-block:: dart
 

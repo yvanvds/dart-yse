@@ -335,6 +335,11 @@ longer held by this object.
 
 basicDelay / lowpassDelay / highpassDelay: configure one of three taps.
 
+[timeMs] is clamped to 0..2000: a tap is at most 2 s (the engine's
+`MAX_DELAY_MS`, since libYSE 3.2, which allocates the delay lines once
+instead of growing them on the audio thread). [delayTime] reads the
+clamped value back.
+
 Throws [YseException] on any other kind.
 
 .. code-block:: dart

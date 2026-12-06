@@ -279,6 +279,15 @@
 
 
 
+
+
+
+
+
+
+
+
+
 <li class="toctree-l2 has-children"><a class="reference internal" href="../patcher_objects/index.html">Patcher object reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/filters.html">Filters</a></li>
@@ -323,6 +332,13 @@
 <li class="toctree-l2"><a class="reference internal" href="../live_coding.html">LiveCoding</a></li>
 
 <li class="toctree-l2"><a class="reference internal" href="../enums.html">Enums</a></li>
+
+
+
+
+
+
+
 
 
 
@@ -565,7 +581,9 @@ the underlying C enum.</p>
 <h2>Values<a class="headerlink" href="#values" title="Link to this heading">#</a></h2>
 <p id="channel-type-auto"><code class="docutils literal notranslate"><span class="pre">auto</span></code></p>
 <blockquote>
-<div><p>Pick stereo when possible.</p>
+<div><p>Derive the layout from the output count. [System.openDevice] opens
+every output when the device’s count has a layout of its own (1, 2,
+4, 6, 7 or 8 outputs) and two otherwise.</p>
 </div></blockquote>
 <p id="channel-type-mono"><code class="docutils literal notranslate"><span class="pre">mono</span></code></p>
 <p id="channel-type-stereo"><code class="docutils literal notranslate"><span class="pre">stereo</span></code></p>
@@ -588,7 +606,8 @@ the underlying C enum.</p>
 </div></blockquote>
 <p id="channel-type-custom"><code class="docutils literal notranslate"><span class="pre">custom</span></code></p>
 <blockquote>
-<div><p>Custom layout — the caller is expected to set speaker positions.</p>
+<div><p>Custom layout — the caller is expected to set speaker positions.
+[System.openDevice] opens every output the device advertises.</p>
 </div></blockquote>
 </section>
 <section id="constructors">

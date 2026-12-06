@@ -279,6 +279,15 @@
 
 
 
+
+
+
+
+
+
+
+
+
 <li class="toctree-l2 has-children"><a class="reference internal" href="../api/patcher_objects/index.html">Patcher object reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/filters.html">Filters</a></li>
@@ -323,6 +332,13 @@
 <li class="toctree-l2"><a class="reference internal" href="../api/live_coding.html">LiveCoding</a></li>
 
 <li class="toctree-l2"><a class="reference internal" href="../api/enums.html">Enums</a></li>
+
+
+
+
+
+
+
 
 
 
@@ -585,9 +601,10 @@ that must also run without audio hardware falls back to
 <code class="docutils literal notranslate"><span class="pre">initOffline()</span></code>, see <a class="reference internal" href="sessions_and_devices.html"><span class="doc">Sessions and devices</span></a>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">Sound.fromFile('drone.ogg',</span> <span class="pre">loop:</span> <span class="pre">true)</span></code> asynchronously loads
 <code class="docutils literal notranslate"><span class="pre">drone.ogg</span></code> and returns a <code class="xref py py-class docutils literal notranslate"><span class="pre">Sound</span></code> handle. The file path is
-relative to the working directory; an absolute path is more
-predictable. <code class="xref py py-meth docutils literal notranslate"><span class="pre">Sound.play()</span></code> is safe to call before the load
-finishes — the start is queued.</p></li>
+relative to the working directory, on Windows too (libYSE 3.1 looked
+next to the executable there); an absolute path is more predictable.
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">Sound.play()</span></code> is safe to call before the load finishes — the
+start is queued.</p></li>
 <li><p>The <code class="docutils literal notranslate"><span class="pre">update</span></code> / <code class="docutils literal notranslate"><span class="pre">sleep</span></code> loop pumps engine state from Dart code.
 If you prefer event-driven scheduling, call
 <code class="xref py py-meth docutils literal notranslate"><span class="pre">System.startUpdateTimer()</span></code> instead — it runs <code class="docutils literal notranslate"><span class="pre">update()</span></code>

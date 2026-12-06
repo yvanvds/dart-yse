@@ -83,11 +83,8 @@ The sample rate is fixed for a whole session. Choose it with
 - **Without a request** (or after ``requestedSampleRate = 0``), ``init()``
   opens the device at its default rate.
 - **Offline**, there is no device to ask, so the session runs at exactly
-  the requested rate. With no request it keeps the engine's current rate:
-  **48 kHz** in a fresh process (libYSE 2.4 used 44.1 kHz), but the
-  previous session's rate in a process that already ran one
-  (upstream `#1033 <https://github.com/yvanvds/yse-soundengine/issues/1033>`_).
-  Request a rate whenever an offline render must run at a known one.
+  the requested rate. With no request it runs at **48 kHz** (libYSE 2.4
+  used 44.1 kHz), whatever rate an earlier session in the process ran at.
 
 A request made during a session is only stored for the next one; to change
 a running engine's rate, ``close()`` and init again. The request survives
@@ -114,8 +111,7 @@ sounds never start:
 
 .. code-block:: dart
 
-   sys.requestedSampleRate = 48000;
-   sys.initOffline();
+   sys.initOffline();                                        // 48 kHz
    sys.setChannelConfiguration(ChannelType.surround51, 6);   // optional
 
    // ... create sounds, channels, patchers ...
@@ -134,7 +130,7 @@ call). ``outputs`` must be at least 1 (``ArgumentError`` otherwise), and
 yourself. The new layout is applied by the next block **that mixes a
 sound**: with no sound alive the engine skips the mix and the resize with
 it, so ``Channel.master.numOutputs`` reports the old count until a sound
-exists (upstream #1033). In a device session use ``openDevice()``
+exists. In a device session use ``openDevice()``
 instead, which derives the layout from the device.
 
 **An offline session stays offline.** ``resume()`` restarts the device a
@@ -173,7 +169,7 @@ devices and open one with :py:meth:`System.openDevice`:
        ..output = chosen
        ..bufferSize = 0;   // 0: let the backend choose
      try {
-       sys.openDevice(setup, layout: ChannelType.auto);
+       sys.openDevice(setup, layout: ChannelType.surround51);
      } on YseException {
        // Refused and logged; the previous device is still playing.
      }
@@ -232,11 +228,25 @@ layout alone, when:
   refuses the session rate);
 - the backend was never started (see `Offline sessions`_).
 
-On success the speaker layout follows the device: ``layout`` is applied
-with that device's output-channel count, and ``ChannelType.auto`` derives
-the layout from the count. A different number of outputs makes the next
-block reallocate the mix buffers, so switch devices at setup, not while
-something audible plays.
+On success the stream opens with the outputs ``layout`` uses, never more
+than the device has (:py:attr:`DeviceSetup.outputChannels` is every
+output the device advertises), and the speaker layout is set for that
+count:
+
+- ``ChannelType.mono`` to ``ChannelType.surround71`` take their own
+  speaker count, narrowed on a device with fewer outputs.
+- ``ChannelType.auto`` takes every output when the device's count has a
+  layout of its own (1, 2, 4, 6, 7 or 8) and two otherwise.
+- ``ChannelType.custom`` takes every output.
+
+A device's count is not always a set of speakers: ALSA's ``default`` and
+``pipewire`` devices on a PipeWire desktop advertise 128 outputs, so
+``auto`` opens two of them there. Name the layout you want (as above)
+rather than relying on ``auto`` when you need more than stereo. Up to
+libYSE 3.1 every layout opened all the outputs the device advertised.
+
+A different number of outputs makes the next block reallocate the mix
+buffers, so switch devices at setup, not while something audible plays.
 
 On Android there is a single device ("Android Audio", stereo, through
 Oboe); ``openDevice()`` only applies the speaker layout there.

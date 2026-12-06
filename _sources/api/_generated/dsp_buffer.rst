@@ -27,7 +27,8 @@ class is only ever constructed around a handle from its own native
 constructor, so a [DspBuffer.plain] simply has no `drawLine`.
 
 **Lifetime:** the buffer must outlive any [Sound] created from it.
-The engine keeps a reference for as long as the sound is live.
+The engine keeps a reference for as long as the sound is live, and lets
+go of it once `Sound.dispose` returns, so [dispose] may follow at once.
 
 Constructors
 ------------

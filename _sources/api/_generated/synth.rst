@@ -18,27 +18,16 @@ The usual flow is:
    outlive that sound).
 3. Play notes with [noteOn] / [noteOff].
 
-Voice cloning happens off the audio thread on the engine's setup pool, so
-a synth becomes playable a short moment *after* an `addVoices` call
-returns — poll [voiceCount] for the cloned count, exactly as a file-backed
-[Sound] is not playable until its buffer finishes loading. Voices must be
-added before the synth is attached/played; once [voiceCount] is non-zero
-the `add*Voices` methods and [setPositionHandler] throw [StateError].
-
-**Add every voice group right after `Synth()`** (issue #81). In libYSE
-v3.1.0 the engine's setup job can build a new synth before its voices
-arrive: the audio thread queues a synth setup job while any synth waits
-to be built (plus one spare job right after another synth finishes), and
-that job builds every synth it finds. A synth built that way keeps zero
-voices for good — the engine drops the later groups with only a log
-warning, and [voiceCount] stays `0` with no error raised. Measured on
-Windows x64, adding the voices immediately after
-`Synth()` still loses the race in roughly 1–10 % of cases when another
-synth was just built; leave 5 ms between the two and it is lost almost
-every time. The wrapper cannot detect this case (the C API reports
-success and has no status to query), so if [voiceCount] stays `0` well
-after the synth's sound is playing, dispose both and build a new synth.
-The fix belongs in the engine: yvanvds/yse-soundengine#1177.
+Attaching the synth with `Sound.fromSynth` seals its voice pool: every
+group added before the attach is cloned, and the `add*Voices` methods and
+[setPositionHandler] throw [StateError] after it. Cloning happens off the
+audio thread on the engine's setup pool, so a synth becomes playable a
+short moment *after* it is attached — poll [voiceCount] for the cloned
+count, exactly as a file-backed [Sound] is not playable until its buffer
+finishes loading. The engine never builds a synth that is not attached,
+so the time between `Synth()` and the last `add*Voices` call does not
+matter (libYSE 3.2, upstream yvanvds/yse-soundengine#1177), and a synth
+that is never attached keeps [voiceCount] at `0`.
 
 Channels use the musical layer's **1-based** numbering: `1..16` address a
 specific MIDI channel and `0` means *omni* (all channels) — `0` is never
@@ -79,8 +68,8 @@ Whether the synth has a live native implementation.
    int get voiceCount
 
 Total number of allocated (cloned) voices across every group. Zero until
-the setup pool finishes cloning — poll this to know the synth is
-playable.
+the synth is attached to a sound (`Sound.fromSynth`) and the setup pool
+has cloned its voices — poll this to know the synth is playable.
 
 .. code-block:: dart
 
@@ -112,8 +101,24 @@ logged by the engine, with no error here. Only effective while the
 engine is between init and close. There is no native getter: this
 returns the last value set through this wrapper.
 
+.. code-block:: dart
+
+   bool get isAttached
+
+Whether this synth is attached to a sound (`Sound.fromSynth`), which
+seals its voice pool.
+
 Methods
 -------
+
+.. code-block:: dart
+
+   YseStatus attachToSound(Pointer<YseSound> sound, Pointer<YseChannel> channel, double volume)
+
+Attach this synth behind the native [sound], for `Sound.fromSynth`
+within `lib/src/`. Not part of the public API surface. Returns the C
+status. The engine seals the voice pool before anything in the attach
+can fail, so the synth counts as attached whatever the status.
 
 .. code-block:: dart
 
@@ -125,9 +130,9 @@ highestNote]` on [channel] (`0` = omni). May be called several times to
 build layered or split keyboards. [attack], [decay] and [release] are in
 seconds; [sustain] is a level in `[0, 1]`.
 
-Must be called right after `Synth()`, before the synth is played (see
-the class notes on issue #81). Throws [StateError] if the voice pool is
-already built, and [YseException] if the group is rejected.
+Must be called before the synth is attached with `Sound.fromSynth`.
+Throws [StateError] once it is attached, and [YseException] if the
+group is rejected.
 
 .. code-block:: dart
 
@@ -141,9 +146,9 @@ events broadcast on its MIDI channel — e.g. per-voice routing from a
 
 The instrument's region table and PCM are shared with the voice group,
 which retains its own reference — so [instrument] may be disposed right
-after this returns. Like [addSineVoices], call it right after `Synth()`;
-throws [StateError] if the voice pool is already built, and
-[YseException] if the group is rejected.
+after this returns. Like [addSineVoices], call it before the synth is
+attached; throws [StateError] once it is attached, and [YseException] if
+the group is rejected.
 
 .. code-block:: dart
 
@@ -156,9 +161,8 @@ only to events broadcast on its MIDI channel — e.g. per-voice routing
 from a [ClipTransport].
 
 Establishes the synth's VA patch, which the `setVa*` setters steer. Call
-once per synth, right after `Synth()` (see [addSineVoices]). Throws
-[StateError] if the voice pool is already built, and [YseException] on
-failure.
+once per synth, before the synth is attached (see [addSineVoices]).
+Throws [StateError] once it is attached, and [YseException] on failure.
 
 .. code-block:: dart
 
@@ -172,9 +176,8 @@ from a [ClipTransport].
 
 Establishes the synth's FM patch — select a DX7 voice into it with
 [setFmPatch], or dial the headline params with the `setFm*` setters. Call
-once per synth, right after `Synth()` (see [addSineVoices]). Throws
-[StateError] if the voice pool is already built, and [YseException] on
-failure.
+once per synth, before the synth is attached (see [addSineVoices]).
+Throws [StateError] once it is attached, and [YseException] on failure.
 
 .. code-block:: dart
 
@@ -522,10 +525,10 @@ Enable or disable operator [op].
 Attach one of the built-in per-note position [handler]s, giving every
 voice its own 3D position and movement.
 
-Must be called *before* the synth is attached/played — like the
-`add*Voices` methods, the engine rejects a handler swap once the voice
-pool is built (it logs a warning and keeps the existing handler). Throws
-[StateError] once [voiceCount] shows the pool is built, and
+Must be called *before* the synth is attached with `Sound.fromSynth` —
+like the `add*Voices` methods, the engine rejects a handler swap once
+the voice pool is sealed (it logs a warning and keeps the existing
+handler). Throws [StateError] once the synth is attached, and
 [YseException] for an unknown handler kind.
 
 .. code-block:: dart

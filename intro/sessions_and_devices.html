@@ -279,6 +279,15 @@
 
 
 
+
+
+
+
+
+
+
+
+
 <li class="toctree-l2 has-children"><a class="reference internal" href="../api/patcher_objects/index.html">Patcher object reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/filters.html">Filters</a></li>
@@ -323,6 +332,13 @@
 <li class="toctree-l2"><a class="reference internal" href="../api/live_coding.html">LiveCoding</a></li>
 
 <li class="toctree-l2"><a class="reference internal" href="../api/enums.html">Enums</a></li>
+
+
+
+
+
+
+
 
 
 
@@ -642,11 +658,8 @@ session really runs at.</p></li>
 <li><p><strong>Without a request</strong> (or after <code class="docutils literal notranslate"><span class="pre">requestedSampleRate</span> <span class="pre">=</span> <span class="pre">0</span></code>), <code class="docutils literal notranslate"><span class="pre">init()</span></code>
 opens the device at its default rate.</p></li>
 <li><p><strong>Offline</strong>, there is no device to ask, so the session runs at exactly
-the requested rate. With no request it keeps the engine’s current rate:
-<strong>48 kHz</strong> in a fresh process (libYSE 2.4 used 44.1 kHz), but the
-previous session’s rate in a process that already ran one
-(upstream <a class="reference external" href="https://github.com/yvanvds/yse-soundengine/issues/1033">#1033</a>).
-Request a rate whenever an offline render must run at a known one.</p></li>
+the requested rate. With no request it runs at <strong>48 kHz</strong> (libYSE 2.4
+used 44.1 kHz), whatever rate an earlier session in the process ran at.</p></li>
 </ul>
 <p>A request made during a session is only stored for the next one; to change
 a running engine’s rate, <code class="docutils literal notranslate"><span class="pre">close()</span></code> and init again. The request survives
@@ -669,8 +682,7 @@ for <code class="docutils literal notranslate"><span class="pre">blocks</span> <
 thread; the rendered audio is discarded (measure it with the channel peak
 meters). Call <code class="docutils literal notranslate"><span class="pre">update()</span></code> between renders as in a device session, or new
 sounds never start:</p>
-<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">sys</span><span class="p">.</span><span class="n">requestedSampleRate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">48000</span><span class="p">;</span>
-<span class="n">sys</span><span class="p">.</span><span class="n">initOffline</span><span class="p">();</span>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">sys</span><span class="p">.</span><span class="n">initOffline</span><span class="p">();</span><span class="w">                                        </span><span class="c1">// 48 kHz</span>
 <span class="n">sys</span><span class="p">.</span><span class="n">setChannelConfiguration</span><span class="p">(</span><span class="n">ChannelType</span><span class="p">.</span><span class="n">surround51</span><span class="p">,</span><span class="w"> </span><span class="m">6</span><span class="p">);</span><span class="w">   </span><span class="c1">// optional</span>
 
 <span class="c1">// ... create sounds, channels, patchers ...</span>
@@ -690,7 +702,7 @@ call). <code class="docutils literal notranslate"><span class="pre">outputs</spa
 yourself. The new layout is applied by the next block <strong>that mixes a
 sound</strong>: with no sound alive the engine skips the mix and the resize with
 it, so <code class="docutils literal notranslate"><span class="pre">Channel.master.numOutputs</span></code> reports the old count until a sound
-exists (upstream #1033). In a device session use <code class="docutils literal notranslate"><span class="pre">openDevice()</span></code>
+exists. In a device session use <code class="docutils literal notranslate"><span class="pre">openDevice()</span></code>
 instead, which derives the layout from the device.</p>
 <p><strong>An offline session stays offline.</strong> <code class="docutils literal notranslate"><span class="pre">resume()</span></code> restarts the device a
 session already had; an offline session has none, so <code class="docutils literal notranslate"><span class="pre">resume()</span></code> is a
@@ -722,7 +734,7 @@ devices and open one with <code class="xref py py-meth docutils literal notransl
 <span class="w">    </span><span class="p">..</span><span class="n">output</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">chosen</span>
 <span class="w">    </span><span class="p">..</span><span class="n">bufferSize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">0</span><span class="p">;</span><span class="w">   </span><span class="c1">// 0: let the backend choose</span>
 <span class="w">  </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="n">sys</span><span class="p">.</span><span class="n">openDevice</span><span class="p">(</span><span class="n">setup</span><span class="p">,</span><span class="w"> </span><span class="nl">layout:</span><span class="w"> </span><span class="n">ChannelType</span><span class="p">.</span><span class="n">auto</span><span class="p">);</span>
+<span class="w">    </span><span class="n">sys</span><span class="p">.</span><span class="n">openDevice</span><span class="p">(</span><span class="n">setup</span><span class="p">,</span><span class="w"> </span><span class="nl">layout:</span><span class="w"> </span><span class="n">ChannelType</span><span class="p">.</span><span class="n">surround51</span><span class="p">);</span>
 <span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="kd">on</span><span class="w"> </span><span class="n">YseException</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="c1">// Refused and logged; the previous device is still playing.</span>
 <span class="w">  </span><span class="p">}</span>
@@ -780,11 +792,24 @@ layout alone, when:</p>
 refuses the session rate);</p></li>
 <li><p>the backend was never started (see <a class="reference internal" href="#offline-sessions">Offline sessions</a>).</p></li>
 </ul>
-<p>On success the speaker layout follows the device: <code class="docutils literal notranslate"><span class="pre">layout</span></code> is applied
-with that device’s output-channel count, and <code class="docutils literal notranslate"><span class="pre">ChannelType.auto</span></code> derives
-the layout from the count. A different number of outputs makes the next
-block reallocate the mix buffers, so switch devices at setup, not while
-something audible plays.</p>
+<p>On success the stream opens with the outputs <code class="docutils literal notranslate"><span class="pre">layout</span></code> uses, never more
+than the device has (<code class="xref py py-attr docutils literal notranslate"><span class="pre">DeviceSetup.outputChannels</span></code> is every
+output the device advertises), and the speaker layout is set for that
+count:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ChannelType.mono</span></code> to <code class="docutils literal notranslate"><span class="pre">ChannelType.surround71</span></code> take their own
+speaker count, narrowed on a device with fewer outputs.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ChannelType.auto</span></code> takes every output when the device’s count has a
+layout of its own (1, 2, 4, 6, 7 or 8) and two otherwise.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ChannelType.custom</span></code> takes every output.</p></li>
+</ul>
+<p>A device’s count is not always a set of speakers: ALSA’s <code class="docutils literal notranslate"><span class="pre">default</span></code> and
+<code class="docutils literal notranslate"><span class="pre">pipewire</span></code> devices on a PipeWire desktop advertise 128 outputs, so
+<code class="docutils literal notranslate"><span class="pre">auto</span></code> opens two of them there. Name the layout you want (as above)
+rather than relying on <code class="docutils literal notranslate"><span class="pre">auto</span></code> when you need more than stereo. Up to
+libYSE 3.1 every layout opened all the outputs the device advertised.</p>
+<p>A different number of outputs makes the next block reallocate the mix
+buffers, so switch devices at setup, not while something audible plays.</p>
 <p>On Android there is a single device (“Android Audio”, stereo, through
 Oboe); <code class="docutils literal notranslate"><span class="pre">openDevice()</span></code> only applies the speaker layout there.</p>
 <p><strong>Live device state.</strong> <code class="xref py py-attr docutils literal notranslate"><span class="pre">System.activeSampleRate</span></code>,

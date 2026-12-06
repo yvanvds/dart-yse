@@ -279,6 +279,15 @@
 
 
 
+
+
+
+
+
+
+
+
+
 <li class="toctree-l2 has-children"><a class="reference internal" href="patcher_objects/index.html">Patcher object reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="patcher_objects/signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="patcher_objects/filters.html">Filters</a></li>
@@ -323,6 +332,13 @@
 <li class="toctree-l2"><a class="reference internal" href="live_coding.html">LiveCoding</a></li>
 
 <li class="toctree-l2"><a class="reference internal" href="enums.html">Enums</a></li>
+
+
+
+
+
+
+
 
 
 
@@ -554,53 +570,109 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">Properties</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">Methods</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gui-controls">GUI controls</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#display-objects">Display objects</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#meterstate">MeterState</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">Methods</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#gridmeterstate">GridMeterState</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">Methods</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#signalnumberstate">SignalNumberState</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id12">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id13">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id14">Methods</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#scopetrace">ScopeTrace</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id15">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id16">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id17">Methods</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#spectrumframe">SpectrumFrame</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id18">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id19">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id20">Methods</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#plotframe">PlotFrame</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id21">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id22">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id23">Methods</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#plotsubplot">PlotSubplot</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id24">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id25">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id26">Methods</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#plotaxis">PlotAxis</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id27">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id28">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id29">Methods</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#waveformviewstate">WaveformViewState</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id30">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id31">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id32">Methods</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#host-i-o">Host I/O</a></li>
 </ul>
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#patchermessage">PatcherMessage</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">Constructors</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">Properties</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">Methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id33">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id34">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id35">Methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#files-a-patch-reads-and-writes">Files a patch reads and writes</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#outtype">OutType</a></li>
 </ul>
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#enum-outtype">enum OutType</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#values">Values</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id37">Constructors</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#static-methods">Static methods</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id38">Properties</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#registry-introspection">Registry introspection</a></li>
 </ul>
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#patcherregistry">PatcherRegistry</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">Static accessors</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id12">Static methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id39">Static accessors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id40">Static methods</a></li>
 </ul>
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#patcherobjecttype">PatcherObjectType</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id13">Properties</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id14">Methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id41">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id42">Methods</a></li>
 </ul>
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#patcherinlet">PatcherInlet</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id15">Properties</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id16">Methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id43">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id44">Methods</a></li>
 </ul>
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#patcheroutlet">PatcherOutlet</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id17">Properties</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id18">Methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id45">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id46">Methods</a></li>
 </ul>
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#patcherparam">PatcherParam</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id19">Properties</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id20">Methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id47">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id48">Methods</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#object-type-constants">Object type constants</a></li>
 </ul>
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#obj">Obj</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id21">Static accessors</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id22">Static methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id49">Static accessors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id50">Static methods</a></li>
 </ul>
 </li>
 </ul>
@@ -778,6 +850,18 @@ is resolved to the boundary object inside it that claims that index,
 and the connection is recorded straight to that boundary object (so
 walking the graph or [dumpJson] reports the boundary object’s ID).
 Connecting to a pin no boundary object claims is refused.</p>
+<p>Several signal cords into one inlet are summed (since libYSE 3.2; up
+to 3.1 the second one was refused), and a signal inlet with no cord
+reads the object’s last number or argument.</p>
+<p>A refused cord is not an exception: the engine logs the reason (see
+<cite>Log.messages</cite>) and leaves the graph unchanged, so check
+[PHandle.connectionCount] when it matters. Among the refusals are a
+duplicate cord, a cord that crosses a <cite>~poly</cite> or <cite>~pfft</cite> boundary,
+and, since libYSE 3.2, a signal cord that would close a signal loop
+(the log line names the objects in it). Such a loop would never
+render; feed a signal back through <cite>~tapin</cite> / <cite>~tapout</cite> instead. A
+saved patch with a signal loop loses the cord that closes it, with the
+same log line, when [parseJson] loads it.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="n">disconnect</span><span class="p">(</span><span class="n">PHandle</span><span class="w"> </span><span class="n">from</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="kd">required</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">outlet</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="n">PHandle</span><span class="w"> </span><span class="n">to</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">inlet</span><span class="p">})</span>
 </pre></div>
 </div>
@@ -909,6 +993,9 @@ one and not the other.</p>
 <p>When [guiValueIsSettable] is <cite>true</cite>, [restoreGuiValue] with this
 string puts the state back. Not to be confused with [getGuiProperty],
 which is editor decoration persisted with the patch, not live state.</p>
+<p>Each read is one native call (#106), so a consume-on-read press is
+reported to the poll that took it. Only a state that outgrows the
+handle’s read buffer is read again, whole, after the buffer grows.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">guiValueCount</span>
 </pre></div>
 </div>
@@ -983,6 +1070,58 @@ and so has no <cite>set</cite> form — [value] is sent as the whole state inste
 this wrapper rejects one past the count it reads now.</p>
 <p>Throws [StateError] when [guiValueIsSettable] is <cite>false</cite>, and
 [RangeError] when [index] is outside <cite>0 &lt;= index &lt; guiValueCount</cite>.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">MeterState</span><span class="w"> </span><span class="n">readMeter</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>The level, held peak and clip indicator of a <cite>~meter</cite> ([Obj.dMeter]),
+as amplitudes (1 is 0 dBFS).</p>
+<p>Throws [StateError] on a handle of another type, and
+[FormatException] when the engine’s value does not have the
+documented shape.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">MeterState</span><span class="w"> </span><span class="n">readLevelMeter</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>The reading, held peak and clip indicator of a <cite>~levelmeter</cite>
+([Obj.dLevelmeter]), in dB relative to the meter’s offset; silence
+reads -200.</p>
+<p>Throws as [readMeter] does.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">GridMeterState</span><span class="w"> </span><span class="n">readGridMeter</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>Every cell’s brightness and mute state of a <cite>~gridmeter</cite>
+([Obj.dGridmeter]).</p>
+<p>Throws as [readMeter] does.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">SignalNumberState</span><span class="w"> </span><span class="n">readSignalNumber</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>The number a <cite>~number</cite> ([Obj.dNumber]) shows and its display mode.</p>
+<p>Throws as [readMeter] does.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">ScopeTrace</span><span class="w"> </span><span class="n">readScope</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>The newest finished trace of a <cite>~scope</cite> ([Obj.dScope]): an empty
+trace ([ScopeTrace.isEmpty]) before the first one.</p>
+<p>Compare [ScopeTrace.traceNumber] with the last one drawn to skip a
+redraw of the same trace.</p>
+<p>Throws as [readMeter] does.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">SpectrumFrame</span><span class="w"> </span><span class="n">readSpectrum</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>The newest frame of a <cite>~spectroscope</cite> ([Obj.dSpectroscope]): an empty
+frame ([SpectrumFrame.isEmpty]) before the first one.</p>
+<p>Throws as [readMeter] does.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">PlotFrame</span><span class="w"> </span><span class="n">readPlot</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>The newest frame of a <cite>~plot</cite> ([Obj.dPlot]): every subplot’s axes and
+values.</p>
+<p>Throws as [readMeter] does.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">WaveformViewState</span><span class="w"> </span><span class="n">readWaveform</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>The view state of a <cite>~waveform</cite> ([Obj.dWaveform]): the part of the
+buffer shown, the selection, and the mouse mode.</p>
+<p>Throws as [readMeter] does.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">bool</span><span class="w"> </span><span class="n">isDspInput</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">inlet</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -1066,7 +1205,10 @@ sent as the whole state instead). Both require
 <code class="docutils literal notranslate"><span class="pre">sendList(0,</span> <span class="pre">...)</span></code>.</p></li>
 </ul>
 <p>Polls can be <strong>destructive</strong>: <code class="docutils literal notranslate"><span class="pre">.b</span></code> reports a pending press and clears
-it, which is also why <code class="docutils literal notranslate"><span class="pre">.b</span></code> is not settable. For a given object, poll
+it, which is also why <code class="docutils literal notranslate"><span class="pre">.b</span></code> is not settable (a momentary <code class="docutils literal notranslate"><span class="pre">.led</span></code> /
+<code class="docutils literal notranslate"><span class="pre">.textbutton</span></code> does the same with <code class="docutils literal notranslate"><span class="pre">1</span></code> / <code class="docutils literal notranslate"><span class="pre">0</span></code>). Each <code class="docutils literal notranslate"><span class="pre">guiValue</span></code> and
+<code class="docutils literal notranslate"><span class="pre">guiValueAt</span></code> read is a single engine call, so a press is reported once,
+to the poll that takes it. For a given object, poll
 either the whole-state read <em>or</em> the per-cell reads once per frame, never
 both. Cell strings are engine-formatted (zero reads <code class="docutils literal notranslate"><span class="pre">0.</span></code>); parse them
 rather than comparing text.</p>
@@ -1077,6 +1219,573 @@ with the patch under the <code class="docutils literal notranslate"><span class=
 They are not live control state.</p>
 <p>All of these are synchronous engine calls on the isolate that called
 <code class="docutils literal notranslate"><span class="pre">System.init()</span></code>; none involves a callback.</p>
+</section>
+<section id="display-objects">
+<h2>Display objects<a class="headerlink" href="#display-objects" title="Link to this heading">#</a></h2>
+<p>libYSE 3.2 adds signal objects that measure or hold data for the host to
+draw: <code class="docutils literal notranslate"><span class="pre">~meter</span></code>, <code class="docutils literal notranslate"><span class="pre">~levelmeter</span></code>, <code class="docutils literal notranslate"><span class="pre">~gridmeter</span></code>, <code class="docutils literal notranslate"><span class="pre">~number</span></code>,
+<code class="docutils literal notranslate"><span class="pre">~scope</span></code>, <code class="docutils literal notranslate"><span class="pre">~spectroscope</span></code>, <code class="docutils literal notranslate"><span class="pre">~plot</span></code> and <code class="docutils literal notranslate"><span class="pre">~waveform</span></code>. The engine
+only measures; how the result looks is up to the host. Each publishes its
+state as a GUI value of space-separated numbers, laid out as its entry on
+the <a class="reference internal" href="patcher_objects/analysis.html"><span class="doc">Analysis</span></a> page describes (<code class="docutils literal notranslate"><span class="pre">~waveform</span></code>, on the
+<a class="reference internal" href="patcher_objects/sampling.html"><span class="doc">Sampling</span></a> page, has its layout listed field by field
+on <code class="xref py py-class docutils literal notranslate"><span class="pre">WaveformViewState</span></code>), and a typed reader on <code class="xref py py-class docutils literal notranslate"><span class="pre">PHandle</span></code>
+decodes it:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Object</p></th>
+<th class="head"><p>Reader</p></th>
+<th class="head"><p>Result</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">~meter</span></code></p></td>
+<td><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">PHandle.readMeter()</span></code></p></td>
+<td><p><code class="xref py py-class docutils literal notranslate"><span class="pre">MeterState</span></code>, amplitudes</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">~levelmeter</span></code></p></td>
+<td><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">PHandle.readLevelMeter()</span></code></p></td>
+<td><p><code class="xref py py-class docutils literal notranslate"><span class="pre">MeterState</span></code>, dB (silence reads -200)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">~gridmeter</span></code></p></td>
+<td><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">PHandle.readGridMeter()</span></code></p></td>
+<td><p><code class="xref py py-class docutils literal notranslate"><span class="pre">GridMeterState</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">~number</span></code></p></td>
+<td><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">PHandle.readSignalNumber()</span></code></p></td>
+<td><p><code class="xref py py-class docutils literal notranslate"><span class="pre">SignalNumberState</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">~scope</span></code></p></td>
+<td><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">PHandle.readScope()</span></code></p></td>
+<td><p><code class="xref py py-class docutils literal notranslate"><span class="pre">ScopeTrace</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">~spectroscope</span></code></p></td>
+<td><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">PHandle.readSpectrum()</span></code></p></td>
+<td><p><code class="xref py py-class docutils literal notranslate"><span class="pre">SpectrumFrame</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">~plot</span></code></p></td>
+<td><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">PHandle.readPlot()</span></code></p></td>
+<td><p><code class="xref py py-class docutils literal notranslate"><span class="pre">PlotFrame</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">~waveform</span></code></p></td>
+<td><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">PHandle.readWaveform()</span></code></p></td>
+<td><p><code class="xref py py-class docutils literal notranslate"><span class="pre">WaveformViewState</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Each read is <strong>one</strong> engine call, decoded straight from the bytes the engine
+wrote, without building or splitting a string. So every field of a result
+comes from the same trace or frame, never half from one and half from the
+next, and a host can poll at frame rate. Point arrays (a trace’s
+minimums and maximums, a frame’s bins, a subplot’s values) are
+<code class="docutils literal notranslate"><span class="pre">Float32List</span></code>.</p>
+<ul class="simple">
+<li><p>A <code class="docutils literal notranslate"><span class="pre">~scope</span></code> reports an empty trace (<code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">0</span> <span class="pre">0</span></code>, <code class="xref py py-attr docutils literal notranslate"><span class="pre">ScopeTrace.isEmpty</span></code>)
+before its first one finishes, a <code class="docutils literal notranslate"><span class="pre">~spectroscope</span></code> an empty frame.</p></li>
+<li><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">ScopeTrace.traceNumber</span></code>, <code class="xref py py-attr docutils literal notranslate"><span class="pre">SpectrumFrame.frameNumber</span></code>,
+<code class="xref py py-attr docutils literal notranslate"><span class="pre">PlotFrame.frameNumber</span></code> and <code class="xref py py-attr docutils literal notranslate"><span class="pre">WaveformViewState.changeNumber</span></code>
+go up with every new trace, frame or change. Compare one with the last
+drawn to skip a redraw; a sonogram can tell from the jump how many
+frames it missed.</p></li>
+<li><p>A reader on an object of another type throws <code class="docutils literal notranslate"><span class="pre">StateError</span></code>, and a value
+that does not have the documented shape a <code class="docutils literal notranslate"><span class="pre">FormatException</span></code>.</p></li>
+</ul>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">scope</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">patcher</span><span class="p">.</span><span class="n">createObject</span><span class="p">(</span><span class="n">Obj</span><span class="p">.</span><span class="n">dScope</span><span class="p">,</span><span class="w"> </span><span class="nl">args:</span><span class="w"> </span><span class="s1">'2 64 0 1 0.5'</span><span class="p">);</span>
+<span class="kd">var</span><span class="w"> </span><span class="n">drawn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">0</span><span class="p">;</span>
+<span class="c1">// Every frame:</span>
+<span class="kd">final</span><span class="w"> </span><span class="n">trace</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">scope</span><span class="p">.</span><span class="n">readScope</span><span class="p">();</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">trace</span><span class="p">.</span><span class="n">traceNumber</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">drawn</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">drawn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">trace</span><span class="p">.</span><span class="n">traceNumber</span><span class="p">;</span>
+<span class="w">  </span><span class="c1">// draw trace.mins / trace.maxs, trace.points pairs</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="meterstate">
+<h1>MeterState<a class="headerlink" href="#meterstate" title="Link to this heading">#</a></h1>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">class</span><span class="w"> </span><span class="nc">MeterState</span>
+</pre></div>
+</div>
+<p>What a peak meter (<cite>~meter</cite>) or an RMS level meter (<cite>~levelmeter</cite>)
+shows.</p>
+<p>Read from a patcher with [PHandle.readMeter] or [PHandle.readLevelMeter].</p>
+<section id="id6">
+<h2>Constructors<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">MeterState</span><span class="p">({</span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">level</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">heldPeak</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">clip</span><span class="p">})</span>
+</pre></div>
+</div>
+<p>A reading of [level], [heldPeak] and [clip].</p>
+</section>
+<section id="id7">
+<h2>Properties<a class="headerlink" href="#id7" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">level</span>
+</pre></div>
+</div>
+<p>The level. For a <cite>~meter</cite> the peak amplitude of the last update
+interval (1 is 0 dBFS); for a <cite>~levelmeter</cite> the RMS reading in dB
+relative to its offset, -200 for silence.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">heldPeak</span>
+</pre></div>
+</div>
+<p>The highest [level] within the hold time, in the same unit.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">clip</span>
+</pre></div>
+</div>
+<p>Whether a sample went above 1 in magnitude since the last <cite>clear</cite>.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">hashCode</span>
+</pre></div>
+</div>
+</section>
+<section id="id8">
+<h2>Methods<a class="headerlink" href="#id8" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">bool</span><span class="w"> </span><span class="o">==</span><span class="p">(</span><span class="kt">Object</span><span class="w"> </span><span class="n">other</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">String</span><span class="w"> </span><span class="n">toString</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="gridmeterstate">
+<h1>GridMeterState<a class="headerlink" href="#gridmeterstate" title="Link to this heading">#</a></h1>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">class</span><span class="w"> </span><span class="nc">GridMeterState</span>
+</pre></div>
+</div>
+<p>What a grid of level meters (<cite>~gridmeter</cite>) shows: a brightness and a
+mute state per cell, one cell per signal inlet.</p>
+<p>Read from a patcher with [PHandle.readGridMeter].</p>
+<section id="id9">
+<h2>Constructors<a class="headerlink" href="#id9" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">GridMeterState</span><span class="p">({</span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">levels</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">muted</span><span class="p">})</span>
+</pre></div>
+</div>
+<p>A grid of [levels] and [muted] states, one each per cell.</p>
+</section>
+<section id="id10">
+<h2>Properties<a class="headerlink" href="#id10" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">Float32List</span><span class="w"> </span><span class="n">levels</span>
+</pre></div>
+</div>
+<p>Each cell’s brightness: 0 at the bottom of the meter’s range
+(<cite>-range</cite> dB), 1 at 0 dB, above 1 when the signal is louder than
+0 dB.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="kt">bool</span><span class="o">&gt;</span><span class="w"> </span><span class="n">muted</span>
+</pre></div>
+</div>
+<p>Each cell’s mute state, <cite>true</cite> for muted.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">cells</span>
+</pre></div>
+</div>
+<p>How many cells the grid has.</p>
+</section>
+<section id="id11">
+<h2>Methods<a class="headerlink" href="#id11" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">String</span><span class="w"> </span><span class="n">toString</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="signalnumberstate">
+<h1>SignalNumberState<a class="headerlink" href="#signalnumberstate" title="Link to this heading">#</a></h1>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">class</span><span class="w"> </span><span class="nc">SignalNumberState</span>
+</pre></div>
+</div>
+<p>What a signal number box (<cite>~number</cite>) shows.</p>
+<p>Read from a patcher with [PHandle.readSignalNumber].</p>
+<section id="id12">
+<h2>Constructors<a class="headerlink" href="#id12" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">SignalNumberState</span><span class="p">({</span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">value</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">monitoring</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">canOutput</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">canMonitor</span><span class="p">})</span>
+</pre></div>
+</div>
+<p>A reading of the number box.</p>
+</section>
+<section id="id13">
+<h2>Properties<a class="headerlink" href="#id13" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">value</span>
+</pre></div>
+</div>
+<p>The number shown: the monitored sample in monitor mode, the last
+number sent in output mode.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">monitoring</span>
+</pre></div>
+</div>
+<p><cite>true</cite> in monitor mode (the box shows a sample of its input signal),
+<cite>false</cite> in output mode (it shows the number it sends out).</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">canOutput</span>
+</pre></div>
+</div>
+<p>Whether output mode is allowed (<cite>allow</cite> 1 or 3).</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">canMonitor</span>
+</pre></div>
+</div>
+<p>Whether monitor mode is allowed (<cite>allow</cite> 2 or 3).</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">hashCode</span>
+</pre></div>
+</div>
+</section>
+<section id="id14">
+<h2>Methods<a class="headerlink" href="#id14" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">bool</span><span class="w"> </span><span class="o">==</span><span class="p">(</span><span class="kt">Object</span><span class="w"> </span><span class="n">other</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">String</span><span class="w"> </span><span class="n">toString</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="scopetrace">
+<h1>ScopeTrace<a class="headerlink" href="#scopetrace" title="Link to this heading">#</a></h1>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">class</span><span class="w"> </span><span class="nc">ScopeTrace</span>
+</pre></div>
+</div>
+<p>One finished oscilloscope trace (<cite>~scope</cite>).</p>
+<p>A trace is [points] points, each a pair: in [ScopeMode.waveform] the
+minimum and maximum of the samples the point stands for, in
+[ScopeMode.xy] the X sample and the Y sample beside it. [first] and
+[second] hold the two halves of every pair; [mins] / [maxs] and [xs] /
+[ys] are the same lists under the names that fit the mode.</p>
+<p>Before the first trace finishes, [traceNumber] is 0 and the trace has
+no points ([isEmpty]).</p>
+<p>Read from a patcher with [PHandle.readScope].</p>
+<section id="id15">
+<h2>Constructors<a class="headerlink" href="#id15" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">ScopeTrace</span><span class="p">({</span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">mode</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">traceNumber</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">first</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">second</span><span class="p">})</span>
+</pre></div>
+</div>
+<p>A trace of <cite>first.length</cite> points.</p>
+</section>
+<section id="id16">
+<h2>Properties<a class="headerlink" href="#id16" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">ScopeMode</span><span class="w"> </span><span class="n">mode</span>
+</pre></div>
+</div>
+<p>What the points hold.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">traceNumber</span>
+</pre></div>
+</div>
+<p>Counts the traces the scope has finished, from 1; 0 before the first.
+A host that sees the same number twice is looking at the same trace.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">Float32List</span><span class="w"> </span><span class="n">first</span>
+</pre></div>
+</div>
+<p>The first value of every point: the minimum, or X.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">Float32List</span><span class="w"> </span><span class="n">second</span>
+</pre></div>
+</div>
+<p>The second value of every point: the maximum, or Y.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">points</span>
+</pre></div>
+</div>
+<p>How many points the trace has.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">bool</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">isEmpty</span>
+</pre></div>
+</div>
+<p>Whether this is the empty trace a scope reports before its first.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">Float32List</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">mins</span>
+</pre></div>
+</div>
+<p>[first], named for [ScopeMode.waveform]: each point’s minimum.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">Float32List</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">maxs</span>
+</pre></div>
+</div>
+<p>[second], named for [ScopeMode.waveform]: each point’s maximum.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">Float32List</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">xs</span>
+</pre></div>
+</div>
+<p>[first], named for [ScopeMode.xy]: each point’s X.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">Float32List</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">ys</span>
+</pre></div>
+</div>
+<p>[second], named for [ScopeMode.xy]: each point’s Y.</p>
+</section>
+<section id="id17">
+<h2>Methods<a class="headerlink" href="#id17" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">String</span><span class="w"> </span><span class="n">toString</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="spectrumframe">
+<h1>SpectrumFrame<a class="headerlink" href="#spectrumframe" title="Link to this heading">#</a></h1>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">class</span><span class="w"> </span><span class="nc">SpectrumFrame</span>
+</pre></div>
+</div>
+<p>One spectrum analyser frame (<cite>~spectroscope</cite>).</p>
+<p>[bins] holds <cite>fftSize / 2 + 1</cite> values, DC first; bin <cite>j</cite> is
+[binFrequency]`(j)` Hz. Before the first frame finishes, [frameNumber]
+is 0 and there are no bins ([isEmpty]).</p>
+<p>Read from a patcher with [PHandle.readSpectrum].</p>
+<section id="id18">
+<h2>Constructors<a class="headerlink" href="#id18" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">SpectrumFrame</span><span class="p">({</span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">mode</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">fftSize</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">frameNumber</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">sampleRate</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">bins</span><span class="p">})</span>
+</pre></div>
+</div>
+<p>A frame of <cite>bins.length</cite> bins.</p>
+</section>
+<section id="id19">
+<h2>Properties<a class="headerlink" href="#id19" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">SpectrumMode</span><span class="w"> </span><span class="n">mode</span>
+</pre></div>
+</div>
+<p>What the bins hold.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">fftSize</span>
+</pre></div>
+</div>
+<p>The FFT size the frame was taken with.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">frameNumber</span>
+</pre></div>
+</div>
+<p>Counts the frames the analyser has finished, from 1; 0 before the
+first. A sonogram that draws one column per frame can tell from the
+jump how many it missed.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">sampleRate</span>
+</pre></div>
+</div>
+<p>The sample rate the frame was taken at, in Hz.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">Float32List</span><span class="w"> </span><span class="n">bins</span>
+</pre></div>
+</div>
+<p>One amplitude (or phase, in radians) per bin, DC first.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">bool</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">isEmpty</span>
+</pre></div>
+</div>
+<p>Whether this is the empty frame an analyser reports before its first.</p>
+</section>
+<section id="id20">
+<h2>Methods<a class="headerlink" href="#id20" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">double</span><span class="w"> </span><span class="n">binFrequency</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">bin</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The frequency of bin [bin] in Hz: <cite>bin * sampleRate / fftSize</cite>.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">String</span><span class="w"> </span><span class="n">toString</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="plotframe">
+<h1>PlotFrame<a class="headerlink" href="#plotframe" title="Link to this heading">#</a></h1>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">class</span><span class="w"> </span><span class="nc">PlotFrame</span>
+</pre></div>
+</div>
+<p>One frame of a 2-D plot (<cite>~plot</cite>): every subplot’s axes and values.</p>
+<p>Read from a patcher with [PHandle.readPlot].</p>
+<section id="id21">
+<h2>Constructors<a class="headerlink" href="#id21" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">PlotFrame</span><span class="p">({</span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">points</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">frameNumber</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">subplots</span><span class="p">})</span>
+</pre></div>
+</div>
+<p>A frame of [subplots], each [points] values long.</p>
+</section>
+<section id="id22">
+<h2>Properties<a class="headerlink" href="#id22" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">points</span>
+</pre></div>
+</div>
+<p>How many values each subplot has.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">frameNumber</span>
+</pre></div>
+</div>
+<p>Counts the frames published, from 1: it goes up with every change of
+data or settings.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">PlotSubplot</span><span class="o">&gt;</span><span class="w"> </span><span class="n">subplots</span>
+</pre></div>
+</div>
+<p>The subplots, in inlet order.</p>
+</section>
+<section id="id23">
+<h2>Methods<a class="headerlink" href="#id23" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">String</span><span class="w"> </span><span class="n">toString</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="plotsubplot">
+<h1>PlotSubplot<a class="headerlink" href="#plotsubplot" title="Link to this heading">#</a></h1>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">class</span><span class="w"> </span><span class="nc">PlotSubplot</span>
+</pre></div>
+</div>
+<p>One subplot of a [PlotFrame]: its axes and its values.</p>
+<section id="id24">
+<h2>Constructors<a class="headerlink" href="#id24" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">PlotSubplot</span><span class="p">({</span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">domain</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">range</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">xOrigin</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">yOrigin</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">filter</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">values</span><span class="p">})</span>
+</pre></div>
+</div>
+<p>A subplot showing [values].</p>
+</section>
+<section id="id25">
+<h2>Properties<a class="headerlink" href="#id25" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">PlotAxis</span><span class="w"> </span><span class="n">domain</span>
+</pre></div>
+</div>
+<p>The horizontal axis, 0 to 1 unless <cite>definedomain</cite> set it.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">PlotAxis</span><span class="w"> </span><span class="n">range</span>
+</pre></div>
+</div>
+<p>The vertical axis, -1 to 1 unless <cite>definerange</cite> set it.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">xOrigin</span>
+</pre></div>
+</div>
+<p>Where the vertical axis crosses the horizontal one.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">yOrigin</span>
+</pre></div>
+</div>
+<p>Where the horizontal axis crosses the vertical one.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">PlotFilter</span><span class="w"> </span><span class="n">filter</span>
+</pre></div>
+</div>
+<p>Whether [values] are shown as they are or in decibels.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">Float32List</span><span class="w"> </span><span class="n">values</span>
+</pre></div>
+</div>
+<p>The values, spread evenly across [domain].</p>
+</section>
+<section id="id26">
+<h2>Methods<a class="headerlink" href="#id26" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">String</span><span class="w"> </span><span class="n">toString</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="plotaxis">
+<h1>PlotAxis<a class="headerlink" href="#plotaxis" title="Link to this heading">#</a></h1>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">class</span><span class="w"> </span><span class="nc">PlotAxis</span>
+</pre></div>
+</div>
+<p>One axis of a [PlotSubplot]: the span it shows and how it is spread.</p>
+<section id="id27">
+<h2>Constructors<a class="headerlink" href="#id27" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">PlotAxis</span><span class="p">({</span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">start</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">end</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">scale</span><span class="p">})</span>
+</pre></div>
+</div>
+<p>An axis from [start] to [end].</p>
+</section>
+<section id="id28">
+<h2>Properties<a class="headerlink" href="#id28" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">start</span>
+</pre></div>
+</div>
+<p>Where the axis starts.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">end</span>
+</pre></div>
+</div>
+<p>Where the axis ends.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">PlotScale</span><span class="w"> </span><span class="n">scale</span>
+</pre></div>
+</div>
+<p>Whether the axis is linear or logarithmic.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">hashCode</span>
+</pre></div>
+</div>
+</section>
+<section id="id29">
+<h2>Methods<a class="headerlink" href="#id29" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">bool</span><span class="w"> </span><span class="o">==</span><span class="p">(</span><span class="kt">Object</span><span class="w"> </span><span class="n">other</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">String</span><span class="w"> </span><span class="n">toString</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="waveformviewstate">
+<h1>WaveformViewState<a class="headerlink" href="#waveformviewstate" title="Link to this heading">#</a></h1>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">class</span><span class="w"> </span><span class="nc">WaveformViewState</span>
+</pre></div>
+</div>
+<p>The state of a waveform display (<cite>~waveform</cite>): the buffer and part of it
+shown, the selection, and what the mouse does. The host draws the
+samples; every time is in milliseconds at the buffer’s own sample rate.</p>
+<p>Read from a patcher with [PHandle.readWaveform].</p>
+<section id="id30">
+<h2>Constructors<a class="headerlink" href="#id30" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">WaveformViewState</span><span class="p">({</span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">changeNumber</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">bufferId</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">channel</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">displayStart</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">displayLength</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">selectionStart</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">selectionEnd</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">line</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">mode</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">unit</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">snap</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">grid</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">ticks</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">offset</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">bpm</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">beats</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">verticalZoom</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">verticalOffset</span><span class="p">})</span>
+</pre></div>
+</div>
+<p>A waveform view state.</p>
+</section>
+<section id="id31">
+<h2>Properties<a class="headerlink" href="#id31" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">changeNumber</span>
+</pre></div>
+</div>
+<p>Counts the changes to the view, edits of the buffer included. A host
+that sees the same number twice need not redraw.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">bufferId</span>
+</pre></div>
+</div>
+<p>The engine’s id of the buffer shown, 0 for none.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">channel</span>
+</pre></div>
+</div>
+<p>The channel shown, counted from 1.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">displayStart</span>
+</pre></div>
+</div>
+<p>The start of the part shown.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">displayLength</span>
+</pre></div>
+</div>
+<p>The length of the part shown; 0 shows the whole buffer.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">selectionStart</span>
+</pre></div>
+</div>
+<p>The start of the selection.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">selectionEnd</span>
+</pre></div>
+</div>
+<p>The end of the selection.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">line</span>
+</pre></div>
+</div>
+<p>The play-position line, counted in [unit]; negative when hidden.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">WaveformMode</span><span class="w"> </span><span class="n">mode</span>
+</pre></div>
+</div>
+<p>What a mouse gesture does.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">WaveformUnit</span><span class="w"> </span><span class="n">unit</span>
+</pre></div>
+</div>
+<p>What [grid] and [line] are counted in.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">WaveformSnap</span><span class="w"> </span><span class="n">snap</span>
+</pre></div>
+</div>
+<p>What a selection snaps to.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">grid</span>
+</pre></div>
+</div>
+<p>The grid step, in milliseconds.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">ticks</span>
+</pre></div>
+</div>
+<p>How many ticks divide a grid step; 0 for none.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">offset</span>
+</pre></div>
+</div>
+<p>Where the grid starts, in milliseconds.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">bpm</span>
+</pre></div>
+</div>
+<p>The tempo for [WaveformUnit.bpm].</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">beats</span>
+</pre></div>
+</div>
+<p>The beats in a bar for [WaveformUnit.bpm].</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">verticalZoom</span>
+</pre></div>
+</div>
+<p>The vertical magnification.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">verticalOffset</span>
+</pre></div>
+</div>
+<p>Where the zero line sits, from -1 (bottom) to 1 (top).</p>
+</section>
+<section id="id32">
+<h2>Methods<a class="headerlink" href="#id32" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">String</span><span class="w"> </span><span class="n">toString</span><span class="p">()</span>
+</pre></div>
+</div>
 </section>
 <section id="host-i-o">
 <h2>Host I/O<a class="headerlink" href="#host-i-o" title="Link to this heading">#</a></h2>
@@ -1119,15 +1828,15 @@ including messages still in flight when <code class="xref py py-meth docutils li
 <cite>pass*</cite> target). [value] reuses the bus value vocabulary: a bang is a
 [BusBang], an int a [BusInt], a float a [BusFloat], and a list or
 symbol arrives as a [BusString] holding the space-separated atoms.</p>
-<section id="id6">
-<h2>Constructors<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
+<section id="id33">
+<h2>Constructors<a class="headerlink" href="#id33" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">PatcherMessage</span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="n">address</span><span class="p">,</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">value</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>Pair an [address] with its [value].</p>
 </section>
-<section id="id7">
-<h2>Properties<a class="headerlink" href="#id7" title="Link to this heading">#</a></h2>
+<section id="id34">
+<h2>Properties<a class="headerlink" href="#id34" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">address</span>
 </pre></div>
 </div>
@@ -1140,14 +1849,38 @@ symbol arrives as a [BusString] holding the space-separated atoms.</p>
 </pre></div>
 </div>
 </section>
-<section id="id8">
-<h2>Methods<a class="headerlink" href="#id8" title="Link to this heading">#</a></h2>
+<section id="id35">
+<h2>Methods<a class="headerlink" href="#id35" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">bool</span><span class="w"> </span><span class="o">==</span><span class="p">(</span><span class="kt">Object</span><span class="w"> </span><span class="n">other</span><span class="p">)</span>
 </pre></div>
 </div>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">String</span><span class="w"> </span><span class="n">toString</span><span class="p">()</span>
 </pre></div>
 </div>
+</section>
+<section id="files-a-patch-reads-and-writes">
+<h2>Files a patch reads and writes<a class="headerlink" href="#files-a-patch-reads-and-writes" title="Link to this heading">#</a></h2>
+<p>Objects such as <code class="docutils literal notranslate"><span class="pre">.coll</span></code>, <code class="docutils literal notranslate"><span class="pre">.textfile</span></code>, <code class="docutils literal notranslate"><span class="pre">~buffer</span></code>, <code class="docutils literal notranslate"><span class="pre">~sfplay</span></code> and
+<code class="docutils literal notranslate"><span class="pre">~sfrecord</span></code> name files in the patch. A relative name resolves against
+the process working directory, on every platform (on Windows since libYSE
+3.2; before, it resolved next to the executable).</p>
+<ul class="simple">
+<li><p><strong>Reads</strong> take any path, absolute or relative.</p></li>
+<li><p><strong>Writes are confined to the working directory</strong> (since libYSE 3.2). An
+absolute name, or one that climbs out of the working directory with
+<code class="docutils literal notranslate"><span class="pre">..</span></code>, is refused: nothing is written, and the engine logs a warning
+(<code class="docutils literal notranslate"><span class="pre">patcher:</span> <span class="pre">write</span> <span class="pre">refused,</span> <span class="pre">...</span></code>; set <code class="xref py py-attr docutils literal notranslate"><span class="pre">Log.level</span></code> to
+<code class="docutils literal notranslate"><span class="pre">LogLevel.warning</span></code> or <code class="docutils literal notranslate"><span class="pre">LogLevel.debug</span></code> to see it). This covers
+<code class="docutils literal notranslate"><span class="pre">.coll</span></code>, <code class="docutils literal notranslate"><span class="pre">.textfile</span></code> and the other text writers, and the sound-file
+writes of <code class="docutils literal notranslate"><span class="pre">~sfrecord</span></code>, <code class="docutils literal notranslate"><span class="pre">~buffer</span></code> and <code class="docutils literal notranslate"><span class="pre">~polybuffer</span></code>. A patch is
+data a user may have downloaded, and a write truncates whatever it
+names.</p></li>
+</ul>
+<p>The engine lets a host lift the confinement with a path resolver that
+maps every name a patch uses; the wrapper does not expose it yet
+(<a class="reference external" href="https://github.com/yvanvds/dart-yse/issues/107">#107</a>). Until then,
+run the process in the folder a patch should write to. Upstream:
+<a class="extlink-yse-cpp reference external" href="https://yvanvds.github.io/yse-soundengine/patcher/files.html">File input and output</a>.</p>
 </section>
 <section id="outtype">
 <h2>OutType<a class="headerlink" href="#outtype" title="Link to this heading">#</a></h2>
@@ -1171,8 +1904,8 @@ symbol arrives as a [BusString] holding the space-separated atoms.</p>
 <p id="out-type-list"><code class="docutils literal notranslate"><span class="pre">list</span></code></p>
 <p id="out-type-any"><code class="docutils literal notranslate"><span class="pre">any</span></code></p>
 </section>
-<section id="id9">
-<h2>Constructors<a class="headerlink" href="#id9" title="Link to this heading">#</a></h2>
+<section id="id37">
+<h2>Constructors<a class="headerlink" href="#id37" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">OutType</span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="kd">native</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -1185,8 +1918,8 @@ symbol arrives as a [BusString] holding the space-separated atoms.</p>
 <p>Maps a raw C-side [raw.YseOutType] to its Dart enum, defaulting to
 [OutType.invalid] for unknown values.</p>
 </section>
-<section id="id10">
-<h2>Properties<a class="headerlink" href="#id10" title="Link to this heading">#</a></h2>
+<section id="id38">
+<h2>Properties<a class="headerlink" href="#id38" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">raw</span><span class="p">.</span><span class="n">YseOutType</span><span class="w"> </span><span class="kd">native</span>
 </pre></div>
 </div>
@@ -1217,15 +1950,15 @@ without hard-coding the catalogue.</p>
 from the audio callback (CLAUDE.md Boundaries). The engine builds its
 metadata cache lazily on the first call and keeps it for the life of
 the process.</p>
-<section id="id11">
-<h2>Static accessors<a class="headerlink" href="#id11" title="Link to this heading">#</a></h2>
+<section id="id39">
+<h2>Static accessors<a class="headerlink" href="#id39" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">typeCount</span>
 </pre></div>
 </div>
 <p>Number of registered object types.</p>
 </section>
-<section id="id12">
-<h2>Static methods<a class="headerlink" href="#id12" title="Link to this heading">#</a></h2>
+<section id="id40">
+<h2>Static methods<a class="headerlink" href="#id40" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">typeNameAt</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">index</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -1267,8 +2000,8 @@ failure.</p>
 <p>Obtain one from [PatcherRegistry.type] / [PatcherRegistry.types]. Every
 accessor reads live from the engine registry; the strings returned are
 copied out of engine-owned storage (never freed by the caller).</p>
-<section id="id13">
-<h2>Properties<a class="headerlink" href="#id13" title="Link to this heading">#</a></h2>
+<section id="id41">
+<h2>Properties<a class="headerlink" href="#id41" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">name</span>
 </pre></div>
 </div>
@@ -1310,8 +2043,8 @@ non-portable. Read from the registry’s metadata JSON
 </div>
 <p>Number of creation parameters this object type documents.</p>
 </section>
-<section id="id14">
-<h2>Methods<a class="headerlink" href="#id14" title="Link to this heading">#</a></h2>
+<section id="id42">
+<h2>Methods<a class="headerlink" href="#id42" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">PatcherInlet</span><span class="w"> </span><span class="n">inletAt</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">idx</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -1347,8 +2080,8 @@ non-portable. Read from the registry’s metadata JSON
 </pre></div>
 </div>
 <p>Documentation for one inlet of a [PatcherObjectType].</p>
-<section id="id15">
-<h2>Properties<a class="headerlink" href="#id15" title="Link to this heading">#</a></h2>
+<section id="id43">
+<h2>Properties<a class="headerlink" href="#id43" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">label</span>
 </pre></div>
 </div>
@@ -1366,8 +2099,8 @@ non-portable. Read from the registry’s metadata JSON
 </div>
 <p>The set of message kinds this inlet accepts.</p>
 </section>
-<section id="id16">
-<h2>Methods<a class="headerlink" href="#id16" title="Link to this heading">#</a></h2>
+<section id="id44">
+<h2>Methods<a class="headerlink" href="#id44" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">String</span><span class="w"> </span><span class="n">toString</span><span class="p">()</span>
 </pre></div>
 </div>
@@ -1379,8 +2112,8 @@ non-portable. Read from the registry’s metadata JSON
 </pre></div>
 </div>
 <p>Documentation for one outlet of a [PatcherObjectType].</p>
-<section id="id17">
-<h2>Properties<a class="headerlink" href="#id17" title="Link to this heading">#</a></h2>
+<section id="id45">
+<h2>Properties<a class="headerlink" href="#id45" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">label</span>
 </pre></div>
 </div>
@@ -1398,8 +2131,8 @@ non-portable. Read from the registry’s metadata JSON
 </div>
 <p>The data type this outlet emits.</p>
 </section>
-<section id="id18">
-<h2>Methods<a class="headerlink" href="#id18" title="Link to this heading">#</a></h2>
+<section id="id46">
+<h2>Methods<a class="headerlink" href="#id46" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">String</span><span class="w"> </span><span class="n">toString</span><span class="p">()</span>
 </pre></div>
 </div>
@@ -1411,8 +2144,8 @@ non-portable. Read from the registry’s metadata JSON
 </pre></div>
 </div>
 <p>Documentation for one creation parameter of a [PatcherObjectType].</p>
-<section id="id19">
-<h2>Properties<a class="headerlink" href="#id19" title="Link to this heading">#</a></h2>
+<section id="id47">
+<h2>Properties<a class="headerlink" href="#id47" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">name</span>
 </pre></div>
 </div>
@@ -1430,8 +2163,8 @@ non-portable. Read from the registry’s metadata JSON
 </div>
 <p>Documented value range (free-form text, may be empty).</p>
 </section>
-<section id="id20">
-<h2>Methods<a class="headerlink" href="#id20" title="Link to this heading">#</a></h2>
+<section id="id48">
+<h2>Methods<a class="headerlink" href="#id48" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">String</span><span class="w"> </span><span class="n">toString</span><span class="p">()</span>
 </pre></div>
 </div>
@@ -1468,8 +2201,8 @@ named after its <cite>YSE::OBJ</cite> constant in upstream
 <cite>patcher/pObjectList.hpp</cite> (<cite>D_SINE</cite> becomes [dSine]).</p>
 <p>[all] lists every constant. For the full per-object schema
 (inlets, outlets, parameters) use [PatcherRegistry].</p>
-<section id="id21">
-<h2>Static accessors<a class="headerlink" href="#id21" title="Link to this heading">#</a></h2>
+<section id="id49">
+<h2>Static accessors<a class="headerlink" href="#id49" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dAdsr</span>
 </pre></div>
 </div>
@@ -4504,8 +5237,8 @@ three gains each a number or a signal read per sample.</p>
 </div>
 <p>Every constant above, in registry (type-name) order.</p>
 </section>
-<section id="id22">
-<h2>Static methods<a class="headerlink" href="#id22" title="Link to this heading">#</a></h2>
+<section id="id50">
+<h2>Static methods<a class="headerlink" href="#id50" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">isValid</span><span class="p">(</span><span class="kt">String</span><span class="w"> </span><span class="n">type</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -4576,53 +5309,109 @@ three gains each a number or a signal read per sample.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">Properties</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">Methods</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gui-controls">GUI controls</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#display-objects">Display objects</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#meterstate">MeterState</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">Methods</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#gridmeterstate">GridMeterState</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">Methods</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#signalnumberstate">SignalNumberState</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id12">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id13">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id14">Methods</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#scopetrace">ScopeTrace</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id15">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id16">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id17">Methods</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#spectrumframe">SpectrumFrame</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id18">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id19">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id20">Methods</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#plotframe">PlotFrame</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id21">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id22">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id23">Methods</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#plotsubplot">PlotSubplot</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id24">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id25">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id26">Methods</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#plotaxis">PlotAxis</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id27">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id28">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id29">Methods</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#waveformviewstate">WaveformViewState</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id30">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id31">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id32">Methods</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#host-i-o">Host I/O</a></li>
 </ul>
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#patchermessage">PatcherMessage</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">Constructors</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">Properties</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">Methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id33">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id34">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id35">Methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#files-a-patch-reads-and-writes">Files a patch reads and writes</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#outtype">OutType</a></li>
 </ul>
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#enum-outtype">enum OutType</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#values">Values</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id37">Constructors</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#static-methods">Static methods</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id38">Properties</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#registry-introspection">Registry introspection</a></li>
 </ul>
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#patcherregistry">PatcherRegistry</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">Static accessors</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id12">Static methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id39">Static accessors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id40">Static methods</a></li>
 </ul>
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#patcherobjecttype">PatcherObjectType</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id13">Properties</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id14">Methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id41">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id42">Methods</a></li>
 </ul>
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#patcherinlet">PatcherInlet</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id15">Properties</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id16">Methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id43">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id44">Methods</a></li>
 </ul>
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#patcheroutlet">PatcherOutlet</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id17">Properties</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id18">Methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id45">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id46">Methods</a></li>
 </ul>
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#patcherparam">PatcherParam</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id19">Properties</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id20">Methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id47">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id48">Methods</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#object-type-constants">Object type constants</a></li>
 </ul>
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#obj">Obj</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id21">Static accessors</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id22">Static methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id49">Static accessors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id50">Static methods</a></li>
 </ul>
 </li>
 </ul>

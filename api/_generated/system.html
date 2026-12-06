@@ -279,6 +279,15 @@
 
 
 
+
+
+
+
+
+
+
+
+
 <li class="toctree-l2 has-children"><a class="reference internal" href="../patcher_objects/index.html">Patcher object reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/filters.html">Filters</a></li>
@@ -323,6 +332,13 @@
 <li class="toctree-l2"><a class="reference internal" href="../live_coding.html">LiveCoding</a></li>
 
 <li class="toctree-l2"><a class="reference internal" href="../enums.html">Enums</a></li>
+
+
+
+
+
+
+
 
 
 
@@ -633,10 +649,9 @@ the requested rate. A device session asks the device for it; a device
 that refuses is a log line plus the rate it negotiates instead, never
 an error — [sessionSampleRate] reports what the session actually got.
 Setting 0 clears the request: a device session then opens at the
-device default, and an offline session keeps the engine’s current
-rate (48 kHz in a fresh process, otherwise the previous session’s
-rate). Request a rate explicitly when an offline render must run at a
-known one.</p>
+device default, and an offline session runs at 48 kHz, whatever rate
+an earlier session in the process ran at (since libYSE 3.2; 3.1 kept
+the previous session’s rate).</p>
 <p>Setting this on a running session only stores the request for the next
 one; to change a running session’s rate, [close] and init again. The
 request survives [close].</p>
@@ -791,8 +806,8 @@ from the engine; do not retain references past [close] or past a
 pause; use [activeSampleRate] for live device-state UI.</p>
 <p>Chosen with [requestedSampleRate] before init. With no request a
 device session runs at the rate the device negotiates, and an offline
-session at 48 kHz in a fresh process (the libYSE 3 default; 2.4 used
-44.1 kHz) or otherwise at the previous session’s rate.</p>
+session at 48 kHz (the libYSE 3 default; 2.4 used 44.1 kHz), whatever
+rate an earlier session in the process ran at.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">double</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">activeSampleRate</span>
 </pre></div>
 </div>
@@ -863,10 +878,10 @@ with nothing open.</p>
 <p>Initialise the engine without opening an audio device.</p>
 <p>For benchmarks, automated tests, and headless tooling. Drive the
 engine via [renderOffline] rather than the audio callback. The session
-runs exactly at [requestedSampleRate]; with no request it keeps the
-engine’s current rate — 48 kHz in a fresh process, otherwise the rate
-of the previous session. The speaker layout is stereo; change it with
-[setChannelConfiguration].</p>
+runs exactly at [requestedSampleRate]; with no request it runs at
+48 kHz, whatever rate an earlier session in the process ran at (up to
+libYSE 3.1 it kept the previous session’s rate). The speaker layout is
+stereo; change it with [setChannelConfiguration].</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="n">setChannelConfiguration</span><span class="p">(</span><span class="n">ChannelType</span><span class="w"> </span><span class="n">layout</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">outputs</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -1044,6 +1059,20 @@ throws.</p>
 <p>The stream opens at the locked [sessionSampleRate];
 [DeviceSetup.sampleRate] cannot change a running session’s rate (see
 [requestedSampleRate]).</p>
+<p>The stream opens with the outputs [layout] uses, never more than the
+device has ([DeviceSetup.outputChannels]):</p>
+<ul class="simple">
+<li><p>[ChannelType.mono] to [ChannelType.surround71] take their own
+speaker count (a device with fewer outputs narrows it).</p></li>
+<li><p>[ChannelType.auto] takes every output when the device’s count has a
+layout of its own (1, 2, 4, 6, 7 or 8 outputs) and two otherwise.</p></li>
+<li><p>[ChannelType.custom] takes every output the device advertises.</p></li>
+</ul>
+<p>A device’s count can be a plugin ceiling rather than speakers: ALSA’s
+<cite>default</cite> and <cite>pipewire</cite> PCMs report 128 on a PipeWire desktop, so an
+<cite>auto</cite> or stereo session on them opens two outputs and a <cite>custom</cite> one
+opens 128. Up to libYSE 3.1 every layout opened all the outputs the
+device advertised.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="n">closeCurrentDevice</span><span class="p">()</span>
 </pre></div>
 </div>

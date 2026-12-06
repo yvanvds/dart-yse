@@ -279,6 +279,15 @@
 
 
 
+
+
+
+
+
+
+
+
+
 <li class="toctree-l2 has-children"><a class="reference internal" href="../api/patcher_objects/index.html">Patcher object reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/filters.html">Filters</a></li>
@@ -323,6 +332,13 @@
 <li class="toctree-l2"><a class="reference internal" href="../api/live_coding.html">LiveCoding</a></li>
 
 <li class="toctree-l2"><a class="reference internal" href="../api/enums.html">Enums</a></li>
+
+
+
+
+
+
+
 
 
 
@@ -694,6 +710,9 @@ can overlap; the engine blends them by proximity so the listener
 transitions smoothly between cave, hall, and bathroom as they walk.</p>
 <p>A “global” reverb (<code class="xref py py-attr docutils literal notranslate"><span class="pre">System.globalReverb</span></code>) acts as the
 fallback everywhere no positioned zone reaches.</p>
+<p>The blended reverb is heard only on a channel that holds it: by default
+no channel does. Call <code class="xref py py-meth docutils literal notranslate"><span class="pre">Channel.attachReverb()</span></code> (on
+<code class="xref py py-attr docutils literal notranslate"><span class="pre">Channel.master</span></code> for the whole mix) to put it in the signal path.</p>
 </section>
 <section id="patcher">
 <h2>Patcher<a class="headerlink" href="#patcher" title="Link to this heading">#</a></h2>

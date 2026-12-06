@@ -1,6 +1,7 @@
 // Source retention under garbage collection (issue #80, following #65;
 // extended by #84 to linked chains, channel inserts, connected sinks and the
-// order in which an owner and its borrowed objects are finalized).
+// order in which an owner and its borrowed objects are finalized; extended by
+// #130 and #134 to disposing a sound's source right after the sound).
 //
 // The engine borrows a sound's Patcher / Synth source, a sound's DSP chain
 // head and a patcher insert's Patcher: it reads them on the audio thread but
@@ -77,10 +78,7 @@ Patcher sinePatcher() {
     sleep(const Duration(milliseconds: 5));
   }
   expect(synth.voiceCount, 4, reason: 'voices should clone');
-  // No voices on the control: destroying a never-attached synth that has a
-  // voice group crashes the engine on the next update (upstream
-  // yvanvds/yse-soundengine#1175).
-  final control = Synth();
+  final control = Synth()..addSineVoices(4);
   return (sound, WeakReference(synth), WeakReference(control));
 }
 
@@ -151,8 +149,6 @@ void disposeTarget(WeakReference<DspObject> fx) => fx.target!.dispose();
   return (WeakReference(fx), WeakReference(DspObject.lowpass()));
 }
 
-/// A voice-less synth: destroying a never-attached synth is only unsafe once
-/// it has a voice group (upstream yvanvds/yse-soundengine#1175).
 @pragma('vm:never-inline')
 (WeakReference<Synth>, WeakReference<MidiOut>, WeakReference<Synth>)
 connectClipSinks(ClipTransport clip) {
@@ -223,10 +219,45 @@ List<int> get emptyMidiFile => [
   return (WeakReference(clip), WeakReference(synth));
 }
 
+// ─── #130, #134: a source disposed right after its sound ─────────────────
+
+/// The DC level a looping buffer sound plays at, and the level of the
+/// buffers [churnBuffers] fills; far enough apart to tell in a master peak.
+const _sourceLevel = 0.5;
+const _churnLevel = 0.9;
+
+/// The DC level of the quiet keeper sound the #130 group plays throughout.
+const _keeperLevel = 0.05;
+
+/// A playing, looping sound over a fresh DC buffer at [_sourceLevel].
+@pragma('vm:never-inline')
+(Sound, DspBuffer) playingBufferSound() {
+  final buffer = DspBuffer.plain(length: 1024)..fill(_sourceLevel);
+  return (Sound.fromBuffer(buffer, loop: true)..play(), buffer);
+}
+
+/// As [playingBufferSound], but no strong reference to the buffer survives
+/// this frame. Returns weak handles on it and on an unattached control.
+@pragma('vm:never-inline')
+(Sound, WeakReference<DspBuffer>, WeakReference<DspBuffer>)
+playingSoundOverDroppedBuffer() {
+  final (sound, buffer) = playingBufferSound();
+  return (
+    sound,
+    WeakReference(buffer),
+    WeakReference(DspBuffer.plain(length: 1024)),
+  );
+}
+
+/// Same-sized buffers at [_churnLevel]: freed native buffers get reused for
+/// these, so an engine reading a freed buffer would play this level.
+List<DspBuffer> churnBuffers() => [
+  for (var i = 0; i < 64; i++) DspBuffer.plain(length: 1024)..fill(_churnLevel),
+];
+
 // ─── #85: Player borrows its synth, scales and motifs ────────────────────
 
-/// A player over a fresh voice-less synth (safe to destroy unattached,
-/// upstream yvanvds/yse-soundengine#1175), with every strong reference to the
+/// A player over a fresh voice-less synth, with every strong reference to the
 /// synth dropped. Returns weak handles on it and on an unused control synth.
 @pragma('vm:never-inline')
 (Player, WeakReference<Synth>, WeakReference<Synth>) playerOverSynth() {
@@ -255,6 +286,23 @@ List<int> get emptyMidiFile => [
 void removePlayerMotif(Player player, WeakReference<Motif> motif) =>
     player.removeMotif(motif.target!);
 
+/// A disposed player with a scale and a motif, with every strong reference
+/// to it and what it borrowed dropped.
+@pragma('vm:never-inline')
+(
+  WeakReference<Synth>,
+  WeakReference<Scale>,
+  WeakReference<Motif>,
+  WeakReference<Player>,
+)
+disposedPlayer() {
+  final (player, synth, _) = playerOverSynth();
+  final (scale, _) = setPlayerScale(player);
+  final (motif, _) = addPlayerMotif(player);
+  player.dispose();
+  return (synth, scale, motif, WeakReference(player));
+}
+
 /// A player and its synth, with every strong reference to both dropped.
 @pragma('vm:never-inline')
 (WeakReference<Player>, WeakReference<Synth>) abandonedPlayer() {
@@ -280,6 +328,27 @@ void main() {
       if (level > peak) peak = level;
     }
     return peak;
+  }
+
+  /// `update()` + `renderOffline(1)` [ticks] times; the master peak of each.
+  List<double> tick(int ticks) {
+    final peaks = <double>[];
+    for (var i = 0; i < ticks; i++) {
+      sys.update();
+      sys.renderOffline(1);
+      peaks.add(Channel.master.peakLinearPost());
+    }
+    return peaks;
+  }
+
+  /// [churnBuffers], disposed when the test ends.
+  void churn() {
+    final buffers = churnBuffers();
+    addTearDown(() {
+      for (final b in buffers) {
+        b.dispose();
+      }
+    });
   }
 
   test('Sound.fromPatcher keeps its patcher alive', () {
@@ -516,19 +585,16 @@ void main() {
       expect(collectUntilCleared(motif), isTrue);
     });
 
-    test('dispose releases scales and motifs but keeps the synth', () {
-      final (player, synth, _) = playerOverSynth();
-      final (scale, _) = setPlayerScale(player);
-      final (motif, _) = addPlayerMotif(player);
-      player.dispose();
+    test('dispose releases the synth, scales and motifs at once', () {
+      // libYSE 3.2 (upstream #1181): a retiring player no longer touches its
+      // synth, so dispose stops holding it. Collected with no event-loop
+      // turn: nothing waits for a Dart finalizer.
+      final (synth, scale, motif, player) = disposedPlayer();
 
       expect(collectUntilCleared(scale), isTrue);
       expect(collectUntilCleared(motif), isTrue);
-      expect(
-        synth.target,
-        isNotNull,
-        reason: 'the retiring player still sends note-offs to its synth',
-      );
+      expect(collectUntilCleared(synth), isTrue);
+      expect(player.target, isNull);
     });
   });
 
@@ -576,6 +642,143 @@ void main() {
       expect(collectUntilCleared(player), isTrue, reason: 'GC never ran');
       expect(synth.target, isNotNull, reason: 'the synth must outlive it');
       expect(await collectAsyncUntilCleared(synth), isTrue);
+    });
+  });
+
+  // Once yse_sound_destroy returns, the engine no longer reads the sound's
+  // source buffer or runs its effect chain (libYSE 3.2.1, upstream
+  // yvanvds/yse-soundengine#1337 and #1340), so the source may be disposed
+  // at once. Each test disposes a playing sound, frees its source straight
+  // after, churns same-sized buffers that would reuse the freed memory, and
+  // then updates and renders: an engine still reading the source would
+  // crash or play the churn level.
+  //
+  // A quiet keeper sound plays throughout. With no sound left the engine
+  // skips rendering altogether and the master meter keeps its last reading,
+  // so without it the renders after a dispose would check nothing.
+  group('disposed sounds (#130, #134)', () {
+    late double keeper;
+
+    setUp(() {
+      final buffer = DspBuffer.plain(length: 1024)..fill(_keeperLevel);
+      final sound = Sound.fromBuffer(buffer, loop: true)..play();
+      addTearDown(() {
+        sound.dispose();
+        buffer.dispose();
+      });
+      pumpUntilReady(sys, sound);
+      keeper = tick(10).last;
+    });
+
+    /// Peaks of one render right after a dispose, ten update ticks and a
+    /// longer render; the disposed sound must be gone by the last.
+    List<double> afterDispose() {
+      sys.renderOffline(1);
+      final peaks = [Channel.master.peakLinearPost(), ...tick(10)];
+      sys.renderOffline(20);
+      peaks.add(Channel.master.peakLinearPost());
+      expect(peaks.last, closeTo(keeper, 0.005), reason: 'the sound is gone');
+      return peaks;
+    }
+
+    test('the engine stops reading the buffer once Sound.dispose returns '
+        '(upstream #1337)', () {
+      final (sound, buffer) = playingBufferSound();
+      addTearDown(buffer.dispose);
+      pumpUntilReady(sys, sound);
+      final playing = tick(10).last;
+      expect(playing, greaterThan(keeper + 0.1));
+
+      sound.dispose();
+      // A level the sound never played: a peak that tracks it can only come
+      // from the engine reading this buffer after the sound is gone.
+      buffer.fill(_churnLevel);
+      expect(
+        afterDispose(),
+        everyElement(lessThanOrEqualTo(playing + 0.01)),
+        reason: 'the fade-out must not read the buffer again',
+      );
+    });
+
+    test('dispose the sound, then its buffer at once', () {
+      final (sound, buffer) = playingBufferSound();
+      pumpUntilReady(sys, sound);
+      final playing = tick(10).last;
+      expect(playing, greaterThan(keeper + 0.1));
+
+      sound.dispose();
+      buffer.dispose();
+      churn();
+      expect(
+        afterDispose(),
+        everyElement(lessThanOrEqualTo(playing + 0.01)),
+        reason: 'the engine must never read the freed buffer',
+      );
+    });
+
+    test('dispose the sound, then its multi-buffer at once', () {
+      final buffer = DspBuffer.plain(length: 1024)..fill(_sourceLevel);
+      final multi = DspMultiBuffer([buffer, buffer]);
+      buffer.dispose(); // the multi-buffer holds its own copy
+      final sound = Sound.fromMultiBuffer(multi, loop: true)..play();
+      pumpUntilReady(sys, sound);
+      final playing = tick(10).last;
+      expect(playing, greaterThan(keeper + 0.1));
+
+      sound.dispose();
+      multi.dispose();
+      churn();
+      expect(
+        afterDispose(),
+        everyElement(lessThanOrEqualTo(playing + 0.01)),
+        reason: 'the engine must never read the freed multi-buffer',
+      );
+    });
+
+    test('dispose the sound, then its effect insert at once '
+        '(upstream #1340)', () {
+      final (sound, buffer) = playingBufferSound();
+      final fx = DspObject.lowpass();
+      sound.dsp = fx;
+      pumpUntilReady(sys, sound);
+      final playing = tick(10).last;
+      expect(playing, greaterThan(keeper + 0.1), reason: 'DC passes it');
+
+      sound.dispose();
+      fx.dispose();
+      buffer.dispose();
+      churn();
+      expect(afterDispose(), everyElement(lessThanOrEqualTo(playing + 0.01)));
+    });
+
+    test('a buffer dropped right after Sound.dispose is released at once', () {
+      final (sound, buffer, control) = playingSoundOverDroppedBuffer();
+      pumpUntilReady(sys, sound);
+      final playing = tick(10).last;
+
+      sound.dispose();
+      expect(collectUntilCleared(control), isTrue, reason: 'GC never ran');
+      expect(collectUntilCleared(buffer), isTrue, reason: 'nothing holds it');
+      churn();
+      expect(afterDispose(), everyElement(lessThanOrEqualTo(playing + 0.01)));
+    });
+
+    test('renders without an update after dispose never read the freed '
+        'buffer', () {
+      final (sound, buffer) = playingBufferSound();
+      pumpUntilReady(sys, sound);
+      final playing = tick(10).last;
+
+      sound.dispose();
+      buffer.dispose();
+      churn();
+      final peaks = <double>[];
+      for (var i = 0; i < 20; i++) {
+        sys.renderOffline(10);
+        peaks.add(Channel.master.peakLinearPost());
+      }
+      expect(peaks, everyElement(lessThanOrEqualTo(playing + 0.01)));
+      expect(peaks.last, closeTo(keeper, 0.005), reason: 'the sound is gone');
     });
   });
 }

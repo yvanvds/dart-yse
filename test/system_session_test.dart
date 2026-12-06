@@ -16,9 +16,9 @@
 // closes it again. Everything stays on the offline path — CI has no audio
 // device, and `init()` now throws without one.
 //
-// The engine's session rate is process-global and, with no request set, a
-// new session inherits the previous one's rate. Suites share one process, so
-// tearDownAll puts the engine back on 48 kHz for whoever runs next.
+// The rate request is process-global and survives close(), so it is cleared
+// before every test and once more when the suite ends, leaving the next suite
+// on the 48 kHz offline default.
 @TestOn('vm')
 library;
 
@@ -61,13 +61,7 @@ void main() {
   }
 
   setUp(() => sys.requestedSampleRate = 0);
-
-  tearDownAll(() {
-    sys.requestedSampleRate = 48000;
-    sys.initOffline();
-    sys.close();
-    sys.requestedSampleRate = 0;
-  });
+  tearDownAll(() => sys.requestedSampleRate = 0);
 
   group('requested sample rate', () {
     test('an offline session defaults to 48 kHz with no request', () {
@@ -110,6 +104,19 @@ void main() {
       sys.requestedSampleRate = 32000;
       offlineSession();
       expect(sys.sessionSampleRate, 32000);
+    });
+
+    test('no request runs at 48 kHz after a session at another rate', () {
+      // libYSE 3.2 (upstream #1033): an offline session with no request no
+      // longer inherits the previous session's rate.
+      sys.requestedSampleRate = 22050;
+      sys.initOffline();
+      expect(sys.sessionSampleRate, 22050);
+      sys.close();
+
+      sys.requestedSampleRate = 0;
+      offlineSession();
+      expect(sys.sessionSampleRate, 48000);
     });
 
     test('a negative rate is rejected', () {

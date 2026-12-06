@@ -162,9 +162,15 @@ class DeviceSetup implements Finalizable {
   /// Device buffer size in frames per callback. 0 lets the backend choose.
   set bufferSize(int value) => _b.device_setup_set_buffer_size(_handle, value);
 
-  /// Output channel count of the device selected with [output] — the count
-  /// [System.openDevice] opens the stream with. 0 before an output device
-  /// is set.
+  /// Output channel count of the device selected with [output]: every
+  /// output the device advertises. 0 before an output device is set.
+  ///
+  /// This is not necessarily the stream width. [System.openDevice] opens
+  /// only the outputs its layout uses, a share of this count (see
+  /// [System.openDevice]). Since libYSE 3.2 the two can differ widely: ALSA's
+  /// `default` and `pipewire` PCMs on a PipeWire desktop advertise 128
+  /// outputs, and a stereo session on them opens two. Up to libYSE 3.1 the
+  /// stream opened with every one of them.
   int get outputChannels => _b.device_setup_get_output_channels(_handle);
 
   /// Destroy the underlying native setup and detach the finalizer.

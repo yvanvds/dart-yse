@@ -19,7 +19,17 @@ its buffer, patcher or synth (and to the effect chain assigned to
 garbage collection never frees it under a live sound. When a sound and its
 source become unreachable together, the source is still released only after
 the sound's native destroy has run. Call the source's ``dispose()`` only
-after disposing the sound.
+after disposing the sound. Right after is safe: once
+:py:meth:`Sound.dispose` returns, the engine no longer reads the sound's
+buffer or runs its effect chain (libYSE 3.2.1, upstream
+`#1337 <https://github.com/yvanvds/yse-soundengine/issues/1337>`_ and
+`#1340 <https://github.com/yvanvds/yse-soundengine/issues/1340>`_), so the
+source may be disposed at once:
+
+.. code-block:: dart
+
+   sound.dispose();
+   buffer.dispose(); // the engine has already let go of it
 
 Upstream: :yse-cpp:`YSE::sound <api/sounds.html>`.
 

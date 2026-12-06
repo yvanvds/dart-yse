@@ -91,13 +91,8 @@ Future<void> main() async {
 
   print('Done. (missed callbacks=${sys.missedCallbacks})');
 
-  // Dispose the player before what it borrows, and give the engine a block
-  // to retire it before its synth goes away.
+  // Dispose the player before what it borrows.
   player.dispose();
-  for (var i = 0; i < 10; i++) {
-    sys.update();
-    await Future<void>.delayed(const Duration(milliseconds: 50));
-  }
   sound.dispose();
   synth.dispose();
   motif.dispose();

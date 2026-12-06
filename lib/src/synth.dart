@@ -337,27 +337,16 @@ class PositionHandler {
 ///    outlive that sound).
 /// 3. Play notes with [noteOn] / [noteOff].
 ///
-/// Voice cloning happens off the audio thread on the engine's setup pool, so
-/// a synth becomes playable a short moment *after* an `addVoices` call
-/// returns — poll [voiceCount] for the cloned count, exactly as a file-backed
-/// [Sound] is not playable until its buffer finishes loading. Voices must be
-/// added before the synth is attached/played; once [voiceCount] is non-zero
-/// the `add*Voices` methods and [setPositionHandler] throw [StateError].
-///
-/// **Add every voice group right after `Synth()`** (issue #81). In libYSE
-/// v3.1.0 the engine's setup job can build a new synth before its voices
-/// arrive: the audio thread queues a synth setup job while any synth waits
-/// to be built (plus one spare job right after another synth finishes), and
-/// that job builds every synth it finds. A synth built that way keeps zero
-/// voices for good — the engine drops the later groups with only a log
-/// warning, and [voiceCount] stays `0` with no error raised. Measured on
-/// Windows x64, adding the voices immediately after
-/// `Synth()` still loses the race in roughly 1–10 % of cases when another
-/// synth was just built; leave 5 ms between the two and it is lost almost
-/// every time. The wrapper cannot detect this case (the C API reports
-/// success and has no status to query), so if [voiceCount] stays `0` well
-/// after the synth's sound is playing, dispose both and build a new synth.
-/// The fix belongs in the engine: yvanvds/yse-soundengine#1177.
+/// Attaching the synth with `Sound.fromSynth` seals its voice pool: every
+/// group added before the attach is cloned, and the `add*Voices` methods and
+/// [setPositionHandler] throw [StateError] after it. Cloning happens off the
+/// audio thread on the engine's setup pool, so a synth becomes playable a
+/// short moment *after* it is attached — poll [voiceCount] for the cloned
+/// count, exactly as a file-backed [Sound] is not playable until its buffer
+/// finishes loading. The engine never builds a synth that is not attached,
+/// so the time between `Synth()` and the last `add*Voices` call does not
+/// matter (libYSE 3.2, upstream yvanvds/yse-soundengine#1177), and a synth
+/// that is never attached keeps [voiceCount] at `0`.
 ///
 /// Channels use the musical layer's **1-based** numbering: `1..16` address a
 /// specific MIDI channel and `0` means *omni* (all channels) — `0` is never
@@ -400,8 +389,8 @@ class Synth implements Finalizable {
   bool get isValid => _b.synth_is_valid(_handle) != 0;
 
   /// Total number of allocated (cloned) voices across every group. Zero until
-  /// the setup pool finishes cloning — poll this to know the synth is
-  /// playable.
+  /// the synth is attached to a sound (`Sound.fromSynth`) and the setup pool
+  /// has cloned its voices — poll this to know the synth is playable.
   int get voiceCount => _b.synth_get_num_voices(_handle);
 
   /// Raw native handle, for sibling wrappers within `lib/src/` (e.g.
@@ -439,22 +428,38 @@ class Synth implements Finalizable {
 
   // ─── voice groups ─────────────────────────────────────────────────────────
 
-  /// Throw if the engine has already built this synth's voice pool.
+  bool _attached = false;
+
+  /// Whether this synth is attached to a sound (`Sound.fromSynth`), which
+  /// seals its voice pool.
+  bool get isAttached => _attached;
+
+  /// Attach this synth behind the native [sound], for `Sound.fromSynth`
+  /// within `lib/src/`. Not part of the public API surface. Returns the C
+  /// status. The engine seals the voice pool before anything in the attach
+  /// can fail, so the synth counts as attached whatever the status.
+  YseStatus attachToSound(
+    Pointer<YseSound> sound,
+    Pointer<YseChannel> channel,
+    double volume,
+  ) {
+    _attached = true;
+    return _b.synth_attach_to_sound(_handle, sound, channel, volume);
+  }
+
+  /// Throw if the synth is attached, which seals its voice pool.
   ///
-  /// The engine drops a voice group or position handler that arrives after
-  /// setup with only a log warning (the C call still reports success). A
-  /// non-zero [voiceCount] is published strictly after the pool is built, so
-  /// it proves the call would be dropped. A pool built with *no* voices
-  /// (upstream yvanvds/yse-soundengine#1177) also reports `0`, and the C API
-  /// has no other way to tell it apart from a pool not built yet, so that
-  /// case cannot be caught here.
-  void _checkPoolNotBuilt(String action) {
-    final built = voiceCount;
-    if (built > 0) {
+  /// The engine rejects a voice group or position handler that arrives after
+  /// the attach too (it returns `YSE_ERR_GENERIC` and adds nothing, libYSE
+  /// 3.2.1, upstream #1336; before that it only logged a warning). The
+  /// wrapper refuses it up front anyway, because a [StateError] naming the
+  /// cause is clearer than a [YseException].
+  void _checkNotAttached(String action) {
+    if (_attached) {
       throw StateError(
-        'Cannot $action: this synth already built its voice pool '
-        '($built voices). Add every voice group and the position handler '
-        'right after Synth(), before the synth is attached or played.',
+        'Cannot $action: this synth is attached to a sound, which seals its '
+        'voice pool. Add every voice group and the position handler before '
+        'Sound.fromSynth.',
       );
     }
   }
@@ -465,9 +470,9 @@ class Synth implements Finalizable {
   /// build layered or split keyboards. [attack], [decay] and [release] are in
   /// seconds; [sustain] is a level in `[0, 1]`.
   ///
-  /// Must be called right after `Synth()`, before the synth is played (see
-  /// the class notes on issue #81). Throws [StateError] if the voice pool is
-  /// already built, and [YseException] if the group is rejected.
+  /// Must be called before the synth is attached with `Sound.fromSynth`.
+  /// Throws [StateError] once it is attached, and [YseException] if the
+  /// group is rejected.
   void addSineVoices(
     int count, {
     int channel = 0,
@@ -478,7 +483,7 @@ class Synth implements Finalizable {
     double sustain = 0.8,
     double release = 0.2,
   }) {
-    _checkPoolNotBuilt('add voices');
+    _checkNotAttached('add voices');
     checkStatus(
       _b.synth_add_voices_sine(
         _handle,
@@ -503,9 +508,9 @@ class Synth implements Finalizable {
   ///
   /// The instrument's region table and PCM are shared with the voice group,
   /// which retains its own reference — so [instrument] may be disposed right
-  /// after this returns. Like [addSineVoices], call it right after `Synth()`;
-  /// throws [StateError] if the voice pool is already built, and
-  /// [YseException] if the group is rejected.
+  /// after this returns. Like [addSineVoices], call it before the synth is
+  /// attached; throws [StateError] once it is attached, and [YseException] if
+  /// the group is rejected.
   void addSamplerVoices(
     SfzInstrument instrument,
     int count, {
@@ -513,7 +518,7 @@ class Synth implements Finalizable {
     int lowestNote = 0,
     int highestNote = 127,
   }) {
-    _checkPoolNotBuilt('add voices');
+    _checkNotAttached('add voices');
     checkStatus(
       _b.synth_add_voices_sampler(
         _handle,
@@ -534,16 +539,15 @@ class Synth implements Finalizable {
   /// from a [ClipTransport].
   ///
   /// Establishes the synth's VA patch, which the `setVa*` setters steer. Call
-  /// once per synth, right after `Synth()` (see [addSineVoices]). Throws
-  /// [StateError] if the voice pool is already built, and [YseException] on
-  /// failure.
+  /// once per synth, before the synth is attached (see [addSineVoices]).
+  /// Throws [StateError] once it is attached, and [YseException] on failure.
   void addVaVoices(
     int count, {
     int channel = 0,
     int lowestNote = 0,
     int highestNote = 127,
   }) {
-    _checkPoolNotBuilt('add voices');
+    _checkNotAttached('add voices');
     checkStatus(
       _b.synth_add_voices_va(_handle, count, channel, lowestNote, highestNote),
       _b,
@@ -558,16 +562,15 @@ class Synth implements Finalizable {
   ///
   /// Establishes the synth's FM patch — select a DX7 voice into it with
   /// [setFmPatch], or dial the headline params with the `setFm*` setters. Call
-  /// once per synth, right after `Synth()` (see [addSineVoices]). Throws
-  /// [StateError] if the voice pool is already built, and [YseException] on
-  /// failure.
+  /// once per synth, before the synth is attached (see [addSineVoices]).
+  /// Throws [StateError] once it is attached, and [YseException] on failure.
   void addFmVoices(
     int count, {
     int channel = 0,
     int lowestNote = 0,
     int highestNote = 127,
   }) {
-    _checkPoolNotBuilt('add voices');
+    _checkNotAttached('add voices');
     checkStatus(
       _b.synth_add_voices_fm(_handle, count, channel, lowestNote, highestNote),
       _b,
@@ -825,13 +828,13 @@ class Synth implements Finalizable {
   /// Attach one of the built-in per-note position [handler]s, giving every
   /// voice its own 3D position and movement.
   ///
-  /// Must be called *before* the synth is attached/played — like the
-  /// `add*Voices` methods, the engine rejects a handler swap once the voice
-  /// pool is built (it logs a warning and keeps the existing handler). Throws
-  /// [StateError] once [voiceCount] shows the pool is built, and
+  /// Must be called *before* the synth is attached with `Sound.fromSynth` —
+  /// like the `add*Voices` methods, the engine rejects a handler swap once
+  /// the voice pool is sealed (it logs a warning and keeps the existing
+  /// handler). Throws [StateError] once the synth is attached, and
   /// [YseException] for an unknown handler kind.
   void setPositionHandler(PositionHandler handler) {
-    _checkPoolNotBuilt('set a position handler');
+    _checkNotAttached('set a position handler');
     using((arena) {
       checkStatus(
         _b.synth_set_position_handler(

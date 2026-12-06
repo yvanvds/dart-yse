@@ -11,7 +11,9 @@ import 'bindings/yse_bindings.g.dart' as raw;
 /// `YseEngine/headers/enums.hpp`) so the Dart enum value cast equals
 /// the underlying C enum.
 enum ChannelType {
-  /// Pick stereo when possible.
+  /// Derive the layout from the output count. [System.openDevice] opens
+  /// every output when the device's count has a layout of its own (1, 2,
+  /// 4, 6, 7 or 8 outputs) and two otherwise.
   auto(raw.YseChannelType.YSE_CT_AUTO),
   mono(raw.YseChannelType.YSE_CT_MONO),
   stereo(raw.YseChannelType.YSE_CT_STEREO),
@@ -30,6 +32,7 @@ enum ChannelType {
   surround71(raw.YseChannelType.YSE_CT_71),
 
   /// Custom layout — the caller is expected to set speaker positions.
+  /// [System.openDevice] opens every output the device advertises.
   custom(raw.YseChannelType.YSE_CT_CUSTOM);
 
   /// The raw FFI enum value passed to the C ABI.
@@ -360,4 +363,135 @@ enum ReverbPreset {
   /// The raw FFI enum value passed to the C ABI.
   final raw.YseReverbPreset native;
   const ReverbPreset(this.native);
+}
+
+/// What the points of a [ScopeTrace] hold.
+///
+/// Values match `YSE::DSP::scopeCapture::MODE` (see
+/// `dsp/analysis/scopeCapture.hpp`).
+enum ScopeMode {
+  /// One signal: each point holds the minimum and the maximum of its
+  /// samples ([ScopeTrace.mins], [ScopeTrace.maxs]).
+  waveform(raw.YseDspScopeMode.YSE_DSP_SCOPE_WAVEFORM),
+
+  /// Two signals: each point holds the first X sample and the Y sample
+  /// beside it ([ScopeTrace.xs], [ScopeTrace.ys]).
+  xy(raw.YseDspScopeMode.YSE_DSP_SCOPE_XY);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspScopeMode native;
+  const ScopeMode(this.native);
+}
+
+/// What the bins of a [SpectrumFrame] hold.
+///
+/// Values match `YSE::DSP::spectrumAnalyzer::MODE` (see
+/// `dsp/analysis/spectrumAnalyzer.hpp`).
+enum SpectrumMode {
+  /// Each bin's amplitude, scaled so a sine reads its own amplitude.
+  amplitude(raw.YseDspSpectrumMode.YSE_DSP_SPECTRUM_AMPLITUDE),
+
+  /// Each bin's phase in radians.
+  phase(raw.YseDspSpectrumMode.YSE_DSP_SPECTRUM_PHASE);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspSpectrumMode native;
+  const SpectrumMode(this.native);
+}
+
+/// How a [PlotAxis] is spread.
+///
+/// Values match `YSE::DSP::plotData::SCALE` (see
+/// `dsp/analysis/plotData.hpp`).
+enum PlotScale {
+  linear(raw.YseDspPlotScale.YSE_DSP_PLOT_LINEAR),
+  log(raw.YseDspPlotScale.YSE_DSP_PLOT_LOG);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspPlotScale native;
+  const PlotScale(this.native);
+}
+
+/// What the values of a [PlotSubplot] are.
+///
+/// Values match `YSE::DSP::plotData::FILTER` (see
+/// `dsp/analysis/plotData.hpp`).
+enum PlotFilter {
+  /// The values as they are.
+  none(raw.YseDspPlotFilter.YSE_DSP_PLOT_FILTER_NONE),
+
+  /// Every value converted from an amplitude to decibels.
+  atodb(raw.YseDspPlotFilter.YSE_DSP_PLOT_FILTER_ATODB);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspPlotFilter native;
+  const PlotFilter(this.native);
+}
+
+/// What a mouse gesture does on a `~waveform` display
+/// ([WaveformViewState.mode]).
+///
+/// Values match `YSE::DSP::waveformView::MODE` (see
+/// `dsp/sampling/waveformView.hpp`).
+enum WaveformMode {
+  /// Nothing but the mouse outlet: display only.
+  none(raw.YseDspWaveformMode.YSE_DSP_WAVEFORM_NONE),
+
+  /// The selection runs from the click to the mouse.
+  select(raw.YseDspWaveformMode.YSE_DSP_WAVEFORM_SELECT),
+
+  /// The selection edge nearer the click follows the mouse.
+  loop(raw.YseDspWaveformMode.YSE_DSP_WAVEFORM_LOOP),
+
+  /// Dragging scrolls and zooms the display.
+  move(raw.YseDspWaveformMode.YSE_DSP_WAVEFORM_MOVE),
+
+  /// Dragging writes the samples under the mouse into the buffer.
+  draw(raw.YseDspWaveformMode.YSE_DSP_WAVEFORM_DRAW);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspWaveformMode native;
+  const WaveformMode(this.native);
+}
+
+/// What a `~waveform` selection snaps to ([WaveformViewState.snap]).
+///
+/// Values match `YSE::DSP::waveformView::SNAP`.
+enum WaveformSnap {
+  none(raw.YseDspWaveformSnap.YSE_DSP_WAVEFORM_SNAP_NONE),
+
+  /// The grid.
+  grid(raw.YseDspWaveformSnap.YSE_DSP_WAVEFORM_SNAP_GRID),
+
+  /// The grid divided by [WaveformViewState.ticks].
+  tick(raw.YseDspWaveformSnap.YSE_DSP_WAVEFORM_SNAP_TICK),
+
+  /// The nearest zero crossing of the channel shown.
+  zero(raw.YseDspWaveformSnap.YSE_DSP_WAVEFORM_SNAP_ZERO);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspWaveformSnap native;
+  const WaveformSnap(this.native);
+}
+
+/// What a `~waveform` grid and play-position line are counted in
+/// ([WaveformViewState.unit]).
+///
+/// Values match `YSE::DSP::waveformView::UNIT`.
+enum WaveformUnit {
+  /// Milliseconds.
+  ms(raw.YseDspWaveformUnit.YSE_DSP_WAVEFORM_MS),
+
+  /// Samples at the buffer's own rate.
+  samples(raw.YseDspWaveformUnit.YSE_DSP_WAVEFORM_SAMPLES),
+
+  /// A fraction of the buffer's length.
+  phase(raw.YseDspWaveformUnit.YSE_DSP_WAVEFORM_PHASE),
+
+  /// Bars (the grid) and beats (the line) at [WaveformViewState.bpm].
+  bpm(raw.YseDspWaveformUnit.YSE_DSP_WAVEFORM_BPM);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspWaveformUnit native;
+  const WaveformUnit(this.native);
 }

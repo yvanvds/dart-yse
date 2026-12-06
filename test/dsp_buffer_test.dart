@@ -29,14 +29,10 @@ void main() {
 
   setUpAll(() {
     sys = System.instance;
-    sys.requestedSampleRate = 48000;
     sys.initOffline();
   });
 
-  tearDownAll(() {
-    sys.close();
-    sys.requestedSampleRate = 0;
-  });
+  tearDownAll(() => sys.close());
 
   T owned<T extends DspBuffer>(T buffer) {
     addTearDown(buffer.dispose);
@@ -268,7 +264,7 @@ void main() {
         );
       } finally {
         sys.close();
-        sys.requestedSampleRate = 48000;
+        sys.requestedSampleRate = 0; // back to the 48 kHz offline default
         sys.initOffline();
       }
     });

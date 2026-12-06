@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:ffi';
+import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
 
@@ -64,7 +66,9 @@ final class Borrows {
 /// pattern that the `yse_*` API uses for all `std::string` returns.
 ///
 /// Two-call dance: the first call passes `cap == 0` to learn the required
-/// size; the second allocates a buffer that big and refills it.
+/// size; the second allocates a buffer that big and refills it. That reads
+/// the value twice, so it is only for values that hold still between the
+/// calls; a GUI value goes through [SingleReadString].
 ///
 /// The buffer is allocated and released within an [Arena] under the hood,
 /// so callers never see raw pointers.
@@ -76,4 +80,78 @@ String fetchString(int Function(Pointer<Char> buf, int cap) fetch) {
     fetch(buf, length + 1);
     return buf.cast<Utf8>().toDartString();
   });
+}
+
+/// Reads a snprintf-style `(buf, cap) → required_length` string in **one**
+/// native call whenever it fits, for values where every call is a fresh
+/// sample (#106).
+///
+/// [fetchString] asks for the length first and reads again to fill the
+/// buffer. That is two samples of the value. For a consume-on-read value
+/// (`.b`, a momentary `.led` / `.textbutton`) the length query takes the
+/// press and the fill reads idle; for a value that moves between calls
+/// (a `~scope` trace, a `~spectroscope` frame) the fill can be a different
+/// sample than the length was measured on. The engine runs the getter on
+/// every call, size query included, so the only way to get one sample is
+/// to hand it a buffer large enough up front.
+///
+/// That size-query hazard was an engine bug before libYSE 3.2.1 (upstream
+/// yvanvds/yse-soundengine#1338): since then a read that does not fit holds
+/// its poll for the next read, so the query and the fill see one sample.
+/// One call is still correct and cheaper than two, so this reader stays.
+///
+/// So [read] passes a buffer of [capacity] bytes straight away. When the
+/// returned length fits, that one call is the answer. When it does not, the
+/// sample is lost (it was truncated), the capacity grows, and the read
+/// repeats with a fresh sample until one fits. The grown capacity is kept,
+/// so a reader that is held and polled pays the retry once, not per frame.
+///
+/// A destructive value is short (`on` / `off`, `0` / `1`), far below
+/// [defaultCapacity], so its press is never consumed by a too-small read.
+final class SingleReadString {
+  /// A reader whose first call passes [initialCapacity] bytes (at least 1).
+  SingleReadString([int initialCapacity = defaultCapacity])
+    : _capacity = initialCapacity < 1 ? 1 : initialCapacity;
+
+  /// The first buffer size: comfortably above any scalar control's value.
+  static const int defaultCapacity = 256;
+
+  int _capacity;
+
+  /// The buffer size, in bytes including the terminator, the next [read]
+  /// starts with. Only grows.
+  int get capacity => _capacity;
+
+  /// One sample of the string [fetch] returns; see the class doc.
+  String read(int Function(Pointer<Char> buf, int cap) fetch) =>
+      readBytes(fetch, (bytes) => bytes.isEmpty ? '' : utf8.decode(bytes));
+
+  /// One sample of [fetch], handed to [decode] as the raw bytes the engine
+  /// wrote (no terminator) without first building a Dart string; the
+  /// result of [decode] is returned.
+  ///
+  /// [bytes] is a view of native memory freed when [decode] returns, so
+  /// [decode] must copy out whatever it keeps. Only a sample that fits is
+  /// decoded: a truncated one is discarded and read again, as in [read].
+  T readBytes<T>(
+    int Function(Pointer<Char> buf, int cap) fetch,
+    T Function(Uint8List bytes) decode,
+  ) {
+    // malloc, not calloc: the engine writes every byte up to the length it
+    // returns, and only those are read, so the buffer needs no zeroing.
+    return using((arena) {
+      while (true) {
+        final cap = _capacity;
+        final buf = arena<Char>(cap);
+        final length = fetch(buf, cap);
+        if (length < cap) {
+          return decode(buf.cast<Uint8>().asTypedList(length < 0 ? 0 : length));
+        }
+        // Truncated. Double at least, so a value that keeps growing (a
+        // longer trace each frame) settles after a few reads.
+        final needed = length + 1;
+        _capacity = needed > cap * 2 ? needed : cap * 2;
+      }
+    }, malloc);
+  }
 }

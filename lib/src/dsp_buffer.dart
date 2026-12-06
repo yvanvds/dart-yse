@@ -30,7 +30,8 @@ import 'library.dart';
 /// constructor, so a [DspBuffer.plain] simply has no `drawLine`.
 ///
 /// **Lifetime:** the buffer must outlive any [Sound] created from it.
-/// The engine keeps a reference for as long as the sound is live.
+/// The engine keeps a reference for as long as the sound is live, and lets
+/// go of it once `Sound.dispose` returns, so [dispose] may follow at once.
 class DspBuffer implements Finalizable {
   static final _finalizer = NativeFinalizer(
     bindings.addresses.dsp_buffer_destroy.cast(),
@@ -348,7 +349,8 @@ class Wavetable extends FileBuffer {
 /// **Lifetime:** the engine reads this storage for as long as a sound
 /// plays it. A [Sound] built from it holds a Dart reference, so garbage
 /// collection never frees it under a live sound; don't call [dispose]
-/// before disposing every sound made from it.
+/// before disposing every sound made from it (right after is safe: the
+/// engine stops reading it once `Sound.dispose` returns).
 class DspMultiBuffer implements Finalizable {
   static final _finalizer = NativeFinalizer(
     bindings.addresses.dsp_multi_buffer_destroy.cast(),

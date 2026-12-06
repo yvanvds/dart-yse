@@ -309,13 +309,13 @@ class Player implements Finalizable {
 
   /// The synth, the scales the engine's scale cross-fade may still read and
   /// the motif pool, all borrowed by the engine (#85).
-  late Borrows _borrows = Borrows(this);
+  late final _borrows = Borrows(this);
   static const _synth = #synth;
   static const _scale = #scale;
   static const _scaleFades = #scaleFades;
   var _scaleSet = false;
 
-  Player._(this._b, this._handle, Synth synth) {
+  Player._(this._b, this._handle, this.synth) {
     _finalizer.attach(this, _handle.cast(), detach: this);
     _borrows[_synth] = synth;
   }
@@ -323,7 +323,8 @@ class Player implements Finalizable {
   /// Construct a player that plays its notes on [synth].
   ///
   /// [synth] must be live (not disposed). The player holds it until the
-  /// player is disposed or collected. Throws [YseException] if the engine
+  /// player is disposed or collected; after [dispose] the synth may be
+  /// disposed at once. Throws [YseException] if the engine
   /// refuses to create the player.
   factory Player(Synth synth) {
     final b = bindings;
@@ -340,7 +341,7 @@ class Player implements Finalizable {
   }
 
   /// The synth this player plays its notes on.
-  Synth get synth => _borrows[_synth]! as Synth;
+  final Synth synth;
 
   /// Start producing notes.
   void play() => _b.player_play(_handle);
@@ -462,19 +463,16 @@ class Player implements Finalizable {
 
   /// Destroy the underlying native player and detach the finalizer.
   ///
-  /// The scales and motifs are released at once. The synth stays held until
-  /// this wrapper is collected: the engine retires a destroyed player on its
-  /// next audio block, and that step still sends note-offs to the synth
-  /// (upstream yvanvds/yse-soundengine#1181). If you dispose the synth
-  /// yourself, let at least one audio block run after this call first (in an
-  /// offline session, render one) — and before `System.close`.
+  /// The synth, scales and motifs are released at once, and any of them may
+  /// be disposed right after this call, even while the player still had
+  /// notes sounding: the note-offs the engine sends for a destroyed player
+  /// no longer go through the synth's handle (libYSE 3.2, upstream
+  /// yvanvds/yse-soundengine#1181).
   void dispose() {
     if (_handle.address == 0) return;
     _finalizer.detach(this);
     _b.player_destroy(_handle);
     _handle = nullptr;
-    final synth = _borrows[_synth];
     _borrows.release();
-    _borrows = Borrows(this)..[_synth] = synth;
   }
 }

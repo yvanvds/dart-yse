@@ -138,6 +138,10 @@ transitions smoothly between cave, hall, and bathroom as they walk.
 A "global" reverb (:py:attr:`System.globalReverb`) acts as the
 fallback everywhere no positioned zone reaches.
 
+The blended reverb is heard only on a channel that holds it: by default
+no channel does. Call :py:meth:`Channel.attachReverb` (on
+:py:attr:`Channel.master` for the whole mix) to put it in the signal path.
+
 Patcher
 -------
 

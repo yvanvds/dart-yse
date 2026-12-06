@@ -87,14 +87,18 @@ jobs:
       # checkout with a path dependency on it and no YSE_DLL_PATH, so libyse
       # comes from the build hook (the pinned release, sha256-checked). The
       # runtime libraries it links (libportaudio2, libsndfile1, librtmidi6)
-      # are already installed by the -dev packages above.
+      # are already installed by the -dev packages above. The consumer pins
+      # meta to 1.17.0 the way a Flutter 3.38 app does (#104), so a
+      # dependency floor that needs a newer meta fails here instead of in
+      # the Flutter apps that use the package; the repo's own tests cover
+      # the newest resolution.
       - name: Consumer smoke (engine from the build hook)
         run: |
           expected=$(sed -n "s/^const engineTag = 'v\(.*\)';$/\1/p" lib/src/engine_release.dart)
           consumer="$RUNNER_TEMP/consumer"
           mkdir -p "$consumer/bin"
           cd "$consumer"
-          printf 'name: consumer\npublish_to: none\nenvironment:\n  sdk: ^3.10.0\n' > pubspec.yaml
+          printf 'name: consumer\npublish_to: none\nenvironment:\n  sdk: ^3.10.0\ndependencies:\n  meta: 1.17.0\n' > pubspec.yaml
           cat > bin/main.dart <<'EOF'
           import 'package:yse/yse.dart';
 

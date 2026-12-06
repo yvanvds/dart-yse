@@ -27,10 +27,16 @@ dependencies:
   # The native-assets build hook (hook/build.dart, #95) downloads the pinned
   # libYSE release, checks its sha256 (crypto; also used by
   # tool/fetch_engine.dart) and reports it as a code asset.
-  code_assets: ^2.0.0
+  #
+  # code_assets and hooks keep their 1.x lines (#104): hooks >= 2.1 needs
+  # record_use 1.x and so meta ^1.19.0, but Flutter pins meta (1.17.0 in
+  # 3.38 to 3.41, 1.18.0 in 3.44) and resolves only hooks 2.0.x /
+  # code_assets 1.2.x. Raising either floor past that drops those Flutter
+  # releases; CI's consumer smoke resolves with meta pinned to 1.17.0.
+  code_assets: '>=1.0.0 <3.0.0'
   crypto: ^3.0.0
   ffi: ^2.1.3
-  hooks: ^2.0.0
+  hooks: '>=1.0.0 <3.0.0'
 
 dev_dependencies:
   ffigen: ^20.1.1

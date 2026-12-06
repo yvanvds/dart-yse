@@ -528,6 +528,9 @@
 
 
 
+
+
+
 <li class="toctree-l2 has-children"><a class="reference internal" href="patcher_objects/index.html">Patcher object reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="patcher_objects/signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="patcher_objects/filters.html">Filters</a></li>
@@ -1197,7 +1200,8 @@ decisions, and listener velocity calculations.</p>
 <p>Also removes the [occlusion] callback, releases every <cite>Bus</cite>
 subscription and tap, closing their streams (re-subscribe after the
 next init), clears the send callback of every <cite>Patcher</cite> with a
-<cite>Patcher.messages</cite> listener (closing that stream), forgets every
+<cite>Patcher.messages</cite> listener (closing that stream), removes every
+<cite>Patcher.pathResolver</cite> (install it again after the next init), forgets every
 <cite>Channel.busName</cite> (the engine drops the channel’s bus subscription with
 the session), and drops the Dart references that kept <cite>Channel.dsp</cite>
 inserts alive.</p>
@@ -1433,10 +1437,12 @@ rather than a pointer, so there is no token a [NativeFinalizer] could
 carry. Release the clock explicitly with [dispose].</p>
 <section id="constructors">
 <h2>Constructors<a class="headerlink" href="#constructors" title="Link to this heading">#</a></h2>
-<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">factory</span><span class="w"> </span><span class="n">DomainClock</span><span class="p">(</span><span class="kt">String</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="kt">double</span><span class="w"> </span><span class="n">tempo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">120.0</span><span class="p">})</span>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">factory</span><span class="w"> </span><span class="n">DomainClock</span><span class="p">(</span><span class="kt">String</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="kt">double</span><span class="w"> </span><span class="n">tempo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">120.0</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">hostOwned</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">})</span>
 </pre></div>
 </div>
 <p>Create a named clock starting at [tempo] BPM.</p>
+<p>With [hostOwned] the clock is marked host-owned right after it is
+created, so no patch ever gets to change its tempo (see [hostOwned]).</p>
 <p>Throws [YseException] if a live clock already owns [name] (first
 registration wins).</p>
 </section>
@@ -1450,6 +1456,23 @@ registration wins).</p>
 </pre></div>
 </div>
 <p>Whether a live clock with this [name] currently exists in the engine.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">bool</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">hostOwned</span>
+</pre></div>
+</div>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">set</span><span class="w"> </span><span class="n">hostOwned</span><span class="p">(</span><span class="kt">bool</span><span class="w"> </span><span class="n">value</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Whether this clock’s tempo belongs to the host alone.</p>
+<p>Patch objects can still bind to a host-owned clock, read it and count
+on it (<cite>.when</cite>, <cite>.timepoint</cite>, <cite>.translate</cite>, and <cite>.metro</cite> / <cite>.delay</cite> /
+<cite>.clocker</cite> after <cite>clock &lt;name&gt;</cite>), but <cite>.transport</cite>, <cite>.setclock</cite> and
+<cite>.tempo</cite> can no longer change its tempo: their writes are ignored and
+each object logs one warning naming the clock. [setTempo] from the host
+keeps working. Set it to <cite>false</cite> to share the tempo again.</p>
+<p>The flag belongs to the clock instance in the engine: a clock that is
+destroyed and created again starts shared.</p>
+<p>Reads <cite>false</cite> for a disposed or otherwise unknown clock. Setting it
+throws [YseException] when no live clock has [name].</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">double</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">beatPosition</span>
 </pre></div>
 </div>

@@ -528,6 +528,9 @@
 
 
 
+
+
+
 <li class="toctree-l2 has-children"><a class="reference internal" href="../patcher_objects/index.html">Patcher object reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/filters.html">Filters</a></li>
@@ -1161,7 +1164,8 @@ decisions, and listener velocity calculations.</p>
 <p>Also removes the [occlusion] callback, releases every <cite>Bus</cite>
 subscription and tap, closing their streams (re-subscribe after the
 next init), clears the send callback of every <cite>Patcher</cite> with a
-<cite>Patcher.messages</cite> listener (closing that stream), forgets every
+<cite>Patcher.messages</cite> listener (closing that stream), removes every
+<cite>Patcher.pathResolver</cite> (install it again after the next init), forgets every
 <cite>Channel.busName</cite> (the engine drops the channel’s bus subscription with
 the session), and drops the Dart references that kept <cite>Channel.dsp</cite>
 inserts alive.</p>

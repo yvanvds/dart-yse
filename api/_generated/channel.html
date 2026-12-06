@@ -528,6 +528,9 @@
 
 
 
+
+
+
 <li class="toctree-l2 has-children"><a class="reference internal" href="../patcher_objects/index.html">Patcher object reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/filters.html">Filters</a></li>
@@ -893,6 +896,9 @@ but the edge simply will not connect.</p>
 </pre></div>
 </div>
 <p>Volume in the range [0.0, 1.0].</p>
+<p>Setting it outside a session (before <cite>System.init*()</cite> or after
+<cite>System.close()</cite>) is a no-op, and the getter keeps the last value set
+in a session.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">bool</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">virtual</span>
 </pre></div>
 </div>
@@ -901,10 +907,18 @@ but the edge simply will not connect.</p>
 </div>
 <p>Whether sounds on this channel may be virtualised when the engine
 runs out of voices.</p>
+<p>Setting it outside a session is a no-op.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">bool</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">isValid</span>
 </pre></div>
 </div>
 <p>Whether this channel has a live implementation.</p>
+<p>The pre-built channels ([master], [fx], …) are engine-owned objects that
+outlive a session, and a created channel survives <cite>System.close()</cite>, but
+the implementation behind either only exists between <cite>System.init*()</cite>
+and <cite>System.close()</cite>. The engine’s writers dereference it unguarded
+(upstream yvanvds/yse-soundengine#1352), so [volume], [virtual], [dsp],
+[attachReverb] and [moveTo] check this first and are silent no-ops
+without it (#105).</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">String</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">name</span>
 </pre></div>
 </div>
@@ -970,6 +984,8 @@ successor, so garbage collection never frees the chain while it is
 attached. The reference is dropped when the head is replaced, the
 channel is [dispose]d, or <cite>System.close()</cite> ends the session. This
 mirrors <cite>Sound.dsp</cite> at the channel level.</p>
+<p>Assigning outside a session is a no-op: nothing is attached and the
+wrapper holds no reference.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">Pointer</span><span class="o">&lt;</span><span class="n">YseChannel</span><span class="o">&gt;</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">handle</span>
 </pre></div>
 </div>
@@ -981,6 +997,8 @@ mirrors <cite>Sound.dsp</cite> at the channel level.</p>
 </pre></div>
 </div>
 <p>Re-parent this channel. All attached sounds and subchannels follow.</p>
+<p>A no-op outside a session, or when [parent] has no live implementation
+(a channel created in an earlier session).</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="n">attachReverb</span><span class="p">()</span>
 </pre></div>
 </div>
@@ -995,6 +1013,7 @@ the insert [dsp] and before the channel [volume].</p>
 <p>Only one channel holds the reverb at a time: calling this on another
 channel moves it there, and disposing the holding channel detaches it,
 back to no channel.</p>
+<p>A no-op outside a session.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">double</span><span class="w"> </span><span class="n">peakLinearPre</span><span class="p">({</span><span class="kt">int</span><span class="o">?</span><span class="w"> </span><span class="n">output</span><span class="p">})</span>
 </pre></div>
 </div>

@@ -36,9 +36,12 @@ Constructors
 
 .. code-block:: dart
 
-   factory DomainClock(String name, {double tempo = 120.0})
+   factory DomainClock(String name, {double tempo = 120.0, bool hostOwned = false})
 
 Create a named clock starting at [tempo] BPM.
+
+With [hostOwned] the clock is marked host-owned right after it is
+created, so no patch ever gets to change its tempo (see [hostOwned]).
 
 Throws [YseException] if a live clock already owns [name] (first
 registration wins).
@@ -57,6 +60,29 @@ Registration name of this clock. Bind a [ClipTransport] with it.
    bool get exists
 
 Whether a live clock with this [name] currently exists in the engine.
+
+.. code-block:: dart
+
+   bool get hostOwned
+
+.. code-block:: dart
+
+   set hostOwned(bool value)
+
+Whether this clock's tempo belongs to the host alone.
+
+Patch objects can still bind to a host-owned clock, read it and count
+on it (`.when`, `.timepoint`, `.translate`, and `.metro` / `.delay` /
+`.clocker` after `clock <name>`), but `.transport`, `.setclock` and
+`.tempo` can no longer change its tempo: their writes are ignored and
+each object logs one warning naming the clock. [setTempo] from the host
+keeps working. Set it to `false` to share the tempo again.
+
+The flag belongs to the clock instance in the engine: a clock that is
+destroyed and created again starts shared.
+
+Reads `false` for a disposed or otherwise unknown clock. Setting it
+throws [YseException] when no live clock has [name].
 
 .. code-block:: dart
 

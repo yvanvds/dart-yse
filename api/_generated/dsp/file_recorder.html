@@ -528,6 +528,9 @@
 
 
 
+
+
+
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../patcher_objects/index.html">Patcher object reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../patcher_objects/signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../patcher_objects/filters.html">Filters</a></li>
@@ -840,8 +843,7 @@ engine’s background file thread (not while the engine is shut down) and
 return a Future that fails with a [YseException] when the task fails. The path
 is taken as given, relative to the working directory: it is not routed
 through the patcher’s path resolver, and the patch-side write
-confinement of libYSE 3.2 (dart-yse #107) does not apply to a host’s
-recorder.</p>
+confinement of libYSE 3.2 does not apply to a host’s recorder.</p>
 <p>Mirrors the engine’s <cite>YSE::DSP::fileRecorder</cite>.</p>
 <section id="constructors">
 <h2>Constructors<a class="headerlink" href="#constructors" title="Link to this heading">#</a></h2>

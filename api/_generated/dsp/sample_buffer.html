@@ -528,6 +528,9 @@
 
 
 
+
+
+
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../patcher_objects/index.html">Patcher object reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../patcher_objects/signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../patcher_objects/filters.html">Filters</a></li>
@@ -853,8 +856,8 @@ by one they can disagree for a moment during a change, which a
 to the process’s working directory: they are not routed through the
 patcher’s path resolver, so the host resolves a path itself. A patch’s
 own <cite>~buffer</cite> reads and writes go through the patcher’s file rules;
-since libYSE 3.2 a patch writes only inside its working directory, and
-reaching further needs the host path resolver (dart-yse #107).</p>
+since libYSE 3.2 a patch writes only inside its working directory unless
+the host installs a <cite>Patcher.pathResolver</cite>.</p>
 <p><strong>[DspBuffer] and `Sound.fromBuffer`.</strong> A [DspBuffer] is a separate,
 single-channel engine buffer that a [Sound] plays; a sample buffer is
 what patches and the sampling processors use. They share no memory and

@@ -38,6 +38,13 @@ Static accessors
 
 The longest [name] the engine accepts, in characters.
 
+.. code-block:: dart
+
+   static const Duration defaultPathResolverTimeout
+
+The [pathResolverTimeout] a patcher starts with: 5 seconds, the
+engine's default.
+
 Properties
 ----------
 
@@ -121,6 +128,82 @@ still in flight when the stream is torn down.
 (listeners get `onDone`). After `System.close()`, read [messages]
 again for a fresh stream. Reading it on a disposed patcher throws
 [StateError].
+
+.. code-block:: dart
+
+   PatcherPathResolver? get pathResolver
+
+.. code-block:: dart
+
+   set pathResolver(PatcherPathResolver? resolver)
+
+The host's resolver for every file this patch reads or writes, or
+`null` (the default) for the engine's own rules.
+
+While a resolver is installed, every file access the patch triggers
+asks it first: the `read` / `write` messages of `.coll`, `.textfile`,
+`.qlist`, `.mtr`, `.seq`, `~seq`, `.dict.serialize`,
+`.dict.deserialize` and `~capture`, the sound files `~buffer` reads
+and writes (its file argument included), the files `~sfinfo` reports
+on, those `~sfplay`, `~sflist` and `~playlist` stream, those
+`~sfrecord` records into, and the files `~sfizz` reads. Relative and
+absolute names alike, so the host decides where every file lives.
+
+The resolver gets a [PatcherFileRequest] and answers with the path to
+open, or `null` to refuse. The engine opens exactly the path it is
+given, so answer with an **absolute** path. A refusal, an empty path,
+a path of 512 UTF-8 bytes or more, and a resolver that throws (or
+whose future completes with an error) all fail the request the way a
+missing file does; a throw, an error and an over-long path are also
+written to the engine log (see `Log.messages`). A request not
+answered within [pathResolverTimeout] fails the same way; the timeout
+is checked while the patcher renders.
+
+With a resolver installed the engine applies **no rules of its own**:
+the write confinement to the working directory is lifted, and the
+resolver is the host's policy for reads and writes alike. A patch is
+data that may come from anywhere, so map its names into a folder of
+your choosing rather than passing them through unchecked.
+
+Setting `null` removes the resolver: relative names resolve against
+the working directory again and writes are confined to it. Replacing
+one resolver with another needs no engine call; requests already
+handed to the old one are still answered by it.
+
+## Threading
+
+The engine asks on its background file thread and parks the file job
+rather than blocking it. The wrapper posts each request to this
+isolate through a `NativeCallable.listener`, so the resolver runs on
+the isolate's event loop, never inside an engine callback, and may be
+asynchronous. Each request's native strings are copied and released
+exactly once, including requests still queued to this isolate when
+the resolver is removed: those are refused.
+
+## Lifecycle
+
+The resolver can be installed before the engine is initialised; it
+takes effect at init. [dispose] and `System.close()` remove it, so
+install it again after the next init. An answer that arrives after
+the request timed out, or after the patcher was disposed, is
+harmlessly refused by the engine. Throws [StateError] on a disposed
+patcher and [YseException] if the engine could not install it (the
+previous resolver is then kept).
+
+.. code-block:: dart
+
+   Duration get pathResolverTimeout
+
+.. code-block:: dart
+
+   set pathResolverTimeout(Duration timeout)
+
+How long the engine waits for [pathResolver] to answer a request
+before it fails it. Defaults to [defaultPathResolverTimeout].
+
+Whole milliseconds, at least one. Setting it while a resolver is
+installed re-installs it with the new timeout. Throws [ArgumentError]
+for a timeout under 1 ms or over 2^32 - 1 ms.
 
 Methods
 -------
@@ -280,5 +363,6 @@ Send a string to a named receiver. See [passBang] for the result.
 
 Destroy the underlying native patcher and detach the finalizer.
 
-Also clears the send callback and closes [messages].
+Also clears the send callback, closes [messages] and removes the
+[pathResolver].
 

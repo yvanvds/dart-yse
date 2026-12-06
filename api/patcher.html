@@ -528,6 +528,9 @@
 
 
 
+
+
+
 <li class="toctree-l2 has-children"><a class="reference internal" href="patcher_objects/index.html">Patcher object reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="patcher_objects/signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="patcher_objects/filters.html">Filters</a></li>
@@ -872,47 +875,61 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id33">Constructors</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id34">Properties</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id35">Methods</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#files-a-patch-reads-and-writes">Files a patch reads and writes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#files-a-patch-reads-and-writes">Files a patch reads and writes</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#the-host-s-path-resolver">The host’s path resolver</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#typedef-patcherpathresolver">typedef PatcherPathResolver</a></li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#patcherfilerequest">PatcherFileRequest</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id36">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id37">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id38">Methods</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#enum-patcherfileaccess">enum PatcherFileAccess</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#values">Values</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#outtype">OutType</a></li>
 </ul>
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#enum-outtype">enum OutType</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#values">Values</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id37">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id39">Values</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id40">Constructors</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#static-methods">Static methods</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id38">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id41">Properties</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#registry-introspection">Registry introspection</a></li>
 </ul>
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#patcherregistry">PatcherRegistry</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id39">Static accessors</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id40">Static methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id42">Static accessors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id43">Static methods</a></li>
 </ul>
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#patcherobjecttype">PatcherObjectType</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id41">Properties</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id42">Methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id44">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id45">Methods</a></li>
 </ul>
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#patcherinlet">PatcherInlet</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id43">Properties</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id44">Methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id46">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id47">Methods</a></li>
 </ul>
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#patcheroutlet">PatcherOutlet</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id45">Properties</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id46">Methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id48">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id49">Methods</a></li>
 </ul>
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#patcherparam">PatcherParam</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id47">Properties</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id48">Methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id50">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id51">Methods</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#object-type-constants">Object type constants</a></li>
 </ul>
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#obj">Obj</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id49">Static accessors</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id50">Static methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id52">Static accessors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id53">Static methods</a></li>
 </ul>
 </li>
 </ul>
@@ -972,6 +989,11 @@ negative [mainOutputs], or a [name] longer than [maxNameLength]).</p>
 </pre></div>
 </div>
 <p>The longest [name] the engine accepts, in characters.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">Duration</span><span class="w"> </span><span class="n">defaultPathResolverTimeout</span>
+</pre></div>
+</div>
+<p>The [pathResolverTimeout] a patcher starts with: 5 seconds, the
+engine’s default.</p>
 </section>
 <section id="properties">
 <h2>Properties<a class="headerlink" href="#properties" title="Link to this heading">#</a></h2>
@@ -1037,6 +1059,67 @@ still in flight when the stream is torn down.</p>
 (listeners get <cite>onDone</cite>). After <cite>System.close()</cite>, read [messages]
 again for a fresh stream. Reading it on a disposed patcher throws
 [StateError].</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">PatcherPathResolver</span><span class="o">?</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">pathResolver</span>
+</pre></div>
+</div>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">set</span><span class="w"> </span><span class="n">pathResolver</span><span class="p">(</span><span class="n">PatcherPathResolver</span><span class="o">?</span><span class="w"> </span><span class="n">resolver</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The host’s resolver for every file this patch reads or writes, or
+<cite>null</cite> (the default) for the engine’s own rules.</p>
+<p>While a resolver is installed, every file access the patch triggers
+asks it first: the <cite>read</cite> / <cite>write</cite> messages of <cite>.coll</cite>, <cite>.textfile</cite>,
+<cite>.qlist</cite>, <cite>.mtr</cite>, <cite>.seq</cite>, <cite>~seq</cite>, <cite>.dict.serialize</cite>,
+<cite>.dict.deserialize</cite> and <cite>~capture</cite>, the sound files <cite>~buffer</cite> reads
+and writes (its file argument included), the files <cite>~sfinfo</cite> reports
+on, those <cite>~sfplay</cite>, <cite>~sflist</cite> and <cite>~playlist</cite> stream, those
+<cite>~sfrecord</cite> records into, and the files <cite>~sfizz</cite> reads. Relative and
+absolute names alike, so the host decides where every file lives.</p>
+<p>The resolver gets a [PatcherFileRequest] and answers with the path to
+open, or <cite>null</cite> to refuse. The engine opens exactly the path it is
+given, so answer with an <strong>absolute</strong> path. A refusal, an empty path,
+a path of 512 UTF-8 bytes or more, and a resolver that throws (or
+whose future completes with an error) all fail the request the way a
+missing file does; a throw, an error and an over-long path are also
+written to the engine log (see <cite>Log.messages</cite>). A request not
+answered within [pathResolverTimeout] fails the same way; the timeout
+is checked while the patcher renders.</p>
+<p>With a resolver installed the engine applies <strong>no rules of its own</strong>:
+the write confinement to the working directory is lifted, and the
+resolver is the host’s policy for reads and writes alike. A patch is
+data that may come from anywhere, so map its names into a folder of
+your choosing rather than passing them through unchecked.</p>
+<p>Setting <cite>null</cite> removes the resolver: relative names resolve against
+the working directory again and writes are confined to it. Replacing
+one resolver with another needs no engine call; requests already
+handed to the old one are still answered by it.</p>
+<p>## Threading</p>
+<p>The engine asks on its background file thread and parks the file job
+rather than blocking it. The wrapper posts each request to this
+isolate through a <cite>NativeCallable.listener</cite>, so the resolver runs on
+the isolate’s event loop, never inside an engine callback, and may be
+asynchronous. Each request’s native strings are copied and released
+exactly once, including requests still queued to this isolate when
+the resolver is removed: those are refused.</p>
+<p>## Lifecycle</p>
+<p>The resolver can be installed before the engine is initialised; it
+takes effect at init. [dispose] and <cite>System.close()</cite> remove it, so
+install it again after the next init. An answer that arrives after
+the request timed out, or after the patcher was disposed, is
+harmlessly refused by the engine. Throws [StateError] on a disposed
+patcher and [YseException] if the engine could not install it (the
+previous resolver is then kept).</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">Duration</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">pathResolverTimeout</span>
+</pre></div>
+</div>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">set</span><span class="w"> </span><span class="n">pathResolverTimeout</span><span class="p">(</span><span class="n">Duration</span><span class="w"> </span><span class="n">timeout</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>How long the engine waits for [pathResolver] to answer a request
+before it fails it. Defaults to [defaultPathResolverTimeout].</p>
+<p>Whole milliseconds, at least one. Setting it while a resolver is
+installed re-installs it with the new timeout. Throws [ArgumentError]
+for a timeout under 1 ms or over 2^32 - 1 ms.</p>
 </section>
 <section id="methods">
 <h2>Methods<a class="headerlink" href="#methods" title="Link to this heading">#</a></h2>
@@ -1153,7 +1236,8 @@ takes it. The same holds for [passInt], [passFloat] and [passString].</p>
 </pre></div>
 </div>
 <p>Destroy the underlying native patcher and detach the finalizer.</p>
-<p>Also clears the send callback and closes [messages].</p>
+<p>Also clears the send callback, closes [messages] and removes the
+[pathResolver].</p>
 </section>
 <section id="phandle">
 <h2>PHandle<a class="headerlink" href="#phandle" title="Link to this heading">#</a></h2>
@@ -2127,11 +2211,123 @@ writes of <code class="docutils literal notranslate"><span class="pre">~sfrecord
 data a user may have downloaded, and a write truncates whatever it
 names.</p></li>
 </ul>
-<p>The engine lets a host lift the confinement with a path resolver that
-maps every name a patch uses; the wrapper does not expose it yet
-(<a class="reference external" href="https://github.com/yvanvds/dart-yse/issues/107">#107</a>). Until then,
-run the process in the folder a patch should write to. Upstream:
+<p>A host lifts the confinement, and takes over every file decision, with a
+<strong>path resolver</strong> (<code class="xref py py-attr docutils literal notranslate"><span class="pre">Patcher.pathResolver</span></code>). Upstream:
 <a class="extlink-yse-cpp reference external" href="https://yvanvds.github.io/yse-soundengine/patcher/files.html">File input and output</a>.</p>
+<section id="the-host-s-path-resolver">
+<h3>The host’s path resolver<a class="headerlink" href="#the-host-s-path-resolver" title="Link to this heading">#</a></h3>
+<p>While a <code class="xref py py-class docutils literal notranslate"><span class="pre">PatcherPathResolver</span></code> is installed, every file the patch
+reads or writes is a <code class="xref py py-class docutils literal notranslate"><span class="pre">PatcherFileRequest</span></code>: the name exactly as the
+patch gave it (relative or absolute), a <code class="xref py py-class docutils literal notranslate"><span class="pre">PatcherFileAccess</span></code>
+(<code class="docutils literal notranslate"><span class="pre">read</span></code> or <code class="docutils literal notranslate"><span class="pre">write</span></code>), and the requesting object’s type and ID. The
+resolver answers with the absolute path to open, or <code class="docutils literal notranslate"><span class="pre">null</span></code> to refuse:</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="c1">// import 'package:path/path.dart' as p;</span>
+<span class="n">patcher</span><span class="p">.</span><span class="n">pathResolver</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">request</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">final</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">basename</span><span class="p">(</span><span class="n">request</span><span class="p">.</span><span class="n">name</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">request</span><span class="p">.</span><span class="n">access</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">PatcherFileAccess</span><span class="p">.</span><span class="n">write</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="n">name</span><span class="p">.</span><span class="n">endsWith</span><span class="p">(</span><span class="s1">'.txt'</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span><span class="w"> </span><span class="c1">// refused: fails like a missing file</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">join</span><span class="p">(</span><span class="n">projectFolder</span><span class="p">.</span><span class="n">path</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">);</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><strong>The engine applies no rules of its own</strong> while a resolver is
+installed: writes are no longer confined to the working directory, and
+the resolver is the host’s policy for reads and writes alike. A patch is
+data that may come from anywhere, so map its names into a folder of your
+choosing.</p></li>
+<li><p><strong>It may be asynchronous.</strong> The engine asks on its background file
+thread and parks the file job; the wrapper posts each request to the
+isolate through a <code class="docutils literal notranslate"><span class="pre">NativeCallable.listener</span></code>, and the resolver’s
+<code class="docutils literal notranslate"><span class="pre">FutureOr&lt;String?&gt;</span></code> is the answer.</p></li>
+<li><p><strong>Failures fail the request</strong> the way a missing file does: a <code class="docutils literal notranslate"><span class="pre">null</span></code>
+answer, an empty path, a path of 512 UTF-8 bytes or more, a resolver
+that throws (or whose future completes with an error), and a request
+not answered within <code class="xref py py-attr docutils literal notranslate"><span class="pre">Patcher.pathResolverTimeout</span></code> (5 s by
+default, checked while the patcher renders). A throw and an over-long
+path are also written to the engine log.</p></li>
+<li><p><strong>Removing it</strong> (<code class="docutils literal notranslate"><span class="pre">pathResolver</span> <span class="pre">=</span> <span class="pre">null</span></code>) restores the working-directory
+rules. <code class="xref py py-meth docutils literal notranslate"><span class="pre">Patcher.dispose()</span></code> and <code class="docutils literal notranslate"><span class="pre">System.close()</span></code> remove it too;
+install it again after the next init. Requests still queued to the
+isolate at that point are refused, and an answer that arrives after its
+request timed out or its patcher was disposed is harmlessly ignored.</p></li>
+</ul>
+</section>
+</section>
+</section>
+<section id="typedef-patcherpathresolver">
+<h1>typedef PatcherPathResolver<a class="headerlink" href="#typedef-patcherpathresolver" title="Link to this heading">#</a></h1>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">typedef</span><span class="w"> </span><span class="n">PatcherPathResolver</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FutureOr</span><span class="o">&lt;</span><span class="kt">String</span><span class="o">?&gt;</span><span class="w"> </span><span class="kt">Function</span><span class="p">(</span><span class="n">PatcherFileRequest</span><span class="w"> </span><span class="n">request</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>Decides where a file a patch names lives: answers a [request] with the
+absolute path to open, or <cite>null</cite> to refuse it. May be asynchronous.
+Installed with [Patcher.pathResolver].</p>
+</section>
+<section id="patcherfilerequest">
+<h1>PatcherFileRequest<a class="headerlink" href="#patcherfilerequest" title="Link to this heading">#</a></h1>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">class</span><span class="w"> </span><span class="nc">PatcherFileRequest</span>
+</pre></div>
+</div>
+<p>One file access a patch asks the host’s [Patcher.pathResolver] about.</p>
+<section id="id36">
+<h2>Constructors<a class="headerlink" href="#id36" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">PatcherFileRequest</span><span class="p">({</span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">patcher</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">access</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">objectType</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">objectId</span><span class="p">})</span>
+</pre></div>
+</div>
+<p>A request for [name] by the object [objectId] of [objectType] in
+[patcher]. The engine creates these; the constructor is public so a
+resolver can be tested on its own.</p>
+</section>
+<section id="id37">
+<h2>Properties<a class="headerlink" href="#id37" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">Patcher</span><span class="w"> </span><span class="n">patcher</span>
+</pre></div>
+</div>
+<p>The patcher the request comes from.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">name</span>
+</pre></div>
+</div>
+<p>The file name exactly as the patch gave it, relative or absolute.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">PatcherFileAccess</span><span class="w"> </span><span class="n">access</span>
+</pre></div>
+</div>
+<p>Whether the file is read or written.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">objectType</span>
+</pre></div>
+</div>
+<p>The requesting object’s type, such as <cite>.coll</cite> (see [Obj]).</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">objectId</span>
+</pre></div>
+</div>
+<p>The requesting object’s [PHandle.id]. Look the object up with
+[Patcher.getHandleById] while it is alive; IDs are reused once an
+object is deleted.</p>
+</section>
+<section id="id38">
+<h2>Methods<a class="headerlink" href="#id38" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">String</span><span class="w"> </span><span class="n">toString</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="enum-patcherfileaccess">
+<h1>enum PatcherFileAccess<a class="headerlink" href="#enum-patcherfileaccess" title="Link to this heading">#</a></h1>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">enum</span><span class="w"> </span><span class="n">PatcherFileAccess</span>
+</pre></div>
+</div>
+<p>Whether a patch reads or writes the file a [PatcherFileRequest] names.</p>
+<section id="values">
+<h2>Values<a class="headerlink" href="#values" title="Link to this heading">#</a></h2>
+<p id="patcher-file-access-read"><code class="docutils literal notranslate"><span class="pre">read</span></code></p>
+<blockquote>
+<div><p>The patch reads the file.</p>
+</div></blockquote>
+<p id="patcher-file-access-write"><code class="docutils literal notranslate"><span class="pre">write</span></code></p>
+<blockquote>
+<div><p>The patch writes the file, creating or truncating it.</p>
+</div></blockquote>
 </section>
 <section id="outtype">
 <h2>OutType<a class="headerlink" href="#outtype" title="Link to this heading">#</a></h2>
@@ -2145,8 +2341,8 @@ run the process in the folder a patch should write to. Upstream:
 </div>
 <p>Data type produced by a patcher outlet ([PHandle.outputDataType]).</p>
 <p>Values match <cite>YSE::OUT_TYPE</cite>.</p>
-<section id="values">
-<h2>Values<a class="headerlink" href="#values" title="Link to this heading">#</a></h2>
+<section id="id39">
+<h2>Values<a class="headerlink" href="#id39" title="Link to this heading">#</a></h2>
 <p id="out-type-invalid"><code class="docutils literal notranslate"><span class="pre">invalid</span></code></p>
 <p id="out-type-bang"><code class="docutils literal notranslate"><span class="pre">bang</span></code></p>
 <p id="out-type-float"><code class="docutils literal notranslate"><span class="pre">float</span></code></p>
@@ -2155,8 +2351,8 @@ run the process in the folder a patch should write to. Upstream:
 <p id="out-type-list"><code class="docutils literal notranslate"><span class="pre">list</span></code></p>
 <p id="out-type-any"><code class="docutils literal notranslate"><span class="pre">any</span></code></p>
 </section>
-<section id="id37">
-<h2>Constructors<a class="headerlink" href="#id37" title="Link to this heading">#</a></h2>
+<section id="id40">
+<h2>Constructors<a class="headerlink" href="#id40" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">OutType</span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="kd">native</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -2169,8 +2365,8 @@ run the process in the folder a patch should write to. Upstream:
 <p>Maps a raw C-side [raw.YseOutType] to its Dart enum, defaulting to
 [OutType.invalid] for unknown values.</p>
 </section>
-<section id="id38">
-<h2>Properties<a class="headerlink" href="#id38" title="Link to this heading">#</a></h2>
+<section id="id41">
+<h2>Properties<a class="headerlink" href="#id41" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">raw</span><span class="p">.</span><span class="n">YseOutType</span><span class="w"> </span><span class="kd">native</span>
 </pre></div>
 </div>
@@ -2206,15 +2402,15 @@ without hard-coding the catalogue.</p>
 from the audio callback (CLAUDE.md Boundaries). The engine builds its
 metadata cache lazily on the first call and keeps it for the life of
 the process.</p>
-<section id="id39">
-<h2>Static accessors<a class="headerlink" href="#id39" title="Link to this heading">#</a></h2>
+<section id="id42">
+<h2>Static accessors<a class="headerlink" href="#id42" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">typeCount</span>
 </pre></div>
 </div>
 <p>Number of registered object types.</p>
 </section>
-<section id="id40">
-<h2>Static methods<a class="headerlink" href="#id40" title="Link to this heading">#</a></h2>
+<section id="id43">
+<h2>Static methods<a class="headerlink" href="#id43" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">typeNameAt</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">index</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -2257,8 +2453,8 @@ failure.</p>
 <p>Obtain one from [PatcherRegistry.type] / [PatcherRegistry.types]. Every
 accessor reads live from the engine registry; the strings returned are
 copied out of engine-owned storage (never freed by the caller).</p>
-<section id="id41">
-<h2>Properties<a class="headerlink" href="#id41" title="Link to this heading">#</a></h2>
+<section id="id44">
+<h2>Properties<a class="headerlink" href="#id44" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">name</span>
 </pre></div>
 </div>
@@ -2311,8 +2507,8 @@ it keeps the C++ name, capitalised: <cite>YSE::DSP::onePole</cite> (run by
 </div>
 <p>Number of creation parameters this object type documents.</p>
 </section>
-<section id="id42">
-<h2>Methods<a class="headerlink" href="#id42" title="Link to this heading">#</a></h2>
+<section id="id45">
+<h2>Methods<a class="headerlink" href="#id45" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">PatcherInlet</span><span class="w"> </span><span class="n">inletAt</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">idx</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -2348,8 +2544,8 @@ it keeps the C++ name, capitalised: <cite>YSE::DSP::onePole</cite> (run by
 </pre></div>
 </div>
 <p>Documentation for one inlet of a [PatcherObjectType].</p>
-<section id="id43">
-<h2>Properties<a class="headerlink" href="#id43" title="Link to this heading">#</a></h2>
+<section id="id46">
+<h2>Properties<a class="headerlink" href="#id46" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">label</span>
 </pre></div>
 </div>
@@ -2367,8 +2563,8 @@ it keeps the C++ name, capitalised: <cite>YSE::DSP::onePole</cite> (run by
 </div>
 <p>The set of message kinds this inlet accepts.</p>
 </section>
-<section id="id44">
-<h2>Methods<a class="headerlink" href="#id44" title="Link to this heading">#</a></h2>
+<section id="id47">
+<h2>Methods<a class="headerlink" href="#id47" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">String</span><span class="w"> </span><span class="n">toString</span><span class="p">()</span>
 </pre></div>
 </div>
@@ -2380,8 +2576,8 @@ it keeps the C++ name, capitalised: <cite>YSE::DSP::onePole</cite> (run by
 </pre></div>
 </div>
 <p>Documentation for one outlet of a [PatcherObjectType].</p>
-<section id="id45">
-<h2>Properties<a class="headerlink" href="#id45" title="Link to this heading">#</a></h2>
+<section id="id48">
+<h2>Properties<a class="headerlink" href="#id48" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">label</span>
 </pre></div>
 </div>
@@ -2399,8 +2595,8 @@ it keeps the C++ name, capitalised: <cite>YSE::DSP::onePole</cite> (run by
 </div>
 <p>The data type this outlet emits.</p>
 </section>
-<section id="id46">
-<h2>Methods<a class="headerlink" href="#id46" title="Link to this heading">#</a></h2>
+<section id="id49">
+<h2>Methods<a class="headerlink" href="#id49" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">String</span><span class="w"> </span><span class="n">toString</span><span class="p">()</span>
 </pre></div>
 </div>
@@ -2412,8 +2608,8 @@ it keeps the C++ name, capitalised: <cite>YSE::DSP::onePole</cite> (run by
 </pre></div>
 </div>
 <p>Documentation for one creation parameter of a [PatcherObjectType].</p>
-<section id="id47">
-<h2>Properties<a class="headerlink" href="#id47" title="Link to this heading">#</a></h2>
+<section id="id50">
+<h2>Properties<a class="headerlink" href="#id50" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">name</span>
 </pre></div>
 </div>
@@ -2431,8 +2627,8 @@ it keeps the C++ name, capitalised: <cite>YSE::DSP::onePole</cite> (run by
 </div>
 <p>Documented value range (free-form text, may be empty).</p>
 </section>
-<section id="id48">
-<h2>Methods<a class="headerlink" href="#id48" title="Link to this heading">#</a></h2>
+<section id="id51">
+<h2>Methods<a class="headerlink" href="#id51" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">String</span><span class="w"> </span><span class="n">toString</span><span class="p">()</span>
 </pre></div>
 </div>
@@ -2469,8 +2665,8 @@ named after its <cite>YSE::OBJ</cite> constant in upstream
 <cite>patcher/pObjectList.hpp</cite> (<cite>D_SINE</cite> becomes [dSine]).</p>
 <p>[all] lists every constant. For the full per-object schema
 (inlets, outlets, parameters) use [PatcherRegistry].</p>
-<section id="id49">
-<h2>Static accessors<a class="headerlink" href="#id49" title="Link to this heading">#</a></h2>
+<section id="id52">
+<h2>Static accessors<a class="headerlink" href="#id52" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dAdsr</span>
 </pre></div>
 </div>
@@ -5699,8 +5895,8 @@ three gains each a number or a signal read per sample.</p>
 </div>
 <p>Every constant above, in registry (type-name) order.</p>
 </section>
-<section id="id50">
-<h2>Static methods<a class="headerlink" href="#id50" title="Link to this heading">#</a></h2>
+<section id="id53">
+<h2>Static methods<a class="headerlink" href="#id53" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">isValid</span><span class="p">(</span><span class="kt">String</span><span class="w"> </span><span class="n">type</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -5833,47 +6029,61 @@ three gains each a number or a signal read per sample.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id33">Constructors</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id34">Properties</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id35">Methods</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#files-a-patch-reads-and-writes">Files a patch reads and writes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#files-a-patch-reads-and-writes">Files a patch reads and writes</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#the-host-s-path-resolver">The host’s path resolver</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#typedef-patcherpathresolver">typedef PatcherPathResolver</a></li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#patcherfilerequest">PatcherFileRequest</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id36">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id37">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id38">Methods</a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#enum-patcherfileaccess">enum PatcherFileAccess</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#values">Values</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#outtype">OutType</a></li>
 </ul>
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#enum-outtype">enum OutType</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#values">Values</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id37">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id39">Values</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id40">Constructors</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#static-methods">Static methods</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id38">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id41">Properties</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#registry-introspection">Registry introspection</a></li>
 </ul>
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#patcherregistry">PatcherRegistry</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id39">Static accessors</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id40">Static methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id42">Static accessors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id43">Static methods</a></li>
 </ul>
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#patcherobjecttype">PatcherObjectType</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id41">Properties</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id42">Methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id44">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id45">Methods</a></li>
 </ul>
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#patcherinlet">PatcherInlet</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id43">Properties</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id44">Methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id46">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id47">Methods</a></li>
 </ul>
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#patcheroutlet">PatcherOutlet</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id45">Properties</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id46">Methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id48">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id49">Methods</a></li>
 </ul>
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#patcherparam">PatcherParam</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id47">Properties</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id48">Methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id50">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id51">Methods</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#object-type-constants">Object type constants</a></li>
 </ul>
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#obj">Obj</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id49">Static accessors</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id50">Static methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id52">Static accessors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id53">Static methods</a></li>
 </ul>
 </li>
 </ul>

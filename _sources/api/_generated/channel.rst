@@ -116,6 +116,10 @@ Properties
 
 Volume in the range [0.0, 1.0].
 
+Setting it outside a session (before `System.init*()` or after
+`System.close()`) is a no-op, and the getter keeps the last value set
+in a session.
+
 .. code-block:: dart
 
    bool get virtual
@@ -127,11 +131,21 @@ Volume in the range [0.0, 1.0].
 Whether sounds on this channel may be virtualised when the engine
 runs out of voices.
 
+Setting it outside a session is a no-op.
+
 .. code-block:: dart
 
    bool get isValid
 
 Whether this channel has a live implementation.
+
+The pre-built channels ([master], [fx], …) are engine-owned objects that
+outlive a session, and a created channel survives `System.close()`, but
+the implementation behind either only exists between `System.init*()`
+and `System.close()`. The engine's writers dereference it unguarded
+(upstream yvanvds/yse-soundengine#1352), so [volume], [virtual], [dsp],
+[attachReverb] and [moveTo] check this first and are silent no-ops
+without it (#105).
 
 .. code-block:: dart
 
@@ -216,6 +230,9 @@ attached. The reference is dropped when the head is replaced, the
 channel is [dispose]d, or `System.close()` ends the session. This
 mirrors `Sound.dsp` at the channel level.
 
+Assigning outside a session is a no-op: nothing is attached and the
+wrapper holds no reference.
+
 .. code-block:: dart
 
    Pointer<YseChannel> get handle
@@ -230,6 +247,9 @@ Methods
    void moveTo(Channel parent)
 
 Re-parent this channel. All attached sounds and subchannels follow.
+
+A no-op outside a session, or when [parent] has no live implementation
+(a channel created in an earlier session).
 
 .. code-block:: dart
 
@@ -248,6 +268,8 @@ the insert [dsp] and before the channel [volume].
 Only one channel holds the reverb at a time: calling this on another
 channel moves it there, and disposing the holding channel detaches it,
 back to no channel.
+
+A no-op outside a session.
 
 .. code-block:: dart
 

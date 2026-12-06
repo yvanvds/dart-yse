@@ -49,8 +49,8 @@ by one they can disagree for a moment during a change, which a
 to the process's working directory: they are not routed through the
 patcher's path resolver, so the host resolves a path itself. A patch's
 own `~buffer` reads and writes go through the patcher's file rules;
-since libYSE 3.2 a patch writes only inside its working directory, and
-reaching further needs the host path resolver (dart-yse #107).
+since libYSE 3.2 a patch writes only inside its working directory unless
+the host installs a `Patcher.pathResolver`.
 
 **[DspBuffer] and `Sound.fromBuffer`.** A [DspBuffer] is a separate,
 single-channel engine buffer that a [Sound] plays; a sample buffer is

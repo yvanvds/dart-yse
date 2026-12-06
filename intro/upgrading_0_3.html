@@ -528,6 +528,9 @@
 
 
 
+
+
+
 <li class="toctree-l2 has-children"><a class="reference internal" href="../api/patcher_objects/index.html">Patcher object reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/filters.html">Filters</a></li>
@@ -805,7 +808,6 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#patch-file-writes-are-confined">Patch file writes are confined</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#not-yet-available">Not yet available</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#still-open-upstream">Still open upstream</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#where-to-go-next">Where to go next</a></li>
 </ul>
@@ -1058,27 +1060,18 @@ warning (<code class="docutils literal notranslate"><span class="pre">patcher:</
 <span class="n">Directory</span><span class="p">.</span><span class="n">current</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">projectFolder</span><span class="p">;</span>
 </pre></div>
 </div>
-<p>The engine lets a host lift the confinement with a <strong>path resolver</strong> that
-maps every file name a patch uses. The wrapper does not expose it yet
-(<a class="reference external" href="https://github.com/yvanvds/dart-yse/issues/107">#107</a>), so in 0.3.0
-the working directory is the only way. The confinement does not apply to
+<p>Or lift the confinement with a <strong>path resolver</strong>,
+<code class="xref py py-attr docutils literal notranslate"><span class="pre">Patcher.pathResolver</span></code>, which maps every file name a patch uses
+to the path the host chooses:</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="c1">// import 'package:path/path.dart' as p;</span>
+<span class="n">patcher</span><span class="p">.</span><span class="n">pathResolver</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">request</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="w">    </span><span class="n">p</span><span class="p">.</span><span class="n">join</span><span class="p">(</span><span class="n">projectFolder</span><span class="p">.</span><span class="n">path</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">basename</span><span class="p">(</span><span class="n">request</span><span class="p">.</span><span class="n">name</span><span class="p">));</span>
+</pre></div>
+</div>
+<p>The confinement does not apply to
 the host’s own files: <code class="docutils literal notranslate"><span class="pre">dsp.SampleBuffer.write</span></code>, <code class="docutils literal notranslate"><span class="pre">dsp.FileRecorder</span></code> and
 <code class="docutils literal notranslate"><span class="pre">Log.logfile</span></code> take any path.</p>
 </section>
-</section>
-<section id="not-yet-available">
-<h2>Not yet available<a class="headerlink" href="#not-yet-available" title="Link to this heading">#</a></h2>
-<p>Two libYSE 3.2 host features have no Dart API in 0.3.0:</p>
-<ul class="simple">
-<li><p><strong>The patcher path resolver</strong>
-(<a class="reference external" href="https://github.com/yvanvds/dart-yse/issues/107">#107</a>), which maps
-the file names a patch reads and writes and lifts the write confinement.</p></li>
-<li><p><strong>Host-owned clocks</strong>
-(<a class="reference external" href="https://github.com/yvanvds/dart-yse/issues/108">#108</a>). In the engine
-a host-owned <code class="xref py py-class docutils literal notranslate"><span class="pre">DomainClock</span></code> refuses tempo changes from a patch’s
-<code class="docutils literal notranslate"><span class="pre">.transport</span></code>, <code class="docutils literal notranslate"><span class="pre">.setclock</span></code> and <code class="docutils literal notranslate"><span class="pre">.tempo</span></code> with a warning. Every clock
-a Dart program makes is patch-writable, as in 0.2.0.</p></li>
-</ul>
 </section>
 <section id="still-open-upstream">
 <h2>Still open upstream<a class="headerlink" href="#still-open-upstream" title="Link to this heading">#</a></h2>
@@ -1166,7 +1159,6 @@ file rules above.</p></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#patch-file-writes-are-confined">Patch file writes are confined</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#not-yet-available">Not yet available</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#still-open-upstream">Still open upstream</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#where-to-go-next">Where to go next</a></li>
 </ul>

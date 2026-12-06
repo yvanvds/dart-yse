@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>dsp.PlotData &#8212; dart-yse 0.2</title>
+    <title>dsp.PlotData &#8212; dart-yse 0.3</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../../../_static/documentation_options.js?v=7f7c277e"></script>
+    <script src="../../../_static/documentation_options.js?v=83a61292"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
@@ -49,7 +49,7 @@
     <link rel="search" title="Search" href="../../../search.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.2" />
+  <meta name="docsearch:version" content="0.3" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -176,7 +176,7 @@
   
   
   
-    <p class="title logo__title">dart-yse 0.2</p>
+    <p class="title logo__title">dart-yse 0.3</p>
   
 </a></div>
         <div class="sidebar-primary-item">
@@ -203,6 +203,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../intro/install.html">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../intro/hello_sound.html">Hello, sound</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../intro/sessions_and_devices.html">Sessions and devices</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../intro/upgrading_0_3.html">Upgrading to package:yse 0.3.0 (libYSE 3.2)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../intro/upgrading.html">Upgrading to package:yse 0.2.0 (libYSE 3.1)</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
@@ -249,6 +250,77 @@
 
 
 <li class="toctree-l2"><a class="reference internal" href="../../dsp_processors.html">DSP processors</a></li>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -765,7 +837,7 @@ values (1 .. 4096). Publishes the first frame.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">capacity</span>
 </pre></div>
 </div>
-<p>The most values a subplot stores, fixed at construction.thread.</p>
+<p>The most values a subplot stores, fixed at construction.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">points</span>
 </pre></div>
 </div>
@@ -818,6 +890,14 @@ outside the plot.</p>
 signal frames of subplot [plot]: every [frameSize] samples, at
 [frameRate], become its values. Returns the number of samples taken,
 0 for a plot past [plots].</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="n">processBuffer</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">plot</span><span class="p">,</span><span class="w"> </span><span class="n">SampleReader</span><span class="w"> </span><span class="n">reader</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">samples</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Runs [samples] samples of subplot [plot]’s frame clock, reading its
+region ([setRegion]) of the buffer [reader] reads into its values
+when a frame is due. The buffer is read afresh every 128-sample block.
+An empty or unbound buffer, or a channel it lacks, reads 0. Returns
+[samples], or 0 for a plot past [plots].</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">PlotFrame</span><span class="w"> </span><span class="n">acquire</span><span class="p">()</span>
 </pre></div>
 </div>

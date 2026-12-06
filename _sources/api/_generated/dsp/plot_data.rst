@@ -38,7 +38,7 @@ The subplots, fixed at construction.
 
    int get capacity
 
-The most values a subplot stores, fixed at construction.thread.
+The most values a subplot stores, fixed at construction.
 
 .. code-block:: dart
 
@@ -110,6 +110,16 @@ Collects [length] samples of [input] (by default all of it) into the
 signal frames of subplot [plot]: every [frameSize] samples, at
 [frameRate], become its values. Returns the number of samples taken,
 0 for a plot past [plots].
+
+.. code-block:: dart
+
+   int processBuffer(int plot, SampleReader reader, int samples)
+
+Runs [samples] samples of subplot [plot]'s frame clock, reading its
+region ([setRegion]) of the buffer [reader] reads into its values
+when a frame is due. The buffer is read afresh every 128-sample block.
+An empty or unbound buffer, or a channel it lacks, reads 0. Returns
+[samples], or 0 for a plot past [plots].
 
 .. code-block:: dart
 

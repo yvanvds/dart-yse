@@ -44,6 +44,15 @@ Constructors
 
    WaveformUnit(this.native)
 
+Static methods
+--------------
+
+.. code-block:: dart
+
+   static WaveformUnit fromNative(raw.YseDspWaveformUnit native)
+
+Maps a raw C-side value to its Dart enum.
+
 Properties
 ----------
 

@@ -30,6 +30,17 @@ Upstream: :yse-cpp:`DSP classes <api/dsp_classes.html>` and the
 :yse-cpp:`C API <api/c_api.html>` (``yse_dsp_processor.h`` and the category
 headers).
 
+Two runnable programs show the page in use, neither needing an audio
+device: ``example/demo21_dsp_processors.dart`` renders a filtered,
+enveloped oscillator block by block and writes it to a WAV file, and
+``example/demo22_shared_buffer.dart`` fills a `sample buffer
+<Sample buffers_>`_ from Dart that a patch plays, and reads back what the
+patch recorded.
+
+.. contents:: On this page
+   :local:
+   :depth: 1
+
 Core
 ----
 
@@ -46,6 +57,42 @@ Most filters have three ways to run: ``process`` (a block at the current
 settings), ``processSignal`` (a block whose settings are read per sample
 from more blocks, which also update the getters) and ``processSample``
 (one sample, for a per-sample loop).
+
+A minimal render loop, a band-limited sawtooth through a resonant lowpass
+into a ``Float32List``:
+
+.. code-block:: dart
+
+   final saw = dsp.BlSaw();
+   final filter = dsp.Lores()..cutoff = 1200;
+   final block = dsp.DspBlock(128); // allocate once, reuse every call
+   final out = Float32List(48000);
+   for (var start = 0; start < out.length; start += 128) {
+     saw.process(block, frequency: 110);
+     filter.process(block, block); // in place
+     out.setAll(start, block.samples);
+   }
+
+**Threading.** A processor is not part of the engine's audio graph, so the
+``System.init()`` isolate rule does not apply to it:
+
+- It needs no engine session, and may be created and used on any isolate,
+  including a worker isolate that never called ``System.init()``. Long
+  offline work (a ``TimeStretch`` render, the analysis of a whole file)
+  belongs on one.
+- It stays on the isolate that made it: a processor is ``Finalizable`` and
+  cannot be sent to another isolate. Two isolates
+  wanting the same samples share a named :class:`dsp.SampleBuffer` instead.
+- Its calls run synchronously on the calling thread and return when the
+  block is done; none waits for the audio thread. The exceptions are the
+  streaming file tasks, which run on the engine's background file thread
+  and complete a ``Future`` (see `Streaming`_), and the
+  :class:`dsp.Stft` frame callback, which runs inside ``process``, on the
+  calling isolate (see `Spectral`_).
+- It runs at the engine's live sample rate: 48000 Hz until a session opens,
+  the session's rate while one is open.
+
+Design decision 6 at the end of this page has the reasoning.
 
 .. include:: _generated/dsp/dsp_processor.rst
 
@@ -437,6 +484,295 @@ patcher's own block clock.
 
 .. include:: _generated/dsp/voice_allocator.rst
 
+Sample buffers
+--------------
+
+A :class:`dsp.SampleBuffer` is the memory behind a patch's ``~buffer name``:
+samples in one or more channels that the host, every patch and the sampling
+processors share. ``SampleBuffer.named`` reaches the same flat namespace as
+a patch's ``~buffer``, ``~play``, ``~groove`` and ``~record``, so a Dart
+host can load a file a patch plays, or read back what a patch recorded:
+
+.. code-block:: dart
+
+   import 'package:yse/dsp.dart' as dsp;
+
+   final drums = dsp.SampleBuffer.named('drums')..replace('drums.wav');
+   // [~play drums] and [~groove drums] in any patch now play it.
+
+   final take = dsp.SampleBuffer.named('take')
+     ..setContents(channels: 1, frames: 48000);
+   // ... a patch's [~record take] runs ...
+   final samples = take.copyOut(0);
+
+**A handle is a share, not the buffer.** A buffer is reference counted: it
+lives while anything holds a share of it, a :class:`dsp.SampleBuffer`
+handle, a processor bound to it (``setBuffer``), a
+:class:`dsp.SampleReader` or :class:`dsp.SampleWriter`, a
+:class:`dsp.SampleSet` or a patch. ``SampleBuffer.named``, ``find``,
+``findById`` and ``share`` each return a new handle; ``dispose`` (or the
+garbage collector, for a handle never disposed) drops exactly that one
+share. Disposing the host's handle never frees samples a patch or a
+processor still reads: a ``~play drums`` goes on playing. A name is free
+again once its last share is gone.
+
+A change (a file load, a resize, an edit) builds new storage and publishes
+it at once; a reader in the middle of a block finishes it on the old
+storage, so a change is heard from the next block and never half. The calls
+that change a buffer, read or write a file, copy samples or compute peaks
+may allocate, lock or touch the disk, so keep them off a real-time loop;
+the shape getters never wait. A :class:`dsp.SampleReader` or
+:class:`dsp.SampleWriter` reads or writes a buffer on a processing loop,
+allocating nothing.
+
+``read``, ``replace`` and ``write`` take the path as given, relative to the
+process's working directory: standalone buffer files are not routed
+through the patcher's path resolver, so the host resolves a path itself.
+Since libYSE 3.2 a patch's own ``~buffer`` writes are confined to its
+working directory; reaching further needs the host path resolver (dart-yse #107).
+
+:class:`DspBuffer` (with ``Sound.fromBuffer``) is a different engine
+buffer: single-channel, what a sound plays. The two share no memory and
+there is no native copy between them; copy through a ``Float32List``,
+``sampleBuffer.copyIn(0, dspBuffer.read())`` one way and
+``dspBuffer.write(sampleBuffer.copyOut(0))`` the other.
+
+.. include:: _generated/dsp/sample_buffer.rst
+
+.. include:: _generated/dsp/sample_buffer_info.rst
+
+.. include:: _generated/dsp/sample_instrument.rst
+
+.. include:: _generated/dsp/sample_loop.rst
+
+.. include:: _generated/dsp/sample_set.rst
+
+.. include:: _generated/dsp/sample_reader.rst
+
+.. include:: _generated/dsp/sample_writer.rst
+
+.. include:: _generated/dsp/sample_shape.rst
+
+Sampling
+--------
+
+The processors behind the patcher's sampling objects. A class that reads or
+writes a buffer block after block (the players, the recorder, the lookups,
+the wave reader, the FIR filter, the index reader and writer, and
+:class:`dsp.Cycle`) binds it with ``setBuffer``: the processor takes a share
+of its own, so it goes on with the buffer after every handle on it is
+disposed, and an unbound one reads silence. A call that touches a buffer
+once (:class:`dsp.SampleAccess`, ``Stutter.copyTo``,
+``WaveformView.mouse``, ``PlotData.processBuffer``) takes a sample reader or
+writer for that call. Players and readers with several channels write a list
+of blocks, as the dynamics do:
+
+.. code-block:: dart
+
+   final kick = dsp.SampleBuffer.named('kick')..replace('kick.wav');
+   final player = dsp.BufferPlayer(channels: 2)..setBuffer(kick);
+   final left = dsp.DspBlock(128);
+   final right = dsp.DspBlock(128);
+   player.start();
+   player.process([left, right]);
+
+:class:`dsp.TimeStretch` stretches and pitch-shifts whole buffers offline;
+its ``render`` and ``process`` run as long as the audio is long, so call
+them on a worker isolate. :class:`dsp.WaveformView` keeps the state of a
+waveform display (the part shown, the selection, the mouse) and reports
+what each call changed; the host draws.
+
+.. include:: _generated/dsp/buffer_player.rst
+
+.. include:: _generated/dsp/groove_player.rst
+
+.. include:: _generated/dsp/buffer_recorder.rst
+
+.. include:: _generated/dsp/sample_access.rst
+
+.. include:: _generated/dsp/sample_index_reader.rst
+
+.. include:: _generated/dsp/sample_index_writer.rst
+
+.. include:: _generated/dsp/table_lookup.rst
+
+.. include:: _generated/dsp/transfer_lookup.rst
+
+.. include:: _generated/dsp/wave_reader.rst
+
+.. include:: _generated/dsp/fir_filter.rst
+
+.. include:: _generated/dsp/stutter.rst
+
+.. include:: _generated/dsp/time_stretch.rst
+
+.. include:: _generated/dsp/stretch_marker.rst
+
+.. include:: _generated/dsp/waveform_view.rst
+
+.. include:: _generated/dsp/waveform_event.rst
+
+Streaming
+---------
+
+The processors that stream sound files from disk, record to disk and play
+an SFZ instrument: the engines of a patch's ``~sfplay``, ``~sflist``,
+``~playlist``, ``~sfrecord`` and ``~sfizz``. A
+:class:`dsp.FileStreamPlayer` plays an open file (cue 1) and the numbered
+cues of a :class:`dsp.FileStreamCues` table, which a named table shares
+with the host and other players; a :class:`dsp.FilePlaylist` plays a list
+of clips one at a time; a :class:`dsp.FileRecorder` writes its inputs to a
+file through a ring a background thread drains; a :class:`dsp.SfzSampler`
+plays an ``.sfz`` file or an :class:`dsp.SfzInstrument`.
+
+**Two sides.** Each class has a control side, which opens files and
+allocates, and an audio side, which plays and never waits: the transport,
+the settings, ``process`` and the getters of what the last call did. The
+engine lets the two run on two threads at once; a Dart processor stays on
+its isolate, so both run there, on one thread, which is allowed. The
+class pages say which member is which side. Getters documented as taking
+the control lock may wait while a task of the same processor runs.
+
+**File tasks.** The control calls that open a file (``open``, ``preload``,
+``sync``, ``append``, ``load``, ...) do not run on the calling thread:
+each takes one of the processor's four task slots and the engine's
+background file thread makes the call, one task at a time in the order
+they were submitted. In Dart each returns a ``Future`` that completes when
+the task is done (with its result, such as a clip number) and fails with a
+:class:`YseException` when it fails. A call the engine refuses outright,
+because every slot is taken, throws at once (``droppedTasks`` counts
+those):
+
+.. code-block:: dart
+
+   final player = dsp.FileStreamPlayer(channels: 2);
+   await player.open('loop.wav'); // cue 1 exists once this completes
+   await player.preload(2, file: 'hit.wav', endMs: 250);
+   player.play(1);
+   player.process([left, right]); // block after block
+
+Order is the host's to keep: a transport call that needs what a task opens
+waits for its ``Future``. A finished task holds its slot until it is
+polled once, so the wrapper polls a processor's outstanding tasks on a
+short periodic timer while there are any, drains every slot and stops the
+timer when the last one reports; the timer also keeps the processor
+reachable meanwhile. ``detach: true`` submits a task nobody waits for: the
+``Future`` completes once the task is submitted, its slot frees itself and
+only ``failedTasks`` counts a failure. ``dispose`` waits for the task that
+runs and fails the ones that wait; a ``Future`` that had not reported
+fails with a :class:`YseException`. The background thread runs without an
+engine session too, but not while the engine is shut down: between
+``System.close`` and the next ``System.init`` a task fails at once.
+
+Paths are taken as given, relative to the working directory, as for a
+:class:`dsp.SampleBuffer`: they are not routed through the patcher's path
+resolver, and the patch-side write confinement of libYSE 3.2 (dart-yse
+#107) does not apply to a host's :class:`dsp.FileRecorder`.
+
+.. include:: _generated/dsp/file_stream_player.rst
+
+.. include:: _generated/dsp/file_stream_cues.rst
+
+.. include:: _generated/dsp/stream_cue.rst
+
+.. include:: _generated/dsp/file_playlist.rst
+
+.. include:: _generated/dsp/playlist_clip.rst
+
+.. include:: _generated/dsp/file_recorder.rst
+
+.. include:: _generated/dsp/sfz_sampler.rst
+
+.. include:: _generated/dsp/sfz_instrument.rst
+
+Spectral
+--------
+
+The frequency-domain classes behind a patch's ``~fft``, ``~ifft``,
+``~pfft``, ``~vectral``, ``~framedelta``, ``~frameaccum``,
+``~frameaverage``, ``~framesmooth``, ``~frame``, ``~framesnap``, ``~gizmo``
+and ``~fbinshift``. A :class:`dsp.StreamingFft` and a
+:class:`dsp.StreamingInverseFft` transform a stream frame by frame and put
+the bins out as a stream, one per sample. An :class:`dsp.Stft` cuts a
+stream into overlapping windowed frames and hands each frame's spectrum to
+a Dart callback that may change its bins in place, then transforms it back:
+
+.. code-block:: dart
+
+   final stft = dsp.Stft(size: 2048, overlap: 4);
+   final shift = dsp.SpectralPitchShift(ratio: 2); // an octave up
+   stft.process(input, output, onFrame: shift.processInPlace);
+
+   // Or edit the bins yourself: a spectral gate.
+   stft.process(input, output, onFrame: (frame) {
+     final re = frame.real!.samples, im = frame.imaginary!.samples;
+     for (var i = 0; i < frame.count; i++) {
+       if (re[i] * re[i] + im[i] * im[i] < 1) re[i] = im[i] = 0;
+     }
+   });
+
+**The frame callback.** The engine calls the callback synchronously, on
+the calling thread, inside ``process``, once for every frame that
+completes in the call. That thread is the processor's isolate, so the
+callback is an ordinary Dart closure run before ``process`` returns. Its
+:class:`dsp.StftFrame` and the blocks ``frame.real`` and
+``frame.imaginary`` (``Float32List`` views in their ``samples``) are
+over the engine's own spectrum and are valid only during the callback: do
+not keep them. The callback gets the same frame object and the same two
+blocks every frame, so the bridge allocates nothing per frame. It must not
+call ``process`` or ``dispose`` on its own transform (both throw
+``StateError``). When it throws, the rest of the call's frames pass on
+unchanged and the error is rethrown after the engine returns.
+
+**Frames of your own.** The frame classes (:class:`dsp.FrameDelta`,
+:class:`dsp.FrameAccumulate`, :class:`dsp.FrameAverage`,
+:class:`dsp.FrameSmooth`, :class:`dsp.FrameSource`,
+:class:`dsp.FrameSnapshot`) and the shifters
+(:class:`dsp.SpectralPitchShift`, :class:`dsp.SpectralFreqShift`) take
+frames as runs of bins described by an :class:`dsp.StftFrame`: a
+callback's frame, or one you make (its native memory allocated once, its
+fields changed between calls). Their block ``process`` calls take samples
+instead and treat each 128-sample block as a whole frame, unless a
+``frameSize`` is set. A frame loop of your own runs an
+:class:`dsp.StftAnalysis` and an :class:`dsp.StftSynthesis` on a
+:class:`dsp.FrameClock`; the engine's ``stft::analysis()`` and
+``synthesis()`` accessors, which reach into an ``Stft``'s halves, are not
+mirrored.
+
+.. include:: _generated/dsp/streaming_transform.rst
+
+.. include:: _generated/dsp/streaming_fft.rst
+
+.. include:: _generated/dsp/streaming_inverse_fft.rst
+
+.. include:: _generated/dsp/stft.rst
+
+.. include:: _generated/dsp/stft_frame.rst
+
+.. include:: _generated/dsp/stft_analysis.rst
+
+.. include:: _generated/dsp/stft_synthesis.rst
+
+.. include:: _generated/dsp/frame_clock.rst
+
+.. include:: _generated/dsp/vectral.rst
+
+.. include:: _generated/dsp/frame_delta.rst
+
+.. include:: _generated/dsp/frame_accumulate.rst
+
+.. include:: _generated/dsp/frame_average.rst
+
+.. include:: _generated/dsp/frame_smooth.rst
+
+.. include:: _generated/dsp/frame_source.rst
+
+.. include:: _generated/dsp/frame_snapshot.rst
+
+.. include:: _generated/dsp/spectral_pitch_shift.rst
+
+.. include:: _generated/dsp/spectral_freq_shift.rst
+
 Enums
 -----
 
@@ -531,6 +867,52 @@ Enums
 .. include:: _generated/dsp/compressor_detector.rst
 
 .. include:: _generated/dsp/mix_exclusive.rst
+
+.. include:: _generated/dsp/sample_window.rst
+
+.. include:: _generated/dsp/sample_file.rst
+
+.. include:: _generated/dsp/groove_loop.rst
+
+.. include:: _generated/dsp/table_interp.rst
+
+.. include:: _generated/dsp/table_extend.rst
+
+.. include:: _generated/dsp/table_mode.rst
+
+.. include:: _generated/dsp/table_trigger.rst
+
+.. include:: _generated/dsp/wave_interp.rst
+
+.. include:: _generated/dsp/stretch_quality.rst
+
+.. include:: _generated/dsp/stretch_mode.rst
+
+.. include:: _generated/dsp/stretch_marker_error.rst
+
+.. include:: _generated/dsp/waveform_mode.rst
+
+.. include:: _generated/dsp/waveform_output.rst
+
+.. include:: _generated/dsp/waveform_snap.rst
+
+.. include:: _generated/dsp/waveform_unit.rst
+
+.. include:: _generated/dsp/waveform_mouse.rst
+
+.. include:: _generated/dsp/playlist_setting.rst
+
+.. include:: _generated/dsp/recorder_file_type.rst
+
+.. include:: _generated/dsp/recorder_sample_type.rst
+
+.. include:: _generated/dsp/recorder_dither.rst
+
+.. include:: _generated/dsp/recorder_quantize.rst
+
+.. include:: _generated/dsp/stft_window.rst
+
+.. include:: _generated/dsp/vectral_mode.rst
 
 Design decisions
 ----------------
@@ -648,8 +1030,8 @@ buffers and sampling, #124 streaming, #125 spectral).
    "... by default". The generator covers 120 of 141 oscillator functions,
    166 of 192 envelope functions and 175 of 203 toolkit functions; the rest
    are constructors, records for multi-output samples, multi-list setters,
-   text events and clock bytes. ``YseDspSampleBuffer`` is not wrapped yet,
-   so ``yse_dsp_cycle_set_buffer`` waits for the sample buffers (#123).
+   text events and clock bytes. ``yse_dsp_cycle_set_buffer`` waited for the
+   sample buffers (#123) and is now ``Cycle.setBuffer``.
 
    The operators and analysers (#121) added three more: block calls that
    take samples in and write none (an analyser's ``process``, returning the
@@ -661,7 +1043,8 @@ buffers and sampling, #124 streaming, #125 spectral).
    functions; the rest are constructors, the static ``value`` formulas, the
    calls that report positions (:class:`dsp.DspReports`), the readers and a
    few properties. ``yse_dsp_plot_data_process_buffer`` takes a sample
-   reader and waits for the sample buffers (#123).
+   reader and arrived with the sample buffers (#123) as
+   ``PlotData.processBuffer``.
 
    The delays, dynamics and routing (#122) added no shape: the generator
    covers 114 of 132 delay functions, 67 of 82 dynamics functions and 34 of
@@ -674,6 +1057,55 @@ buffers and sampling, #124 streaming, #125 spectral).
    allocates the native arrays of block addresses once and refills them on
    every call, so a call allocates nothing (the arrays grow only when a call
    passes more blocks than any before it).
+
+   The sample buffers and the sampling processors (#123) added four
+   shapes: ``set_buffer``, which binds a sample buffer
+   (``setBuffer(SampleBuffer? buffer)``, null unbinding; the processor
+   takes its own share, so the Dart side keeps nothing), setters that
+   return a status and throw on failure (the players' channel counts,
+   which allocate), ``has_X`` flags read like ``is_X``, and handle types
+   of a header that are not processors (``YseDspSampleBuffer``,
+   ``YseDspSampleSet``), whose functions are all hand-written. The
+   generator covers 7 of 75 sample buffer functions and 218 of 268
+   sampling functions; the rest are the buffer and set handles,
+   constructors, the calls over several channels, the calls that take a
+   sample reader or writer, the waveform view's calls that report an event,
+   and the time stretch's markers and renders with their progress
+   callback.
+
+   The streaming processors (#124) added no shape: the generator covers
+   122 of 180 streaming functions. The rest are the cue table handle
+   (:class:`dsp.FileStreamCues`, a share like a sample buffer), the
+   constructors, the file tasks and their four counters, the calls over
+   several channels, the list getters of structs and the Scala helpers.
+   A file task takes an ``unsigned int*`` for its id, so none fits a
+   generated shape, and each returns a ``Future`` (decision 6).
+
+   The spectral classes (#125) added no shape: the generator covers 120
+   of 160 spectral functions. The rest are the constructors, the static
+   helpers (``fitSize``, the window shapes), the calls that take a
+   ``YseDspStftFrame`` (each frame class's ``processFrame``, the
+   shifters' ``processInPlace``), the calls over a bin range or a block of
+   any length (``StftAnalysis.write`` and ``spectrum``,
+   ``StftSynthesis.setBins`` and ``read``), ``FrameSource.setValues`` and
+   ``copy``, and ``Stft.process`` with its frame callback. The frame is a
+   Dart class over a native ``YseDspStftFrame`` (:class:`dsp.StftFrame`),
+   allocated once by a frame of your own and repointed, not reallocated,
+   for each frame of a callback. ``streamingTransform``'s calls take either
+   transform's handle; they are generated once, under ``streaming_fft``,
+   and mixed into the abstract :class:`dsp.StreamingTransform` both
+   transforms extend.
+
+   A :class:`dsp.SampleBuffer` is a ``Finalizable`` share, not an owner:
+   ``dispose`` and the ``NativeFinalizer`` on
+   ``yse_dsp_sample_buffer_destroy`` each drop exactly the one share the
+   handle holds, and the engine frees the samples with the last share, so
+   no Dart call can free samples a patch or a processor still reads. A
+   processor's ``setBuffer`` takes a share of its own, so a bound processor
+   needs no Dart-side reference to the buffer. The sample buffers and
+   :class:`DspBuffer` stay separate types with no native copy between
+   them: a ``Float32List`` is the copy path (``copyOut`` then
+   ``DspBuffer.write``, ``DspBuffer.read`` then ``copyIn``).
 
 6. Threading: processors are exempt from the ``System.init()`` isolate rule
    A processor touches none of the engine's per-isolate command queues:
@@ -705,3 +1137,33 @@ buffers and sampling, #124 streaming, #125 spectral).
    disturb the analysis, so a UI isolate can analyse and draw one processor
    between frames. The engine's lock-free hand-over between threads is not
    used across isolates.
+
+   The streaming processors (#124) have a control side and an audio side
+   that the engine lets run on two threads at once; in Dart both run on
+   the processor's isolate. Their file tasks run on the engine's background
+   file thread and report through a lock-free poll. A task call returns a
+   ``Future`` and the processor polls its outstanding tasks from a
+   ``Timer.periodic`` (2 ms) on its own isolate while it has any, never in
+   a busy loop, so every slot is drained; the engine's update tick was not
+   used, as a processor needs no session and may run on an isolate that
+   never calls ``System.update``.
+
+   The STFT frame callback (#125) is a ``NativeCallable.isolateLocal``,
+   not a ``listener``. ``yse_dsp_stft_process`` calls it synchronously, on
+   the calling thread, inside the call, and the callback changes the bins
+   in place through pointers valid only during that call. The calling
+   thread is the processor's isolate, so an isolate-local callable runs the
+   Dart closure right there and its changes reach the output; a listener
+   would post each frame to the event loop after the call had returned and
+   the pointers were gone. The isolate rule above is what makes this safe:
+   the native side never calls back from another thread. Each
+   :class:`dsp.Stft` makes its callable the first time a callback is
+   passed and keeps it (``keepIsolateAlive`` off) until ``dispose``, or
+   until a ``Finalizer`` closes it once a transform that was never
+   disposed is collected; the callable holds no reference to the
+   transform. Measured on Linux x64 (Dart 3.13, libYSE 3.2.1,
+   ``test/dsp_spectral_test.dart``), a 512-sample, 4-times-overlapped
+   transform takes about 5 us per 128-sample block (one frame) with no
+   callback, and an empty Dart callback adds about 0.5 to 0.6 us per frame:
+   about 0.2 ms a second of 48 kHz audio, against about 1.9 ms for the
+   transform itself.

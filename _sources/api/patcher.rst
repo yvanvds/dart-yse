@@ -238,6 +238,12 @@ Use :class:`PatcherRegistry` to enumerate the registered object types and,
 per type, read the description, category, and inlet / outlet / parameter
 schema without hard-coding the catalogue.
 
+Since libYSE 3.2 a signal object also names the ``YSE::DSP`` classes it
+runs, main one first (:py:attr:`PatcherObjectType.dspClasses`, empty for
+an object such as ``~dac`` that runs none). Each is a standalone
+:doc:`DSP processor <dsp_processors>` a Dart program can run on its own
+samples: ``~lores`` runs ``YSE::DSP::lores``, which is ``dsp.Lores``.
+
 .. include:: _generated/patcher_registry.rst
 
 .. include:: _generated/patcher_object_type.rst

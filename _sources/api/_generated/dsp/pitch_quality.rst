@@ -5,7 +5,8 @@ enum dsp.PitchQuality
 
    enum PitchQuality
 
-The algorithm of a [PitchShifter] or a [Retune].
+The algorithm of a [PitchShifter], a [Retune], or the pitch shifter of a
+[FileStreamPlayer] or a [FilePlaylist].
 
 Values match `YSE::DSP::pitchShifter::QUALITY`.
 

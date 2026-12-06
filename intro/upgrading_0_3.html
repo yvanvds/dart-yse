@@ -1,0 +1,1226 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Upgrading to package:yse 0.3.0 (libYSE 3.2) &#8212; dart-yse 0.3</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=83a61292"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'intro/upgrading_0_3';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Upgrading to package:yse 0.2.0 (libYSE 3.1)" href="upgrading.html" />
+    <link rel="prev" title="Sessions and devices" href="sessions_and_devices.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.3" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">dart-yse 0.3</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    dart-yse
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="index.html">What is dart-yse?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mental_model.html">Mental model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hello_sound.html">Hello, sound</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sessions_and_devices.html">Sessions and devices</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Upgrading to package:yse 0.3.0 (libYSE 3.2)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="upgrading.html">Upgrading to package:yse 0.2.0 (libYSE 3.1)</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../tutorials/index.html">Tutorials</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/06_clocks_and_clips.html">Clocks and clips</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/05_patcher.html">Patcher: modular synthesis in code</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">API reference</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API Reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/core.html">Core</a></li>
+
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../api/sounds.html">Sound</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../api/channels.html">Channel</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../api/devices.html">Devices</a></li>
+
+
+<li class="toctree-l2"><a class="reference internal" href="../api/listener.html">Listener</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../api/reverb.html">Reverb</a></li>
+
+
+<li class="toctree-l2"><a class="reference internal" href="../api/dsp.html">DSP</a></li>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../api/dsp_processors.html">DSP processors</a></li>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../api/midi.html">MIDI</a></li>
+
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../api/clip.html">Clip transport</a></li>
+
+
+<li class="toctree-l2"><a class="reference internal" href="../api/synth.html">Synth</a></li>
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../api/music.html">Music</a></li>
+
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../api/patcher.html">Patcher</a></li>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<li class="toctree-l2 has-children"><a class="reference internal" href="../api/patcher_objects/index.html">Patcher object reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/signal_generators.html">Signal generators</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/filters.html">Filters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/delay.html">Delay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/dynamics.html">Dynamics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/sampling.html">Sampling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/spectral.html">Spectral</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/analysis.html">Analysis</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/math.html">Math</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/random.html">Random</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/routing.html">Routing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/control_flow.html">Control flow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/lists.html">Lists</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/strings.html">Strings and symbols</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/collections.html">Collections</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/dictionaries.html">Dictionaries</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/arrays.html">Arrays</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/time.html">Time</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/sequencing.html">Sequencing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/midi.html">MIDI</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/gui.html">GUI controls</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/input_output.html">Input and output</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/subpatchers.html">Subpatchers</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/utils.html">Utilities</a></li>
+
+
+<li class="toctree-l2"><a class="reference internal" href="../api/buffer_io.html">BufferIO</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../api/log.html">Log</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../api/bus.html">Bus</a></li>
+
+
+
+
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../api/live_coding.html">LiveCoding</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../api/enums.html">Enums</a></li>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</ul>
+</details></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/yvanvds/dart-yse" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/yvanvds/dart-yse/issues/new?title=Issue%20on%20page%20%2Fintro/upgrading_0_3.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../_sources/intro/upgrading_0_3.rst" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.rst</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Upgrading to package:yse 0.3.0 (libYSE 3.2)</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#quick-checklist">Quick checklist</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sessions-and-devices">Sessions and devices</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#log">Log</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#buffers-and-dsp">Buffers and DSP</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lifetime">Lifetime</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#music-synth-and-midi">Music, synth and MIDI</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#patcher-api">Patcher API</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#patcher-objects">Patcher objects</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#patch-file-writes-are-confined">Patch file writes are confined</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#not-yet-available">Not yet available</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#still-open-upstream">Still open upstream</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#where-to-go-next">Where to go next</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="upgrading-to-package-yse-0-3-0-libyse-3-2">
+<h1>Upgrading to package:yse 0.3.0 (libYSE 3.2)<a class="headerlink" href="#upgrading-to-package-yse-0-3-0-libyse-3-2" title="Link to this heading">#</a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">package:yse</span></code> 0.3.0 moves the binding from libYSE v3.1.0 to <strong>libYSE
+v3.2.1</strong> (3.2.0 plus the 3.2.1 fixes). The C ABI only gained functions, so
+no Dart signature you used changed, and most programs build and run as
+they are. What changes is behaviour: some patcher objects now behave like
+their Max/MSP counterparts, a patch can no longer write anywhere on disk,
+a device session opens fewer outputs, and log lines are escaped. This
+page lists every change a program written against <code class="docutils literal notranslate"><span class="pre">package:yse</span></code> 0.2.0
+can notice, with the old and the new Dart code where code changes.</p>
+<p>New features that change nothing existing (the
+<a class="reference internal" href="../api/dsp_processors.html"><span class="doc">DSP processors</span></a>, shared sample buffers, the
+display readers, <code class="docutils literal notranslate"><span class="pre">MidiIn.inject</span></code>, the compressor controls) are in the
+<a class="reference external" href="https://github.com/yvanvds/dart-yse/blob/main/CHANGELOG.md">CHANGELOG</a>,
+not here. The engine-side list is upstream’s <a class="reference external" href="https://github.com/yvanvds/yse-soundengine/blob/v3.2.1/docs/release-notes/v3.2.md">libYSE 3.2 release notes</a>.
+Issue numbers below are dart-yse issues unless they say <em>upstream</em>.
+Coming from 0.1.0? Read <a class="reference internal" href="upgrading.html"><span class="doc">Upgrading to package:yse 0.2.0 (libYSE 3.1)</span></a> first.</p>
+<section id="quick-checklist">
+<h2>Quick checklist<a class="headerlink" href="#quick-checklist" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>Patches:</strong> re-check <code class="docutils literal notranslate"><span class="pre">~line</span></code>, <code class="docutils literal notranslate"><span class="pre">~saw</span></code>, <code class="docutils literal notranslate"><span class="pre">~/</span></code>, several cords into
+one signal inlet, signal loops, and anything sent to <code class="docutils literal notranslate"><span class="pre">~dac</span></code> /
+<code class="docutils literal notranslate"><span class="pre">~adc</span></code>. See <a class="reference internal" href="#patcher-objects">Patcher objects</a>.</p></li>
+<li><p><strong>Patches that write files</strong> (<code class="docutils literal notranslate"><span class="pre">.coll</span></code>, <code class="docutils literal notranslate"><span class="pre">.textfile</span></code>, <code class="docutils literal notranslate"><span class="pre">~sfrecord</span></code>,
+<code class="docutils literal notranslate"><span class="pre">~buffer</span></code> writes) may only write inside the working directory. See
+<a class="reference internal" href="#patch-file-writes-are-confined">Patch file writes are confined</a>.</p></li>
+<li><p><strong>Devices:</strong> <code class="docutils literal notranslate"><span class="pre">openDevice</span></code> opens only the outputs the speaker layout
+uses; ask for the layout you want rather than relying on
+<code class="docutils literal notranslate"><span class="pre">ChannelType.auto</span></code>. See <a class="reference internal" href="#sessions-and-devices">Sessions and devices</a>.</p></li>
+<li><p><strong>Log readers:</strong> a log message is one escaped line. See <a class="reference internal" href="#log">Log</a>.</p></li>
+<li><p><strong>Exhaustive switches</strong> over <code class="docutils literal notranslate"><span class="pre">PCategory</span></code> need five new cases. See
+<a class="reference internal" href="#patcher-api">Patcher API</a>.</p></li>
+<li><p><strong>Lifetime:</strong> dispose the sound, then its source may be disposed at
+once. See <a class="reference internal" href="#lifetime">Lifetime</a>.</p></li>
+</ul>
+</section>
+<section id="sessions-and-devices">
+<h2>Sessions and devices<a class="headerlink" href="#sessions-and-devices" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="sessions_and_devices.html"><span class="doc">Sessions and devices</span></a> covers all of this in full.</p>
+<dl>
+<dt><code class="docutils literal notranslate"><span class="pre">openDevice</span></code> opens only the outputs the layout uses (upstream #1214)</dt><dd><p>libYSE 3.1 opened every output a device advertised. On a PipeWire
+desktop ALSA’s <code class="docutils literal notranslate"><span class="pre">default</span></code> and <code class="docutils literal notranslate"><span class="pre">pipewire</span></code> devices advertise 128, so a
+stereo session opened 128 outputs. Now the stream opens with the
+outputs <code class="docutils literal notranslate"><span class="pre">layout</span></code> uses, never more than the device has:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ChannelType.mono</span></code> to <code class="docutils literal notranslate"><span class="pre">ChannelType.surround71</span></code> take their own
+speaker count, narrowed on a device with fewer outputs.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ChannelType.auto</span></code> takes every output when the device’s count has a
+layout of its own (1, 2, 4, 6, 7 or 8) and two otherwise.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ChannelType.custom</span></code> takes every output, as before.</p></li>
+</ul>
+<p><code class="xref py py-attr docutils literal notranslate"><span class="pre">DeviceSetup.outputChannels</span></code> is still every output the device
+advertises, which is no longer necessarily the stream width. Name the
+layout when you need more than stereo:</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="c1">// 0.2.0: auto opened every output the device advertised</span>
+<span class="n">sys</span><span class="p">.</span><span class="n">openDevice</span><span class="p">(</span><span class="n">setup</span><span class="p">,</span><span class="w"> </span><span class="nl">layout:</span><span class="w"> </span><span class="n">ChannelType</span><span class="p">.</span><span class="n">auto</span><span class="p">);</span>
+
+<span class="c1">// 0.3.0: auto opens two outputs on a device whose count has no</span>
+<span class="c1">// layout of its own (128, say); name the layout to get six</span>
+<span class="n">sys</span><span class="p">.</span><span class="n">openDevice</span><span class="p">(</span><span class="n">setup</span><span class="p">,</span><span class="w"> </span><span class="nl">layout:</span><span class="w"> </span><span class="n">ChannelType</span><span class="p">.</span><span class="n">surround51</span><span class="p">);</span>
+</pre></div>
+</div>
+</dd>
+<dt>An offline session runs at 48 kHz (upstream #1033)</dt><dd><p>An <code class="docutils literal notranslate"><span class="pre">initOffline()</span></code> session with no <code class="docutils literal notranslate"><span class="pre">requestedSampleRate</span></code> runs at
+48000 Hz, whatever rate an earlier session in the process ran at. In
+0.2.0 it kept the previous session’s rate. Code that set
+<code class="docutils literal notranslate"><span class="pre">requestedSampleRate</span></code> to pin the rate is unaffected.</p>
+</dd>
+<dt>Relative paths on Windows (upstream #1249)</dt><dd><p>A relative path (<code class="docutils literal notranslate"><span class="pre">Sound.fromFile('drone.ogg')</span></code>, a patch’s file
+objects) now resolves against the process working directory on
+Windows, as it always did on Linux. libYSE 3.1 looked next to the
+executable on Windows. A program that relied on that should pass an
+absolute path, for example one built from <code class="docutils literal notranslate"><span class="pre">Platform.resolvedExecutable</span></code>.</p>
+</dd>
+</dl>
+</section>
+<section id="log">
+<h2>Log<a class="headerlink" href="#log" title="Link to this heading">#</a></h2>
+<dl class="simple">
+<dt>Log messages are single-line, valid UTF-8 (upstream #1316, #1325)</dt><dd><p>Each <code class="xref py py-attr docutils literal notranslate"><span class="pre">Log.messages</span></code> event and each line of the log file is one
+line. Control characters arrive as visible escapes (<code class="docutils literal notranslate"><span class="pre">\n</span></code>, <code class="docutils literal notranslate"><span class="pre">\r</span></code>,
+<code class="docutils literal notranslate"><span class="pre">\t</span></code> by name, the rest as <code class="docutils literal notranslate"><span class="pre">\xHH</span></code>), invalid bytes as <code class="docutils literal notranslate"><span class="pre">\xHH</span></code>, and C1,
+line-separator and bidirectional controls as <code class="docutils literal notranslate"><span class="pre">\u{XXXX}</span></code>. Other text,
+accented file names included, arrives unchanged. A message you send
+with <code class="xref py py-meth docutils literal notranslate"><span class="pre">Log.sendMessage()</span></code> that contains a newline now arrives as
+one line with the two characters <code class="docutils literal notranslate"><span class="pre">\n</span></code> in it, not as two lines. The
+escapes are a display safeguard, not markup escaping: a UI that renders
+log text as HTML must still escape it.</p>
+</dd>
+</dl>
+</section>
+<section id="buffers-and-dsp">
+<h2>Buffers and DSP<a class="headerlink" href="#buffers-and-dsp" title="Link to this heading">#</a></h2>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">basicDelay</span></code> taps are at most 2 s (upstream #1212)</dt><dd><p><code class="docutils literal notranslate"><span class="pre">DspObject.basicDelay</span></code> (and its low- and high-pass variants)
+allocates its delay lines once. <code class="xref py py-meth docutils literal notranslate"><span class="pre">DspObject.setDelayTap()</span></code> clamps
+<code class="docutils literal notranslate"><span class="pre">timeMs</span></code> to 0 .. 2000, and <code class="xref py py-meth docutils literal notranslate"><span class="pre">DspObject.delayTime()</span></code> reads the
+clamped value back. A longer tap, which 3.1 grew on the audio thread,
+needs a <code class="xref py py-class docutils literal notranslate"><span class="pre">FeedbackDelay</span></code> or a <a class="reference internal" href="../api/dsp_processors.html"><span class="doc">DSP processor</span></a> delay line instead.</p>
+</dd>
+</dl>
+</section>
+<section id="lifetime">
+<h2>Lifetime<a class="headerlink" href="#lifetime" title="Link to this heading">#</a></h2>
+<dl>
+<dt>Dispose the sound, then its source at once (#130, #134; upstream #1337, #1340)</dt><dd><p>libYSE 3.1 could still read a sound’s buffer, multi-buffer or effect
+insert for a moment after the sound was destroyed, so freeing the source
+right after the sound was a use-after-free. libYSE 3.2.1 lets go of the
+source before <code class="docutils literal notranslate"><span class="pre">Sound.dispose</span></code> returns. The contract is now simple:</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">sound</span><span class="p">.</span><span class="n">dispose</span><span class="p">();</span>
+<span class="n">buffer</span><span class="p">.</span><span class="n">dispose</span><span class="p">();</span><span class="w"> </span><span class="c1">// safe: the engine no longer reads it</span>
+</pre></div>
+</div>
+<p>Disposing the source <em>before</em> the sound is still unsupported, and
+neither order is needed for garbage collection: a live sound keeps a
+Dart reference to its source and effect chain.</p>
+</dd>
+<dt>The reverb sits on no channel by default (upstream #1341, #1343)</dt><dd><p>The 0.2.0 docs said the engine’s reverb sat on the master channel by
+default. It never did: it sits on <strong>no</strong> channel and is computed but not
+heard until a channel takes it. If your reverb was silent, attach it:</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">Channel</span><span class="p">.</span><span class="n">master</span><span class="p">.</span><span class="n">attachReverb</span><span class="p">();</span>
+</pre></div>
+</div>
+<p>Only one channel holds the reverb; attaching it elsewhere moves it, and
+disposing the holding channel now detaches it. In 3.1 a new channel
+created at the same address could inherit it.</p>
+</dd>
+</dl>
+</section>
+<section id="music-synth-and-midi">
+<h2>Music, synth and MIDI<a class="headerlink" href="#music-synth-and-midi" title="Link to this heading">#</a></h2>
+<dl class="simple">
+<dt>Voice groups throw from the attach on (#114; upstream #1177, #1336)</dt><dd><p><code class="docutils literal notranslate"><span class="pre">Synth.addSineVoices</span></code> / <code class="docutils literal notranslate"><span class="pre">addVaVoices</span></code> / <code class="docutils literal notranslate"><span class="pre">addFmVoices</span></code> /
+<code class="docutils literal notranslate"><span class="pre">addSamplerVoices</span></code> and <code class="docutils literal notranslate"><span class="pre">setPositionHandler</span></code> throw <code class="docutils literal notranslate"><span class="pre">StateError</span></code> as
+soon as the synth is attached with <code class="docutils literal notranslate"><span class="pre">Sound.fromSynth</span></code>. In 0.2.0 they
+threw only once the engine had built the voice pool, and could be
+dropped silently before that. Add every group before the attach;
+<code class="xref py py-attr docutils literal notranslate"><span class="pre">Synth.isAttached</span></code> tells which side of it a synth is on. A
+synth that is never attached is never built, so disposing one is
+always safe (upstream #1175).</p>
+</dd>
+<dt>A synth may be disposed right after its player (#114; upstream #1181)</dt><dd><p><code class="docutils literal notranslate"><span class="pre">Player.dispose()</span></code> then <code class="docutils literal notranslate"><span class="pre">synth.dispose()</span></code> back to back is safe. In
+0.2.0 one audio block had to run in between.</p>
+</dd>
+</dl>
+</section>
+<section id="patcher-api">
+<h2>Patcher API<a class="headerlink" href="#patcher-api" title="Link to this heading">#</a></h2>
+<dl>
+<dt><code class="docutils literal notranslate"><span class="pre">Obj</span></code> has 508 constants, <code class="docutils literal notranslate"><span class="pre">PCategory</span></code> five new values (#112)</dt><dd><p><code class="docutils literal notranslate"><span class="pre">Obj</span></code> gained a constant for every new object (305 became 508); every
+existing name is kept. <code class="docutils literal notranslate"><span class="pre">PCategory</span></code> gained <code class="docutils literal notranslate"><span class="pre">analysis</span></code>, <code class="docutils literal notranslate"><span class="pre">dynamics</span></code>,
+<code class="docutils literal notranslate"><span class="pre">sampling</span></code>, <code class="docutils literal notranslate"><span class="pre">spectral</span></code> and <code class="docutils literal notranslate"><span class="pre">delay</span></code>, so an exhaustive <code class="docutils literal notranslate"><span class="pre">switch</span></code>
+over it needs the new cases:</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">String</span><span class="w"> </span><span class="n">label</span><span class="p">(</span><span class="n">PCategory</span><span class="w"> </span><span class="n">c</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">c</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="c1">// ... the 0.2.0 cases ...</span>
+<span class="w">  </span><span class="n">PCategory</span><span class="p">.</span><span class="n">analysis</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s1">'Analysis'</span><span class="p">,</span>
+<span class="w">  </span><span class="n">PCategory</span><span class="p">.</span><span class="n">dynamics</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s1">'Dynamics'</span><span class="p">,</span>
+<span class="w">  </span><span class="n">PCategory</span><span class="p">.</span><span class="n">sampling</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s1">'Sampling'</span><span class="p">,</span>
+<span class="w">  </span><span class="n">PCategory</span><span class="p">.</span><span class="n">spectral</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s1">'Spectral'</span><span class="p">,</span>
+<span class="w">  </span><span class="n">PCategory</span><span class="p">.</span><span class="n">delay</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s1">'Delay'</span><span class="p">,</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>No object that existed in 3.1 changed category.</p>
+</dd>
+<dt>A destructive GUI poll is reported once (#106; upstream #1338)</dt><dd><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">PHandle.guiValue</span></code> and <code class="xref py py-meth docutils literal notranslate"><span class="pre">PHandle.guiValueAt()</span></code> read a GUI
+value in one engine call. In 0.2.0 they made two, the first of which
+consumed a pending press: a pressed <code class="docutils literal notranslate"><span class="pre">.b</span></code> read as idle (or as
+<code class="docutils literal notranslate"><span class="pre">of</span></code>), and a momentary <code class="docutils literal notranslate"><span class="pre">.led</span></code> / <code class="docutils literal notranslate"><span class="pre">.textbutton</span></code> lost its <code class="docutils literal notranslate"><span class="pre">1</span></code>. An
+editor that polls <code class="docutils literal notranslate"><span class="pre">.b</span></code> now sees each press exactly once.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">.preset</span></code> reports its stored slots (upstream #1229)</dt><dd><p>A <code class="docutils literal notranslate"><span class="pre">.preset</span></code> now has <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">+</span> <span class="pre">slots</span></code> GUI cells. Cell 0 is the active slot
+(<code class="docutils literal notranslate"><span class="pre">-1</span></code> when none), and <code class="xref py py-attr docutils literal notranslate"><span class="pre">PHandle.guiValue</span></code> still returns that
+cell alone; cell <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">+</span> <span class="pre">n</span></code> (<code class="xref py py-meth docutils literal notranslate"><span class="pre">PHandle.guiValueAt()</span></code>) reads <code class="docutils literal notranslate"><span class="pre">1</span></code>
+when slot <code class="docutils literal notranslate"><span class="pre">n</span></code> holds a snapshot and <code class="docutils literal notranslate"><span class="pre">0</span></code> when it is empty. Code that
+assumed a single cell for a <code class="docutils literal notranslate"><span class="pre">.preset</span></code> now sees more.</p>
+</dd>
+</dl>
+<section id="patcher-objects">
+<h3>Patcher objects<a class="headerlink" href="#patcher-objects" title="Link to this heading">#</a></h3>
+<p>These patches behave differently without any code change (upstream
+numbers in parentheses; the
+<a class="reference internal" href="../api/patcher_objects/index.html"><span class="doc">object reference</span></a> has each object in
+full).</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">~line</span></code> (#1042): its first argument is the value the output <strong>starts
+at</strong>; before, the output ramped to it. It also takes Max segment lists
+(<code class="docutils literal notranslate"><span class="pre">0,</span> <span class="pre">1</span> <span class="pre">500</span> <span class="pre">0.5</span> <span class="pre">200</span></code>), has a third outlet (a busy signal), and
+re-sending the target it is heading for starts a new ramp.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">~saw</span></code> (#1055) is band-limited and starts at 0 instead of -1: cleaner
+and slightly softer at high pitches. It gains a sync inlet.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">~/</span></code> (#1044) with a divisor of 0 outputs 0; before, it passed the
+signal through. The left inlet of <code class="docutils literal notranslate"><span class="pre">~+</span> <span class="pre">~-</span> <span class="pre">~*</span> <span class="pre">~/</span></code> takes a number when no
+signal is connected there.</p></li>
+<li><p><strong>Signal inlets sum their sources</strong> (#1036). Several signal cords into
+one inlet are added; before, the second cord was refused. An unconnected
+signal inlet reads the object’s last number or argument.</p></li>
+<li><p><strong>A signal cord that would close a loop is refused</strong> (#1038), by
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">Patcher.connect()</span></code> and by <code class="xref py py-meth docutils literal notranslate"><span class="pre">Patcher.parseJson()</span></code>, with a
+log line naming the loop. Before, the loop and everything after it went
+silent with nothing logged. <code class="docutils literal notranslate"><span class="pre">connect</span></code> does not throw for a refused
+cord: check <code class="xref py py-meth docutils literal notranslate"><span class="pre">PHandle.connectionCount()</span></code>, and feed a signal back
+through <code class="docutils literal notranslate"><span class="pre">~tapin</span></code> / <code class="docutils literal notranslate"><span class="pre">~tapout</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">~dac</span></code> / <code class="docutils literal notranslate"><span class="pre">~adc</span></code> (#1043) take channel numbers as arguments
+(<code class="docutils literal notranslate"><span class="pre">~dac</span> <span class="pre">3</span> <span class="pre">4</span></code>), and <strong>a number, ``start`` or ``stop`` switches the
+patcher’s audio on and off</strong>: <code class="docutils literal notranslate"><span class="pre">0</span></code> or <code class="docutils literal notranslate"><span class="pre">stop</span></code> sent to any <code class="docutils literal notranslate"><span class="pre">~dac</span></code>
+silences the patch (messages and timers keep running), <code class="docutils literal notranslate"><span class="pre">start</span></code> or a
+non-zero number turns it back on. A patch that sent numbers to a
+<code class="docutils literal notranslate"><span class="pre">~dac</span></code> for any other reason now mutes itself. <code class="docutils literal notranslate"><span class="pre">~adc</span></code> has a message
+inlet.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">.random</span></code> (#1236): a bang sends from the inlet; a <code class="docutils literal notranslate"><span class="pre">seed</span></code> message
+sends nothing.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">.s</span></code> and <code class="docutils literal notranslate"><span class="pre">.forward</span></code> (#1239): one value reaches every <code class="docutils literal notranslate"><span class="pre">.r</span></code> of that
+name in the patcher, not only the first.</p></li>
+<li><p>A saved <code class="docutils literal notranslate"><span class="pre">.dict</span></code> or <code class="docutils literal notranslate"><span class="pre">.array</span></code> reloads its contents when a binder of
+the same name has a lower ID, and a reloaded <code class="docutils literal notranslate"><span class="pre">.dict</span></code> keeps the order
+its entries were first written (#1243, #1245, #1250). <code class="docutils literal notranslate"><span class="pre">.m</span></code> and <code class="docutils literal notranslate"><span class="pre">.l</span></code>
+keep their whole creation text (#1194, #1225), and <code class="docutils literal notranslate"><span class="pre">.nodes</span></code> saves its
+node layout (#1228).</p></li>
+<li><p>Up to 64 MIDI input objects can listen to one port (was 8).</p></li>
+</ul>
+</section>
+<section id="patch-file-writes-are-confined">
+<h3>Patch file writes are confined<a class="headerlink" href="#patch-file-writes-are-confined" title="Link to this heading">#</a></h3>
+<p>Since libYSE 3.2 (upstream #1315, #1321) a patch may only <strong>write</strong> inside
+the process working directory. An absolute file name, or one that climbs
+out with <code class="docutils literal notranslate"><span class="pre">..</span></code>, is refused: nothing is written and the engine logs a
+warning (<code class="docutils literal notranslate"><span class="pre">patcher:</span> <span class="pre">write</span> <span class="pre">refused,</span> <span class="pre">...</span></code>). This covers <code class="docutils literal notranslate"><span class="pre">.coll</span></code>,
+<code class="docutils literal notranslate"><span class="pre">.textfile</span></code> and the other text writers, and the sound-file writes of
+<code class="docutils literal notranslate"><span class="pre">~sfrecord</span></code>, <code class="docutils literal notranslate"><span class="pre">~buffer</span></code> and <code class="docutils literal notranslate"><span class="pre">~polybuffer</span></code>. Reads are unchanged.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="c1">// 0.2.0: a patch could write anywhere</span>
+<span class="c1">//   [.coll scores]  &lt;-  write /home/me/scores.txt</span>
+
+<span class="c1">// 0.3.0: run the process in the folder the patch should write to,</span>
+<span class="c1">// and use names relative to it</span>
+<span class="c1">//   [.coll scores]  &lt;-  write scores.txt</span>
+<span class="n">Directory</span><span class="p">.</span><span class="n">current</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">projectFolder</span><span class="p">;</span>
+</pre></div>
+</div>
+<p>The engine lets a host lift the confinement with a <strong>path resolver</strong> that
+maps every file name a patch uses. The wrapper does not expose it yet
+(<a class="reference external" href="https://github.com/yvanvds/dart-yse/issues/107">#107</a>), so in 0.3.0
+the working directory is the only way. The confinement does not apply to
+the host’s own files: <code class="docutils literal notranslate"><span class="pre">dsp.SampleBuffer.write</span></code>, <code class="docutils literal notranslate"><span class="pre">dsp.FileRecorder</span></code> and
+<code class="docutils literal notranslate"><span class="pre">Log.logfile</span></code> take any path.</p>
+</section>
+</section>
+<section id="not-yet-available">
+<h2>Not yet available<a class="headerlink" href="#not-yet-available" title="Link to this heading">#</a></h2>
+<p>Two libYSE 3.2 host features have no Dart API in 0.3.0:</p>
+<ul class="simple">
+<li><p><strong>The patcher path resolver</strong>
+(<a class="reference external" href="https://github.com/yvanvds/dart-yse/issues/107">#107</a>), which maps
+the file names a patch reads and writes and lifts the write confinement.</p></li>
+<li><p><strong>Host-owned clocks</strong>
+(<a class="reference external" href="https://github.com/yvanvds/dart-yse/issues/108">#108</a>). In the engine
+a host-owned <code class="xref py py-class docutils literal notranslate"><span class="pre">DomainClock</span></code> refuses tempo changes from a patch’s
+<code class="docutils literal notranslate"><span class="pre">.transport</span></code>, <code class="docutils literal notranslate"><span class="pre">.setclock</span></code> and <code class="docutils literal notranslate"><span class="pre">.tempo</span></code> with a warning. Every clock
+a Dart program makes is patch-writable, as in 0.2.0.</p></li>
+</ul>
+</section>
+<section id="still-open-upstream">
+<h2>Still open upstream<a class="headerlink" href="#still-open-upstream" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/yvanvds/yse-soundengine/issues/1349">#1349</a> —
+once the last sound is disposed, nothing renders, and the channel peak
+meters (<code class="docutils literal notranslate"><span class="pre">Channel.peakLinearPost</span></code> and the others) keep the level of the
+last rendered block instead of falling to 0. A stopped sound keeps the
+mix rendering, so a meter that must fall to silence needs one sound
+left alive.</p></li>
+</ul>
+</section>
+<section id="where-to-go-next">
+<h2>Where to go next<a class="headerlink" href="#where-to-go-next" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../api/dsp_processors.html"><span class="doc">DSP processors</span></a> — the standalone <code class="docutils literal notranslate"><span class="pre">YSE::DSP</span></code> classes, run on
+your own blocks; <code class="docutils literal notranslate"><span class="pre">example/demo21_dsp_processors.dart</span></code> renders a
+filtered oscillator with them.</p></li>
+<li><p><a class="reference internal" href="../api/dsp_processors.html"><span class="doc">DSP processors</span></a> (<em>Sample buffers</em>) — the buffers a host shares
+with a patch’s <code class="docutils literal notranslate"><span class="pre">~buffer</span></code>, <code class="docutils literal notranslate"><span class="pre">~play</span></code> and <code class="docutils literal notranslate"><span class="pre">~record</span></code>;
+<code class="docutils literal notranslate"><span class="pre">example/demo22_shared_buffer.dart</span></code> fills one from Dart and reads back
+what a patch recorded.</p></li>
+<li><p><a class="reference internal" href="../api/patcher.html"><span class="doc">Patcher</span></a> — the display-object readers, <code class="docutils literal notranslate"><span class="pre">dspClasses</span></code>, and the
+file rules above.</p></li>
+<li><p><a class="reference internal" href="../api/patcher_objects/index.html"><span class="doc">Patcher object reference</span></a> — all 508 objects.</p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="sessions_and_devices.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Sessions and devices</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="upgrading.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Upgrading to package:yse 0.2.0 (libYSE 3.1)</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#quick-checklist">Quick checklist</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sessions-and-devices">Sessions and devices</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#log">Log</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#buffers-and-dsp">Buffers and DSP</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lifetime">Lifetime</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#music-synth-and-midi">Music, synth and MIDI</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#patcher-api">Patcher API</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#patcher-objects">Patcher objects</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#patch-file-writes-are-confined">Patch file writes are confined</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#not-yet-available">Not yet available</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#still-open-upstream">Still open upstream</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#where-to-go-next">Where to go next</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Yvan Vander Sanden
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2025-2026, Yvan Vander Sanden.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>API Reference &#8212; dart-yse 0.2</title>
+    <title>API Reference &#8212; dart-yse 0.3</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../_static/documentation_options.js?v=7f7c277e"></script>
+    <script src="../_static/documentation_options.js?v=83a61292"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
@@ -51,7 +51,7 @@
     <link rel="prev" title="Patcher: modular synthesis in code" href="../tutorials/05_patcher.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.2" />
+  <meta name="docsearch:version" content="0.3" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -172,7 +172,7 @@
   
   
   
-    <p class="title logo__title">dart-yse 0.2</p>
+    <p class="title logo__title">dart-yse 0.3</p>
   
 </a></div>
         <div class="sidebar-primary-item">
@@ -199,6 +199,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../intro/install.html">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../intro/hello_sound.html">Hello, sound</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../intro/sessions_and_devices.html">Sessions and devices</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/upgrading_0_3.html">Upgrading to package:yse 0.3.0 (libYSE 3.2)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../intro/upgrading.html">Upgrading to package:yse 0.2.0 (libYSE 3.1)</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
@@ -245,6 +246,77 @@
 
 
 <li class="toctree-l2"><a class="reference internal" href="dsp_processors.html">DSP processors</a></li>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -899,6 +971,54 @@ you can read both views of the API side by side. Look for the
 <li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-signalselector">dsp.SignalSelector</a></li>
 <li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-mixmatrix">dsp.MixMatrix</a></li>
 <li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-voiceallocator">dsp.VoiceAllocator</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-samplebuffer">dsp.SampleBuffer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-samplebufferinfo">dsp.SampleBufferInfo</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-sampleinstrument">dsp.SampleInstrument</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-sampleloop">dsp.SampleLoop</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-sampleset">dsp.SampleSet</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-samplereader">dsp.SampleReader</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-samplewriter">dsp.SampleWriter</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-sampleshape">dsp.SampleShape</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-bufferplayer">dsp.BufferPlayer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-grooveplayer">dsp.GroovePlayer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-bufferrecorder">dsp.BufferRecorder</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-sampleaccess">dsp.SampleAccess</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-sampleindexreader">dsp.SampleIndexReader</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-sampleindexwriter">dsp.SampleIndexWriter</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-tablelookup">dsp.TableLookup</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-transferlookup">dsp.TransferLookup</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-wavereader">dsp.WaveReader</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-firfilter">dsp.FirFilter</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-stutter">dsp.Stutter</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-timestretch">dsp.TimeStretch</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-stretchmarker">dsp.StretchMarker</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-waveformview">dsp.WaveformView</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-waveformevent">dsp.WaveformEvent</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-filestreamplayer">dsp.FileStreamPlayer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-filestreamcues">dsp.FileStreamCues</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-streamcue">dsp.StreamCue</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-fileplaylist">dsp.FilePlaylist</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-playlistclip">dsp.PlaylistClip</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-filerecorder">dsp.FileRecorder</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-sfzsampler">dsp.SfzSampler</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-sfzinstrument">dsp.SfzInstrument</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-streamingtransform">dsp.StreamingTransform</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-streamingfft">dsp.StreamingFft</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-streaminginversefft">dsp.StreamingInverseFft</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-stft">dsp.Stft</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-stftframe">dsp.StftFrame</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-stftanalysis">dsp.StftAnalysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-stftsynthesis">dsp.StftSynthesis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-frameclock">dsp.FrameClock</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-vectral">dsp.Vectral</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-framedelta">dsp.FrameDelta</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-frameaccumulate">dsp.FrameAccumulate</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-frameaverage">dsp.FrameAverage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-framesmooth">dsp.FrameSmooth</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-framesource">dsp.FrameSource</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-framesnapshot">dsp.FrameSnapshot</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-spectralpitchshift">dsp.SpectralPitchShift</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#dsp-spectralfreqshift">dsp.SpectralFreqShift</a></li>
 <li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#enum-dsp-frequencymode">enum dsp.FrequencyMode</a></li>
 <li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#enum-dsp-filtertype">enum dsp.FilterType</a></li>
 <li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#enum-dsp-designresponse">enum dsp.DesignResponse</a></li>
@@ -945,6 +1065,29 @@ you can read both views of the API side by side. Look for the
 <li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#enum-dsp-limitermode">enum dsp.LimiterMode</a></li>
 <li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#enum-dsp-compressordetector">enum dsp.CompressorDetector</a></li>
 <li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#enum-dsp-mixexclusive">enum dsp.MixExclusive</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#enum-dsp-samplewindow">enum dsp.SampleWindow</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#enum-dsp-samplefile">enum dsp.SampleFile</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#enum-dsp-grooveloop">enum dsp.GrooveLoop</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#enum-dsp-tableinterp">enum dsp.TableInterp</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#enum-dsp-tableextend">enum dsp.TableExtend</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#enum-dsp-tablemode">enum dsp.TableMode</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#enum-dsp-tabletrigger">enum dsp.TableTrigger</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#enum-dsp-waveinterp">enum dsp.WaveInterp</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#enum-dsp-stretchquality">enum dsp.StretchQuality</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#enum-dsp-stretchmode">enum dsp.StretchMode</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#enum-dsp-stretchmarkererror">enum dsp.StretchMarkerError</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#enum-dsp-waveformmode">enum dsp.WaveformMode</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#enum-dsp-waveformoutput">enum dsp.WaveformOutput</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#enum-dsp-waveformsnap">enum dsp.WaveformSnap</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#enum-dsp-waveformunit">enum dsp.WaveformUnit</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#enum-dsp-waveformmouse">enum dsp.WaveformMouse</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#enum-dsp-playlistsetting">enum dsp.PlaylistSetting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#enum-dsp-recorderfiletype">enum dsp.RecorderFileType</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#enum-dsp-recordersampletype">enum dsp.RecorderSampleType</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#enum-dsp-recorderdither">enum dsp.RecorderDither</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#enum-dsp-recorderquantize">enum dsp.RecorderQuantize</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#enum-dsp-stftwindow">enum dsp.StftWindow</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsp_processors.html#enum-dsp-vectralmode">enum dsp.VectralMode</a></li>
 </ul>
 </div>
 <div class="toctree-wrapper compound">

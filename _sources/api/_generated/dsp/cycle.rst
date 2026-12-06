@@ -62,6 +62,23 @@ disposed. A length of 0 is an empty table, which outputs silence.
 
 .. code-block:: dart
 
+   void setBuffer(SampleBuffer? buffer, {int offset = 0, int size = 0})
+
+Reads channel 0 of [buffer] as the waveform, from frame [offset] for
+[size] frames (0, the default: 512; negative: to the end of the
+buffer; cut short at the end). An empty buffer, or an offset past its
+end, is silence.
+
+The buffer is read afresh every 128-sample block, so an edit or a
+reload is heard from the next block. The oscillator takes a share of
+the buffer of its own: the buffer lives on after every [SampleBuffer]
+handle on it is disposed. [setTable] and [cosine] switch to another
+table but keep the binding until the next [setBuffer]; null lets go
+of it (and goes back to the cosine when the buffer was the table in
+use). Allocates and locks: call it off a real-time loop.
+
+.. code-block:: dart
+
    void cosine()
 
 Go back to the built-in cosine table.

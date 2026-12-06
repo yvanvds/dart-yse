@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>What is dart-yse? &#8212; dart-yse 0.2</title>
+    <title>What is dart-yse? &#8212; dart-yse 0.3</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../_static/documentation_options.js?v=7f7c277e"></script>
+    <script src="../_static/documentation_options.js?v=83a61292"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
@@ -51,7 +51,7 @@
     <link rel="prev" title="dart-yse" href="../index.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.2" />
+  <meta name="docsearch:version" content="0.3" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -176,7 +176,7 @@
   
   
   
-    <p class="title logo__title">dart-yse 0.2</p>
+    <p class="title logo__title">dart-yse 0.3</p>
   
 </a></div>
         <div class="sidebar-primary-item">
@@ -203,6 +203,7 @@
 <li class="toctree-l1"><a class="reference internal" href="install.html">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="hello_sound.html">Hello, sound</a></li>
 <li class="toctree-l1"><a class="reference internal" href="sessions_and_devices.html">Sessions and devices</a></li>
+<li class="toctree-l1"><a class="reference internal" href="upgrading_0_3.html">Upgrading to package:yse 0.3.0 (libYSE 3.2)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="upgrading.html">Upgrading to package:yse 0.2.0 (libYSE 3.1)</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
@@ -249,6 +250,77 @@
 
 
 <li class="toctree-l2"><a class="reference internal" href="../api/dsp_processors.html">DSP processors</a></li>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -794,13 +866,18 @@ device support.</p>
 </section>
 <section id="pre-release-status">
 <h2>Pre-release status<a class="headerlink" href="#pre-release-status" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">dart-yse</span></code> is at <code class="docutils literal notranslate"><span class="pre">v0.x</span></code>; 0.2.0 binds <strong>libYSE v3.1.0</strong>. Moving from
-0.1.0 (libYSE 2.4) is a breaking upgrade: see <a class="reference internal" href="upgrading.html"><span class="doc">Upgrading to package:yse 0.2.0 (libYSE 3.1)</span></a>. The full
-C++ API is wrapped except for one upstream-deferred area:</p>
+<p><code class="docutils literal notranslate"><span class="pre">dart-yse</span></code> is at <code class="docutils literal notranslate"><span class="pre">v0.x</span></code>; 0.3.0 binds <strong>libYSE v3.2.1</strong>. Moving from
+0.2.0 (libYSE 3.1) changes behaviour but no signature: see
+<a class="reference internal" href="upgrading_0_3.html"><span class="doc">Upgrading to package:yse 0.3.0 (libYSE 3.2)</span></a>. Moving from 0.1.0 (libYSE 2.4) is a breaking upgrade:
+see <a class="reference internal" href="upgrading.html"><span class="doc">Upgrading to package:yse 0.2.0 (libYSE 3.1)</span></a>. The full C++ API is wrapped except for a few areas:</p>
 <ul class="simple">
 <li><p>Custom DSP-source subclassing and the callback-based <code class="docutils literal notranslate"><span class="pre">YSE::io</span></code> VFS
 are deferred to a later release. <code class="xref py py-class docutils literal notranslate"><span class="pre">BufferIO</span></code> covers the common
 asset-pack use case in the meantime.</p></li>
+<li><p>Two libYSE 3.2 host features are not wrapped yet: the patcher’s file
+path resolver (<a class="reference external" href="https://github.com/yvanvds/dart-yse/issues/107">#107</a>)
+and host-owned clocks
+(<a class="reference external" href="https://github.com/yvanvds/dart-yse/issues/108">#108</a>).</p></li>
 </ul>
 </section>
 <section id="where-next">
@@ -811,6 +888,7 @@ asset-pack use case in the meantime.</p></li>
 <li><p><a class="reference internal" href="hello_sound.html"><span class="doc">Hello, sound</span></a> — a 25-line program that plays a sound.</p></li>
 <li><p><a class="reference internal" href="sessions_and_devices.html"><span class="doc">Sessions and devices</span></a> — sample rates, offline sessions, choosing
 and reconnecting audio devices.</p></li>
+<li><p><a class="reference internal" href="upgrading_0_3.html"><span class="doc">Upgrading to package:yse 0.3.0 (libYSE 3.2)</span></a> — what changed from 0.2.0 / libYSE 3.1.</p></li>
 <li><p><a class="reference internal" href="upgrading.html"><span class="doc">Upgrading to package:yse 0.2.0 (libYSE 3.1)</span></a> — what changed from 0.1.0 / libYSE 2.4.</p></li>
 </ul>
 </section>

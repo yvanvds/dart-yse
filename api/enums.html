@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Enums &#8212; dart-yse 0.2</title>
+    <title>Enums &#8212; dart-yse 0.3</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../_static/documentation_options.js?v=7f7c277e"></script>
+    <script src="../_static/documentation_options.js?v=83a61292"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
@@ -50,7 +50,7 @@
     <link rel="prev" title="LiveCoding" href="live_coding.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.2" />
+  <meta name="docsearch:version" content="0.3" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -175,7 +175,7 @@
   
   
   
-    <p class="title logo__title">dart-yse 0.2</p>
+    <p class="title logo__title">dart-yse 0.3</p>
   
 </a></div>
         <div class="sidebar-primary-item">
@@ -202,6 +202,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../intro/install.html">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../intro/hello_sound.html">Hello, sound</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../intro/sessions_and_devices.html">Sessions and devices</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/upgrading_0_3.html">Upgrading to package:yse 0.3.0 (libYSE 3.2)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../intro/upgrading.html">Upgrading to package:yse 0.2.0 (libYSE 3.1)</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
@@ -248,6 +249,77 @@
 
 
 <li class="toctree-l2"><a class="reference internal" href="dsp_processors.html">DSP processors</a></li>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -842,19 +914,22 @@
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#enum-waveformmode">enum WaveformMode</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id60">Values</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id61">Constructors</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id62">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id62">Static methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id63">Properties</a></li>
 </ul>
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#enum-waveformsnap">enum WaveformSnap</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id63">Values</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id64">Constructors</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id65">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id64">Values</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id65">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id66">Static methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id67">Properties</a></li>
 </ul>
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#enum-waveformunit">enum WaveformUnit</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id66">Values</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id67">Constructors</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id68">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id68">Values</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id69">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id70">Static methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id71">Properties</a></li>
 </ul>
 </li>
 </ul>
@@ -1702,7 +1777,14 @@ beside it ([ScopeTrace.xs], [ScopeTrace.ys]).</p>
 </div>
 </section>
 <section id="id62">
-<h2>Properties<a class="headerlink" href="#id62" title="Link to this heading">#</a></h2>
+<h2>Static methods<a class="headerlink" href="#id62" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="n">WaveformMode</span><span class="w"> </span><span class="n">fromNative</span><span class="p">(</span><span class="n">raw</span><span class="p">.</span><span class="n">YseDspWaveformMode</span><span class="w"> </span><span class="kd">native</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Maps a raw C-side value to its Dart enum.</p>
+</section>
+<section id="id63">
+<h2>Properties<a class="headerlink" href="#id63" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">raw</span><span class="p">.</span><span class="n">YseDspWaveformMode</span><span class="w"> </span><span class="kd">native</span>
 </pre></div>
 </div>
@@ -1716,8 +1798,8 @@ beside it ([ScopeTrace.xs], [ScopeTrace.ys]).</p>
 </div>
 <p>What a <cite>~waveform</cite> selection snaps to ([WaveformViewState.snap]).</p>
 <p>Values match <cite>YSE::DSP::waveformView::SNAP</cite>.</p>
-<section id="id63">
-<h2>Values<a class="headerlink" href="#id63" title="Link to this heading">#</a></h2>
+<section id="id64">
+<h2>Values<a class="headerlink" href="#id64" title="Link to this heading">#</a></h2>
 <p id="waveform-snap-none"><code class="docutils literal notranslate"><span class="pre">none</span></code></p>
 <p id="waveform-snap-grid"><code class="docutils literal notranslate"><span class="pre">grid</span></code></p>
 <blockquote>
@@ -1732,14 +1814,21 @@ beside it ([ScopeTrace.xs], [ScopeTrace.ys]).</p>
 <div><p>The nearest zero crossing of the channel shown.</p>
 </div></blockquote>
 </section>
-<section id="id64">
-<h2>Constructors<a class="headerlink" href="#id64" title="Link to this heading">#</a></h2>
+<section id="id65">
+<h2>Constructors<a class="headerlink" href="#id65" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">WaveformSnap</span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="kd">native</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>
-<section id="id65">
-<h2>Properties<a class="headerlink" href="#id65" title="Link to this heading">#</a></h2>
+<section id="id66">
+<h2>Static methods<a class="headerlink" href="#id66" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="n">WaveformSnap</span><span class="w"> </span><span class="n">fromNative</span><span class="p">(</span><span class="n">raw</span><span class="p">.</span><span class="n">YseDspWaveformSnap</span><span class="w"> </span><span class="kd">native</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Maps a raw C-side value to its Dart enum.</p>
+</section>
+<section id="id67">
+<h2>Properties<a class="headerlink" href="#id67" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">raw</span><span class="p">.</span><span class="n">YseDspWaveformSnap</span><span class="w"> </span><span class="kd">native</span>
 </pre></div>
 </div>
@@ -1754,8 +1843,8 @@ beside it ([ScopeTrace.xs], [ScopeTrace.ys]).</p>
 <p>What a <cite>~waveform</cite> grid and play-position line are counted in
 ([WaveformViewState.unit]).</p>
 <p>Values match <cite>YSE::DSP::waveformView::UNIT</cite>.</p>
-<section id="id66">
-<h2>Values<a class="headerlink" href="#id66" title="Link to this heading">#</a></h2>
+<section id="id68">
+<h2>Values<a class="headerlink" href="#id68" title="Link to this heading">#</a></h2>
 <p id="waveform-unit-ms"><code class="docutils literal notranslate"><span class="pre">ms</span></code></p>
 <blockquote>
 <div><p>Milliseconds.</p>
@@ -1773,14 +1862,21 @@ beside it ([ScopeTrace.xs], [ScopeTrace.ys]).</p>
 <div><p>Bars (the grid) and beats (the line) at [WaveformViewState.bpm].</p>
 </div></blockquote>
 </section>
-<section id="id67">
-<h2>Constructors<a class="headerlink" href="#id67" title="Link to this heading">#</a></h2>
+<section id="id69">
+<h2>Constructors<a class="headerlink" href="#id69" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">WaveformUnit</span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="kd">native</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>
-<section id="id68">
-<h2>Properties<a class="headerlink" href="#id68" title="Link to this heading">#</a></h2>
+<section id="id70">
+<h2>Static methods<a class="headerlink" href="#id70" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="n">WaveformUnit</span><span class="w"> </span><span class="n">fromNative</span><span class="p">(</span><span class="n">raw</span><span class="p">.</span><span class="n">YseDspWaveformUnit</span><span class="w"> </span><span class="kd">native</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Maps a raw C-side value to its Dart enum.</p>
+</section>
+<section id="id71">
+<h2>Properties<a class="headerlink" href="#id71" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">raw</span><span class="p">.</span><span class="n">YseDspWaveformUnit</span><span class="w"> </span><span class="kd">native</span>
 </pre></div>
 </div>
@@ -1947,19 +2043,22 @@ beside it ([ScopeTrace.xs], [ScopeTrace.ys]).</p>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#enum-waveformmode">enum WaveformMode</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id60">Values</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id61">Constructors</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id62">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id62">Static methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id63">Properties</a></li>
 </ul>
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#enum-waveformsnap">enum WaveformSnap</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id63">Values</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id64">Constructors</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id65">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id64">Values</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id65">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id66">Static methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id67">Properties</a></li>
 </ul>
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#enum-waveformunit">enum WaveformUnit</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id66">Values</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id67">Constructors</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id68">Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id68">Values</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id69">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id70">Static methods</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id71">Properties</a></li>
 </ul>
 </li>
 </ul>

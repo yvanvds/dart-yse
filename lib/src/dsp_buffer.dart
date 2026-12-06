@@ -6,7 +6,6 @@ import 'package:ffi/ffi.dart';
 import 'bindings/yse_bindings.g.dart';
 import 'buffer_io.dart' show BufferIO;
 import 'exception.dart';
-import 'ffi_helpers.dart';
 import 'library.dart';
 
 /// Single-channel float audio buffer — the fundamental container for
@@ -31,8 +30,8 @@ import 'library.dart';
 /// constructor, so a [DspBuffer.plain] simply has no `drawLine`.
 ///
 /// **Lifetime:** the buffer must outlive any [Sound] created from it.
-/// The engine keeps a reference for as long as the sound is live, and for a
-/// few update ticks after `Sound.dispose`; [dispose] waits that out.
+/// The engine keeps a reference for as long as the sound is live, and lets
+/// go of it once `Sound.dispose` returns, so [dispose] may follow at once.
 class DspBuffer implements Finalizable {
   static final _finalizer = NativeFinalizer(
     bindings.addresses.dsp_buffer_destroy.cast(),
@@ -214,21 +213,11 @@ class DspBuffer implements Finalizable {
   }
 
   /// Destroy the underlying native buffer and detach the finalizer.
-  ///
-  /// Idempotent. After [dispose] the buffer is unusable. When a [Sound]
-  /// made from it was just disposed, the engine may still be reading the
-  /// buffer: the native storage is then freed once it has let go, a few
-  /// `System.update` ticks later or at `System.close` (see `Sound.dispose`).
-  /// Every sound made from the buffer must be disposed first.
   void dispose() {
     if (_handle.address == 0) return;
     _finalizer.detach(this);
-    final handle = _handle;
+    _b.dsp_buffer_destroy(_handle);
     _handle = nullptr;
-    final b = _b;
-    if (!EngineSettle.deferDestroy(this, () => b.dsp_buffer_destroy(handle))) {
-      b.dsp_buffer_destroy(handle);
-    }
   }
 }
 
@@ -358,10 +347,10 @@ class Wavetable extends FileBuffer {
 /// of the shortest.
 ///
 /// **Lifetime:** the engine reads this storage for as long as a sound
-/// plays it, and for a few update ticks after `Sound.dispose`. A [Sound]
-/// built from it holds a Dart reference for that whole time, so garbage
-/// collection never frees it early; don't call [dispose] before disposing
-/// every sound made from it (right after is safe).
+/// plays it. A [Sound] built from it holds a Dart reference, so garbage
+/// collection never frees it under a live sound; don't call [dispose]
+/// before disposing every sound made from it (right after is safe: the
+/// engine stops reading it once `Sound.dispose` returns).
 class DspMultiBuffer implements Finalizable {
   static final _finalizer = NativeFinalizer(
     bindings.addresses.dsp_multi_buffer_destroy.cast(),
@@ -405,20 +394,11 @@ class DspMultiBuffer implements Finalizable {
   /// Destroy the underlying native buffer and detach the finalizer.
   ///
   /// Idempotent. Only call it once every sound made from this buffer has
-  /// been disposed. When one was just disposed, the native storage is freed
-  /// once the engine has stopped reading it, a few `System.update` ticks
-  /// later or at `System.close` (see `Sound.dispose`).
+  /// been disposed.
   void dispose() {
     if (_handle.address == 0) return;
     _finalizer.detach(this);
-    final handle = _handle;
+    _b.dsp_multi_buffer_destroy(_handle);
     _handle = nullptr;
-    final b = _b;
-    if (!EngineSettle.deferDestroy(
-      this,
-      () => b.dsp_multi_buffer_destroy(handle),
-    )) {
-      b.dsp_multi_buffer_destroy(handle);
-    }
   }
 }

@@ -597,7 +597,8 @@ void main() {
       expect(synth.isAttached, isTrue);
 
       // Straight after the attach, before any block renders: the engine has
-      // sealed the pool and would drop these with only a log warning.
+      // sealed the pool and would reject these too (YSE_ERR_GENERIC since
+      // libYSE 3.2.1, upstream #1336); the wrapper throws first.
       expect(() => synth.addSineVoices(2), throwsStateError);
       expect(() => synth.addVaVoices(2), throwsStateError);
       expect(() => synth.addFmVoices(2), throwsStateError);

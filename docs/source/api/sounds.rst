@@ -19,27 +19,17 @@ its buffer, patcher or synth (and to the effect chain assigned to
 garbage collection never frees it under a live sound. When a sound and its
 source become unreachable together, the source is still released only after
 the sound's native destroy has run. Call the source's ``dispose()`` only
-after disposing the sound.
-
-The engine does not let go of a sound the moment it is disposed: it renders
-it once more before the next :py:meth:`System.update` is processed, and once
-more (the fade-out) after it, reading the source each time (upstream
-`#1337 <https://github.com/yvanvds/yse-soundengine/issues/1337>`_). So the
-wrapper keeps what a disposed (or collected) sound borrowed until three
-further ``update()`` calls have each been followed by a render (an audio
-callback, or :py:meth:`System.renderOffline`), or until
-:py:meth:`System.close`. A :class:`DspBuffer` or :class:`DspMultiBuffer`
-disposed in that window frees its native storage only then, so this order
-is safe:
+after disposing the sound. Right after is safe: once
+:py:meth:`Sound.dispose` returns, the engine no longer reads the sound's
+buffer or runs its effect chain (libYSE 3.2.1, upstream
+`#1337 <https://github.com/yvanvds/yse-soundengine/issues/1337>`_ and
+`#1340 <https://github.com/yvanvds/yse-soundengine/issues/1340>`_), so the
+source may be disposed at once:
 
 .. code-block:: dart
 
    sound.dispose();
-   buffer.dispose(); // freed once the engine has stopped reading it
-
-An offline session that only calls ``renderOffline`` never processes the
-destroy: the engine keeps playing the sound and the buffer stays alive until
-the next updates or ``close()``.
+   buffer.dispose(); // the engine has already let go of it
 
 Upstream: :yse-cpp:`YSE::sound <api/sounds.html>`.
 

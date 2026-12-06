@@ -449,9 +449,11 @@ class Synth implements Finalizable {
 
   /// Throw if the synth is attached, which seals its voice pool.
   ///
-  /// The engine drops a voice group or position handler that arrives after
-  /// the attach with only a log warning (the C call still reports success),
-  /// so the wrapper refuses it up front.
+  /// The engine rejects a voice group or position handler that arrives after
+  /// the attach too (it returns `YSE_ERR_GENERIC` and adds nothing, libYSE
+  /// 3.2.1, upstream #1336; before that it only logged a warning). The
+  /// wrapper refuses it up front anyway, because a [StateError] naming the
+  /// cause is clearer than a [YseException].
   void _checkNotAttached(String action) {
     if (_attached) {
       throw StateError(

@@ -32,9 +32,8 @@ class Sound implements Finalizable {
   /// [_source], and the effect chain head assigned through [dsp] under
   /// [_dsp]. Held until after the native sound is destroyed, so garbage
   /// collection never frees either under a live sound, not even when the
-  /// sound becomes unreachable at the same time (#65, #80, #84), and then
-  /// parked until the engine has stopped reading them (#130, see [dispose]).
-  late final Borrows _borrows = Borrows(this, settle: true);
+  /// sound becomes unreachable at the same time (#65, #80, #84).
+  late final Borrows _borrows = Borrows(this);
   static const _source = #source;
   static const _dsp = #dsp;
 
@@ -93,11 +92,10 @@ class Sound implements Finalizable {
   /// **Lifetime contract:** [patcher] must outlive this sound — the engine
   /// renders its `~dac` output on every audio callback. The sound holds a
   /// Dart reference to it, so garbage collection never frees the patcher
-  /// under a live sound, nor in the few update ticks the engine still
-  /// renders it after [dispose]; don't `.dispose()` the patcher before
-  /// disposing the sound (the engine keeps rendering the graph it already
-  /// took over, but every control call — [Patcher.passBang],
-  /// [Patcher.messages], edits — is gone with the handle).
+  /// under a live sound; don't `.dispose()` the patcher before disposing the
+  /// sound (the engine keeps rendering the graph it already took over, but
+  /// every control call — [Patcher.passBang], [Patcher.messages], edits —
+  /// is gone with the handle).
   ///
   /// Each `~dac` inlet feeds one of the patcher's `mainOutputs` channels:
   /// a bare `~dac` one inlet per channel, `~dac 3 4` channels 3 and 4
@@ -133,13 +131,11 @@ class Sound implements Finalizable {
   /// Construct a sound backed by an in-memory [DspBuffer].
   ///
   /// **Lifetime contract:** [buffer] must outlive this sound — the audio
-  /// thread reads from it on every callback, without a copy. Don't
-  /// `.dispose()` the buffer before disposing the sound. Disposing it right
-  /// after the sound is safe: the engine still reads the buffer for a few
-  /// update ticks after [dispose], so the buffer's native storage is freed
-  /// only once the engine has let go (see [dispose]). The sound holds a
-  /// Dart reference to the buffer for that whole time, so garbage
-  /// collection never frees it early either.
+  /// thread reads from it on every callback, without a copy. The sound holds
+  /// a Dart reference to it, so garbage collection never frees the buffer
+  /// under a live sound; don't `.dispose()` the buffer before disposing the
+  /// sound. Right after is safe: the engine stops reading the buffer once
+  /// [dispose] returns.
   factory Sound.fromBuffer(
     DspBuffer buffer, {
     Channel? channel,
@@ -177,12 +173,10 @@ class Sound implements Finalizable {
   /// the master mix.
   ///
   /// **Lifetime contract:** [buffer] must outlive this sound — the audio
-  /// thread reads from it on every callback, without a copy. Don't
-  /// `.dispose()` it before disposing the sound. Disposing it right after
-  /// the sound is safe: its native storage is freed only once the engine has
-  /// stopped reading it, a few update ticks after [dispose]. The sound holds
-  /// a Dart reference to it for that whole time, so garbage collection never
-  /// frees it early either.
+  /// thread reads from it on every callback, without a copy. The sound holds
+  /// a Dart reference to it, so garbage collection never frees it under a
+  /// live sound; don't `.dispose()` it before disposing the sound. Right
+  /// after is safe: the engine stops reading it once [dispose] returns.
   ///
   /// Throws [YseException] if the sound cannot be created or loaded (for
   /// example from a disposed [buffer]).
@@ -228,8 +222,7 @@ class Sound implements Finalizable {
   ///
   /// **Lifetime contract:** [synth] must outlive this sound — the audio thread
   /// renders its voices on every callback. The sound holds a Dart reference to
-  /// it, so garbage collection never frees the synth under a live sound, nor
-  /// in the few update ticks the engine still renders it after [dispose];
+  /// it, so garbage collection never frees the synth under a live sound;
   /// don't `.dispose()` the synth before disposing the sound. Pass `null` for
   /// [channel] to route through the master mix.
   ///
@@ -366,12 +359,12 @@ class Sound implements Finalizable {
   /// Attach a DSP effect chain to this sound.
   ///
   /// Pass `null` to clear. The engine holds a borrowed reference to [dsp]
-  /// for as long as the sound is live, and keeps running it for a few
-  /// update ticks after [dispose] (see there). The sound holds a Dart
-  /// reference to the assigned head for that whole time, and each effect
-  /// holds the one [DspObject.link]ed after it, so garbage collection never
-  /// frees any part of the chain while the engine can still run it (#80,
-  /// #84, #130).
+  /// for as long as the sound is live; [dsp] must outlive this sound. Once
+  /// [dispose] returns the engine no longer runs the chain, so it may be
+  /// disposed at once (libYSE 3.2.1, upstream #1340). The sound holds a Dart
+  /// reference to the assigned head, and each effect holds the one
+  /// [DspObject.link]ed after it, so garbage collection never frees any part
+  /// of the chain under a live sound (#80, #84).
   set dsp(DspObject? dsp) {
     _b.sound_set_dsp(_handle, dsp?.handle ?? nullptr);
     _borrows[_dsp] = dsp;
@@ -416,17 +409,11 @@ class Sound implements Finalizable {
   ///
   /// Idempotent. After [dispose] the sound is unusable.
   ///
-  /// The engine does not let go of the sound at once: it renders it once
-  /// more before the next [System.update] is processed and once more (the
-  /// fade-out) after it, reading its source and effect chain each time
-  /// (upstream yvanvds/yse-soundengine#1337). So what the sound borrowed —
-  /// its [DspBuffer], [DspMultiBuffer], [Patcher] or [Synth] source and its
-  /// [dsp] chain — stays held until three further [System.update] calls
-  /// have each been followed by a render (a device callback, or
-  /// [System.renderOffline]), or until [System.close]. A `dispose()` of a
-  /// [DspBuffer] or [DspMultiBuffer] in that window frees its native storage
-  /// only at that point, so disposing the sound and then its buffer is safe.
-  /// The same holds when a sound is garbage collected instead of disposed.
+  /// Once it returns, the engine no longer reads the sound's source or runs
+  /// its [dsp] chain (a sound still playing fades out over the next block
+  /// without reading the source again), so a [DspBuffer], [DspMultiBuffer]
+  /// or effect it used may be disposed right after it (libYSE 3.2.1,
+  /// upstream yvanvds/yse-soundengine#1337 and #1340).
   void dispose() {
     if (_handle.address == 0) return;
     _finalizer.detach(this);

@@ -1,8 +1,7 @@
 // Source retention under garbage collection (issue #80, following #65;
 // extended by #84 to linked chains, channel inserts, connected sinks and the
 // order in which an owner and its borrowed objects are finalized; extended by
-// #130 to the window after a sound is destroyed, while the engine still reads
-// its source).
+// #130 and #134 to disposing a sound's source right after the sound).
 //
 // The engine borrows a sound's Patcher / Synth source, a sound's DSP chain
 // head and a patcher insert's Patcher: it reads them on the audio thread but
@@ -22,7 +21,6 @@ library;
 import 'dart:io';
 
 import 'package:test/test.dart';
-import 'package:yse/src/ffi_helpers.dart' show EngineSettle;
 import 'package:yse/yse.dart';
 
 import 'support/engine_pin.dart';
@@ -107,13 +105,9 @@ Patcher sinePatcher() {
 const _noSuchPort = 65535;
 
 /// Collect garbage *and* let the event loop run between rounds, so Dart
-/// `Finalizer` callbacks are delivered, until [target] has been collected
-/// (or [rounds] rounds have run).
-Future<bool> collectAsyncUntilCleared(
-  WeakReference<Object> target, {
-  int rounds = 50,
-}) async {
-  for (var round = 0; round < rounds && target.target != null; round++) {
+/// `Finalizer` callbacks are delivered, until [target] has been collected.
+Future<bool> collectAsyncUntilCleared(WeakReference<Object> target) async {
+  for (var round = 0; round < 50 && target.target != null; round++) {
     collectUntilCleared(target);
     await Future<void>.delayed(const Duration(milliseconds: 1));
   }
@@ -225,12 +219,15 @@ List<int> get emptyMidiFile => [
   return (WeakReference(clip), WeakReference(synth));
 }
 
-// ─── #130: what a disposed sound borrowed, while the engine still reads it ─
+// ─── #130, #134: a source disposed right after its sound ─────────────────
 
 /// The DC level a looping buffer sound plays at, and the level of the
 /// buffers [churnBuffers] fills; far enough apart to tell in a master peak.
 const _sourceLevel = 0.5;
 const _churnLevel = 0.9;
+
+/// The DC level of the quiet keeper sound the #130 group plays throughout.
+const _keeperLevel = 0.05;
 
 /// A playing, looping sound over a fresh DC buffer at [_sourceLevel].
 @pragma('vm:never-inline')
@@ -333,14 +330,6 @@ void main() {
     return peak;
   }
 
-  /// Process every update call the engine still has queued, so the next
-  /// `update()` + `renderOffline(1)` is processed by that very render.
-  void drainQueuedUpdates() {
-    while (EngineSettle.queuedUpdates > 0) {
-      sys.renderOffline(1);
-    }
-  }
-
   /// `update()` + `renderOffline(1)` [ticks] times; the master peak of each.
   List<double> tick(int ticks) {
     final peaks = <double>[];
@@ -352,12 +341,14 @@ void main() {
     return peaks;
   }
 
-  /// Process the queued updates, then tick until the engine has let go of
-  /// everything disposed sounds still hold.
-  void letEngineSettle() {
-    drainQueuedUpdates();
-    tick(EngineSettle.settleTicks);
-    expect(EngineSettle.pending, 0);
+  /// [churnBuffers], disposed when the test ends.
+  void churn() {
+    final buffers = churnBuffers();
+    addTearDown(() {
+      for (final b in buffers) {
+        b.dispose();
+      }
+    });
   }
 
   test('Sound.fromPatcher keeps its patcher alive', () {
@@ -613,8 +604,6 @@ void main() {
   // until the owner's own collection has run its native destroy, and are
   // released only once the event loop delivers the owner's Dart finalizer.
   group('finalizer order (#84)', () {
-    // A collected sound's borrows are parked like a disposed one's (#130):
-    // they go only once the engine has processed a few update ticks.
     test('a sound is destroyed before its buffer', () async {
       final (sound, buffer) = abandonedBufferSound();
       sys.update();
@@ -625,12 +614,6 @@ void main() {
         isNotNull,
         reason: 'the buffer must outlive the collected sound',
       );
-      expect(
-        await collectAsyncUntilCleared(buffer, rounds: 3),
-        isFalse,
-        reason: 'the engine may still read it until it processes updates',
-      );
-      letEngineSettle();
       expect(await collectAsyncUntilCleared(buffer), isTrue);
     });
 
@@ -640,12 +623,6 @@ void main() {
 
       expect(collectUntilCleared(sound), isTrue, reason: 'GC never ran');
       expect(tail.target, isNotNull, reason: 'the chain must outlive it');
-      expect(
-        await collectAsyncUntilCleared(tail, rounds: 3),
-        isFalse,
-        reason: 'the engine may still run it until it processes updates',
-      );
-      letEngineSettle();
       expect(await collectAsyncUntilCleared(tail), isTrue);
     });
 
@@ -668,137 +645,140 @@ void main() {
     });
   });
 
-  // After yse_sound_destroy the engine renders the sound once more before it
-  // processes the next update and once more (the fade-out) after it, reading
-  // its source buffer each time (upstream yvanvds/yse-soundengine#1337). The
-  // wrapper parks the sound's borrows, and defers a buffer's native destroy,
-  // until the engine has let go.
-  group('disposed sounds (#130)', () {
-    test('the engine still reads the buffer after Sound.dispose '
+  // Once yse_sound_destroy returns, the engine no longer reads the sound's
+  // source buffer or runs its effect chain (libYSE 3.2.1, upstream
+  // yvanvds/yse-soundengine#1337 and #1340), so the source may be disposed
+  // at once. Each test disposes a playing sound, frees its source straight
+  // after, churns same-sized buffers that would reuse the freed memory, and
+  // then updates and renders: an engine still reading the source would
+  // crash or play the churn level.
+  //
+  // A quiet keeper sound plays throughout. With no sound left the engine
+  // skips rendering altogether and the master meter keeps its last reading,
+  // so without it the renders after a dispose would check nothing.
+  group('disposed sounds (#130, #134)', () {
+    late double keeper;
+
+    setUp(() {
+      final buffer = DspBuffer.plain(length: 1024)..fill(_keeperLevel);
+      final sound = Sound.fromBuffer(buffer, loop: true)..play();
+      addTearDown(() {
+        sound.dispose();
+        buffer.dispose();
+      });
+      pumpUntilReady(sys, sound);
+      keeper = tick(10).last;
+    });
+
+    /// Peaks of one render right after a dispose, ten update ticks and a
+    /// longer render; the disposed sound must be gone by the last.
+    List<double> afterDispose() {
+      sys.renderOffline(1);
+      final peaks = [Channel.master.peakLinearPost(), ...tick(10)];
+      sys.renderOffline(20);
+      peaks.add(Channel.master.peakLinearPost());
+      expect(peaks.last, closeTo(keeper, 0.005), reason: 'the sound is gone');
+      return peaks;
+    }
+
+    test('the engine stops reading the buffer once Sound.dispose returns '
         '(upstream #1337)', () {
       final (sound, buffer) = playingBufferSound();
       addTearDown(buffer.dispose);
       pumpUntilReady(sys, sound);
-      final gain = tick(10).last / _sourceLevel;
-      drainQueuedUpdates();
+      final playing = tick(10).last;
+      expect(playing, greaterThan(keeper + 0.1));
 
       sound.dispose();
-      // A value the buffer never held before: a peak that tracks it can only
-      // come from the engine reading this buffer after the sound is gone.
-      const level = 0.23;
-      buffer.fill(level);
-      sys.renderOffline(1);
-      // If this starts failing, the engine may have stopped reading a
-      // destroyed sound's source: check #1337 and drop EngineSettle.
+      // A level the sound never played: a peak that tracks it can only come
+      // from the engine reading this buffer after the sound is gone.
+      buffer.fill(_churnLevel);
       expect(
-        Channel.master.peakLinearPost(),
-        closeTo(gain * level, 0.005),
-        reason: 'the render right after dispose still plays the buffer',
+        afterDispose(),
+        everyElement(lessThanOrEqualTo(playing + 0.01)),
+        reason: 'the fade-out must not read the buffer again',
       );
-      expect(EngineSettle.pending, 1, reason: 'so the buffer stays held');
-      tick(EngineSettle.settleTicks);
-      expect(EngineSettle.pending, 0, reason: 'until the engine let go');
     });
 
-    test('dispose the sound, then its buffer: the buffer is freed only '
-        'after the engine let go', () {
+    test('dispose the sound, then its buffer at once', () {
       final (sound, buffer) = playingBufferSound();
       pumpUntilReady(sys, sound);
       final playing = tick(10).last;
-      expect(playing, closeTo(_sourceLevel * 0.707, 0.05));
-      drainQueuedUpdates();
+      expect(playing, greaterThan(keeper + 0.1));
 
       sound.dispose();
       buffer.dispose();
-      // Were the native buffer freed now, these would reuse its memory and
-      // the engine would play their level (or crash on a stale pointer).
-      final churn = churnBuffers();
-      addTearDown(() {
-        for (final b in churn) {
-          b.dispose();
-        }
-      });
-
-      sys.renderOffline(1);
-      final peaks = [Channel.master.peakLinearPost(), ...tick(5)];
+      churn();
       expect(
-        peaks,
+        afterDispose(),
         everyElement(lessThanOrEqualTo(playing + 0.01)),
-        reason: 'the engine must only ever read the original buffer',
+        reason: 'the engine must never read the freed buffer',
       );
-      expect(peaks.first, greaterThan(0.1), reason: 'still playing it');
-      expect(EngineSettle.pending, 0, reason: 'released after the window');
     });
 
-    test('a buffer dropped right after Sound.dispose stays alive until the '
-        'engine let go', () {
+    test('dispose the sound, then its multi-buffer at once', () {
+      final buffer = DspBuffer.plain(length: 1024)..fill(_sourceLevel);
+      final multi = DspMultiBuffer([buffer, buffer]);
+      buffer.dispose(); // the multi-buffer holds its own copy
+      final sound = Sound.fromMultiBuffer(multi, loop: true)..play();
+      pumpUntilReady(sys, sound);
+      final playing = tick(10).last;
+      expect(playing, greaterThan(keeper + 0.1));
+
+      sound.dispose();
+      multi.dispose();
+      churn();
+      expect(
+        afterDispose(),
+        everyElement(lessThanOrEqualTo(playing + 0.01)),
+        reason: 'the engine must never read the freed multi-buffer',
+      );
+    });
+
+    test('dispose the sound, then its effect insert at once '
+        '(upstream #1340)', () {
+      final (sound, buffer) = playingBufferSound();
+      final fx = DspObject.lowpass();
+      sound.dsp = fx;
+      pumpUntilReady(sys, sound);
+      final playing = tick(10).last;
+      expect(playing, greaterThan(keeper + 0.1), reason: 'DC passes it');
+
+      sound.dispose();
+      fx.dispose();
+      buffer.dispose();
+      churn();
+      expect(afterDispose(), everyElement(lessThanOrEqualTo(playing + 0.01)));
+    });
+
+    test('a buffer dropped right after Sound.dispose is released at once', () {
       final (sound, buffer, control) = playingSoundOverDroppedBuffer();
       pumpUntilReady(sys, sound);
-      tick(10);
-      drainQueuedUpdates();
+      final playing = tick(10).last;
 
       sound.dispose();
       expect(collectUntilCleared(control), isTrue, reason: 'GC never ran');
-      expect(buffer.target, isNotNull, reason: 'still parked');
-      final churn = churnBuffers();
-      addTearDown(() {
-        for (final b in churn) {
-          b.dispose();
-        }
-      });
-
-      sys.renderOffline(1);
-      final peaks = [Channel.master.peakLinearPost(), ...tick(1)];
-      expect(peaks, everyElement(lessThan(_churnLevel * 0.5)));
-      expect(buffer.target, isNotNull, reason: 'one tick is not enough');
-
-      tick(EngineSettle.settleTicks);
-      expect(EngineSettle.pending, 0);
-      expect(collectUntilCleared(buffer), isTrue, reason: 'then released');
+      expect(collectUntilCleared(buffer), isTrue, reason: 'nothing holds it');
+      churn();
+      expect(afterDispose(), everyElement(lessThanOrEqualTo(playing + 0.01)));
     });
 
-    test('renders without update keep the buffer held', () {
+    test('renders without an update after dispose never read the freed '
+        'buffer', () {
       final (sound, buffer) = playingBufferSound();
       pumpUntilReady(sys, sound);
-      tick(10);
-      drainQueuedUpdates();
+      final playing = tick(10).last;
 
       sound.dispose();
       buffer.dispose();
-      // With no update the engine never processes the destroy and keeps
-      // playing the sound: the buffer must stay alive however long it runs.
-      sys.renderOffline(200);
-      expect(Channel.master.peakLinearPost(), greaterThan(0.1));
-      expect(EngineSettle.pending, 1);
-
-      // Updates queued faster than renders are processed one per block.
-      for (var i = 0; i < EngineSettle.settleTicks; i++) {
-        sys.update();
+      churn();
+      final peaks = <double>[];
+      for (var i = 0; i < 20; i++) {
+        sys.renderOffline(10);
+        peaks.add(Channel.master.peakLinearPost());
       }
-      sys.renderOffline(EngineSettle.settleTicks - 1);
-      expect(EngineSettle.pending, 1, reason: 'one update still queued');
-      sys.renderOffline(1);
-      expect(EngineSettle.pending, 0);
-    });
-
-    test('System.close releases what disposed sounds still hold', () {
-      final (sound, buffer) = playingBufferSound();
-      final multi = DspMultiBuffer([buffer, buffer]);
-      final stereo = Sound.fromMultiBuffer(multi, loop: true)..play();
-      pumpUntilReady(sys, sound);
-      pumpUntilReady(sys, stereo);
-      drainQueuedUpdates();
-
-      sound.dispose();
-      buffer.dispose();
-      stereo.dispose();
-      multi.dispose();
-      sys.renderOffline(1);
-      expect(EngineSettle.pending, 2);
-
-      sys.close();
-      expect(EngineSettle.pending, 0);
-      sys.initOffline();
+      expect(peaks, everyElement(lessThanOrEqualTo(playing + 0.01)));
+      expect(peaks.last, closeTo(keeper, 0.005), reason: 'the sound is gone');
     });
   });
 }

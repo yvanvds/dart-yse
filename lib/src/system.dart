@@ -72,10 +72,7 @@ class System {
   /// otherwise at the rate the device negotiates; read the result from
   /// [sessionSampleRate]. Up to libYSE 2.4 this call succeeded silently
   /// with nothing open.
-  void init() {
-    checkStatus(_b.system_init(_handle), _b);
-    EngineSettle.sessionOpened();
-  }
+  void init() => checkStatus(_b.system_init(_handle), _b);
 
   /// Initialise the engine without opening an audio device.
   ///
@@ -85,10 +82,7 @@ class System {
   /// 48 kHz, whatever rate an earlier session in the process ran at (up to
   /// libYSE 3.1 it kept the previous session's rate). The speaker layout is
   /// stereo; change it with [setChannelConfiguration].
-  void initOffline() {
-    checkStatus(_b.system_init_offline(_handle), _b);
-    EngineSettle.sessionOpened();
-  }
+  void initOffline() => checkStatus(_b.system_init_offline(_handle), _b);
 
   /// Sample rate in Hz requested for the next engine session, or 0 when no
   /// request is set.
@@ -224,24 +218,13 @@ class System {
   ///
   /// Only valid after [initOffline]; concurrent use with a live audio
   /// thread races the manager-update path.
-  void renderOffline(int blocks) {
-    _b.system_render_offline(_handle, blocks);
-    EngineSettle.rendered(blocks);
-  }
+  void renderOffline(int blocks) => _b.system_render_offline(_handle, blocks);
 
   /// Pump engine state. Call once per frame from the main thread.
   ///
   /// Drives message delivery, sound state transitions, virtualisation
   /// decisions, and listener velocity calculations.
-  ///
-  /// The engine also unlinks disposed sounds on these ticks: what a disposed
-  /// sound borrowed (its source buffer, patcher or synth, its effect chain)
-  /// is released about three update ticks later, each followed by a render
-  /// (see [Sound.dispose]).
-  void update() {
-    _b.system_update(_handle);
-    EngineSettle.updated(audioFlowed: _b.system_missed_callbacks(_handle) == 0);
-  }
+  void update() => _b.system_update(_handle);
 
   /// Shut down the engine and release the audio device.
   ///
@@ -251,9 +234,7 @@ class System {
   /// `Patcher.messages` listener (closing that stream), forgets every
   /// `Channel.busName` (the engine drops the channel's bus subscription with
   /// the session), and drops the Dart references that kept `Channel.dsp`
-  /// inserts alive. Whatever disposed sounds still borrowed is released now
-  /// (see [Sound.dispose]), including the native side of a `DspBuffer` or
-  /// `DspMultiBuffer` whose `dispose` was deferred.
+  /// inserts alive.
   void close() {
     stopUpdateTimer();
     occlusion = null;
@@ -262,7 +243,6 @@ class System {
     clearChannelBusNames();
     _b.system_close(_handle);
     releaseChannelInserts();
-    EngineSettle.sessionClosed();
   }
 
   // ─── occlusion ──────────────────────────────────────────────────────────

@@ -507,11 +507,11 @@ class _SendBridge {
     } else if (kind == YseOutType.YSE_OUT_FLOAT.value) {
       value = BusFloat(f);
     } else if (kind == YseOutType.YSE_OUT_LIST.value) {
-      value = BusString(s.address == 0 ? '' : s.cast<Utf8>().toDartString());
+      value = BusString(decodeCString(s));
     } else {
       return null; // the engine documents no other kind
     }
-    return PatcherMessage(address.cast<Utf8>().toDartString(), value);
+    return PatcherMessage(decodeCString(address), value);
   }
 
   /// Stop delivering and close the callable once its queue has drained.

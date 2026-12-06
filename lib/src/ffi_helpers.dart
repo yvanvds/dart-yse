@@ -62,6 +62,24 @@ final class Borrows {
   }
 }
 
+/// Decodes the NUL-terminated C string at [p] (`''` for NULL) without ever
+/// throwing on bytes that are not UTF-8 (#109).
+///
+/// Patch data is not guaranteed to be text: the older MIDI builders
+/// (`.noteon`, `.controlchange`, ...) send a list whose characters are the
+/// raw message bytes, and a `.l` or `.s` passes them on unchanged. A
+/// malformed sequence decodes to U+FFFD instead of a [FormatException].
+String decodeCString(Pointer<Char> p) {
+  if (p.address == 0) return '';
+  final utf8Ptr = p.cast<Utf8>();
+  return decodeBytes(utf8Ptr.cast<Uint8>().asTypedList(utf8Ptr.length));
+}
+
+/// Decodes [bytes] as UTF-8, a malformed sequence becoming U+FFFD rather
+/// than a [FormatException]; see [decodeCString].
+String decodeBytes(List<int> bytes) =>
+    bytes.isEmpty ? '' : utf8.decode(bytes, allowMalformed: true);
+
 /// Fetches a C string via the snprintf-style `(buf, cap) → required_length`
 /// pattern that the `yse_*` API uses for all `std::string` returns.
 ///
@@ -71,14 +89,15 @@ final class Borrows {
 /// calls; a GUI value goes through [SingleReadString].
 ///
 /// The buffer is allocated and released within an [Arena] under the hood,
-/// so callers never see raw pointers.
+/// so callers never see raw pointers. Bytes that are not UTF-8 decode to
+/// U+FFFD (see [decodeCString]).
 String fetchString(int Function(Pointer<Char> buf, int cap) fetch) {
   return using((arena) {
     final length = fetch(nullptr, 0);
     if (length == 0) return '';
     final buf = arena<Char>(length + 1);
     fetch(buf, length + 1);
-    return buf.cast<Utf8>().toDartString();
+    return decodeCString(buf);
   });
 }
 
@@ -122,9 +141,10 @@ final class SingleReadString {
   /// starts with. Only grows.
   int get capacity => _capacity;
 
-  /// One sample of the string [fetch] returns; see the class doc.
+  /// One sample of the string [fetch] returns; see the class doc. Bytes
+  /// that are not UTF-8 decode to U+FFFD (see [decodeCString]).
   String read(int Function(Pointer<Char> buf, int cap) fetch) =>
-      readBytes(fetch, (bytes) => bytes.isEmpty ? '' : utf8.decode(bytes));
+      readBytes(fetch, decodeBytes);
 
   /// One sample of [fetch], handed to [decode] as the raw bytes the engine
   /// wrote (no terminator) without first building a Dart string; the

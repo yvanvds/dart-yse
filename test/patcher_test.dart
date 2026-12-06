@@ -545,6 +545,25 @@ void main() {
         expect(cells.map(double.parse), everyElement(0.5));
       });
     });
+
+    // The older MIDI builders send a list whose characters are the raw
+    // bytes (status 0x90 first), which is not UTF-8 (#109).
+    test(
+      'a .l holding a binary MIDI message reads without throwing (#109)',
+      () {
+        final p = newPatcher();
+        final noteOn = p.createObject(Obj.mNoteOn, args: '0');
+        final list = p.createObject(Obj.gList);
+        p.connect(noteOn, outlet: 0, to: list, inlet: 0);
+        noteOn.sendInt(1, 100);
+        noteOn.sendInt(0, 60);
+
+        final value = list.guiValue;
+        expect(value, isNotEmpty);
+        expect(value, contains('\u{FFFD}'), reason: 'the status byte');
+        expect(list.guiValueAt(0), isA<String>());
+      },
+    );
   });
 
   group('libYSE 3.2 patch round trips (#119)', () {

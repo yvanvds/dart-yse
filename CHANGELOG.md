@@ -161,6 +161,12 @@ re-export them.
 - `.nodes` saves its layout, and `.m` / `.l` keep their whole creation
   text through a save and load (upstream #1228, #1194, #1225; tested in
   #119).
+- **Reading binary MIDI no longer throws** (#109). The older MIDI
+  builders (`.noteon`, `.controlchange`, the `.x*out` family, ...) send
+  a list whose characters are the raw message bytes. `PHandle.guiValue`
+  on a `.l` holding one threw `FormatException`, and so did a
+  `Patcher.messages` or `Bus.tap` delivery of one from a `.s`. Strings
+  read from the engine now decode bytes that are not UTF-8 to U+FFFD.
 
 ### MIDI and DSP objects
 

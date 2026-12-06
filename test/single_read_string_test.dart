@@ -7,21 +7,26 @@ library;
 import 'dart:convert';
 import 'dart:ffi';
 
+import 'package:ffi/ffi.dart';
 import 'package:test/test.dart';
-import 'package:yse/src/ffi_helpers.dart' show SingleReadString;
+import 'package:yse/src/ffi_helpers.dart'
+    show SingleReadString, decodeBytes, decodeCString, fetchString;
 
 /// A fake `(buf, cap) → length` getter: it writes the next value [values]
 /// yields, snprintf style (truncated, always terminated when cap > 0), and
 /// counts the calls. Every call is a fresh sample, like the engine's.
 final class FakeGetter {
-  FakeGetter(this.next);
+  FakeGetter(String Function() next) : nextBytes = (() => utf8.encode(next()));
 
-  final String Function() next;
+  /// A getter whose values are raw bytes, not necessarily UTF-8.
+  FakeGetter.bytes(this.nextBytes);
+
+  final List<int> Function() nextBytes;
   int calls = 0;
 
   int call(Pointer<Char> buf, int cap) {
     calls++;
-    final bytes = utf8.encode(next());
+    final bytes = nextBytes();
     if (buf != nullptr && cap > 0) {
       final n = bytes.length < cap - 1 ? bytes.length : cap - 1;
       final out = buf.cast<Uint8>();
@@ -98,5 +103,36 @@ void main() {
     final getter = FakeGetter(() => 'a');
     final reader = SingleReadString(0);
     expect(reader.read(getter.call), 'a');
+  });
+
+  // The older MIDI builders send a list whose characters are the raw message
+  // bytes: a note-on is 0x90 0x3C 0x64, and 0x90 is not valid UTF-8 (#109).
+  group('bytes that are not UTF-8 never throw (#109)', () {
+    const noteOn = [0x90, 0x3C, 0x64];
+
+    test('SingleReadString.read decodes them to U+FFFD', () {
+      final getter = FakeGetter.bytes(() => noteOn);
+      expect(SingleReadString().read(getter.call), '\u{FFFD}<d');
+      expect(getter.calls, 1);
+    });
+
+    test('fetchString decodes them to U+FFFD', () {
+      final getter = FakeGetter.bytes(() => noteOn);
+      expect(fetchString(getter.call), '\u{FFFD}<d');
+    });
+
+    test('decodeBytes keeps valid UTF-8 and replaces the rest', () {
+      expect(decodeBytes(const []), '');
+      expect(decodeBytes(utf8.encode('héllo')), 'héllo');
+      expect(decodeBytes([0x68, 0xC3, 0x69]), 'h\u{FFFD}i');
+    });
+
+    test('decodeCString stops at the terminator and maps NULL to empty', () {
+      expect(decodeCString(nullptr), '');
+      final p = malloc<Uint8>(5);
+      addTearDown(() => malloc.free(p));
+      p.asTypedList(5).setAll(0, [0x90, 0x3C, 0x64, 0, 0x41]);
+      expect(decodeCString(p.cast()), '\u{FFFD}<d');
+    });
   });
 }

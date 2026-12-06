@@ -180,6 +180,31 @@ void main() {
       patcher.dispose();
     });
 
+    test(
+      'a binary MIDI message from gSend arrives without throwing (#109)',
+      () async {
+        final (patcher, send) = makeSender('midi');
+        final noteOn = patcher.createObject(Obj.mNoteOn, args: '0');
+        patcher.connect(noteOn, outlet: 0, to: send, inlet: 0);
+        final frames = <BusFrame>[];
+        final sub = Bus.tap('').listen(frames.add);
+        await Future<void>.delayed(Duration.zero);
+
+        noteOn.sendInt(1, 100);
+        noteOn.sendInt(0, 60);
+        await pumpUntil(() => frames.isNotEmpty);
+
+        expect(frames, hasLength(1));
+        final (:address, :value) = frames.single;
+        expect(address, endsWith('.midi'));
+        expect(value, isA<BusString>());
+        expect((value as BusString).value, contains('\u{FFFD}'));
+
+        await sub.cancel();
+        patcher.dispose();
+      },
+    );
+
     test('prefix match is byte-wise: a non-matching tap sees nothing', () async {
       final (patcher, send) = makeSender('ping');
       // gSend publishes under "patcher.<name>.<dataName>" (engine 3.0+), so this

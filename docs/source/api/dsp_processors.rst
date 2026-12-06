@@ -347,6 +347,96 @@ which ``package:yse/dsp.dart`` exports too.
 
 .. include:: _generated/dsp/plot_axis.rst
 
+Delays and shifters
+-------------------
+
+A :class:`dsp.Comb` and a :class:`dsp.SampleDelay` delay their own input; a
+:class:`dsp.DelayLine` is written once and read by any number of
+:class:`dsp.DelayTap`\ s, each at its own delay. Lines and taps work one
+block of at most 128 samples at a time, so that a tap reads the same
+samples before or after the block's write and feedback through a line is
+legal:
+
+.. code-block:: dart
+
+   final line = dsp.DelayLine(maximumDelay: 500);
+   final tap = dsp.DelayTap();
+   final input = dsp.DspBlock(128);
+   final echo = dsp.DspBlock(128);
+   // per block:
+   line.beginBlock();
+   tap.process(line, echo, delay: 250); // ms; before or after the write
+   line.write(input);
+
+:class:`dsp.PitchShifter` shifts the pitch and keeps the duration (granular
+for low latency, a phase vocoder for quality); :class:`dsp.Retune` detects
+the pitch and corrects it toward a :class:`dsp.Tuning`, a processor of its
+own that processes no samples and is copied in; :class:`dsp.FrequencyShifter`
+moves every frequency by the same number of Hz. Each delay's memory is
+allocated by its constructor; no setter allocates.
+
+.. include:: _generated/dsp/comb.rst
+
+.. include:: _generated/dsp/delay_line.rst
+
+.. include:: _generated/dsp/delay_tap.rst
+
+.. include:: _generated/dsp/sample_delay.rst
+
+.. include:: _generated/dsp/pitch_shifter.rst
+
+.. include:: _generated/dsp/tuning.rst
+
+.. include:: _generated/dsp/retune.rst
+
+.. include:: _generated/dsp/frequency_shifter.rst
+
+Dynamics
+--------
+
+The single-band compressor is the chainable :class:`Compressor` effect of
+``package:yse/yse.dart``; the processors here are a lookahead limiter, a
+multiband compressor, a mixer fader and a normalizer. The limiter and the
+multiband compressor take several channels at once and link them (one gain
+for all, so the balance does not move): a list of blocks in, one per
+channel, and a list out, where a null input reads as silence and a null
+output is not written:
+
+.. code-block:: dart
+
+   final limiter = dsp.Limiter(channels: 2)..threshold = -1;
+   final left = dsp.DspBlock(128);
+   final right = dsp.DspBlock(128);
+   // ... fill left.samples and right.samples ...
+   limiter.processChannels([left, right], [left, right]); // in place
+
+.. include:: _generated/dsp/limiter.rst
+
+.. include:: _generated/dsp/multiband_compressor.rst
+
+.. include:: _generated/dsp/gain_fader.rst
+
+.. include:: _generated/dsp/normalize.rst
+
+Routing
+-------
+
+A :class:`dsp.SignalSelector` picks one of several inputs or sends one input
+to one of several outputs, its channels counted from 1 (0 is closed); a
+:class:`dsp.MixMatrix` sums every input into every output at the gain of
+their crosspoint, counted from 0, ramping each change. Both take lists of
+blocks, as the dynamics do. A :class:`dsp.VoiceAllocator` processes no
+samples: it allocates notes to a pool of voices, the policy of a patcher's
+``.poly`` and ``~poly``. The engine's named signal buses are not wrapped:
+they are the transport of a patcher's ``~send`` / ``~receive``, on the
+patcher's own block clock.
+
+.. include:: _generated/dsp/signal_selector.rst
+
+.. include:: _generated/dsp/mix_matrix.rst
+
+.. include:: _generated/dsp/voice_allocator.rst
+
 Enums
 -----
 
@@ -433,6 +523,14 @@ Enums
 .. include:: _generated/dsp/plot_scale.rst
 
 .. include:: _generated/dsp/plot_filter.rst
+
+.. include:: _generated/dsp/pitch_quality.rst
+
+.. include:: _generated/dsp/limiter_mode.rst
+
+.. include:: _generated/dsp/compressor_detector.rst
+
+.. include:: _generated/dsp/mix_exclusive.rst
 
 Design decisions
 ----------------
@@ -564,6 +662,18 @@ buffers and sampling, #124 streaming, #125 spectral).
    calls that report positions (:class:`dsp.DspReports`), the readers and a
    few properties. ``yse_dsp_plot_data_process_buffer`` takes a sample
    reader and waits for the sample buffers (#123).
+
+   The delays, dynamics and routing (#122) added no shape: the generator
+   covers 114 of 132 delay functions, 67 of 82 dynamics functions and 34 of
+   50 routing functions. The rest are constructors, the static helpers
+   (``PitchShifter.centsToRatio``, ``GainFader.gainOf``, ...), the calls
+   that take another processor (a tap's line, a retune's tuning) or a music
+   ``Scale``, the per-sample calls with two outputs, the voice allocator's
+   flag lists and the calls over several channels. Those take a list of
+   blocks in and a list out, N inputs to M outputs; each processor
+   allocates the native arrays of block addresses once and refills them on
+   every call, so a call allocates nothing (the arrays grow only when a call
+   passes more blocks than any before it).
 
 6. Threading: processors are exempt from the ``System.init()`` isolate rule
    A processor touches none of the engine's per-isolate command queues:

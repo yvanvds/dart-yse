@@ -54,6 +54,10 @@ const dspEnums = <String, String>{
   'YseDspSpectrumMode': 'SpectrumMode',
   'YseDspPlotScale': 'PlotScale',
   'YseDspPlotFilter': 'PlotFilter',
+  'YseDspPitchQuality': 'PitchQuality',
+  'YseDspLimiterMode': 'LimiterMode',
+  'YseCompressorDetector': 'CompressorDetector',
+  'YseDspMixExclusive': 'MixExclusive',
 };
 
 /// Member suffix → the doc of a member with that suffix and no doc of its
@@ -141,6 +145,9 @@ const dspCategories = <DspCategory>[
   phasorToolkit,
   operators,
   analysis,
+  delay,
+  dynamics,
+  routing,
 ];
 
 /// yse_dsp_filters.h.
@@ -1516,5 +1523,472 @@ const analysis = DspCategory(
         'Publishes the subplots for [acquire] when anything changed since the '
         'last publish; returns whether it did.',
     'yse_dsp_plot_data_get_frames': 'How many frames have been published.',
+  },
+);
+
+/// yse_dsp_delay.h.
+const delay = DspCategory(
+  header: 'yse_dsp_delay.h',
+  library: 'dsp_delay.dart',
+  classes: {
+    'comb': 'Comb',
+    'delay_line': 'DelayLine',
+    'delay_tap': 'DelayTap',
+    'sample_delay': 'SampleDelay',
+    'pitch_shifter': 'PitchShifter',
+    'tuning': 'Tuning',
+    'retune': 'Retune',
+    'frequency_shifter': 'FrequencyShifter',
+  },
+  names: {'yse_dsp_tuning_get_enabled': 'enabledMask'},
+  optionalOutputs: {
+    'yse_dsp_retune_process': {'pitch'},
+    'yse_dsp_retune_process_lock': {'pitch'},
+    'yse_dsp_frequency_shifter_process': {'up', 'down'},
+    'yse_dsp_frequency_shifter_process_shift': {'up', 'down'},
+  },
+  droppedResults: {'yse_dsp_tuning_set_notes'},
+  handWritten: {
+    // One block of at most 128 samples: hand-written to check that.
+    'yse_dsp_delay_line_write',
+    // Takes a music Scale.
+    'yse_dsp_tuning_set_scale',
+  },
+  docs: {
+    'yse_dsp_comb_set_delay':
+        'Sets [feedforwardDelay] and [feedbackDelay] to [ms], as Max\'s '
+        '`comb~` has one delay for both.',
+    'yse_dsp_comb_set_feedforward_delay':
+        'The delay of the feedforward path in ms, clamped to one sample .. '
+        '[capacity] when used; 0 by default. Not finite: ignored.',
+    'yse_dsp_comb_set_feedback_delay':
+        'The delay of the feedback path in ms, clamped to one sample .. '
+        '[capacity] when used; 0 by default. Not finite: ignored.',
+    'yse_dsp_comb_set_gain':
+        'The gain `a` of the direct input; 0 by default. Not finite: '
+        'ignored.',
+    'yse_dsp_comb_set_feedforward':
+        'The gain `b` of the delayed input; 0 by default. Not finite: '
+        'ignored.',
+    'yse_dsp_comb_set_feedback':
+        'The gain `c` of the delayed output, clamped to -1 .. 1; 0 by '
+        'default. At 1 or -1 the comb rings until [clear]. Not finite: '
+        'ignored.',
+    'yse_dsp_comb_get_maximum_delay':
+        'The maximum delay in ms, fixed at construction.',
+    'yse_dsp_comb_get_capacity':
+        'The longest delay in ms at the live sample rate: [maximumDelay], or '
+        'less above the sample rate the memory was sized for.',
+    'yse_dsp_comb_get_feedforward_samples':
+        'The feedforward delay in samples at the live sample rate, after '
+        'clamping.',
+    'yse_dsp_comb_get_feedback_samples':
+        'The feedback delay in samples at the live sample rate, after '
+        'clamping.',
+    'yse_dsp_comb_process_signals':
+        'Both delays come from [delay] (ms), as Max\'s `comb~` reads them. The '
+        'signals also set the settings: the last values read stay.',
+    'yse_dsp_comb_process_teeth':
+        'The two delays (ms) read apart, as Max\'s `teeth~` reads them. The '
+        'signals also set the settings: the last values read stay.',
+    'yse_dsp_delay_line_set_maximum_delay':
+        'The longest delay in ms, clamped to 0 .. [capacity]. Setting it '
+        'clears the line.',
+    'yse_dsp_delay_line_get_capacity':
+        'The longest [maximumDelay] the memory allows, in ms.',
+    'yse_dsp_delay_line_begin_block':
+        'Starts a block: the taps read relative to where the line is now. '
+        'Call it once per block, before [write] and the tap reads.',
+    'yse_dsp_delay_line_clear': 'Silences the whole line.',
+    'yse_dsp_delay_line_set_frozen':
+        'Whether the line is frozen: it records nothing new and loops the '
+        'last [maximumDelay] ms it holds, so the taps replay them. Off by '
+        'default.',
+    'yse_dsp_sample_delay_get_memory':
+        'The memory in samples, fixed at construction: the longest '
+        '[maximumDelay].',
+    'yse_dsp_sample_delay_set_maximum_delay':
+        'The longest delay in samples, clamped to 0 .. [memory]; the memory '
+        'by default. Setting it clears the line.',
+    'yse_dsp_sample_delay_set_delay':
+        'The delay as last set: in samples, or in ms after [setDelayMs] '
+        '([isDelayMs]). Setting it sets the delay in whole samples (a '
+        'fraction is dropped), clamped to 0 .. [maximumDelay] when used; 0 by '
+        'default. Not finite: ignored.',
+    'yse_dsp_sample_delay_set_delay_ms':
+        'Sets the delay in ms, converted at the live sample rate at the '
+        'start of every block and rounded to the nearest sample. Not finite: '
+        'ignored.',
+    'yse_dsp_sample_delay_is_delay_ms':
+        'Whether the delay was last set in ms ([setDelayMs]).',
+    'yse_dsp_sample_delay_get_delay_samples':
+        'The delay in whole samples the next block heads for, at the live '
+        'sample rate and after clamping.',
+    'yse_dsp_sample_delay_set_ramp':
+        'The crossfade time in ms for a change of delay; 0 (the default) '
+        'jumps. Below 0 or not finite: ignored.',
+    'yse_dsp_sample_delay_is_ramping': 'Whether a crossfade is under way.',
+    'yse_dsp_sample_delay_clear': 'Silences the line.',
+    'yse_dsp_sample_delay_process_signal':
+        'The delay in samples comes from [delay], interpolated between whole '
+        'samples and clamped to 0 .. [maximumDelay]. It bypasses the ramp '
+        'and leaves [delay] alone.',
+    'yse_dsp_pitch_shifter_set_ratio':
+        'The pitch ratio: 2 an octave up, 0.5 an octave down, 1 (the '
+        'default) unchanged. Held to 0.25 .. 4; not finite: ignored.',
+    'yse_dsp_pitch_shifter_set_cents':
+        'The shift in cents: 100 a semitone up, -1200 an octave down. '
+        'Setting it sets [ratio] to [centsToRatio] of it.',
+    'yse_dsp_pitch_shifter_set_uses_cents':
+        'Whether [processShift] reads its shift in cents rather than as a '
+        'ratio (the default).',
+    'yse_dsp_pitch_shifter_set_quality':
+        'The algorithm; [PitchQuality.basic] by default. A change starts '
+        'afresh: silence for [latency] samples.',
+    'yse_dsp_pitch_shifter_set_constant_latency':
+        'Whether the granular qualities keep the latency of the farthest '
+        'ratio for every ratio, rather than the least the ratio needs (the '
+        'default). The phase vocoder\'s latency is constant either way.',
+    'yse_dsp_pitch_shifter_set_enabled':
+        'Whether the shifter shifts (the default) rather than pass the input '
+        'straight through, with no delay. Turning it on starts afresh.',
+    'yse_dsp_pitch_shifter_get_latency':
+        'Samples from the input to the output: in the granular qualities '
+        'the delay at the centre of a grain that starts now, in the phase '
+        'vocoder the frame size, 0 when not [isEnabled].',
+    'yse_dsp_pitch_shifter_reset':
+        'Silences the delay line and the phase vocoder, and starts the '
+        'grains and frames afresh.',
+    'yse_dsp_pitch_shifter_process_shift':
+        'The shift comes from [shift], a ratio or, with [usesCents], cents: '
+        'a grain takes the value at the sample it starts, a frame at the '
+        'sample it completes. [ratio] is the last finite value read.',
+    'yse_dsp_tuning_set_standard_pitch':
+        'The A the base note is reckoned from, in Hz; 440 by default. At or '
+        'below 0, or not finite: ignored.',
+    'yse_dsp_tuning_chromatic':
+        'Sets the chromatic scale, every note enabled; the base and the '
+        'standard pitch stay.',
+    'yse_dsp_tuning_set_notes':
+        'Sets the degrees above the base, in cents, as a Scala note list '
+        'does (`[200, 400, 500, 700, 900, 1100]` the major scale); values '
+        'not strictly between 0 and 1200 are skipped. The enabled notes '
+        'stay.',
+    'yse_dsp_tuning_get_size':
+        'How many degrees the scale has, degree 0 (the base) included.',
+    'yse_dsp_tuning_get_note':
+        'Degree [index] in cents above the base; 0 for degree 0 and past the '
+        'last.',
+    'yse_dsp_tuning_set_base':
+        'The base note in semitones above C, taken mod 12 (0 C, 9 A, 11 B); '
+        '0 by default.',
+    'yse_dsp_tuning_set_enabled':
+        'The enabled degrees as a mask, bit i for degree i; every bit by '
+        'default. Only an enabled degree is a target.',
+    'yse_dsp_tuning_enable':
+        'Enables degree [index] or not; an index of 64 or more is ignored.',
+    'yse_dsp_tuning_is_enabled':
+        'Whether degree [index] is a degree and enabled.',
+    'yse_dsp_tuning_enable_all': 'Enables every degree.',
+    'yse_dsp_tuning_midi_note':
+        'Enables (a [velocity] above 0) or disables the degree the note '
+        'number [note] falls on: `(note - base) mod size`.',
+    'yse_dsp_retune_set_amount':
+        'How much of the deviation is corrected, in percent: 0 none, 100 (the '
+        'default) onto the note. Held to 0 .. 100; not finite: ignored.',
+    'yse_dsp_retune_set_threshold':
+        'The deviation in cents, either way, left uncorrected; 0 by default. '
+        'Below 0 is 0; not finite: ignored.',
+    'yse_dsp_retune_set_ambience':
+        'How periodic a sound must be to count as pitched, the pitch '
+        'tracker\'s tolerance, 0 .. 1; 0.3 by default. Higher passes noisier '
+        'sound as pitched.',
+    'yse_dsp_retune_set_slur':
+        'The time constant in ms of the glide the applied correction follows '
+        '[correction] with; 0 (the default) applies it at once. Below 0 is 0; '
+        'not finite: ignored.',
+    'yse_dsp_retune_set_bypass':
+        'The [sibilance] in percent above which the input passes '
+        'uncorrected; 100 (never) by default. Not finite: ignored.',
+    'yse_dsp_retune_set_period':
+        'The time between analyses in samples, held to 16 .. 4096; 256 by '
+        'default, and setting 0 restores it.',
+    'yse_dsp_retune_set_quality':
+        'The shifter\'s algorithm; [PitchQuality.basic] by default. A change '
+        'starts the shifter afresh.',
+    'yse_dsp_retune_set_enabled':
+        'Whether the input is retuned (the default) rather than passed '
+        'straight through, with no delay.',
+    'yse_dsp_retune_set_pitch_detection':
+        'Whether the process calls\' `pitch` output carries the detected '
+        'pitch rather than zeros (the default), also while not retuning.',
+    'yse_dsp_retune_set_tracker_min_frequency':
+        'The lowest pitch the tracker reports, in Hz.',
+    'yse_dsp_retune_set_tracker_max_frequency':
+        'The highest pitch the tracker reports, in Hz.',
+    'yse_dsp_retune_set_tracker_size':
+        'The tracker\'s analysis buffer in samples, as '
+        '[PitchTracker.size]; 2048 by default.',
+    'yse_dsp_retune_set_tracker_threshold':
+        'The tracker\'s gate: an analysis whose peak amplitude is below it '
+        'finds no pitch.',
+    'yse_dsp_retune_get_tracker_latency':
+        'The tracker\'s latency: half its size, in samples. A new pitch is '
+        'heard about this late.',
+    'yse_dsp_retune_get_latency':
+        'Samples from the input to the output: the shifter\'s latency, which '
+        'moves with the correction in the granular qualities.',
+    'yse_dsp_retune_reset':
+        'Starts over: the tracker\'s history and the shifter silent, no '
+        'pitch, no correction. The settings stay.',
+    'yse_dsp_retune_process':
+        'Corrects toward the tuning. [pitch] gets the detected pitch in Hz '
+        'per sample, with [pitchDetection] on.',
+    'yse_dsp_retune_process_lock':
+        'Where [lock] holds a frequency above 0 (Hz), that frequency is the '
+        'target instead of the tuning; [detune] (cents) is added to the '
+        'correction. '
+        'A value that is not finite counts as 0. [pitch] gets the detected '
+        'pitch in Hz per sample, with [pitchDetection] on.',
+    'yse_dsp_retune_get_correction':
+        'The correction of the last 16-sample chunk in cents, before the '
+        'detune.',
+    'yse_dsp_retune_get_applied':
+        'The correction the shifter got at the last sample, in cents, after '
+        'the [slur] glide and before the detune.',
+    'yse_dsp_frequency_shifter_set_shift':
+        'The shift in Hz, 0 by default; a negative shift swaps the outputs. '
+        'The last one set or read by [processShift]. Not finite: ignored.',
+    'yse_dsp_frequency_shifter_reset_phase':
+        'Sets the oscillator phase, in cycles, wrapped into 0 .. 1; at 0 the '
+        'next output sample of both outputs is the input through the '
+        'allpasses.',
+    'yse_dsp_frequency_shifter_get_phase':
+        'The oscillator phase the next sample uses, in 0 .. 1.',
+    'yse_dsp_frequency_shifter_process':
+        '[up] gets the input shifted up by [shift], [down] shifted down.',
+    'yse_dsp_frequency_shifter_process_shift':
+        'The shift in Hz comes from [shift]; the last finite value read stays '
+        'as the setting. [up] gets the input shifted up, [down] shifted down.',
+  },
+);
+
+/// yse_dsp_dynamics.h.
+const dynamics = DspCategory(
+  header: 'yse_dsp_dynamics.h',
+  library: 'dsp_dynamics.dart',
+  classes: {
+    'limiter': 'Limiter',
+    'multiband_compressor': 'MultibandCompressor',
+    'gain_fader': 'GainFader',
+    'normalize': 'Normalize',
+  },
+  names: {'yse_dsp_multiband_compressor_get_band': 'bandSignal'},
+  handWritten: {
+    // An int position and size set from a number: hand-written as
+    // properties.
+    'yse_dsp_gain_fader_set_position',
+    'yse_dsp_gain_fader_get_position',
+    'yse_dsp_gain_fader_set_size',
+    'yse_dsp_gain_fader_get_size',
+  },
+  docs: {
+    'yse_dsp_limiter_get_channels':
+        'The channels limited together, fixed at construction.',
+    'yse_dsp_limiter_get_max_lookahead':
+        'The longest [lookahead] in samples, fixed at construction.',
+    'yse_dsp_limiter_set_lookahead':
+        'The lookahead in samples, at most [maxLookahead]; 100 (or the '
+        'maximum when that is smaller) by default. A change clears the '
+        'limiter.',
+    'yse_dsp_limiter_get_latency':
+        'How much later than its input the output is, in samples: the '
+        '[lookahead].',
+    'yse_dsp_limiter_set_threshold':
+        'The level no output sample exceeds before the [postamp], in dB; 0 '
+        '(full scale) by default. Not finite: ignored.',
+    'yse_dsp_limiter_set_release':
+        'How long the gain takes to recover, in ms, 0 .. 60000; 100 by '
+        'default. Not finite: ignored.',
+    'yse_dsp_limiter_set_preamp':
+        'The gain before the limiter, in dB; 0 by default. Not finite: '
+        'ignored.',
+    'yse_dsp_limiter_set_postamp':
+        'The gain after the limiter, in dB; 0 by default. Not finite: '
+        'ignored.',
+    'yse_dsp_limiter_set_mode':
+        'How the gain recovers after a peak; [LimiterMode.exponential] by '
+        'default.',
+    'yse_dsp_limiter_set_dc_block':
+        'Whether each channel goes through a 5 Hz high-pass before the '
+        'preamp; off by default.',
+    'yse_dsp_limiter_set_bypass':
+        'Whether the delayed input is sent through untouched; off by '
+        'default. The delay stays and the gain keeps being computed, so '
+        'switching does not jump.',
+    'yse_dsp_limiter_clear':
+        'Empties the delay line and the DC block, returns the gain to 1 and '
+        'the gain reduction to 0. The settings stay.',
+    'yse_dsp_limiter_get_gain_reduction':
+        'The deepest gain reduction during the last process call, in dB (0 '
+        'or less).',
+    'yse_dsp_limiter_process_sample':
+        'Limits channel 0; the other channels read 0.',
+    'yse_dsp_limiter_process':
+        'Limits channel 0; the other channels read silence.',
+    'yse_dsp_multiband_compressor_get_bands':
+        'The bands, fixed at construction.',
+    'yse_dsp_multiband_compressor_get_channels':
+        'The channels compressed together, fixed at construction.',
+    'yse_dsp_multiband_compressor_set_crossover':
+        'The frequency in Hz of crossover [index] (0 .. [bands] - 2), '
+        'between band [index] and the next; 0 out of range. The defaults are '
+        '[defaultCrossover]\'s.',
+    'yse_dsp_multiband_compressor_set_drive':
+        'The gain into the compressor of band [band], in dB, -96 .. 24; 0 by '
+        'default and out of range.',
+    'yse_dsp_multiband_compressor_set_level':
+        'The level of band [band] after its compressor, in dB, -96 .. 24; 0 '
+        'by default and out of range.',
+    'yse_dsp_multiband_compressor_set_output':
+        'The gain on the sum of the bands, in dB, -96 .. 24; 0 by default.',
+    'yse_dsp_multiband_compressor_set_threshold':
+        'The threshold of band [band] in dBFS, clamped to -60 .. 0; -18 by '
+        'default, 0 out of range.',
+    'yse_dsp_multiband_compressor_set_ratio':
+        'The ratio of band [band], clamped to 1 .. 20; 4 by default, 1 out '
+        'of range.',
+    'yse_dsp_multiband_compressor_set_attack':
+        'The attack of band [band] in ms, clamped to 0.1 .. 2000; 10 by '
+        'default, 0 out of range.',
+    'yse_dsp_multiband_compressor_set_release':
+        'The release of band [band] in ms, clamped to 0.1 .. 2000; 100 by '
+        'default, 0 out of range.',
+    'yse_dsp_multiband_compressor_set_makeup':
+        'The makeup gain of band [band] in dB, clamped to -24 .. 24; 0 by '
+        'default and out of range.',
+    'yse_dsp_multiband_compressor_set_detector':
+        'The level detector of every band; [CompressorDetector.peak] by '
+        'default.',
+    'yse_dsp_multiband_compressor_set_bypass':
+        'Whether the input is sent through unchanged; off by default. The '
+        'bands keep running, so switching does not jump.',
+    'yse_dsp_multiband_compressor_get_gain_reduction':
+        'The deepest gain reduction of band [band] during the last process '
+        'call, in dB (0 or less, before the makeup); 0 out of range.',
+    'yse_dsp_multiband_compressor_get_band':
+        'Band [band] of channel [channel] after its compressor and before '
+        'its level: the last 128 samples or fewer of the last process call. '
+        'Empty for a band or channel out of range.',
+    'yse_dsp_gain_fader_set_scale':
+        'The gain one step below the top of the slider times [increment]; '
+        '7.94321 by default, which makes position 128 of 158 unity gain. A '
+        'negative scale inverts the signal. Not finite: ignored.',
+    'yse_dsp_gain_fader_set_increment':
+        'The factor between neighbouring positions; 1.071519 (0.6 dB) by '
+        'default. Not a finite number above 0: ignored.',
+    'yse_dsp_gain_fader_set_time':
+        'The time in ms a new gain ramps over; 10 by default. Negative is 0.',
+    'yse_dsp_gain_fader_get_gain':
+        'The gain of the [position]: where the ramp heads.',
+    'yse_dsp_gain_fader_get_value':
+        'The gain applied to the last sample processed.',
+    'yse_dsp_normalize_set_amplitude':
+        'The amplitude the peak is scaled to; 1 by default. A negative one '
+        'inverts the signal. Not finite: ignored.',
+    'yse_dsp_normalize_set_peak':
+        'The largest input magnitude so far, at least 0.000001. Setting it '
+        'sets the peak to the magnitude of the value (0 starts over, as '
+        '[reset]); a higher input raises it again. Not finite: ignored.',
+    'yse_dsp_normalize_reset':
+        'Sets the peak back to its minimum, as after construction. The '
+        'amplitude stays.',
+    'yse_dsp_normalize_process_signal':
+        'The amplitude comes from [amplitude]; the last value read stays as '
+        'the setting.',
+  },
+);
+
+/// yse_dsp_routing.h.
+const routing = DspCategory(
+  header: 'yse_dsp_routing.h',
+  library: 'dsp_routing.dart',
+  classes: {
+    'signal_selector': 'SignalSelector',
+    'mix_matrix': 'MixMatrix',
+    'voice_allocator': 'VoiceAllocator',
+  },
+  handWritten: {
+    // A flag about a voice: hand-written, as the voice is an int.
+    'yse_dsp_voice_allocator_holds',
+    // A gain, ramped over the ramp time or a time of its own: one method.
+    'yse_dsp_mix_matrix_set',
+    'yse_dsp_mix_matrix_set_ramped',
+  },
+  docs: {
+    'yse_dsp_signal_selector_get_channels':
+        'The channels, fixed at construction.',
+    'yse_dsp_signal_selector_set_open':
+        'The open channel, counted from 1; 0 when closed. Setting 0 or below '
+        'closes, above [channels] opens the last; with a [rampTime] the '
+        'switch fades. Reads the channel the outputs are heading for.',
+    'yse_dsp_signal_selector_next':
+        'Opens the next channel, wrapping, and channel 1 when closed.',
+    'yse_dsp_signal_selector_set_ramp_time':
+        'The crossfade time of a switch in ms; 0 (the default) switches '
+        'hard. Below 0 is 0; not finite: ignored.',
+    'yse_dsp_signal_selector_set_step_mode':
+        'Whether a control signal steps rather than chooses: each change of '
+        'its whole part opens the next channel, and 0 or less closes. Off by '
+        'default.',
+    'yse_dsp_signal_selector_get_gain':
+        'The gain channel [channel] (from 1) passes with now: 1 open, 0 '
+        'closed, in between during a fade; 0 for a channel the selector '
+        'lacks.',
+    'yse_dsp_mix_matrix_get_inputs': 'The inputs, fixed at construction.',
+    'yse_dsp_mix_matrix_get_outputs': 'The outputs, fixed at construction.',
+    'yse_dsp_mix_matrix_connect':
+        'Connects [input] to [output] at [defaultGain], ramped over '
+        '[rampTime].',
+    'yse_dsp_mix_matrix_disconnect':
+        'Disconnects [input] from [output], ramped over [rampTime].',
+    'yse_dsp_mix_matrix_clear':
+        'Disconnects every crosspoint, each ramped over [rampTime].',
+    'yse_dsp_mix_matrix_set_ramp_time':
+        'The time in ms a change ramps over; 10 by default. Below 0 is 0; '
+        'not finite: ignored.',
+    'yse_dsp_mix_matrix_set_default_gain':
+        'The gain [connect] uses, set at construction. Not finite: ignored.',
+    'yse_dsp_mix_matrix_set_exclusive':
+        'What a new connection disconnects; [MixExclusive.off] by default. '
+        'Turning it on leaves the connections already made alone.',
+    'yse_dsp_mix_matrix_get_gain':
+        'The gain from [input] to [output] now, part way through a ramp '
+        'while it moves; 0 for a port the matrix lacks.',
+    'yse_dsp_mix_matrix_get_target':
+        'The gain from [input] to [output] is heading for, the last one set; '
+        '0 for a port the matrix lacks.',
+    'yse_dsp_mix_matrix_is_ramping': 'Whether any crosspoint is ramping.',
+    'yse_dsp_voice_allocator_get_capacity':
+        'The voices in the pool, fixed at construction.',
+    'yse_dsp_voice_allocator_set_voices':
+        'How many voices notes may go to, voices 0 .. voices - 1, clamped to '
+        '1 .. [capacity]; the capacity by default.',
+    'yse_dsp_voice_allocator_set_steal':
+        'Whether a note with no free voice takes the one started longest '
+        'ago; off by default.',
+    'yse_dsp_voice_allocator_touch':
+        'Marks [voice] as started now, the newest for stealing, without '
+        'making it hold a note.',
+    'yse_dsp_voice_allocator_note_off':
+        'Releases the voice holding [pitch] (the oldest of them) and returns '
+        'it, or [noVoice] when none does.',
+    'yse_dsp_voice_allocator_release': 'Frees [voice], whatever it holds.',
+    'yse_dsp_voice_allocator_get_pitch':
+        'The pitch [voice] holds, or -1 when it holds none.',
+    'yse_dsp_voice_allocator_get_held': 'How many voices hold a note.',
+    'yse_dsp_voice_allocator_reset':
+        'Every voice free and unstarted, as on a new pool; [voices] and '
+        '[steal] stay.',
   },
 );

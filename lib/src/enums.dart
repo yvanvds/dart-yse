@@ -330,7 +330,8 @@ enum EqBand {
   const EqBand(this.native);
 }
 
-/// Level-detector mode of a [Compressor].
+/// Level-detector mode of a [Compressor], and of every band of a
+/// [MultibandCompressor] (`package:yse/dsp.dart`).
 ///
 /// Values match `YSE::DSP::MODULES::compressorDetector` (see `compressor.hpp`).
 enum CompressorDetector {
@@ -342,6 +343,10 @@ enum CompressorDetector {
 
   final raw.YseCompressorDetector native;
   const CompressorDetector(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static CompressorDetector fromNative(raw.YseCompressorDetector native) =>
+      values.firstWhere((e) => e.native == native);
 }
 
 /// Named reverb-tail presets for [Reverb.preset].
@@ -1439,5 +1444,74 @@ enum ScopeTrigger {
 
   /// Maps a raw C-side value to its Dart enum.
   static ScopeTrigger fromNative(raw.YseDspScopeTrigger native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// The algorithm of a [PitchShifter] or a [Retune].
+///
+/// Values match `YSE::DSP::pitchShifter::QUALITY`.
+enum PitchQuality {
+  /// Granular, 1024-sample grains: the least latency (the default).
+  basic(raw.YseDspPitchQuality.YSE_DSP_PITCH_BASIC),
+
+  /// Granular, 2048-sample grains.
+  good(raw.YseDspPitchQuality.YSE_DSP_PITCH_GOOD),
+
+  /// Phase vocoder, 2048-sample frames at an overlap of 4.
+  better(raw.YseDspPitchQuality.YSE_DSP_PITCH_BETTER),
+
+  /// Phase vocoder, 4096-sample frames at an overlap of 8.
+  best(raw.YseDspPitchQuality.YSE_DSP_PITCH_BEST);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspPitchQuality native;
+  const PitchQuality(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static PitchQuality fromNative(raw.YseDspPitchQuality native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// How the gain of a [Limiter] recovers after a peak.
+///
+/// Values match `YSE::DSP::lookaheadLimiter::MODE`.
+enum LimiterMode {
+  /// A straight line from gain 0 to 1 in the release time.
+  linear(raw.YseDspLimiterMode.YSE_DSP_LIMITER_LINEAR),
+
+  /// A one-pole curve, the release time its time constant (the default).
+  exponential(raw.YseDspLimiterMode.YSE_DSP_LIMITER_EXPONENTIAL);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspLimiterMode native;
+  const LimiterMode(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static LimiterMode fromNative(raw.YseDspLimiterMode native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// What a new connection of a [MixMatrix] disconnects.
+///
+/// Values match `YSE::DSP::mixMatrix`'s `EXCLUSIVE_*` constants.
+enum MixExclusive {
+  /// No connection limits another (the default).
+  off(raw.YseDspMixExclusive.YSE_DSP_MIX_EXCLUSIVE_OFF),
+
+  /// An input reaches one output at a time.
+  inputs(raw.YseDspMixExclusive.YSE_DSP_MIX_EXCLUSIVE_INPUTS),
+
+  /// An output hears one input at a time.
+  outputs(raw.YseDspMixExclusive.YSE_DSP_MIX_EXCLUSIVE_OUTPUTS),
+
+  /// An input reaches one output and an output hears one input at a time.
+  both(raw.YseDspMixExclusive.YSE_DSP_MIX_EXCLUSIVE_BOTH);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspMixExclusive native;
+  const MixExclusive(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static MixExclusive fromNative(raw.YseDspMixExclusive native) =>
       values.firstWhere((e) => e.native == native);
 }

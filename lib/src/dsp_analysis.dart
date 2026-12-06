@@ -394,30 +394,24 @@ final class LoudnessMeter extends DspProcessor with _LoudnessMeterGenerated {
   /// [length] is by default the shortest block given. Every block must hold
   /// at least [length] samples. Returns the number of samples taken.
   int processChannels(List<DspBlock?> channels, {int? length}) {
-    final blocks = channels.nonNulls;
-    final n =
-        length ??
-        (blocks.isEmpty ? 0 : blocks.map((b) => b.length).reduce(math.min));
-    for (final b in blocks) {
-      DspBlock.check(n, b, 'channels');
-    }
-    final taken = using((arena) {
-      final table = arena<Pointer<Float>>(
-        channels.isEmpty ? 1 : channels.length,
-      );
-      for (var c = 0; c < channels.length; c++) {
-        table[c] = channels[c]?.pointer ?? nullptr;
-      }
-      return bindings.dsp_loudness_meter_process_channels(
-        handle,
-        table,
-        channels.length,
-        checkUnsigned(n, 'length'),
-      );
-    });
+    final n = checkUnsigned(
+      length ?? DspBlockTable.shortest(channels, 0),
+      'length',
+    );
+    final table = _channels;
+    final taken = bindings.dsp_loudness_meter_process_channels(
+      handle,
+      table.fill(channels, n, 'channels'),
+      channels.length,
+      n,
+    );
     keepAlive(channels);
     return taken;
   }
+
+  /// The native array of channel addresses [processChannels] passes,
+  /// allocated once.
+  final _channels = DspBlockTable();
 
   /// The K-weighting high shelf at [sampleRate], as the biquad coefficients
   /// b0 b1 b2 a1 a2.

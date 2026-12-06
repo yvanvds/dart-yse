@@ -1,7 +1,7 @@
 /// Standalone DSP processors: the engine's `YSE::DSP` class library
 /// (filters, oscillators, envelopes, the phasor toolkit, operators,
-/// analysis, ...) as objects your code runs one block at a time on its own
-/// samples.
+/// analysis, delays, dynamics, routing, ...) as objects your code runs
+/// one block at a time on its own samples.
 ///
 /// A processor is not attached to a sound or channel and the engine never
 /// runs it, so it needs no session and works on any isolate: offline
@@ -56,6 +56,18 @@ export 'src/dsp_analysis.dart'
         SpectrumAnalyzer,
         SpikeDetector,
         ZeroCrossing;
+export 'src/dsp_delay.dart'
+    show
+        Comb,
+        DelayLine,
+        DelayTap,
+        FrequencyShifter,
+        PitchShifter,
+        Retune,
+        SampleDelay,
+        Tuning;
+export 'src/dsp_dynamics.dart'
+    show GainFader, Limiter, MultibandCompressor, Normalize;
 export 'src/dsp_filter_design.dart'
     show FilterBands, FilterDesign, FilterResponse, ZPlane;
 export 'src/dsp_filters.dart'
@@ -147,6 +159,7 @@ export 'src/dsp_phasor_toolkit.dart'
         StepCounter,
         StepFunction;
 export 'src/dsp_processor.dart' show DspBlock, DspProcessor;
+export 'src/dsp_routing.dart' show MixMatrix, SignalSelector, VoiceAllocator;
 export 'src/enums.dart'
     show
         AdsrStage,
@@ -156,6 +169,7 @@ export 'src/enums.dart'
         BitwiseOp,
         CaptureMode,
         CompareOp,
+        CompressorDetector,
         CurveShape,
         DesignResponse,
         DesignTopology,
@@ -165,8 +179,11 @@ export 'src/enums.dart'
         FrequencyMode,
         LevelBallistics,
         LevelDetector,
+        LimiterMode,
         MemoryDirection,
+        MixExclusive,
         PhasorWhatMode,
+        PitchQuality,
         PlotFilter,
         PlotScale,
         RampDurationMode,

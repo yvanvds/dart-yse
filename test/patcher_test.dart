@@ -474,7 +474,7 @@ void main() {
     test('every member carries a distinct native value', () {
       final natives = PCategory.values.map((c) => c.native).toSet();
       expect(natives.length, PCategory.values.length);
-      expect(PCategory.values.length, 19);
+      expect(PCategory.values.length, 24);
     });
   });
 }

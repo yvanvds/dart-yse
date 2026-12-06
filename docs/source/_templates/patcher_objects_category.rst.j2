@@ -36,7 +36,7 @@ files, ...) lead to the libYSE documentation, which also has this
 ``{{ obj.name }}``
 {{ '-' * (obj.name|length + 4) }}
 
-{{ obj.description }}
+{{ obj.description|rst_text }}
 
 {% if obj.dart_constant -%}
 :Dart: ``Obj.{{ obj.dart_constant }}``
@@ -74,8 +74,8 @@ files, ...) lead to the libYSE documentation, which also has this
 {% for inlet in obj.inlets %}   * - {{ inlet.index }}
      - {{ inlet.label or '—' }}
      - {{ inlet.accepts|join(', ') or '—' }}
-     - {{ inlet.range or '—' }}
-     - {{ inlet.doc or '—' }}
+     - {{ (inlet.range|rst_text) or '—' }}
+     - {{ (inlet.doc|rst_text) or '—' }}
 {% endfor %}
 {% endif %}
 {% if obj.outlets -%}
@@ -93,8 +93,8 @@ files, ...) lead to the libYSE documentation, which also has this
 {% for outlet in obj.outlets %}   * - {{ outlet.index }}
      - {{ outlet.label or '—' }}
      - {{ outlet.type }}
-     - {{ outlet.range or '—' }}
-     - {{ outlet.doc or '—' }}
+     - {{ (outlet.range|rst_text) or '—' }}
+     - {{ (outlet.doc|rst_text) or '—' }}
 {% endfor %}
 {% endif %}
 {% if obj.params -%}
@@ -110,8 +110,8 @@ files, ...) lead to the libYSE documentation, which also has this
      - Description
 {% for param in obj.params %}   * - {{ param.name }}
      - {{ param.default or '—' }}
-     - {{ param.range or '—' }}
-     - {{ param.doc or '—' }}
+     - {{ (param.range|rst_text) or '—' }}
+     - {{ (param.doc|rst_text) or '—' }}
 {% endfor %}
 {% endif %}
 {% endfor -%}

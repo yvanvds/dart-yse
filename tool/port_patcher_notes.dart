@@ -55,6 +55,7 @@ final List<(Pattern, String)> cppToDart = [
   ('``YSE::System().update()``', '``System.instance.update()``'),
   ('``System::update()``', '``System.instance.update()``'),
   ('``System().init()``', '``System.instance.init()``'),
+  ('``System().cpuLoad()``', '``System.instance.cpuLoad``'),
   ('``YSE::Log().setLogfile()``', '``Log.instance.logfile``'),
   ('``YSE::Log().setHandler()``', '``Log.instance.messages``'),
   ('``YSE::Randomize()``', '``System.randomize()``'),
@@ -65,8 +66,10 @@ final List<(Pattern, String)> cppToDart = [
   ('``SetContainer``', '``Patcher.setContainer``'),
   ('``PassData``', '``Patcher.passInt`` / ``passFloat`` / ``passString``'),
   ('``PassBang``', '``Patcher.passBang``'),
+  ('``SetParams``', '``PHandle.setParams``'),
   // "(``yse_randomize()`` in C)": the C API name next to a C++ one.
-  (RegExp(r'\s*\(``yse_\w+\(\)`` in C\)'), ''),
+  // The aside may wrap onto the next line ("... in\nC)").
+  (RegExp(r'\s*\(``yse_\w+\(\)``\s+in\s+C\)'), ''),
 ];
 
 /// C++ API spellings that must not survive the rewrite.

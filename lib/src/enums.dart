@@ -222,7 +222,22 @@ enum PCategory {
   encapsulation(raw.YsePCategory.YSE_PCAT_ENCAPSULATION),
 
   /// Timed recorders / players (`.seq`, `.mtr`, `.qlist`).
-  sequence(raw.YsePCategory.YSE_PCAT_SEQUENCE);
+  sequence(raw.YsePCategory.YSE_PCAT_SEQUENCE),
+
+  /// Signal analysis and metering (`~snapshot`, `~peakamp`, `~zerox`, ...).
+  analysis(raw.YsePCategory.YSE_PCAT_ANALYSIS),
+
+  /// Dynamics processing (`~comp`, `~limi`, `~peaklim`, `~multiband`, ...).
+  dynamics(raw.YsePCategory.YSE_PCAT_DYNAMICS),
+
+  /// Recording into and playing from buffers (`~play`, `~groove`, ...).
+  sampling(raw.YsePCategory.YSE_PCAT_SAMPLING),
+
+  /// FFT and frequency-domain processing (`~fft`, `~pfft`, ...).
+  spectral(raw.YsePCategory.YSE_PCAT_SPECTRAL),
+
+  /// Delay lines and feedback structures (`~tapin`, `~tapout`, `~comb`, ...).
+  delay(raw.YsePCategory.YSE_PCAT_DELAY);
 
   final raw.YsePCategory native;
   const PCategory(this.native);

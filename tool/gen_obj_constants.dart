@@ -1,7 +1,7 @@
 // Generates lib/src/patcher_objects.dart — the `Obj` type-name constants —
 // from the patcher registry of the libyse this package binds (#64).
 //
-// The registry (305 objects in libYSE 3.x) is the source of truth for which
+// The registry (508 objects in libYSE 3.2) is the source of truth for which
 // object types exist, their category and their description. Upstream's
 // `patcher/pObjectList.hpp` is the source of truth for the canonical C++
 // constant name of each type (`DEFOBJ(D_SINE, "~sine")`); the Dart name

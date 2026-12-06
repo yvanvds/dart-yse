@@ -125,6 +125,11 @@ final class DspBlock implements Finalizable {
   factory DspBlock.fromList(List<double> values) =>
       DspBlock(values.length)..samples.setAll(0, values);
 
+  /// A block over [length] floats of native memory at [pointer] that the
+  /// engine owns: no finalizer, and valid only as long as that memory is.
+  DspBlock._borrowed(Pointer<Float> pointer, int length)
+    : this._(pointer, pointer.asTypedList(length));
+
   // The C API counts samples in an unsigned int.
   static const _maxLength = 0x7FFFFFFF;
 
@@ -175,6 +180,12 @@ final class DspBlock implements Finalizable {
     return block._pointer;
   }
 }
+
+/// Internal: a [DspBlock] over [length] floats at [pointer], memory the
+/// engine owns (the bins of an STFT frame callback). Nothing frees it; the
+/// block is valid only as long as the engine keeps that memory.
+DspBlock borrowedBlock(Pointer<Float> pointer, int length) =>
+    DspBlock._borrowed(pointer, length);
 
 /// Internal: a native array of [DspBlock] addresses, for the calls that take
 /// several channels as planar host arrays (`const float* const*`): N inputs

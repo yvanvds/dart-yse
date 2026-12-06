@@ -79,6 +79,8 @@ const dspEnums = <String, String>{
   'YseDspRecorderSampleType': 'RecorderSampleType',
   'YseDspRecorderDither': 'RecorderDither',
   'YseDspRecorderQuantize': 'RecorderQuantize',
+  'YseDspStftWindow': 'StftWindow',
+  'YseDspVectralMode': 'VectralMode',
 };
 
 /// Member suffix → the doc of a member with that suffix and no doc of its
@@ -189,6 +191,7 @@ const dspCategories = <DspCategory>[
   sampleBuffer,
   sampling,
   streaming,
+  spectral,
 ];
 
 /// yse_dsp_filters.h.
@@ -2497,5 +2500,236 @@ const streaming = DspCategory(
         'Sets the scale: [cents] holds the degrees above the [middle] key in '
         'cents, the last one the period (at most 128); an empty list is '
         'equal temperament.',
+  },
+);
+
+/// yse_dsp_spectral.h.
+const spectral = DspCategory(
+  header: 'yse_dsp_spectral.h',
+  library: 'dsp_spectral.dart',
+  classes: {
+    'streaming_fft': 'StreamingFft',
+    'streaming_inverse_fft': 'StreamingInverseFft',
+    'stft_analysis': 'StftAnalysis',
+    'stft_synthesis': 'StftSynthesis',
+    'stft': 'Stft',
+    'frame_clock': 'FrameClock',
+    'vectral': 'Vectral',
+    'frame_delta': 'FrameDelta',
+    'frame_accumulate': 'FrameAccumulate',
+    'frame_average': 'FrameAverage',
+    'frame_smooth': 'FrameSmooth',
+    'frame_source': 'FrameSource',
+    'frame_snapshot': 'FrameSnapshot',
+    'spectral_pitch_shift': 'SpectralPitchShift',
+    'spectral_freq_shift': 'SpectralFreqShift',
+  },
+  handles: {
+    // The window shapes: two static helpers, on Stft (the enum takes the
+    // C++ class's name, stftWindow).
+    'stft_window': 'Stft',
+  },
+  handWritten: {
+    // A list setter that would copy on every call: it takes a block.
+    'yse_dsp_stft_analysis_write',
+  },
+  optionalInputs: {
+    'yse_dsp_streaming_fft_process': {'imaginary'},
+  },
+  optionalOutputs: {
+    'yse_dsp_streaming_fft_process': {'imaginary_out', 'sync_out'},
+  },
+  bools: {'yse_dsp_frame_clock_advance'},
+  names: {
+    'yse_dsp_vectral_set_rampsmooth': 'setRampSmooth',
+    'yse_dsp_vectral_set_deltaclip': 'setDeltaClip',
+  },
+  docs: {
+    'yse_dsp_streaming_fft_get_size':
+        'The frame size, in samples: a power of two, 16 to 65536.',
+    'yse_dsp_streaming_fft_get_interval':
+        'Samples from the start of one frame to the next: a power of two, at '
+        'least the size.',
+    'yse_dsp_streaming_fft_get_offset':
+        'Samples into the stream that the first frame starts, 0 to '
+        '[interval] - 1 (MSP\'s phase); a new offset is taken modulo the '
+        'interval and moves the frames along the stream from now on.',
+    'yse_dsp_streaming_fft_reset':
+        'Back to the start: the frame and the output cleared, the next '
+        'sample is sample 0 of the stream.',
+    'yse_dsp_stft_analysis_get_size':
+        'The frame size, in samples (fitted as [Stft.fitSize] fits it).',
+    'yse_dsp_stft_analysis_get_bins':
+        'The bins of the spectrum: [size] / 2 + 1 (DC to Nyquist), or all '
+        '[size] with the full spectrum.',
+    'yse_dsp_stft_analysis_is_full_spectrum':
+        'Whether the spectrum keeps every bin rather than DC to Nyquist.',
+    'yse_dsp_stft_analysis_set_window':
+        'The window the frames are weighted with, from the next [analyse]; '
+        '[StftWindow.hanning] by default.',
+    'yse_dsp_stft_analysis_reset':
+        'Back to the start: the samples taken in and the spectrum cleared.',
+    'yse_dsp_stft_synthesis_get_size':
+        'The frame size, in samples (fitted as [Stft.fitSize] fits it).',
+    'yse_dsp_stft_synthesis_get_hop':
+        'Samples from one frame to the next: [size] / [overlap].',
+    'yse_dsp_stft_synthesis_get_overlap':
+        'How many times the frames overlap (fitted as [Stft.fitOverlap] '
+        'fits it).',
+    'yse_dsp_stft_synthesis_get_bins':
+        'The bins of a frame: [size] / 2 + 1 (DC to Nyquist), or all [size] '
+        'with the full spectrum.',
+    'yse_dsp_stft_synthesis_is_full_spectrum':
+        'Whether a frame holds every bin rather than DC to Nyquist.',
+    'yse_dsp_stft_synthesis_set_window':
+        'The synthesis [window] and the [analysisWindow] the overlap-add '
+        'gain is computed for, from the next [synthesise].',
+    'yse_dsp_stft_synthesis_get_window': 'The synthesis window.',
+    'yse_dsp_stft_synthesis_get_analysis_window':
+        'The analysis window the overlap-add gain is computed for.',
+    'yse_dsp_stft_synthesis_reset':
+        'Back to the start: the bins and the output cleared.',
+    'yse_dsp_stft_get_size':
+        'The frame size, in samples: a power of two, 16 to 65536.',
+    'yse_dsp_stft_get_hop':
+        'Samples from one frame to the next: [size] / [overlap].',
+    'yse_dsp_stft_get_overlap': 'How many times the frames overlap.',
+    'yse_dsp_stft_get_offset':
+        'Samples into the stream that the first frame starts, 0 to [hop] - '
+        '1; a new offset is taken modulo the hop and moves the frames along '
+        'the stream from now on.',
+    'yse_dsp_stft_get_bins':
+        'The bins of a frame the callback gets: [size] / 2 + 1 (DC to '
+        'Nyquist), or all [size] with the full spectrum.',
+    'yse_dsp_stft_is_full_spectrum':
+        'Whether a frame holds every bin rather than DC to Nyquist.',
+    'yse_dsp_stft_set_window':
+        'The [analysis] and [synthesis] windows, from the next frame; Hann '
+        'on both sides by default.',
+    'yse_dsp_stft_get_analysis_window': 'The analysis window.',
+    'yse_dsp_stft_get_synthesis_window': 'The synthesis window.',
+    'yse_dsp_stft_reset':
+        'Back to the start: the input, the output and the frame count '
+        'cleared.',
+    'yse_dsp_frame_clock_get_size': 'The frame size, in samples.',
+    'yse_dsp_frame_clock_get_interval':
+        'Samples from the start of one frame to the next.',
+    'yse_dsp_frame_clock_get_offset':
+        'Samples into the stream that the first frame starts, 0 to '
+        '[interval] - 1; a new offset is taken modulo the interval, and the '
+        'stream keeps its place.',
+    'yse_dsp_frame_clock_advance':
+        'Moves on by [samples], at most [untilFrame]. Whether those samples '
+        'completed a frame.',
+    'yse_dsp_vectral_get_capacity': 'How many values the frame holds at most.',
+    'yse_dsp_vectral_set_size':
+        'The frame size in use: indexes 0 .. [size] - 1 are used, clamped to '
+        '1 .. [capacity]. A new size clears the frame.',
+    'yse_dsp_vectral_get_mode':
+        'The mode in use, which the last of [setRampSmooth], [setSlide] and '
+        '[setDeltaClip] picked; [VectralMode.rampSmooth] by default.',
+    'yse_dsp_vectral_get_ramp_up':
+        'The ramp length while a value rises, in frames, as last set.',
+    'yse_dsp_vectral_get_ramp_down':
+        'The ramp length while a value falls, in frames, as last set.',
+    'yse_dsp_vectral_get_slide_up':
+        'The slide amount while a value rises, as last set.',
+    'yse_dsp_vectral_get_slide_down':
+        'The slide amount while a value falls, as last set.',
+    'yse_dsp_vectral_get_clip_lowest':
+        'The lowest change per frame, as last set.',
+    'yse_dsp_vectral_get_clip_highest':
+        'The highest change per frame, as last set.',
+    'yse_dsp_vectral_clear': 'Sets every stored value to 0.',
+    'yse_dsp_vectral_process_sample':
+        'Stores [input] at [inputIndex], then returns the value at '
+        '[outputIndex].',
+    'yse_dsp_frame_delta_get_capacity': 'How many bins the processor keeps.',
+    'yse_dsp_frame_delta_clear':
+        'Sets every stored bin to 0: the next frame comes out as it goes in.',
+    'yse_dsp_frame_accumulate_get_capacity':
+        'How many bins the processor keeps.',
+    'yse_dsp_frame_accumulate_set_wrap':
+        'Whether the sums are wrapped into -pi .. pi, from the next run on.',
+    'yse_dsp_frame_accumulate_clear': 'Sets every sum to 0.',
+    'yse_dsp_frame_average_get_capacity': 'How many bins the processor keeps.',
+    'yse_dsp_frame_average_get_max_frames':
+        'The most frames [frameCount] can be set to.',
+    'yse_dsp_frame_average_set_frame_count':
+        'The frames averaged, clamped to 1 .. [maxFrames]. A change clears.',
+    'yse_dsp_frame_average_clear':
+        'Sets every stored frame to 0: the next frames come out scaled down '
+        'again, as at the start. The block call\'s place in its frame is '
+        'kept.',
+    'yse_dsp_frame_smooth_set_smoothness':
+        'The values averaged, clamped to 1 .. 1024, from the next bin on; '
+        '3 by default.',
+    'yse_dsp_frame_smooth_set_frame_size':
+        'The block call\'s frame length in samples, across blocks; 0 (the '
+        'default) makes every 128-sample block a frame.',
+    'yse_dsp_frame_smooth_clear':
+        'Forgets the values before: the next bin starts a new window. The '
+        'block call\'s place in its frame is kept.',
+    'yse_dsp_frame_source_get_capacity': 'How many values the processor keeps.',
+    'yse_dsp_frame_source_set_fill':
+        'What the bins no value was set for put out (not finite counts as '
+        '0); 0 by default.',
+    'yse_dsp_frame_snapshot_get_capacity':
+        'How many bins of a frame the processor keeps.',
+    'yse_dsp_frame_snapshot_clear':
+        'Forgets every frame: [frames] and [values] are empty, and a frame '
+        'being taken is dropped.',
+    'yse_dsp_spectral_pitch_shift_get_capacity':
+        'How many bins the processor keeps state for.',
+    'yse_dsp_spectral_freq_shift_get_capacity':
+        'How many bins the processor keeps.',
+    'yse_dsp_spectral_freq_shift_set_frequency_shift':
+        'The shift in Hz, either sign, from the next frame: added to every '
+        'frequency. Not finite counts as 0.',
+    'yse_dsp_spectral_freq_shift_set_clip':
+        'Whether bins moved out of 0 .. Nyquist are dropped instead of '
+        'folded back; off by default.',
+    'yse_dsp_spectral_freq_shift_reset':
+        'Forgets the frames before: the next one is a first frame, its angle '
+        '0.',
+    'yse_dsp_stft_analysis_analyse':
+        'Windows the latest [size] samples (the stream reads as 0 before '
+        'its first sample) and transforms them into the spectrum '
+        '[spectrum] reads.',
+    'yse_dsp_frame_delta_process':
+        'Each 128-sample block (and a shorter last one) is one whole frame: '
+        'sample i against sample i of the block before.',
+    'yse_dsp_frame_accumulate_process':
+        'Each 128-sample block (and a shorter last one) is one whole frame: '
+        'sample i added to the sum of sample i of the blocks before.',
+    'yse_dsp_frame_source_process':
+        'Each 128-sample block (and a shorter last one) is one whole frame: '
+        'sample i of each is [value] i.',
+    'yse_dsp_frame_snapshot_process':
+        'Each 128-sample block (and a shorter last one) is one whole frame, '
+        'which [values] then reads.',
+    'yse_dsp_frame_snapshot_get_values':
+        'The values of the last whole frame, bin k at k: its bins, at most '
+        '[capacity] of them; empty before the first.',
+    'yse_dsp_frame_source_clear':
+        'Unsets every bin: the whole frame is the [fill] value.',
+    'yse_dsp_frame_source_get_length':
+        'One past the last bin set: the bins from here on put out the [fill] '
+        'value.',
+    'yse_dsp_frame_source_set_mirror':
+        'Whether a full-spectrum frame\'s bins above Nyquist mirror those '
+        'below (rather than put out 0); off by default.',
+    'yse_dsp_spectral_pitch_shift_set_ratio':
+        'The pitch ratio, from the next frame: 2 an octave up, 0.5 an octave '
+        'down, 1 (the default) unchanged. Held to 0 .. 16 (four octaves up); '
+        'not finite counts as 1.',
+    'yse_dsp_spectral_pitch_shift_set_frequency_shift':
+        'A shift in Hz added to every transposed peak, either sign, from the '
+        'next frame. Not finite counts as 0; 0 by default.',
+    'yse_dsp_spectral_pitch_shift_set_clip':
+        'Whether bins moved out of 0 .. Nyquist are dropped instead of '
+        'folded back; off by default.',
+    'yse_dsp_spectral_pitch_shift_reset':
+        'Forgets the frames before: the next one is a first frame.',
   },
 );

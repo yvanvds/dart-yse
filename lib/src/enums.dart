@@ -1998,3 +1998,48 @@ enum RecorderQuantize {
   static RecorderQuantize fromNative(raw.YseDspRecorderQuantize native) =>
       values.firstWhere((e) => e.native == native);
 }
+
+/// The window a short-time Fourier transform ([Stft], [StftAnalysis],
+/// [StftSynthesis]) weights its frames with.
+///
+/// Values match `YSE::DSP::stftWindow::TYPE`.
+enum StftWindow {
+  /// 1 everywhere: no window.
+  square(raw.YseDspStftWindow.YSE_DSP_STFT_SQUARE),
+  triangle(raw.YseDspStftWindow.YSE_DSP_STFT_TRIANGLE),
+
+  /// The default.
+  hanning(raw.YseDspStftWindow.YSE_DSP_STFT_HANNING),
+  hamming(raw.YseDspStftWindow.YSE_DSP_STFT_HAMMING),
+  blackman(raw.YseDspStftWindow.YSE_DSP_STFT_BLACKMAN);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspStftWindow native;
+  const StftWindow(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static StftWindow fromNative(raw.YseDspStftWindow native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// How a [Vectral] smooths a value against the frames before.
+///
+/// Values match `YSE::DSP::vectral::MODE`.
+enum VectralMode {
+  /// A straight ramp over a number of frames.
+  rampSmooth(raw.YseDspVectralMode.YSE_DSP_VECTRAL_RAMPSMOOTH),
+
+  /// A part of the distance each frame.
+  slide(raw.YseDspVectralMode.YSE_DSP_VECTRAL_SLIDE),
+
+  /// A limited change per frame.
+  deltaClip(raw.YseDspVectralMode.YSE_DSP_VECTRAL_DELTACLIP);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspVectralMode native;
+  const VectralMode(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static VectralMode fromNative(raw.YseDspVectralMode native) =>
+      values.firstWhere((e) => e.native == native);
+}

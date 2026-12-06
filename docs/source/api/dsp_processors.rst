@@ -638,6 +638,94 @@ resolver, and the patch-side write confinement of libYSE 3.2 (dart-yse
 
 .. include:: _generated/dsp/sfz_instrument.rst
 
+Spectral
+--------
+
+The frequency-domain classes behind a patch's ``~fft``, ``~ifft``,
+``~pfft``, ``~vectral``, ``~framedelta``, ``~frameaccum``,
+``~frameaverage``, ``~framesmooth``, ``~frame``, ``~framesnap``, ``~gizmo``
+and ``~fbinshift``. A :class:`dsp.StreamingFft` and a
+:class:`dsp.StreamingInverseFft` transform a stream frame by frame and put
+the bins out as a stream, one per sample. An :class:`dsp.Stft` cuts a
+stream into overlapping windowed frames and hands each frame's spectrum to
+a Dart callback that may change its bins in place, then transforms it back:
+
+.. code-block:: dart
+
+   final stft = dsp.Stft(size: 2048, overlap: 4);
+   final shift = dsp.SpectralPitchShift(ratio: 2); // an octave up
+   stft.process(input, output, onFrame: shift.processInPlace);
+
+   // Or edit the bins yourself: a spectral gate.
+   stft.process(input, output, onFrame: (frame) {
+     final re = frame.real!.samples, im = frame.imaginary!.samples;
+     for (var i = 0; i < frame.count; i++) {
+       if (re[i] * re[i] + im[i] * im[i] < 1) re[i] = im[i] = 0;
+     }
+   });
+
+**The frame callback.** The engine calls the callback synchronously, on
+the calling thread, inside ``process``, once for every frame that
+completes in the call. That thread is the processor's isolate, so the
+callback is an ordinary Dart closure run before ``process`` returns. Its
+:class:`dsp.StftFrame` and the blocks ``frame.real`` and
+``frame.imaginary`` (``Float32List`` views in their ``samples``) are
+over the engine's own spectrum and are valid only during the callback: do
+not keep them. The callback gets the same frame object and the same two
+blocks every frame, so the bridge allocates nothing per frame. It must not
+call ``process`` or ``dispose`` on its own transform (both throw
+``StateError``). When it throws, the rest of the call's frames pass on
+unchanged and the error is rethrown after the engine returns.
+
+**Frames of your own.** The frame classes (:class:`dsp.FrameDelta`,
+:class:`dsp.FrameAccumulate`, :class:`dsp.FrameAverage`,
+:class:`dsp.FrameSmooth`, :class:`dsp.FrameSource`,
+:class:`dsp.FrameSnapshot`) and the shifters
+(:class:`dsp.SpectralPitchShift`, :class:`dsp.SpectralFreqShift`) take
+frames as runs of bins described by an :class:`dsp.StftFrame`: a
+callback's frame, or one you make (its native memory allocated once, its
+fields changed between calls). Their block ``process`` calls take samples
+instead and treat each 128-sample block as a whole frame, unless a
+``frameSize`` is set. A frame loop of your own runs an
+:class:`dsp.StftAnalysis` and an :class:`dsp.StftSynthesis` on a
+:class:`dsp.FrameClock`; the engine's ``stft::analysis()`` and
+``synthesis()`` accessors, which reach into an ``Stft``'s halves, are not
+mirrored.
+
+.. include:: _generated/dsp/streaming_transform.rst
+
+.. include:: _generated/dsp/streaming_fft.rst
+
+.. include:: _generated/dsp/streaming_inverse_fft.rst
+
+.. include:: _generated/dsp/stft.rst
+
+.. include:: _generated/dsp/stft_frame.rst
+
+.. include:: _generated/dsp/stft_analysis.rst
+
+.. include:: _generated/dsp/stft_synthesis.rst
+
+.. include:: _generated/dsp/frame_clock.rst
+
+.. include:: _generated/dsp/vectral.rst
+
+.. include:: _generated/dsp/frame_delta.rst
+
+.. include:: _generated/dsp/frame_accumulate.rst
+
+.. include:: _generated/dsp/frame_average.rst
+
+.. include:: _generated/dsp/frame_smooth.rst
+
+.. include:: _generated/dsp/frame_source.rst
+
+.. include:: _generated/dsp/frame_snapshot.rst
+
+.. include:: _generated/dsp/spectral_pitch_shift.rst
+
+.. include:: _generated/dsp/spectral_freq_shift.rst
+
 Enums
 -----
 
@@ -774,6 +862,10 @@ Enums
 .. include:: _generated/dsp/recorder_dither.rst
 
 .. include:: _generated/dsp/recorder_quantize.rst
+
+.. include:: _generated/dsp/stft_window.rst
+
+.. include:: _generated/dsp/vectral_mode.rst
 
 Design decisions
 ----------------
@@ -942,6 +1034,21 @@ buffers and sampling, #124 streaming, #125 spectral).
    A file task takes an ``unsigned int*`` for its id, so none fits a
    generated shape, and each returns a ``Future`` (decision 6).
 
+   The spectral classes (#125) added no shape: the generator covers 120
+   of 160 spectral functions. The rest are the constructors, the static
+   helpers (``fitSize``, the window shapes), the calls that take a
+   ``YseDspStftFrame`` (each frame class's ``processFrame``, the
+   shifters' ``processInPlace``), the calls over a bin range or a block of
+   any length (``StftAnalysis.write`` and ``spectrum``,
+   ``StftSynthesis.setBins`` and ``read``), ``FrameSource.setValues`` and
+   ``copy``, and ``Stft.process`` with its frame callback. The frame is a
+   Dart class over a native ``YseDspStftFrame`` (:class:`dsp.StftFrame`),
+   allocated once by a frame of your own and repointed, not reallocated,
+   for each frame of a callback. ``streamingTransform``'s calls take either
+   transform's handle; they are generated once, under ``streaming_fft``,
+   and mixed into the abstract :class:`dsp.StreamingTransform` both
+   transforms extend.
+
    A :class:`dsp.SampleBuffer` is a ``Finalizable`` share, not an owner:
    ``dispose`` and the ``NativeFinalizer`` on
    ``yse_dsp_sample_buffer_destroy`` each drop exactly the one share the
@@ -993,3 +1100,23 @@ buffers and sampling, #124 streaming, #125 spectral).
    a busy loop, so every slot is drained; the engine's update tick was not
    used, as a processor needs no session and may run on an isolate that
    never calls ``System.update``.
+
+   The STFT frame callback (#125) is a ``NativeCallable.isolateLocal``,
+   not a ``listener``. ``yse_dsp_stft_process`` calls it synchronously, on
+   the calling thread, inside the call, and the callback changes the bins
+   in place through pointers valid only during that call. The calling
+   thread is the processor's isolate, so an isolate-local callable runs the
+   Dart closure right there and its changes reach the output; a listener
+   would post each frame to the event loop after the call had returned and
+   the pointers were gone. The isolate rule above is what makes this safe:
+   the native side never calls back from another thread. Each
+   :class:`dsp.Stft` makes its callable the first time a callback is
+   passed and keeps it (``keepIsolateAlive`` off) until ``dispose``, or
+   until a ``Finalizer`` closes it once a transform that was never
+   disposed is collected; the callable holds no reference to the
+   transform. Measured on Linux x64 (Dart 3.13, libYSE 3.2.1,
+   ``test/dsp_spectral_test.dart``), a 512-sample, 4-times-overlapped
+   transform takes about 5 us per 128-sample block (one frame) with no
+   callback, and an empty Dart callback adds about 0.5 to 0.6 us per frame:
+   about 0.2 ms a second of 48 kHz audio, against about 1.9 ms for the
+   transform itself.

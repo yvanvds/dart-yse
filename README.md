@@ -82,10 +82,9 @@ The full C++ API is wrapped except for these areas:
   **callback-based `YSE::io` VFS** — these need audio-thread-safe
   callback plumbing that lands in a later release. `BufferIO` covers
   the common asset-pack use case in the meantime.
-- Two libYSE 3.2 host features are not wrapped yet: the patcher's
-  **file path resolver** ([#107](https://github.com/yvanvds/dart-yse/issues/107)),
-  which would lift the patch write confinement, and **host-owned clocks**
-  ([#108](https://github.com/yvanvds/dart-yse/issues/108)).
+- The patcher's **file path resolver**, a libYSE 3.2 host feature, is
+  not wrapped yet ([#107](https://github.com/yvanvds/dart-yse/issues/107));
+  it would lift the patch write confinement.
 
 ## How the engine gets into your app
 
@@ -202,7 +201,7 @@ bit-identical); the Android sample does this.
 | Subsystem | Coverage | Notes |
 |-----------|----------|-------|
 | `System`     | Device and offline sessions, `requestedSampleRate`, headless speaker layout, device listing without a stream (`refreshDevices`), auto-reconnect with outcome (`reconnectState`, `activeDevice`), render threads, block size, RNG seeding, occlusion callback, MIDI device enumeration, global reverb, underwater FX, update loop, version / CPU load | full |
-| `DomainClock` / `ClipTransport` | Named, rampable beat clocks; beat-timed clips played on the audio thread into synths and MIDI ports | full minus host-owned clocks ([#108](https://github.com/yvanvds/dart-yse/issues/108)) |
+| `DomainClock` / `ClipTransport` | Named, rampable beat clocks, host-owned (read-only to patches) with `hostOwned`; beat-timed clips played on the audio thread into synths and MIDI ports | full |
 | `Listener`   | Position, velocity, orientation | full |
 | `Sound`      | File / buffer / multichannel buffer / patcher / synth sources, transport, 3D, occlusion, mixing, DSP-chain attachment, `busName` | full |
 | `Channel`    | Pre-built singletons, user channels, aux sends and return buses, insert DSP, peak metering, virtualisation, reverb attach, `busName` | full |

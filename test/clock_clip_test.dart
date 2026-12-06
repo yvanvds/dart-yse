@@ -129,6 +129,95 @@ void main() {
       expect(clock.exists, isFalse);
       expect(clock.beatPosition, 0.0);
       expect(clock.currentTempo, 0.0);
+      expect(clock.hostOwned, isFalse);
+    });
+  });
+
+  // Issue #108: libYSE 3.2's host-owned flag (yse-soundengine#1254).
+  group('DomainClock.hostOwned', () {
+    test('a new clock starts shared; the flag reads back both ways', () {
+      final clock = DomainClock(freshName('ho'), tempo: 120);
+      addTearDown(clock.dispose);
+      expect(clock.hostOwned, isFalse);
+
+      clock.hostOwned = true;
+      expect(clock.hostOwned, isTrue);
+
+      clock.hostOwned = false;
+      expect(clock.hostOwned, isFalse);
+    });
+
+    test('the create path can flag the clock at once', () {
+      final clock = DomainClock(freshName('hoc'), tempo: 100, hostOwned: true);
+      addTearDown(clock.dispose);
+      expect(clock.hostOwned, isTrue);
+      expect(clock.currentTempo, closeTo(100, 0.001));
+    });
+
+    test('setTempo from the host still changes a host-owned clock', () {
+      final clock = DomainClock(freshName('hot'), tempo: 120, hostOwned: true);
+      addTearDown(clock.dispose);
+
+      clock.setTempo(90);
+      sys.renderOffline(16);
+      expect(clock.currentTempo, closeTo(90, 0.001));
+      expect(clock.hostOwned, isTrue);
+    });
+
+    test('setting the flag on a disposed clock throws', () {
+      final clock = DomainClock(freshName('hod'), tempo: 120);
+      clock.dispose();
+      expect(clock.hostOwned, isFalse);
+      expect(
+        () => clock.hostOwned = true,
+        // Matched by name: the public surface does not re-export YseStatus.
+        throwsA(
+          isA<YseException>().having(
+            (e) => e.status?.name,
+            'status',
+            'YSE_ERR_INVALID_ARGUMENT',
+          ),
+        ),
+      );
+    });
+
+    test('a recreated clock starts shared again', () {
+      final name = freshName('hor');
+      final first = DomainClock(name, tempo: 120, hostOwned: true);
+      first.dispose();
+      // The engine retires a destroyed clock at the next block.
+      sys.renderOffline(4);
+      final second = DomainClock(name, tempo: 120);
+      addTearDown(second.dispose);
+      expect(second.hostOwned, isFalse);
+    });
+
+    test('a patch .transport cannot retempo a host-owned clock', () {
+      final name = freshName('hop');
+      final clock = DomainClock(name, tempo: 120, hostOwned: true);
+      addTearDown(clock.dispose);
+
+      final patcher = Patcher();
+      addTearDown(patcher.dispose);
+      final transport = patcher.createObject(Obj.gTransport, args: '$name 90');
+      sys.renderOffline(4);
+      // First registration wins: joining did not retempo the clock.
+      expect(clock.currentTempo, closeTo(120, 0.001));
+
+      transport.sendList(0, 'stop');
+      transport.sendList(0, 'tempo 60');
+      sys.renderOffline(16);
+      expect(
+        clock.currentTempo,
+        closeTo(120, 0.001),
+        reason: 'a host-owned clock ignores .transport tempo writes',
+      );
+
+      // Given back to the patches, the same lever works again.
+      clock.hostOwned = false;
+      transport.sendList(0, 'stop');
+      sys.renderOffline(16);
+      expect(clock.currentTempo, closeTo(0, 0.001));
     });
   });
 

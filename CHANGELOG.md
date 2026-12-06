@@ -194,11 +194,21 @@ re-export them.
   Dart, has a patch play it and record the result into a second buffer,
   and reads the recording back. Both run without an audio device.
 
+### Host-owned clocks (#108)
+
+- `DomainClock.hostOwned` (get / set) and a `hostOwned` parameter on the
+  `DomainClock` constructor wrap `yse_system_set_clock_host_owned` /
+  `yse_system_clock_host_owned`. A host-owned clock is read-only to
+  patches: `.transport`, `.setclock` and `.tempo` cannot change its tempo
+  (each logs one warning naming the clock), while patches still bind to
+  it, read it and count on it, and `DomainClock.setTempo` keeps working.
+  Setting the flag on a clock that no longer exists throws
+  `YseException`.
+
 ### Not yet wrapped
 
 - The patcher's file **path resolver** (#107), which maps the file names
   a patch reads and writes and lifts the write confinement.
-- **Host-owned clocks** (#108), which refuse tempo changes from a patch.
 
 ### Known upstream issues
 

@@ -242,6 +242,84 @@ YSE_C_API float yse_dsp_osc_process_sample_signal(YseDspProcessor* p, float phas
     });
   });
 
+  group('generateCategory, analyser shapes (#121)', () {
+    const header = '''
+YSE_C_API YseDspProcessor* yse_dsp_meter_create(void);
+/** Takes `length` samples. */
+YSE_C_API unsigned int yse_dsp_meter_process(YseDspProcessor* p, const float* in,
+                                             unsigned int length);
+/** Captures an X/Y pair. */
+YSE_C_API unsigned int yse_dsp_meter_process_xy(YseDspProcessor* p, const float* x,
+                                                const float* y, unsigned int length);
+/** Whether a window ends here. */
+YSE_C_API int yse_dsp_meter_process_sample(YseDspProcessor* p, float in);
+/** One sample: 1, 0 or -1. */
+YSE_C_API int yse_dsp_meter_process_sample_code(YseDspProcessor* p, float in);
+/** Stores one sample. */
+YSE_C_API void yse_dsp_meter_process_sample_store(YseDspProcessor* p, float in);
+/** Signed mode (0 / 1). Off. */
+YSE_C_API void yse_dsp_meter_set_signed(YseDspProcessor* p, int on);
+YSE_C_API int yse_dsp_meter_is_signed(YseDspProcessor* p);
+/** The blocks so far. */
+YSE_C_API unsigned long long yse_dsp_meter_get_blocks(YseDspProcessor* p);
+/** Sets the region of subplot `plot`. */
+YSE_C_API void yse_dsp_meter_set_region(YseDspProcessor* p, unsigned int plot,
+                                        unsigned int channel, float start, float end);
+''';
+    late GeneratedCategory gen;
+    setUp(
+      () => gen = generateCategory(
+        const DspCategory(
+          header: 'meter.h',
+          library: 'meter.dart',
+          classes: {'meter': 'Meter'},
+          bools: {'yse_dsp_meter_process_sample'},
+        ),
+        parseHeader(header),
+      ),
+    );
+
+    test('generates block calls that write no samples', () {
+      final src = gen.source;
+      expect(src, contains('int process(DspBlock input, {int? length})'));
+      expect(
+        src,
+        contains(
+          'int processXy({required DspBlock x, required DspBlock y, '
+          'int? length})',
+        ),
+      );
+      final docs = _joined(src);
+      expect(docs, contains('Returns the number of samples taken.'));
+      expect(docs, isNot(contains('in place')));
+    });
+
+    test('generates per-sample calls with a flag, a code or nothing', () {
+      final src = gen.source;
+      expect(src, contains('bool processSample(double input) =>'));
+      expect(src, contains('int processSampleCode(double input) =>'));
+      expect(src, contains('void processSampleStore(double input) =>'));
+    });
+
+    test('pairs an is_X flag with its set_X setter', () {
+      final src = gen.source;
+      expect(src, contains('bool get isSigned =>'));
+      expect(src, contains('set isSigned(bool value) =>'));
+      expect(gen.generated, contains('yse_dsp_meter_set_signed'));
+    });
+
+    test('reads unsigned 64-bit counts and takes plot and channel first', () {
+      final src = gen.source;
+      expect(src, contains('int get blocks =>'));
+      expect(
+        src,
+        contains(
+          'void setRegion(int plot, int channel, double start, double end)',
+        ),
+      );
+    });
+  });
+
   group('generateCategory refuses', () {
     test('a member without docs', () {
       const header = '''

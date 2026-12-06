@@ -39,6 +39,21 @@ const dspEnums = <String, String>{
   'YseDspSnowfallBoundary': 'SnowfallBoundary',
   'YseDspSnowfallEnd': 'SnowfallEnd',
   'YseDspSnowfallStart': 'SnowfallStart',
+  'YseDspBitwiseOp': 'BitwiseOp',
+  'YseDspBitMode': 'BitMode',
+  'YseDspCompareOp': 'CompareOp',
+  'YseDspFoldMode': 'FoldMode',
+  'YseDspScaleMode': 'ScaleMode',
+  'YseDspTrigFunction': 'TrigFunction',
+  'YseDspAverageMode': 'AverageMode',
+  'YseDspCaptureMode': 'CaptureMode',
+  'YseDspLevelDetector': 'LevelDetector',
+  'YseDspLevelBallistics': 'LevelBallistics',
+  'YseDspScopeTrigger': 'ScopeTrigger',
+  'YseDspScopeMode': 'ScopeMode',
+  'YseDspSpectrumMode': 'SpectrumMode',
+  'YseDspPlotScale': 'PlotScale',
+  'YseDspPlotFilter': 'PlotFilter',
 };
 
 /// Member suffix → the doc of a member with that suffix and no doc of its
@@ -124,6 +139,8 @@ const dspCategories = <DspCategory>[
   oscillators,
   envelopes,
   phasorToolkit,
+  operators,
+  analysis,
 ];
 
 /// yse_dsp_filters.h.
@@ -957,5 +974,547 @@ const phasorToolkit = DspCategory(
     'yse_dsp_step_counter_process_sample',
     // Gathered clock bytes.
     'yse_dsp_clock_follower_get_clock_bytes',
+  },
+);
+
+/// yse_dsp_operators.h.
+const operators = DspCategory(
+  header: 'yse_dsp_operators.h',
+  library: 'dsp_operators.dart',
+  classes: {
+    'accumulator': 'Accumulator',
+    'reverse_subtract': 'ReverseSubtract',
+    'reverse_divide': 'ReverseDivide',
+    'modulo': 'Modulo',
+    'bitwise': 'Bitwise',
+    'bitnot': 'Bitnot',
+    'bitshift': 'Bitshift',
+    'bitsafe': 'Bitsafe',
+    'compare': 'Compare',
+    'minimum': 'Minimum',
+    'maximum': 'Maximum',
+    'degrade': 'Degrade',
+    'delta': 'Delta',
+    'downsample': 'Downsample',
+    'fold': 'Fold',
+    'overdrive': 'Overdrive',
+    'cart_to_polar': 'CartToPolar',
+    'polar_to_cart': 'PolarToCart',
+    'phase_wrap': 'PhaseWrap',
+    'round': 'Round',
+    'trunc': 'Trunc',
+    'scale': 'Scale',
+    'trig': 'Trig',
+    'arc_tangent2': 'ArcTangent2',
+    'amp_to_db': 'AmpToDb',
+    'db_to_amp': 'DbToAmp',
+    'ms_to_samples': 'MsToSamples',
+    'samples_to_ms': 'SamplesToMs',
+  },
+  names: {'yse_dsp_compare_get_operator': 'op'},
+  bools: {'yse_dsp_round_get_nearest'},
+  optionalOutputs: {
+    'yse_dsp_cart_to_polar_process': {'magnitude', 'phase'},
+    'yse_dsp_cart_to_polar_process_signal': {'magnitude', 'phase'},
+    'yse_dsp_polar_to_cart_process': {'re', 'im'},
+    'yse_dsp_polar_to_cart_process_signal': {'re', 'im'},
+  },
+  handWritten: {
+    // A sum and a remembered sample set and read: hand-written as
+    // properties.
+    'yse_dsp_accumulator_set',
+    'yse_dsp_accumulator_get_sum',
+    'yse_dsp_delta_set',
+    'yse_dsp_delta_get_previous',
+  },
+  docs: {
+    'yse_dsp_accumulator_reset': 'Sets the sum to 0.',
+    'yse_dsp_accumulator_process_sample_reset':
+        'A [reset] that is not 0 sets the sum to 0 first, so the output is '
+        '[input].',
+    'yse_dsp_accumulator_process_reset':
+        'The sum is set to 0 before every sample where [reset] is not 0.',
+    'yse_dsp_bitwise_set_op': 'The operation; [BitwiseOp.and] by default.',
+    'yse_dsp_bitwise_set_mask':
+        'The 32 bits [process] works against, used as they are in every '
+        'mode; 0 by default.',
+    'yse_dsp_bitwise_set_mode':
+        'How the operands are read; [BitMode.bits] by default.',
+    'yse_dsp_bitwise_process': 'Works against [mask].',
+    'yse_dsp_bitwise_process_signal':
+        'Works against [right] sample by sample, read with the right half of '
+        '[mode].',
+    'yse_dsp_bitnot_set_mode':
+        'How the samples are read; [BitMode.bits] by default. Only the left '
+        'half counts: [BitMode.bitsInteger] acts as [BitMode.bits] and '
+        '[BitMode.integerBits] as [BitMode.integer].',
+    'yse_dsp_bitshift_set_shift':
+        'The shift in bits: a positive one moves bits left (toward the sign '
+        'bit), a negative one right; 0 by default.',
+    'yse_dsp_bitshift_set_mode':
+        'How the samples are read; [BitMode.bits] by default. Only the left '
+        'half counts: [BitMode.bitsInteger] acts as [BitMode.bits] and '
+        '[BitMode.integerBits] as [BitMode.integer].',
+    'yse_dsp_bitsafe_process':
+        'NaN and infinity become 0; every other sample passes bit for bit.',
+    'yse_dsp_compare_set_operator':
+        'The comparison, read as `input op right`; [CompareOp.equal] by '
+        'default.',
+    'yse_dsp_compare_set_fuzzy':
+        'The equality tolerance: samples this close count as equal for '
+        '[CompareOp.equal], [CompareOp.notEqual], [CompareOp.greaterEqual] '
+        'and [CompareOp.lessEqual]; 0 (exact) by default. A negative value '
+        'is taken as 0.',
+    'yse_dsp_degrade_set_ratio':
+        'The fraction of the sample rate at which the input is taken, clamped '
+        'to 0 .. 1: 1 (the default) takes every sample, 0.5 every second '
+        'one, 0 holds the last one for good. NaN is ignored.',
+    'yse_dsp_degrade_set_bits':
+        'The bits the output is quantized to, clamped to 1 .. 24; 24 by '
+        'default. With b bits the output is `floor(held * q) / q` for '
+        '`q = 2^(b - 1)`; nothing is clipped.',
+    'yse_dsp_degrade_reset':
+        'Sets the held sample to 0 and makes the next sample a take; the '
+        'settings stay.',
+    'yse_dsp_degrade_process_signal':
+        'The last values read stay as [ratio] and [bits]; a fractional '
+        'number of bits is truncated.',
+    'yse_dsp_delta_reset':
+        'Sets the remembered sample to 0, as after construction.',
+    'yse_dsp_downsample_set_period':
+        'The samples each take is held, at least 1 (a shorter period is '
+        'raised to it); 1 by default. A fractional period takes at uneven '
+        'distances whose average is exact. NaN is ignored.',
+    'yse_dsp_downsample_reset':
+        'Sets the held sample to 0 and makes the next sample a take; the '
+        'period stays.',
+    'yse_dsp_downsample_get_held': 'The sample last taken.',
+    'yse_dsp_downsample_process_signal':
+        'The last period read stays as [period].',
+    'yse_dsp_fold_set_mode':
+        'What happens to a sample outside the range; [FoldMode.fold] by '
+        'default.',
+    'yse_dsp_fold_set_low':
+        'The lower limit; 0 by default. A limit that is not finite is '
+        'ignored; the limits may be in either order.',
+    'yse_dsp_fold_set_high':
+        'The upper limit; 1 by default. A limit that is not finite is '
+        'ignored; the limits may be in either order.',
+    'yse_dsp_fold_set_range':
+        'Sets [low] and [high] in one call; a limit that is not finite is '
+        'ignored.',
+    'yse_dsp_fold_process_signal':
+        'The last limits read stay as [low] and [high].',
+    'yse_dsp_overdrive_set_drive':
+        'The drive factor: 1 (the default) is linear, above 1 amplifies small '
+        'samples and rounds the peaks off (the usual range is 1 to 10), '
+        'below 1 bends the curve the other way. Not finite: ignored.',
+    'yse_dsp_overdrive_process_signal': 'The last drive read stays as [drive].',
+    'yse_dsp_round_set_step':
+        'The step the samples are rounded to a multiple of; its sign is '
+        'ignored, and 0 passes the signal through.',
+    'yse_dsp_round_set_nearest':
+        'Whether a sample rounds to the nearest multiple (halfway away from '
+        'zero) rather than down.',
+    'yse_dsp_round_process': 'Rounds against [step].',
+    'yse_dsp_round_process_signal':
+        'Rounds against [step] sample by sample; the [step] property keeps '
+        'the step that was set.',
+    'yse_dsp_scale_set_mode':
+        'The mapping formula; [ScaleMode.modern] by default.',
+    'yse_dsp_scale_set_in_low':
+        'The input value that maps to [outLow]; 0 by default. Not finite: '
+        'ignored.',
+    'yse_dsp_scale_set_in_high':
+        'The input value that maps to [outHigh]; 1 by default. Not finite: '
+        'ignored.',
+    'yse_dsp_scale_set_out_low':
+        'The output for [inLow]; 0 by default. Not finite: ignored.',
+    'yse_dsp_scale_set_out_high':
+        'The output for [inHigh]; 1 by default. Not finite: ignored.',
+    'yse_dsp_scale_set_exponent':
+        'The curve: a power in [ScaleMode.modern] and '
+        '[ScaleMode.modernInverse], a base in [ScaleMode.classic]; 1 (a '
+        'straight line) by default. Not finite: ignored.',
+    'yse_dsp_scale_set_in_range': 'Sets [inLow] and [inHigh] in one call.',
+    'yse_dsp_scale_set_out_range': 'Sets [outLow] and [outHigh] in one call.',
+    'yse_dsp_scale_process_signal':
+        'Reads every setting per sample; the last values read stay as the '
+        'settings.',
+    'yse_dsp_trig_set_function': 'The function; [TrigFunction.cos] by default.',
+  },
+);
+
+/// yse_dsp_analysis.h.
+const analysis = DspCategory(
+  header: 'yse_dsp_analysis.h',
+  library: 'dsp_analysis.dart',
+  classes: {
+    'direction': 'Direction',
+    'edge_detector': 'EdgeDetector',
+    'schmitt_trigger': 'SchmittTrigger',
+    'spike_detector': 'SpikeDetector',
+    'zero_crossing': 'ZeroCrossing',
+    'peak_tracker': 'PeakTracker',
+    'moving_average': 'MovingAverage',
+    'min_max': 'MinMax',
+    'loudness_meter': 'LoudnessMeter',
+    'pitch_tracker': 'PitchTracker',
+    'sample_capture': 'SampleCapture',
+    'level_meter': 'LevelMeter',
+    'scope_capture': 'ScopeCapture',
+    'spectrum_analyzer': 'SpectrumAnalyzer',
+    'plot_data': 'PlotData',
+  },
+  names: {
+    'yse_dsp_edge_detector_set': 'setHigh',
+    'yse_dsp_schmitt_trigger_set': 'setOn',
+    'yse_dsp_level_meter_set': 'setLevel',
+    'yse_dsp_level_meter_set_db': 'setLevelDb',
+  },
+  bools: {
+    'yse_dsp_edge_detector_set',
+    'yse_dsp_spike_detector_process_sample',
+    'yse_dsp_zero_crossing_process_sample',
+    'yse_dsp_peak_tracker_process_sample',
+    'yse_dsp_level_meter_process_sample',
+    'yse_dsp_plot_data_publish',
+  },
+  optionalOutputs: {
+    'yse_dsp_min_max_process': {'minimum', 'maximum'},
+    'yse_dsp_min_max_process_reset': {'minimum', 'maximum'},
+  },
+  handWritten: {
+    // A remembered sample set and read: hand-written as a property.
+    'yse_dsp_direction_set',
+    'yse_dsp_direction_get_previous',
+    // The plot first.
+    'yse_dsp_plot_data_process',
+  },
+  unwrapped: {
+    'yse_dsp_plot_data_process_buffer':
+        'takes a sample reader, which arrives with the sample buffers (#123)',
+  },
+  docs: {
+    'yse_dsp_direction_process_sample':
+        'Returns 1 when [input] is above the previous input, -1 when below it '
+        'and 0 otherwise.',
+    'yse_dsp_direction_reset': 'Sets the remembered sample to 0.',
+    'yse_dsp_edge_detector_process_sample':
+        'Returns 1 when [input] is a rise (non-zero after zero), -1 when it '
+        'is a fall and 0 otherwise.',
+    'yse_dsp_edge_detector_is_high': 'Whether the remembered sample is not 0.',
+    'yse_dsp_edge_detector_set':
+        'Sets the remembered state, high (non-zero) or not, and clears the '
+        'reports.',
+    'yse_dsp_edge_detector_reset':
+        'Sets the remembered sample to 0 and clears the reports.',
+    'yse_dsp_schmitt_trigger_set_low':
+        'The low (reset) threshold: the output goes to 0 when the input falls '
+        'below it; 0 by default. NaN is ignored.',
+    'yse_dsp_schmitt_trigger_set_high':
+        'The high (set) threshold: the output goes to 1 when the input rises '
+        'above it; 0 by default. NaN is ignored.',
+    'yse_dsp_schmitt_trigger_set': 'Sets the output state.',
+    'yse_dsp_schmitt_trigger_reset': 'Sets the output to 0.',
+    'yse_dsp_schmitt_trigger_is_on': 'Whether the output is 1.',
+    'yse_dsp_schmitt_trigger_process_signal':
+        'The last thresholds read stay as [low] and [high].',
+    'yse_dsp_spike_detector_process_sample':
+        'Returns whether [input] is a reported rise; its interval is then '
+        '[lastInterval].',
+    'yse_dsp_spike_detector_get_spikes':
+        'The reported rises in the last process call.',
+    'yse_dsp_spike_detector_set_refractory':
+        'The refractory period in ms: a rise sooner than this after the last '
+        'reported one is not reported; 0 by default. Negative or NaN is 0.',
+    'yse_dsp_spike_detector_reset':
+        'Forgets the past rises and clears the reports.',
+    'yse_dsp_zero_crossing_process_sample':
+        'Returns whether [input] is a zero crossing.',
+    'yse_dsp_zero_crossing_set_volume':
+        'The level of the click on each crossing; 1 by default. NaN is 0.',
+    'yse_dsp_zero_crossing_reset':
+        'Forgets the previous sample and clears the reports.',
+    'yse_dsp_peak_tracker_process_sample':
+        'Returns whether an interval report falls on [input]; its peak is '
+        'then [lastReport].',
+    'yse_dsp_peak_tracker_get_last_report':
+        'The most recent report, from [take] or an interval; 0 before the '
+        'first.',
+    'yse_dsp_peak_tracker_set_signed':
+        'Whether the peak keeps its sample\'s sign rather than being a '
+        'magnitude; off by default.',
+    'yse_dsp_peak_tracker_reset':
+        'Starts a new window and forgets the last report and the reports.',
+    'yse_dsp_moving_average_get_capacity':
+        'The longest window in samples, fixed at construction.',
+    'yse_dsp_moving_average_set_mode':
+        'What is averaged; [AverageMode.bipolar] by default.',
+    'yse_dsp_moving_average_accumulate':
+        'Feeds the samples to the accumulation only: they count toward the '
+        'next [take], but the window and [value] do not see them.',
+    'yse_dsp_moving_average_get_accumulated':
+        'The average, in the current mode, of every sample since the last '
+        '[take], without starting over; 0 when there is none.',
+    'yse_dsp_moving_average_get_accumulated_samples':
+        'The number of samples since the last [take].',
+    'yse_dsp_moving_average_take':
+        'Returns [accumulated] and starts a new accumulation.',
+    'yse_dsp_moving_average_reset':
+        'Back to silence: forgets every sample, the accumulation too. The '
+        'length, the mode and the capacity stay.',
+    'yse_dsp_min_max_process_sample': 'Updates [minimum] and [maximum].',
+    'yse_dsp_min_max_process_sample_reset':
+        'Updates [minimum] and [maximum]; a [reset] that is not 0 (and not '
+        'NaN) starts over at [input].',
+    'yse_dsp_sample_capture_process_sample': 'Stores it.',
+    'yse_dsp_min_max_process':
+        '[minimum] and [maximum] get the minimum and maximum after each '
+        'sample.',
+    'yse_dsp_min_max_process_reset':
+        'Starts over at every sample where [reset] is not 0. [minimum] and '
+        '[maximum] get the minimum and maximum after each sample.',
+    'yse_dsp_min_max_get_minimum': 'The smallest sample since the last reset.',
+    'yse_dsp_min_max_get_maximum': 'The largest sample since the last reset.',
+    'yse_dsp_min_max_is_empty':
+        'Whether no sample has been tracked since the last reset.',
+    'yse_dsp_min_max_reset': 'Starts over, with no sample tracked.',
+    'yse_dsp_loudness_meter_get_channels':
+        'The channels measured, fixed at construction.',
+    'yse_dsp_loudness_meter_set_weight':
+        'The weight of [channel] (from 0); 1 by default. A weight below 0 or '
+        'not finite, or a channel out of range, is ignored when setting; out '
+        'of range reads 0.',
+    'yse_dsp_loudness_meter_process':
+        'Measures [input] as channel 0; every other channel reads as silence.',
+    'yse_dsp_loudness_meter_get_reports':
+        'The interval periods ([interval]) that ended in the last process '
+        'call.',
+    'yse_dsp_loudness_meter_get_momentary':
+        'The momentary loudness (the last 400 ms) in LUFS.',
+    'yse_dsp_loudness_meter_get_short_term':
+        'The short-term loudness (the last 3 s) in LUFS.',
+    'yse_dsp_loudness_meter_get_max_momentary':
+        'The highest momentary loudness since the last reset, in LUFS.',
+    'yse_dsp_loudness_meter_get_max_short_term':
+        'The highest short-term loudness since the last reset, in LUFS.',
+    'yse_dsp_loudness_meter_get_integrated':
+        'The gated integrated loudness since the last reset, in LUFS; -200 '
+        'while no block has passed the gates.',
+    'yse_dsp_loudness_meter_get_peak':
+        'The sample peak in dBFS of [channel] counted from 1, or with 0 (or '
+        'a channel out of range) the highest of all channels.',
+    'yse_dsp_loudness_meter_get_true_peak':
+        'The true peak in dBTP of [channel] counted from 1, or with 0 (or a '
+        'channel out of range) the highest of all channels.',
+    'yse_dsp_loudness_meter_set_interval':
+        'The reporting interval in ms ([reports]); 0 (the default), a '
+        'negative value or NaN turns it off.',
+    'yse_dsp_loudness_meter_reset':
+        'Starts over: clears the windows, the integrated loudness, the '
+        'loudness range, the maxima and the peaks. The weights, the interval '
+        'and the filter memory stay.',
+    'yse_dsp_pitch_tracker_set_size':
+        'The analysis buffer in samples, rounded down to a power of two '
+        'within 128 .. 4096; 2048 by default. The lowest pitch a size finds '
+        'is the sample rate over `size / 2 - 1`.',
+    'yse_dsp_pitch_tracker_set_period':
+        'The time between analyses in samples, within 16 .. 4096; 512 by '
+        'default.',
+    'yse_dsp_pitch_tracker_set_min_frequency':
+        'The lowest pitch reported, in Hz; 40 by default. A value at or '
+        'below 0, or not finite, is ignored.',
+    'yse_dsp_pitch_tracker_set_max_frequency':
+        'The highest pitch reported, in Hz; 4000 by default. A value at or '
+        'below 0, or not finite, is ignored.',
+    'yse_dsp_pitch_tracker_set_threshold':
+        'The gate: an analysis whose peak amplitude is below this reports '
+        'nothing; 0.01 by default. Below 0 is 0.',
+    'yse_dsp_pitch_tracker_set_tolerance':
+        'How strict the analysis is about what counts as periodic, 0 .. 1 '
+        '(lower is stricter); 0.15 by default.',
+    'yse_dsp_pitch_tracker_set_onset_amplitude':
+        'The peak amplitude whose crossing from below is an onset; 0.1 by '
+        'default, 0 turns amplitude onsets off.',
+    'yse_dsp_pitch_tracker_set_onset_pitch':
+        'The distance in semitones from the current note\'s pitch that is an '
+        'onset; 1 by default, 0 turns pitch onsets off.',
+    'yse_dsp_pitch_tracker_set_onset_period':
+        'The shortest time between two onsets in samples; 2048 by default.',
+    'yse_dsp_pitch_tracker_process':
+        'An analysis runs every [period] samples; [analyses] then says how '
+        'many ran in this call.',
+    'yse_dsp_pitch_tracker_get_analyses':
+        'The analyses the last process call ran.',
+    'yse_dsp_pitch_tracker_get_reports':
+        'The analyses of the last process call that passed the gate '
+        '([threshold]).',
+    'yse_dsp_pitch_tracker_get_pitches':
+        'The analyses of the last process call that found a pitch.',
+    'yse_dsp_pitch_tracker_get_onsets':
+        'The onsets the last process call found.',
+    'yse_dsp_pitch_tracker_get_clarity':
+        'How periodic the last pitch found was: 0 .. 1, 1 the clearest.',
+    'yse_dsp_pitch_tracker_get_amplitude':
+        'The peak amplitude of the last analysis that passed the gate; 0 '
+        'before any.',
+    'yse_dsp_pitch_tracker_get_onset_frequency':
+        'The pitch at the last onset in Hz; 0 when it had none.',
+    'yse_dsp_pitch_tracker_get_onset_peak':
+        'The peak amplitude at the last onset.',
+    'yse_dsp_pitch_tracker_get_latency':
+        'How far the centre of the analysis buffer lies behind the sample '
+        'that completes it: [size] / 2 samples.',
+    'yse_dsp_pitch_tracker_reset':
+        'Starts over: silence in the history, the next analysis a whole '
+        'period away, no values, no current note. The settings stay.',
+    'yse_dsp_sample_capture_set_mode':
+        'Which samples a full store keeps; [CaptureMode.last] by default. '
+        'Setting it keeps what is stored.',
+    'yse_dsp_sample_capture_process':
+        'Stores every sample, or those at [indices] of each 128-sample '
+        'block.',
+    'yse_dsp_sample_capture_get_size':
+        'How many samples are held, at most [capacity].',
+    'yse_dsp_sample_capture_get_capacity':
+        'How many samples the store holds when full, fixed at construction.',
+    'yse_dsp_sample_capture_is_full':
+        'Whether [size] has reached [capacity]. In [CaptureMode.first] the '
+        'store then ignores new samples.',
+    'yse_dsp_sample_capture_get_sample':
+        'Held sample [index], 0 the oldest; 0 past [size].',
+    'yse_dsp_sample_capture_get_samples': 'The held samples, oldest first.',
+    'yse_dsp_sample_capture_clear':
+        'Empties the store; the capacity, the mode and the indices stay.',
+    'yse_dsp_level_meter_process_sample':
+        'Returns whether a window ends on [input].',
+    'yse_dsp_level_meter_process':
+        '[reports] then says how many windows ended in it.',
+    'yse_dsp_level_meter_set':
+        'Shows [amplitude] now, as if a window with that value had just '
+        'ended: it goes through the ballistics and the hold, and turns the '
+        'clip indicator on above 1. NaN is ignored.',
+    'yse_dsp_level_meter_set_db':
+        'As [setLevel], from a reading in dB, the offset included.',
+    'yse_dsp_level_meter_get_level':
+        'The level after the ballistics, as an amplitude.',
+    'yse_dsp_level_meter_get_level_db':
+        'The level in dB, the offset included; -200 for silence.',
+    'yse_dsp_level_meter_get_peak_hold': 'The held peak, as an amplitude.',
+    'yse_dsp_level_meter_get_peak_hold_db':
+        'The held peak in dB, the offset included; -200 for silence.',
+    'yse_dsp_level_meter_is_clipped':
+        'Whether a sample above 1 in magnitude came by since the last '
+        '[clear].',
+    'yse_dsp_level_meter_reset':
+        'Back to silence: the level, the hold, the clip indicator and the '
+        'window being measured. The settings stay.',
+    'yse_dsp_level_meter_set_detector':
+        'What one window is worth; [LevelDetector.peak] by default. Applies '
+        'from the next window end.',
+    'yse_dsp_level_meter_set_interval':
+        'The update interval, the length of a window, in ms; 20 by default. '
+        'Below one sample is one sample; NaN is ignored.',
+    'yse_dsp_level_meter_set_attack':
+        'The attack time in ms, the time constant of a rising level; 0 '
+        '(jump) by default. Negative or NaN is 0.',
+    'yse_dsp_level_meter_set_release':
+        'The release time in ms, the time constant of a falling level; 0 '
+        '(jump) by default. Negative or NaN is 0.',
+    'yse_dsp_level_meter_set_hold':
+        'How long the held peak stays, in ms; 0 (the held peak is the level) '
+        'by default. Negative or NaN is 0.',
+    'yse_dsp_level_meter_set_offset':
+        'The reference level in dBFS that reads 0 dB; 0 by default.',
+    'yse_dsp_scope_capture_set_size':
+        'The points a trace has, clamped to 2 .. [capacity]; 128 (or the '
+        'capacity when that is smaller) by default. A change drops the trace '
+        'being captured.',
+    'yse_dsp_scope_capture_set_period':
+        'The samples a point stands for, clamped to 2 .. 8192; 256 by '
+        'default. A change drops the trace being captured.',
+    'yse_dsp_scope_capture_set_delay':
+        'The wait between the end of a trace and the trigger, in ms; 0 by '
+        'default. Below 0 is 0; NaN is ignored.',
+    'yse_dsp_scope_capture_set_trigger':
+        'When a new trace starts after the delay; [ScopeTrigger.none] by '
+        'default.',
+    'yse_dsp_scope_capture_set_level':
+        'The level [ScopeTrigger.up] and [ScopeTrigger.down] watch for. NaN '
+        'is ignored.',
+    'yse_dsp_scope_capture_get_capacity':
+        'The most points a trace has, fixed at construction.',
+    'yse_dsp_scope_capture_process': 'Captures the samples as waveform points.',
+    'yse_dsp_scope_capture_process_xy': 'Captures [x] and [y] as X/Y points.',
+    'yse_dsp_scope_capture_restart':
+        'Drops the trace being captured; the next one starts from the '
+        'trigger, without the delay. Finished traces stay.',
+    'yse_dsp_scope_capture_get_traces': 'How many traces have finished.',
+    'yse_dsp_spectrum_analyzer_set_size':
+        'The FFT size: the power of two at or above the value set, 16 .. '
+        '[capacity]; 4096 (or the capacity when that is smaller) by default. '
+        'Applies from the next frame.',
+    'yse_dsp_spectrum_analyzer_set_interval':
+        'The update interval in ms, held to 10 .. 2000; 20 by default. NaN '
+        'is ignored.',
+    'yse_dsp_spectrum_analyzer_set_mode':
+        'What the bins hold; [SpectrumMode.amplitude] by default. Applies '
+        'from the next frame.',
+    'yse_dsp_spectrum_analyzer_get_capacity':
+        'The largest FFT size, fixed at construction.',
+    'yse_dsp_spectrum_analyzer_process':
+        'Finishes a frame at every [interval].',
+    'yse_dsp_spectrum_analyzer_reset':
+        'Forgets the samples taken in and starts the interval again. '
+        'Finished frames stay.',
+    'yse_dsp_spectrum_analyzer_get_frames': 'How many frames have finished.',
+    'yse_dsp_plot_data_get_plots': 'The subplots, fixed at construction.',
+    'yse_dsp_plot_data_get_capacity':
+        'The most values a subplot stores, fixed at construction.'
+        'thread.',
+    'yse_dsp_plot_data_set_points':
+        'The values each subplot shows, clamped to 1 .. [capacity]; 4 (or '
+        'the capacity when that is smaller) by default.',
+    'yse_dsp_plot_data_set_frame_size':
+        'The samples a signal frame ([process]) takes in; 0 (the default) is '
+        '[points].',
+    'yse_dsp_plot_data_set_frame_rate':
+        'The signal frames a second, 0.1 .. 1000; 15 by default. NaN is '
+        'ignored.',
+    'yse_dsp_plot_data_get_value':
+        'Stored value [index] of subplot [plot], unfiltered; 0 outside the '
+        'plot.',
+    'yse_dsp_plot_data_set_domain':
+        'Sets the horizontal axis of subplot [plot]; NaN leaves an end as it '
+        'is.',
+    'yse_dsp_plot_data_set_range':
+        'Sets the vertical axis of subplot [plot]; NaN leaves an end as it '
+        'is.',
+    'yse_dsp_plot_data_set_x_origin':
+        'Where the vertical axis of subplot [plot] crosses the horizontal '
+        'one.',
+    'yse_dsp_plot_data_set_y_origin':
+        'Where the horizontal axis of subplot [plot] crosses the vertical '
+        'one.',
+    'yse_dsp_plot_data_set_filter':
+        'Whether subplot [plot] shows its values as they are or in decibels; '
+        '[PlotFilter.none] by default.',
+    'yse_dsp_plot_data_set_region':
+        'Sets the part of a sample buffer subplot [plot] shows: [channel] '
+        'from [startMs], up to [endMs] when that is past the start, else to '
+        'the end of the buffer, at the buffer\'s own rate.',
+    'yse_dsp_plot_data_get_region_channel':
+        'The buffer channel subplot [plot] shows ([setRegion]).',
+    'yse_dsp_plot_data_get_region_start':
+        'Where in the buffer subplot [plot] starts, in ms ([setRegion]).',
+    'yse_dsp_plot_data_get_region_end':
+        'Where in the buffer subplot [plot] ends, in ms ([setRegion]).',
+    'yse_dsp_plot_data_restart':
+        'Drops the signal frame of subplot [plot] being collected.',
+    'yse_dsp_plot_data_publish':
+        'Publishes the subplots for [acquire] when anything changed since the '
+        'last publish; returns whether it did.',
+    'yse_dsp_plot_data_get_frames': 'How many frames have been published.',
   },
 );

@@ -381,6 +381,10 @@ enum ScopeMode {
   /// The raw FFI enum value used by the C ABI.
   final raw.YseDspScopeMode native;
   const ScopeMode(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static ScopeMode fromNative(raw.YseDspScopeMode native) =>
+      values.firstWhere((e) => e.native == native);
 }
 
 /// What the bins of a [SpectrumFrame] hold.
@@ -397,6 +401,10 @@ enum SpectrumMode {
   /// The raw FFI enum value used by the C ABI.
   final raw.YseDspSpectrumMode native;
   const SpectrumMode(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static SpectrumMode fromNative(raw.YseDspSpectrumMode native) =>
+      values.firstWhere((e) => e.native == native);
 }
 
 /// How a [PlotAxis] is spread.
@@ -410,6 +418,10 @@ enum PlotScale {
   /// The raw FFI enum value used by the C ABI.
   final raw.YseDspPlotScale native;
   const PlotScale(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static PlotScale fromNative(raw.YseDspPlotScale native) =>
+      values.firstWhere((e) => e.native == native);
 }
 
 /// What the values of a [PlotSubplot] are.
@@ -426,6 +438,10 @@ enum PlotFilter {
   /// The raw FFI enum value used by the C ABI.
   final raw.YseDspPlotFilter native;
   const PlotFilter(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static PlotFilter fromNative(raw.YseDspPlotFilter native) =>
+      values.firstWhere((e) => e.native == native);
 }
 
 /// What a mouse gesture does on a `~waveform` display
@@ -1136,5 +1152,292 @@ enum SnowfallStart {
 
   /// Maps a raw C-side value to its Dart enum.
   static SnowfallStart fromNative(raw.YseDspSnowfallStart native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// The operation of a [Bitwise] processor.
+///
+/// Values match `YSE::DSP::bitwise::OP`.
+enum BitwiseOp {
+  /// 1 where both operands have a 1 (the default).
+  and(raw.YseDspBitwiseOp.YSE_DSP_BITWISE_AND),
+
+  /// 1 where either operand has a 1.
+  or(raw.YseDspBitwiseOp.YSE_DSP_BITWISE_OR),
+
+  /// 1 where exactly one operand has a 1.
+  xor(raw.YseDspBitwiseOp.YSE_DSP_BITWISE_XOR);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspBitwiseOp native;
+  const BitwiseOp(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static BitwiseOp fromNative(raw.YseDspBitwiseOp native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// How the bit operators ([Bitwise], [Bitnot], [Bitshift]) read their
+/// operands: as the bit pattern of the float (1.0 is `0x3F800000`) or as
+/// the 32-bit integer it converts to (toward zero, saturating, NaN as 0).
+///
+/// Values match `YSE::DSP::BIT_MODE`.
+enum BitMode {
+  /// Both operands as their float bit pattern (the default).
+  bits(raw.YseDspBitMode.YSE_DSP_BIT_RAW),
+
+  /// Both operands converted to 32-bit integers.
+  integer(raw.YseDspBitMode.YSE_DSP_BIT_INTEGER),
+
+  /// The left operand as its bit pattern, the right one an integer.
+  bitsInteger(raw.YseDspBitMode.YSE_DSP_BIT_RAW_INTEGER),
+
+  /// The left operand an integer, the right one as its bit pattern.
+  integerBits(raw.YseDspBitMode.YSE_DSP_BIT_INTEGER_RAW);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspBitMode native;
+  const BitMode(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static BitMode fromNative(raw.YseDspBitMode native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// The test of a [Compare] processor: 1 where `input OP right` holds.
+///
+/// Values match `YSE::DSP::compare::OP`.
+enum CompareOp {
+  /// `input == right` (the default).
+  equal(raw.YseDspCompareOp.YSE_DSP_COMPARE_EQUAL),
+
+  /// `input != right`.
+  notEqual(raw.YseDspCompareOp.YSE_DSP_COMPARE_NOT_EQUAL),
+
+  /// `input > right`.
+  greater(raw.YseDspCompareOp.YSE_DSP_COMPARE_GREATER),
+
+  /// `input >= right`.
+  greaterEqual(raw.YseDspCompareOp.YSE_DSP_COMPARE_GREATER_EQUAL),
+
+  /// `input < right`.
+  less(raw.YseDspCompareOp.YSE_DSP_COMPARE_LESS),
+
+  /// `input <= right`.
+  lessEqual(raw.YseDspCompareOp.YSE_DSP_COMPARE_LESS_EQUAL);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspCompareOp native;
+  const CompareOp(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static CompareOp fromNative(raw.YseDspCompareOp native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// What a [Fold] processor does with a sample outside its range.
+///
+/// Values match `YSE::DSP::fold::MODE`.
+enum FoldMode {
+  /// Reflected back from the limits (the default).
+  fold(raw.YseDspFoldMode.YSE_DSP_FOLD_MODE_FOLD),
+
+  /// Carried around to the other side.
+  wrap(raw.YseDspFoldMode.YSE_DSP_FOLD_MODE_WRAP),
+
+  /// Pinned to the nearest limit.
+  clip(raw.YseDspFoldMode.YSE_DSP_FOLD_MODE_CLIP);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspFoldMode native;
+  const FoldMode(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static FoldMode fromNative(raw.YseDspFoldMode native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// The mapping formula of a [Scale] processor.
+///
+/// Values match `YSE::DSP::scale::MODE`.
+enum ScaleMode {
+  /// A power curve on the normalized input (the default).
+  modern(raw.YseDspScaleMode.YSE_DSP_SCALE_MODERN),
+
+  /// The legacy "linedrive" formula.
+  classic(raw.YseDspScaleMode.YSE_DSP_SCALE_CLASSIC),
+
+  /// [modern], inverted for a downward output range.
+  modernInverse(raw.YseDspScaleMode.YSE_DSP_SCALE_MODERN_INVERSE);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspScaleMode native;
+  const ScaleMode(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static ScaleMode fromNative(raw.YseDspScaleMode native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// The function of a [Trig] processor, in radians.
+///
+/// Values match `YSE::DSP::trig::FN`.
+enum TrigFunction {
+  /// Cosine (the default).
+  cos(raw.YseDspTrigFunction.YSE_DSP_TRIG_COS),
+
+  /// Sine.
+  sin(raw.YseDspTrigFunction.YSE_DSP_TRIG_SIN),
+
+  /// Tangent.
+  tan(raw.YseDspTrigFunction.YSE_DSP_TRIG_TAN),
+
+  /// Arc-cosine, the input clamped to -1 .. 1.
+  acos(raw.YseDspTrigFunction.YSE_DSP_TRIG_ACOS),
+
+  /// Arc-sine, the input clamped to -1 .. 1.
+  asin(raw.YseDspTrigFunction.YSE_DSP_TRIG_ASIN),
+
+  /// Arc-tangent.
+  atan(raw.YseDspTrigFunction.YSE_DSP_TRIG_ATAN),
+
+  /// Hyperbolic cosine, the input clamped to -88 .. 88.
+  cosh(raw.YseDspTrigFunction.YSE_DSP_TRIG_COSH),
+
+  /// Hyperbolic sine, the input clamped to -88 .. 88.
+  sinh(raw.YseDspTrigFunction.YSE_DSP_TRIG_SINH),
+
+  /// Hyperbolic tangent.
+  tanh(raw.YseDspTrigFunction.YSE_DSP_TRIG_TANH),
+
+  /// Hyperbolic arc-cosine, the input clamped to 1 and above.
+  acosh(raw.YseDspTrigFunction.YSE_DSP_TRIG_ACOSH),
+
+  /// Hyperbolic arc-sine.
+  asinh(raw.YseDspTrigFunction.YSE_DSP_TRIG_ASINH),
+
+  /// Hyperbolic arc-tangent, the input clamped inside -1 .. 1.
+  atanh(raw.YseDspTrigFunction.YSE_DSP_TRIG_ATANH);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspTrigFunction native;
+  const TrigFunction(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static TrigFunction fromNative(raw.YseDspTrigFunction native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// What a [MovingAverage] averages.
+///
+/// Values match `YSE::DSP::movingAverage::MODE`.
+enum AverageMode {
+  /// The samples themselves (the default).
+  bipolar(raw.YseDspAverageMode.YSE_DSP_AVERAGE_BIPOLAR),
+
+  /// Their absolute values.
+  absolute(raw.YseDspAverageMode.YSE_DSP_AVERAGE_ABSOLUTE),
+
+  /// The root mean square.
+  rms(raw.YseDspAverageMode.YSE_DSP_AVERAGE_RMS);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspAverageMode native;
+  const AverageMode(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static AverageMode fromNative(raw.YseDspAverageMode native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// Which samples a full [SampleCapture] keeps.
+///
+/// Values match `YSE::DSP::sampleCapture::MODE`.
+enum CaptureMode {
+  /// The most recent ones (the default).
+  last(raw.YseDspCaptureMode.YSE_DSP_CAPTURE_LAST),
+
+  /// The first ones, until cleared.
+  first(raw.YseDspCaptureMode.YSE_DSP_CAPTURE_FIRST);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspCaptureMode native;
+  const CaptureMode(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static CaptureMode fromNative(raw.YseDspCaptureMode native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// What a [LevelMeter] measures over a window.
+///
+/// Values match `YSE::DSP::levelMeter::DETECTOR`.
+enum LevelDetector {
+  /// The largest absolute sample (the default).
+  peak(raw.YseDspLevelDetector.YSE_DSP_LEVEL_PEAK),
+
+  /// The root mean square of the window.
+  rms(raw.YseDspLevelDetector.YSE_DSP_LEVEL_RMS);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspLevelDetector native;
+  const LevelDetector(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static LevelDetector fromNative(raw.YseDspLevelDetector native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// The standard meters a [LevelMeter] can imitate
+/// ([LevelMeter.setBallistics]): an attack, a release and an offset each.
+///
+/// Values match `YSE::DSP::levelMeter::BALLISTICS`.
+enum LevelBallistics {
+  /// No ballistics, no offset.
+  fast(raw.YseDspLevelBallistics.YSE_DSP_BALLISTICS_FAST),
+
+  /// A VU meter: 330 ms, 330 ms, -20 dB.
+  vu(raw.YseDspLevelBallistics.YSE_DSP_BALLISTICS_VU),
+
+  /// A DIN 45406 PPM: 10 ms, 1500 ms, -14 dB.
+  din(raw.YseDspLevelBallistics.YSE_DSP_BALLISTICS_DIN),
+
+  /// A BBC PPM: 10 ms, 3000 ms, -14 dB.
+  bbc(raw.YseDspLevelBallistics.YSE_DSP_BALLISTICS_BBC),
+
+  /// A Nordic PPM: 5 ms, 2000 ms, -14 dB.
+  nordic(raw.YseDspLevelBallistics.YSE_DSP_BALLISTICS_NORDIC),
+
+  /// An EBU digital meter: 0 ms, 1500 ms, -14 dB.
+  ebu(raw.YseDspLevelBallistics.YSE_DSP_BALLISTICS_EBU);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspLevelBallistics native;
+  const LevelBallistics(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static LevelBallistics fromNative(raw.YseDspLevelBallistics native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// When a [ScopeCapture] starts a trace.
+///
+/// Values match `YSE::DSP::scopeCapture::TRIGGER`.
+enum ScopeTrigger {
+  /// At once (the default).
+  none(raw.YseDspScopeTrigger.YSE_DSP_SCOPE_TRIGGER_NONE),
+
+  /// On a rise through the level.
+  up(raw.YseDspScopeTrigger.YSE_DSP_SCOPE_TRIGGER_UP),
+
+  /// On a fall through the level.
+  down(raw.YseDspScopeTrigger.YSE_DSP_SCOPE_TRIGGER_DOWN);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspScopeTrigger native;
+  const ScopeTrigger(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static ScopeTrigger fromNative(raw.YseDspScopeTrigger native) =>
       values.firstWhere((e) => e.native == native);
 }

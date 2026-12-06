@@ -1,6 +1,7 @@
-/// Standalone DSP processors: the engine's `YSE::DSP` class library (filters,
-/// oscillators, envelopes, the phasor toolkit, analysis, ...) as objects your code runs one
-/// block at a time on its own samples.
+/// Standalone DSP processors: the engine's `YSE::DSP` class library
+/// (filters, oscillators, envelopes, the phasor toolkit, operators,
+/// analysis, ...) as objects your code runs one block at a time on its own
+/// samples.
 ///
 /// A processor is not attached to a sound or channel and the engine never
 /// runs it, so it needs no session and works on any isolate: offline
@@ -27,8 +28,34 @@
 /// (the engine, sounds, channels and patchers) uses the same one:
 /// `dsp.Scale` is `YSE::DSP::scale`, `Scale` the music scale. Without the
 /// prefix, Dart reports such a name as ambiguous where it is used.
+///
+/// The readers of the display analysers ([ScopeCapture], [SpectrumAnalyzer],
+/// [PlotData]) return the value classes a patcher's display objects read
+/// into ([ScopeTrace], [SpectrumFrame], [PlotFrame]). Both libraries export
+/// the same declarations, so those names never clash.
 library;
 
+export 'src/displays.dart'
+    show PlotAxis, PlotFrame, PlotSubplot, ScopeTrace, SpectrumFrame;
+export 'src/dsp_analysis.dart'
+    show
+        Direction,
+        DspReports,
+        EdgeDetector,
+        LevelMeter,
+        LevelReading,
+        LoudnessMeter,
+        MinMax,
+        MovingAverage,
+        PeakTracker,
+        PitchTracker,
+        PlotData,
+        SampleCapture,
+        SchmittTrigger,
+        ScopeCapture,
+        SpectrumAnalyzer,
+        SpikeDetector,
+        ZeroCrossing;
 export 'src/dsp_filter_design.dart'
     show FilterBands, FilterDesign, FilterResponse, ZPlane;
 export 'src/dsp_filters.dart'
@@ -73,6 +100,36 @@ export 'src/dsp_oscillators.dart'
         SampleCounter,
         TrapezoidShape,
         TriangleShape;
+export 'src/dsp_operators.dart'
+    show
+        Accumulator,
+        AmpToDb,
+        ArcTangent2,
+        Bitnot,
+        Bitsafe,
+        Bitshift,
+        Bitwise,
+        CartToPolar,
+        Compare,
+        DbToAmp,
+        Degrade,
+        Delta,
+        Downsample,
+        Fold,
+        Maximum,
+        Minimum,
+        Modulo,
+        MsToSamples,
+        Overdrive,
+        PhaseWrap,
+        PolarToCart,
+        ReverseDivide,
+        ReverseSubtract,
+        Round,
+        SamplesToMs,
+        Scale,
+        Trig,
+        Trunc;
 export 'src/dsp_phasor_toolkit.dart'
     show
         BeatSpan,
@@ -93,21 +150,35 @@ export 'src/dsp_processor.dart' show DspBlock, DspProcessor;
 export 'src/enums.dart'
     show
         AdsrStage,
+        AverageMode,
         BandMode,
+        BitMode,
+        BitwiseOp,
+        CaptureMode,
+        CompareOp,
         CurveShape,
         DesignResponse,
         DesignTopology,
         DesignUnits,
         FilterType,
+        FoldMode,
         FrequencyMode,
+        LevelBallistics,
+        LevelDetector,
         MemoryDirection,
         PhasorWhatMode,
+        PlotFilter,
+        PlotScale,
         RampDurationMode,
         RateSync,
         SashMode,
+        ScaleMode,
+        ScopeMode,
+        ScopeTrigger,
         SnowfallBoundary,
         SnowfallEnd,
         SnowfallStart,
+        SpectrumMode,
         StashInterpolation,
         StashMode,
         StashRange,
@@ -117,5 +188,6 @@ export 'src/enums.dart'
         StepFunctionSync,
         SubdivSilent,
         SubdivUpdate,
+        TrigFunction,
         ZigzagLoop,
         ZigzagMode;

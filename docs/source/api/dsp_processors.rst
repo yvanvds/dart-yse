@@ -199,6 +199,154 @@ clock gives per block into a beat for every sample, for
 
 .. include:: _generated/dsp/clock_follower.rst
 
+Operators
+---------
+
+Arithmetic the other way round, bit manipulation, comparison, rounding,
+folding, mapping, trigonometry and unit conversion. A binary operator takes
+its right operand in ``process`` as a number (``minimum.process(block, out,
+right: 0.5)``) and in ``processSignal`` as a block, one value per sample.
+The stateless ones have a static ``value`` that computes one sample without
+a processor, every setting an argument (``dsp.Round.value(0.7, 0.5)``,
+``dsp.AmpToDb.value(0.5)``); the two converters with two outputs give a
+record (``dsp.CartToPolar.value(3, 4).magnitude``) and take both block
+outputs as optional. :class:`dsp.Scale` is ``YSE::DSP::scale``, a mapping,
+not the music scale.
+
+.. include:: _generated/dsp/accumulator.rst
+
+.. include:: _generated/dsp/reverse_subtract.rst
+
+.. include:: _generated/dsp/reverse_divide.rst
+
+.. include:: _generated/dsp/modulo.rst
+
+.. include:: _generated/dsp/bitwise.rst
+
+.. include:: _generated/dsp/bitnot.rst
+
+.. include:: _generated/dsp/bitshift.rst
+
+.. include:: _generated/dsp/bitsafe.rst
+
+.. include:: _generated/dsp/compare.rst
+
+.. include:: _generated/dsp/minimum.rst
+
+.. include:: _generated/dsp/maximum.rst
+
+.. include:: _generated/dsp/degrade.rst
+
+.. include:: _generated/dsp/delta.rst
+
+.. include:: _generated/dsp/downsample.rst
+
+.. include:: _generated/dsp/fold.rst
+
+.. include:: _generated/dsp/overdrive.rst
+
+.. include:: _generated/dsp/cart_to_polar.rst
+
+.. include:: _generated/dsp/polar_to_cart.rst
+
+.. include:: _generated/dsp/phase_wrap.rst
+
+.. include:: _generated/dsp/round.rst
+
+.. include:: _generated/dsp/trunc.rst
+
+.. include:: _generated/dsp/scale.rst
+
+.. include:: _generated/dsp/trig.rst
+
+.. include:: _generated/dsp/arc_tangent2.rst
+
+.. include:: _generated/dsp/amp_to_db.rst
+
+.. include:: _generated/dsp/db_to_amp.rst
+
+.. include:: _generated/dsp/ms_to_samples.rst
+
+.. include:: _generated/dsp/samples_to_ms.rst
+
+Analysis and meters
+-------------------
+
+Analysers take samples in and write none, or few: their ``process`` returns
+the number of samples taken, and what they found is read after the call.
+Counts (an edge detector's ``rises``, a pitch tracker's ``analyses``, a
+meter's ``reports``) cover every sample of the last ``process`` call, which
+may span many 128-sample blocks. Where an analyser also reports *where* it
+found something, pass a :class:`dsp.DspReports`: native memory allocated
+once, like a block, that the call fills with sample positions (and for a
+spike detector or a peak tracker a value with each) up to its capacity.
+Its ``count`` says how many there were in all, so ``truncated`` tells you
+when the capacity was too small:
+
+.. code-block:: dart
+
+   final edges = dsp.EdgeDetector();
+   final rises = dsp.DspReports(64);
+   edges.process(block, rises: rises);
+   for (final position in rises.positions) {
+     // a rise at sample `position` of block
+   }
+   if (rises.truncated) {
+     // more than 64 rises: rises.count of them
+   }
+
+The four display analysers publish what a host draws: :class:`dsp.LevelMeter`
+a reading, :class:`dsp.ScopeCapture` traces, :class:`dsp.SpectrumAnalyzer`
+frames and :class:`dsp.PlotData` plots. Their reader calls (``read``,
+``acquire``, ``held``) copy the newest published frame into the value
+classes a patcher's display objects read into (:class:`ScopeTrace`,
+:class:`SpectrumFrame`, :class:`PlotFrame`, see the patcher's GUI state),
+which ``package:yse/dsp.dart`` exports too.
+
+.. include:: _generated/dsp/direction.rst
+
+.. include:: _generated/dsp/edge_detector.rst
+
+.. include:: _generated/dsp/schmitt_trigger.rst
+
+.. include:: _generated/dsp/spike_detector.rst
+
+.. include:: _generated/dsp/zero_crossing.rst
+
+.. include:: _generated/dsp/peak_tracker.rst
+
+.. include:: _generated/dsp/moving_average.rst
+
+.. include:: _generated/dsp/min_max.rst
+
+.. include:: _generated/dsp/loudness_meter.rst
+
+.. include:: _generated/dsp/pitch_tracker.rst
+
+.. include:: _generated/dsp/sample_capture.rst
+
+.. include:: _generated/dsp/level_meter.rst
+
+.. include:: _generated/dsp/scope_capture.rst
+
+.. include:: _generated/dsp/spectrum_analyzer.rst
+
+.. include:: _generated/dsp/plot_data.rst
+
+.. include:: _generated/dsp/dsp_reports.rst
+
+.. include:: _generated/dsp/level_reading.rst
+
+.. include:: _generated/dsp/scope_trace.rst
+
+.. include:: _generated/dsp/spectrum_frame.rst
+
+.. include:: _generated/dsp/plot_frame.rst
+
+.. include:: _generated/dsp/plot_subplot.rst
+
+.. include:: _generated/dsp/plot_axis.rst
+
 Enums
 -----
 
@@ -255,6 +403,36 @@ Enums
 .. include:: _generated/dsp/snowfall_end.rst
 
 .. include:: _generated/dsp/snowfall_start.rst
+
+.. include:: _generated/dsp/bitwise_op.rst
+
+.. include:: _generated/dsp/bit_mode.rst
+
+.. include:: _generated/dsp/compare_op.rst
+
+.. include:: _generated/dsp/fold_mode.rst
+
+.. include:: _generated/dsp/scale_mode.rst
+
+.. include:: _generated/dsp/trig_function.rst
+
+.. include:: _generated/dsp/average_mode.rst
+
+.. include:: _generated/dsp/capture_mode.rst
+
+.. include:: _generated/dsp/level_detector.rst
+
+.. include:: _generated/dsp/level_ballistics.rst
+
+.. include:: _generated/dsp/scope_trigger.rst
+
+.. include:: _generated/dsp/scope_mode.rst
+
+.. include:: _generated/dsp/spectrum_mode.rst
+
+.. include:: _generated/dsp/plot_scale.rst
+
+.. include:: _generated/dsp/plot_filter.rst
 
 Design decisions
 ----------------
@@ -375,6 +553,18 @@ buffers and sampling, #124 streaming, #125 spectral).
    text events and clock bytes. ``YseDspSampleBuffer`` is not wrapped yet,
    so ``yse_dsp_cycle_set_buffer`` waits for the sample buffers (#123).
 
+   The operators and analysers (#121) added three more: block calls that
+   take samples in and write none (an analyser's ``process``, returning the
+   samples taken), ``processSample`` calls that return a flag, a code or
+   nothing instead of a sample, and an ``is_X`` flag with a ``set_X`` setter
+   as one property (``peakTracker.isSigned``). A ``plot`` or ``channel``
+   leading a call's parameters is positional, like an ``index``. The
+   generator covers 110 of 165 operator functions and 194 of 236 analysis
+   functions; the rest are constructors, the static ``value`` formulas, the
+   calls that report positions (:class:`dsp.DspReports`), the readers and a
+   few properties. ``yse_dsp_plot_data_process_buffer`` takes a sample
+   reader and waits for the sample buffers (#123).
+
 6. Threading: processors are exempt from the ``System.init()`` isolate rule
    A processor touches none of the engine's per-isolate command queues:
    its calls run on the calling thread, allocate nothing, take no lock and
@@ -395,3 +585,13 @@ buffers and sampling, #124 streaming, #125 spectral).
      ``System.init()``. Each stays on the isolate that created it (it cannot
      be sent), and must not be called from the audio callback thread
      through a native callback.
+
+   The four display analysers (#121: level meter, scope capture, spectrum
+   analyser, plot data) let the engine read a published frame on one other
+   thread while the analysing thread goes on. A Dart processor never leaves
+   its isolate, so both sides run there: the reader calls (``read``,
+   ``acquire``, ``held``) are documented as the reader side, copy the newest
+   published frame into new Dart value objects, and never wait for or
+   disturb the analysis, so a UI isolate can analyse and draw one processor
+   between frames. The engine's lock-free hand-over between threads is not
+   used across isolates.

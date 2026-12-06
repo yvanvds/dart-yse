@@ -7,6 +7,7 @@ import 'package:ffi/ffi.dart';
 import 'bindings/yse_bindings.g.dart';
 import 'displays.dart';
 import 'dsp_processor.dart';
+import 'dsp_sample_buffer.dart';
 import 'enums.dart';
 import 'library.dart';
 
@@ -766,6 +767,19 @@ final class PlotData extends DspProcessor with _PlotDataGenerated {
       n,
     );
   }
+
+  /// Runs [samples] samples of subplot [plot]'s frame clock, reading its
+  /// region ([setRegion]) of the buffer [reader] reads into its values
+  /// when a frame is due. The buffer is read afresh every 128-sample block.
+  /// An empty or unbound buffer, or a channel it lacks, reads 0. Returns
+  /// [samples], or 0 for a plot past [plots].
+  int processBuffer(int plot, SampleReader reader, int samples) =>
+      bindings.dsp_plot_data_process_buffer(
+        handle,
+        checkUnsigned(plot, 'plot'),
+        reader.handle,
+        checkUnsigned(samples, 'samples'),
+      );
 
   /// Reader side: takes the newest published frame (or keeps the one held
   /// when none is newer) and returns it.

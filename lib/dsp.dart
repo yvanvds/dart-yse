@@ -1,7 +1,8 @@
 /// Standalone DSP processors: the engine's `YSE::DSP` class library
 /// (filters, oscillators, envelopes, the phasor toolkit, operators,
-/// analysis, delays, dynamics, routing, ...) as objects your code runs
-/// one block at a time on its own samples.
+/// analysis, delays, dynamics, routing, sampling, ...) as objects your code
+/// runs one block at a time on its own samples, and the shared sample
+/// buffers ([SampleBuffer]) they and every patch's `~buffer` read.
 ///
 /// A processor is not attached to a sound or channel and the engine never
 /// runs it, so it needs no session and works on any isolate: offline
@@ -160,6 +161,33 @@ export 'src/dsp_phasor_toolkit.dart'
         StepFunction;
 export 'src/dsp_processor.dart' show DspBlock, DspProcessor;
 export 'src/dsp_routing.dart' show MixMatrix, SignalSelector, VoiceAllocator;
+export 'src/dsp_sample_buffer.dart'
+    show
+        SampleBuffer,
+        SampleBufferInfo,
+        SampleInstrument,
+        SampleLoop,
+        SampleReader,
+        SampleSet,
+        SampleShape,
+        SampleWriter;
+export 'src/dsp_sampling.dart'
+    show
+        BufferPlayer,
+        BufferRecorder,
+        FirFilter,
+        GroovePlayer,
+        SampleAccess,
+        SampleIndexReader,
+        SampleIndexWriter,
+        Stutter,
+        StretchMarker,
+        TableLookup,
+        TimeStretch,
+        TransferLookup,
+        WaveReader,
+        WaveformEvent,
+        WaveformView;
 export 'src/enums.dart'
     show
         AdsrStage,
@@ -177,6 +205,7 @@ export 'src/enums.dart'
         FilterType,
         FoldMode,
         FrequencyMode,
+        GrooveLoop,
         LevelBallistics,
         LevelDetector,
         LimiterMode,
@@ -188,6 +217,8 @@ export 'src/enums.dart'
         PlotScale,
         RampDurationMode,
         RateSync,
+        SampleFile,
+        SampleWindow,
         SashMode,
         ScaleMode,
         ScopeMode,
@@ -203,8 +234,21 @@ export 'src/enums.dart'
         StepCounterDirection,
         StepCounterSync,
         StepFunctionSync,
+        StretchMarkerError,
+        StretchMode,
+        StretchQuality,
         SubdivSilent,
         SubdivUpdate,
+        TableExtend,
+        TableInterp,
+        TableMode,
+        TableTrigger,
         TrigFunction,
+        WaveInterp,
+        WaveformMode,
+        WaveformMouse,
+        WaveformOutput,
+        WaveformSnap,
+        WaveformUnit,
         ZigzagLoop,
         ZigzagMode;

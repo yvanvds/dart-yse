@@ -58,6 +58,22 @@ const dspEnums = <String, String>{
   'YseDspLimiterMode': 'LimiterMode',
   'YseCompressorDetector': 'CompressorDetector',
   'YseDspMixExclusive': 'MixExclusive',
+  'YseDspSampleWindow': 'SampleWindow',
+  'YseDspSampleFile': 'SampleFile',
+  'YseDspGrooveLoop': 'GrooveLoop',
+  'YseDspTableInterp': 'TableInterp',
+  'YseDspTableExtend': 'TableExtend',
+  'YseDspTableMode': 'TableMode',
+  'YseDspTableTrigger': 'TableTrigger',
+  'YseDspWaveInterp': 'WaveInterp',
+  'YseDspStretchQuality': 'StretchQuality',
+  'YseDspStretchMode': 'StretchMode',
+  'YseDspStretchMarkerError': 'StretchMarkerError',
+  'YseDspWaveformMouse': 'WaveformMouse',
+  'YseDspWaveformUnit': 'WaveformUnit',
+  'YseDspWaveformMode': 'WaveformMode',
+  'YseDspWaveformOutput': 'WaveformOutput',
+  'YseDspWaveformSnap': 'WaveformSnap',
 };
 
 /// Member suffix → the doc of a member with that suffix and no doc of its
@@ -66,6 +82,14 @@ const dspCommonDocs = <String, String>{
   'clear':
       'Clears the state (the memory of past samples) to silence; the '
       'settings stay.',
+  // The binding rule of yse_dsp_sample_buffer.h, for every set_buffer.
+  'set_buffer':
+      'Reads (or writes) [buffer] from the next call on; null unbinds, and '
+      'an unbound processor reads silence and writes nothing. The processor '
+      'takes a share of the buffer of its own, so it goes on with the buffer '
+      'after every [SampleBuffer] handle on it is disposed, and lets go of '
+      'it at the next [setBuffer] or at [dispose]. Allocates and locks: call '
+      'it off a real-time loop.',
 };
 
 /// One category header and the library that wraps it.
@@ -84,6 +108,7 @@ final class DspCategory {
     this.handWritten = const {},
     this.unwrapped = const {},
     this.signalsAreSettings = false,
+    this.handles = const {},
   });
 
   /// The header under YseEngine/c_api/include/yse_c/.
@@ -134,6 +159,12 @@ final class DspCategory {
   /// the same name, updated as it is read (the filters), rather than a
   /// signal of its own (a phase offset, a trigger, a sync signal).
   final bool signalsAreSettings;
+
+  /// C class token → Dart class name, for the handle types of the header
+  /// that are not processors (`sample_buffer`, `sample_set`): their
+  /// functions take no `YseDspProcessor*`, so every one is hand-written and
+  /// no mixin is generated for them.
+  final Map<String, String> handles;
 }
 
 /// Every wrapped category, in the order the tool processes them.
@@ -148,6 +179,8 @@ const dspCategories = <DspCategory>[
   delay,
   dynamics,
   routing,
+  sampleBuffer,
+  sampling,
 ];
 
 /// yse_dsp_filters.h.
@@ -422,11 +455,8 @@ const oscillators = DspCategory(
     'yse_dsp_cycle_set_table',
     // `count` is the number of pairs, half the values.
     'yse_dsp_oscillator_bank_set_pairs',
-  },
-  unwrapped: {
-    'yse_dsp_cycle_set_buffer':
-        'takes a YseDspSampleBuffer, which arrives with the sample buffers '
-        '(#123)',
+    // A region of the buffer as well: hand-written with named settings.
+    'yse_dsp_cycle_set_buffer',
   },
   docs: {
     'yse_dsp_phasor_set_phase':
@@ -1198,10 +1228,6 @@ const analysis = DspCategory(
     // The plot first.
     'yse_dsp_plot_data_process',
   },
-  unwrapped: {
-    'yse_dsp_plot_data_process_buffer':
-        'takes a sample reader, which arrives with the sample buffers (#123)',
-  },
   docs: {
     'yse_dsp_direction_process_sample':
         'Returns 1 when [input] is above the previous input, -1 when below it '
@@ -1478,8 +1504,7 @@ const analysis = DspCategory(
     'yse_dsp_spectrum_analyzer_get_frames': 'How many frames have finished.',
     'yse_dsp_plot_data_get_plots': 'The subplots, fixed at construction.',
     'yse_dsp_plot_data_get_capacity':
-        'The most values a subplot stores, fixed at construction.'
-        'thread.',
+        'The most values a subplot stores, fixed at construction.',
     'yse_dsp_plot_data_set_points':
         'The values each subplot shows, clamped to 1 .. [capacity]; 4 (or '
         'the capacity when that is smaller) by default.',
@@ -1990,5 +2015,337 @@ const routing = DspCategory(
     'yse_dsp_voice_allocator_reset':
         'Every voice free and unstarted, as on a new pool; [voices] and '
         '[steal] stay.',
+  },
+);
+
+/// yse_dsp_sample_buffer.h.
+const sampleBuffer = DspCategory(
+  header: 'yse_dsp_sample_buffer.h',
+  library: 'dsp_sample_buffer.dart',
+  classes: {'sample_reader': 'SampleReader', 'sample_writer': 'SampleWriter'},
+  handles: {'sample_buffer': 'SampleBuffer', 'sample_set': 'SampleSet'},
+  names: {'yse_dsp_sample_writer_set': 'setSample'},
+  bools: {'yse_dsp_sample_writer_set'},
+  docs: {
+    'yse_dsp_sample_reader_set_buffer':
+        'Reads [buffer] from the next call on; null unbinds, and an unbound '
+        'reader reads silence. The reader takes a share of the buffer of its '
+        'own, so it goes on reading it after every [SampleBuffer] handle on '
+        'it is disposed, and lets go of it at the next [setBuffer] or at '
+        '[dispose]. Allocates and locks: call it off a real-time loop.',
+    'yse_dsp_sample_writer_set_buffer':
+        'Writes [buffer] from the next call on; null unbinds, and an unbound '
+        'writer writes nothing and reads silence. The writer takes a share '
+        'of the buffer of its own, so it goes on with the buffer after every '
+        '[SampleBuffer] handle on it is disposed, and lets go of it at the '
+        'next [setBuffer] or at [dispose]. Allocates and locks: call it off '
+        'a real-time loop.',
+    'yse_dsp_sample_reader_at':
+        'The sample at [frame] of [channel]; 0 outside the buffer.',
+    'yse_dsp_sample_writer_at':
+        'The sample at [frame] of [channel]; 0 outside the buffer.',
+    'yse_dsp_sample_reader_linear':
+        '[channel] at a fractional frame [position], linearly interpolated; '
+        '0 outside the buffer.',
+    'yse_dsp_sample_reader_cubic':
+        '[channel] at a fractional frame [position], through the 4-point '
+        'cubic the players read with, the position held inside the buffer.',
+    'yse_dsp_sample_writer_set':
+        'Sets the sample at [frame] of [channel] to [value], in place: every '
+        'reader sees it at once, and the buffer\'s version does not change. '
+        'False, writing nothing, outside the buffer.',
+  },
+);
+
+/// yse_dsp_sampling.h.
+const sampling = DspCategory(
+  header: 'yse_dsp_sampling.h',
+  library: 'dsp_sampling.dart',
+  classes: {
+    'sample_access': 'SampleAccess',
+    'sample_index_writer': 'SampleIndexWriter',
+    'sample_index_reader': 'SampleIndexReader',
+    'table_lookup': 'TableLookup',
+    'transfer_lookup': 'TransferLookup',
+    'wave_reader': 'WaveReader',
+    'fir_filter': 'FirFilter',
+    'stutter': 'Stutter',
+    'buffer_recorder': 'BufferRecorder',
+    'buffer_player': 'BufferPlayer',
+    'groove_player': 'GroovePlayer',
+    'time_stretch': 'TimeStretch',
+    'waveform_view': 'WaveformView',
+  },
+  bools: {
+    'yse_dsp_buffer_player_get_playing',
+    'yse_dsp_buffer_player_get_paused',
+    'yse_dsp_groove_player_get_playing',
+    'yse_dsp_stutter_get_polarity',
+    'yse_dsp_waveform_view_get_whole_buffer',
+  },
+  optionalOutputs: {
+    'yse_dsp_buffer_recorder_process': {'sync'},
+  },
+  names: {
+    'yse_dsp_stutter_set_polarity': 'positive',
+    'yse_dsp_stutter_get_polarity': 'positive',
+  },
+  handWritten: {
+    // The index writer reports what it wrote, not the samples taken.
+    'yse_dsp_sample_index_writer_process',
+    'yse_dsp_sample_index_writer_process_value',
+    'yse_dsp_sample_index_writer_process_index',
+    'yse_dsp_sample_index_writer_write',
+    // Defaults for every argument.
+    'yse_dsp_buffer_player_start',
+    // Set in the line unit, read in ms: not one property.
+    'yse_dsp_waveform_view_set_line',
+    'yse_dsp_waveform_view_get_line',
+  },
+  docs: {
+    'yse_dsp_sample_access_set_channel':
+        'The channel read and written, from 0; 0 by default.',
+    'yse_dsp_sample_access_set_clip':
+        'Whether a written value is limited to -1 .. 1 first; on by default.',
+    'yse_dsp_sample_index_writer_set_buffer':
+        'Writes [buffer] from the next call on; null unbinds, and an unbound '
+        'writer writes nothing. The writer takes a share of the buffer of its '
+        'own, so it goes on writing it after every [SampleBuffer] handle on '
+        'it is disposed, and lets go of it at the next [setBuffer] or at '
+        '[dispose]. Allocates and locks: call it off a real-time loop.',
+    'yse_dsp_sample_index_writer_set_channel':
+        'The channel written, from 0; 0 by default.',
+    'yse_dsp_sample_index_reader_set_channel':
+        'The channel read, from 0; 0 by default.',
+    'yse_dsp_sample_index_reader_read':
+        'The channel\'s sample at [index], truncated and held inside the '
+        'buffer; 0 for a channel the buffer lacks or an empty buffer.',
+    'yse_dsp_sample_index_reader_process':
+        'Sample i of [output] is the channel at `indexes[i]`, read as [read] '
+        'does.',
+    'yse_dsp_sample_index_reader_process_index':
+        'Every sample is the channel at [index], read as [read] does.',
+    'yse_dsp_table_lookup_process_position':
+        'With no input signal: every sample is the table at the [position].',
+    'yse_dsp_table_lookup_read':
+        'One sample: the table at [index] (no input map) through the '
+        'interpolation, the out-of-range rule and the output scale.',
+    'yse_dsp_table_lookup_set_channel':
+        'The channel of the buffer the table is, from 0; 0 by default.',
+    'yse_dsp_table_lookup_set_interp':
+        'How the table is read between two entries; [TableInterp.none] by '
+        'default.',
+    'yse_dsp_table_lookup_set_extend':
+        'What the table reads outside its length; [TableExtend.zero] by '
+        'default.',
+    'yse_dsp_table_lookup_set_mode':
+        'What the input is: an index, or triggers that step or draw the '
+        'position; [TableMode.lookup] by default.',
+    'yse_dsp_table_lookup_set_trigger':
+        'What counts as a trigger in [TableMode.increment] and '
+        '[TableMode.random]; [TableTrigger.rising] by default.',
+    'yse_dsp_table_lookup_clear_input_map':
+        'Clears the input map: the input is a table index again.',
+    'yse_dsp_table_lookup_has_input_map':
+        'Whether an input map ([setInputMap]) is set.',
+    'yse_dsp_table_lookup_clear_output_scale':
+        'Clears the output scale: the table\'s values come out as they are.',
+    'yse_dsp_table_lookup_has_output_scale':
+        'Whether an output scale ([setOutputScale]) is set.',
+    'yse_dsp_table_lookup_set_range':
+        'The value range the output scale maps from; below 1 is 1. 128 by '
+        'default.',
+    'yse_dsp_table_lookup_set_signed_range':
+        'Whether the value range is -range .. range rather than 0 .. range - '
+        '1; off by default.',
+    'yse_dsp_table_lookup_set_value':
+        'A number for the input while no signal drives it: the position in '
+        '[TableMode.lookup], a trigger test in [TableMode.increment] and '
+        '[TableMode.random]. Reads the bound buffer.',
+    'yse_dsp_table_lookup_go_to':
+        'Where the next [next] or [prev] goes from, read itself rather than '
+        'stepped to.',
+    'yse_dsp_table_lookup_process':
+        'In [TableMode.lookup] [input] is an index per sample; in the other '
+        'modes it holds triggers.',
+    'yse_dsp_transfer_lookup_set_channel':
+        'The channel of the buffer the transfer function is, from 0; 0 by '
+        'default.',
+    'yse_dsp_transfer_lookup_set_offset':
+        'The frame an input of -1 reads; below 0 is 0. 0 by default.',
+    'yse_dsp_transfer_lookup_set_size':
+        'The frame the table ends before, from the start of the buffer; '
+        'below 0 is 0. 512 by default.',
+    'yse_dsp_transfer_lookup_read':
+        'The transfer function at input [x] (-1 .. 1); 0 outside it or '
+        'without a table.',
+    'yse_dsp_wave_reader_set_channels':
+        'The number of outputs, 1 .. 64 (held there). Setting it allocates: '
+        'call it off a real-time loop.',
+    'yse_dsp_wave_reader_set_end':
+        'The region\'s end in ms into the buffer; 0 (the default) is the end '
+        'of the buffer.',
+    'yse_dsp_wave_reader_set_interp':
+        'How the region is read between two samples; [WaveInterp.linear] by '
+        'default.',
+    'yse_dsp_wave_reader_set_bias':
+        'The bias of the [WaveInterp.hermite] curve; 0 by default.',
+    'yse_dsp_wave_reader_set_tension':
+        'The tension of the [WaveInterp.hermite] curve; 0 by default.',
+    'yse_dsp_wave_reader_read':
+        'One sample of buffer channel [channel] at [phase] (0 .. 1 over the '
+        'region), in the row [rowPhase] (0 .. 1) picks.',
+    'yse_dsp_fir_filter_set_buffer':
+        'Reads the taps from [buffer], at the start of every block, from the '
+        'next call on; null unbinds, and an unbound filter outputs silence. '
+        'The filter takes a share of the buffer of its own, so it goes on '
+        'reading it after every [SampleBuffer] handle on it is disposed, and '
+        'lets go of it at the next [setBuffer] or at [dispose]. Allocates '
+        'and locks: call it off a real-time loop.',
+    'yse_dsp_fir_filter_set_channel':
+        'The channel of the buffer the taps are read from, from 0; 0 by '
+        'default.',
+    'yse_dsp_fir_filter_set_size':
+        'The number of taps, 0 .. 4096 (held there); 0 (the default) outputs '
+        'silence.',
+    'yse_dsp_stutter_get_capacity':
+        'The samples the record buffer holds, fixed at construction.',
+    'yse_dsp_stutter_get_outputs':
+        'The outputs (and phases), fixed at construction.',
+    'yse_dsp_stutter_set_polarity':
+        'Whether a trigger is a positive edge (the default) rather than a '
+        'negative one.',
+    'yse_dsp_stutter_seed':
+        'Restarts the random draws of the gain, the dropouts and the repeats '
+        'from [seed].',
+    'yse_dsp_stutter_get_fragment':
+        'The fragment the last trigger copied, [length] samples.',
+    'yse_dsp_buffer_recorder_record':
+        'Starts recording (at the loop start, or with [append] where the last '
+        'recording stopped), or stops.',
+    'yse_dsp_buffer_recorder_set_append':
+        'Whether a recording that starts goes on where the last one stopped '
+        'rather than at the loop start; off by default.',
+    'yse_dsp_buffer_recorder_set_loop':
+        'Whether a recording that reaches the loop end goes on from the loop '
+        'start rather than stopping; off by default.',
+    'yse_dsp_buffer_recorder_set_loop_points':
+        'Sets both loop points in ms; an end of 0 is the end of the buffer.',
+    'yse_dsp_buffer_recorder_set_loop_start':
+        'The loop start in ms into the buffer; 0 by default.',
+    'yse_dsp_buffer_recorder_set_loop_end':
+        'The loop end in ms into the buffer; 0 (the default) is the end of '
+        'the buffer.',
+    'yse_dsp_buffer_recorder_process':
+        'Records into channel 0. [sync] gets the sync signal: 0 .. 1 over the '
+        'loop while recording.',
+    'yse_dsp_buffer_player_set_channels':
+        'The number of outputs, 1 .. 64 (held there). Setting it allocates: '
+        'call it off a real-time loop.',
+    'yse_dsp_buffer_player_stop':
+        'Stops playback. Not an end: [done] stays false.',
+    'yse_dsp_buffer_player_pause': 'Pauses playback where it is.',
+    'yse_dsp_buffer_player_resume': 'Resumes playback paused with [pause].',
+    'yse_dsp_buffer_player_get_playing':
+        'Whether the player plays (paused or not).',
+    'yse_dsp_buffer_player_get_paused': 'Whether playback is paused.',
+    'yse_dsp_buffer_player_get_done':
+        'Whether a block of the last process call reached the end point (not '
+        'in a loop). A start, stop, pause or resume clears it.',
+    'yse_dsp_buffer_player_set_loop':
+        'Whether playback that reaches the end point starts again at the '
+        'start point; off by default.',
+    'yse_dsp_buffer_player_set_loop_interp':
+        'Whether the loop is crossfaded over [interpTime]; off by default.',
+    'yse_dsp_buffer_player_set_interp_time':
+        'The loop crossfade in ms; below 0 or NaN is 0. 50 by default.',
+    'yse_dsp_groove_player_set_channels':
+        'The number of outputs, 1 .. 64 (held there). Setting it allocates: '
+        'call it off a real-time loop.',
+    'yse_dsp_groove_player_get_position':
+        'Where playback is, in ms into the buffer.',
+    'yse_dsp_groove_player_start_loop':
+        'Jumps to the loop start and plays from there.',
+    'yse_dsp_groove_player_end_loop':
+        'Jumps to the loop end and plays from there.',
+    'yse_dsp_groove_player_stop':
+        'Stops until the next [setPosition], [startLoop] or [endLoop].',
+    'yse_dsp_groove_player_get_playing': 'Whether the player plays.',
+    'yse_dsp_groove_player_set_loop_start':
+        'The loop start in ms into the buffer; 0 by default.',
+    'yse_dsp_groove_player_set_loop_end':
+        'The loop end in ms into the buffer; 0 (the default) is the end of '
+        'the buffer.',
+    'yse_dsp_groove_player_set_loop':
+        'What playback does at the loop points; [GrooveLoop.off] by default.',
+    'yse_dsp_groove_player_set_loop_interp':
+        'Whether the loop is crossfaded over [interpTime]; off by default.',
+    'yse_dsp_groove_player_set_interp_time':
+        'The loop crossfade in ms; below 0 or NaN is 0. 50 by default.',
+    'yse_dsp_time_stretch_set_cents':
+        'Sets the [pitch] in cents: a factor of 2 to the power cents / 1200.',
+    'yse_dsp_time_stretch_set_quality':
+        'The analysis frame and overlap; [StretchQuality.better] by default.',
+    'yse_dsp_time_stretch_set_mode':
+        'The material the stretch is tuned for; [StretchMode.basic] by '
+        'default.',
+    'yse_dsp_time_stretch_clear_markers':
+        'Clears the time map: the one [stretch] factor applies again.',
+    'yse_dsp_time_stretch_frame_size':
+        'The frame size a buffer at [rate] Hz is analysed with.',
+    'yse_dsp_time_stretch_overlap': 'The overlap a buffer is analysed with.',
+    'yse_dsp_waveform_view_set_shape':
+        'The buffer\'s length in [frames] and its [sampleRate] (0 or less: '
+        'the engine\'s).',
+    'yse_dsp_waveform_view_get_frames': 'The buffer\'s length in frames.',
+    'yse_dsp_waveform_view_get_sample_rate': 'The buffer\'s sample rate.',
+    'yse_dsp_waveform_view_get_buffer_length': 'The buffer\'s length in ms.',
+    'yse_dsp_waveform_view_get_display_start':
+        'The start of the part shown, in ms.',
+    'yse_dsp_waveform_view_get_display_length':
+        'The length of the part shown, in ms.',
+    'yse_dsp_waveform_view_get_whole_buffer':
+        'Whether the whole buffer is shown.',
+    'yse_dsp_waveform_view_get_selection_start':
+        'The start of the selection, in ms.',
+    'yse_dsp_waveform_view_get_selection_end':
+        'The end of the selection, in ms.',
+    'yse_dsp_waveform_view_set_line_unit':
+        'What [setLine] counts in; [WaveformUnit.ms] by default.',
+    'yse_dsp_waveform_view_set_mode':
+        'What a mouse gesture does; [WaveformMode.select] by default.',
+    'yse_dsp_waveform_view_set_output':
+        'When a gesture reports the selection; [WaveformOutput.continuous] by '
+        'default.',
+    'yse_dsp_waveform_view_set_quiet':
+        'Whether a change made by a call (not the mouse) is left unreported; '
+        'off by default.',
+    'yse_dsp_waveform_view_set_snap':
+        'What a selection time snaps to; [WaveformSnap.none] by default.',
+    'yse_dsp_waveform_view_set_grid':
+        'The grid step, counted in [unit]; NaN is ignored. 1000 by default.',
+    'yse_dsp_waveform_view_set_ticks':
+        'How many ticks divide a grid step; 0 for none.',
+    'yse_dsp_waveform_view_set_unit':
+        'What the grid is counted in; [WaveformUnit.ms] by default.',
+    'yse_dsp_waveform_view_set_tempo':
+        'Sets the tempo in [bpm] (0 or less, or NaN, keeps it) and the '
+        '[beatsPerBar] (0 keeps them).',
+    'yse_dsp_waveform_view_get_tempo':
+        'The tempo of [WaveformUnit.bpm]; 120 by default.',
+    'yse_dsp_waveform_view_get_beats':
+        'The beats in a bar of [WaveformUnit.bpm]; 4 by default.',
+    'yse_dsp_waveform_view_set_vertical_zoom':
+        'The vertical magnification; 1 by default.',
+    'yse_dsp_waveform_view_set_vertical_offset':
+        'Where the zero line sits, from -1 (bottom) to 1 (top); 0 by default.',
+    'yse_dsp_waveform_view_set_clip_draw':
+        'Whether [WaveformMode.draw] limits what it writes to -1 .. 1; off by '
+        'default.',
+    'yse_dsp_waveform_view_set_zoom_down':
+        'Whether a vertical drag in [WaveformMode.move] zooms in when it goes '
+        'down rather than up; off by default.',
+    'yse_dsp_waveform_view_set_channel':
+        'The channel shown and drawn, from 0; 0 by default.',
   },
 );

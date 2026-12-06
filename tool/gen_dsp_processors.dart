@@ -229,6 +229,13 @@ bool _isScalar(String type) => _scalarTypes.contains(type) || _isEnum(type);
 
 bool _isHandle(CParam p) => p.type == 'YseDspProcessor*';
 
+/// A sample buffer handle (yse_dsp_sample_buffer.h, #123): a nullable
+/// `SampleBuffer` in Dart.
+bool _isBuffer(CParam p) => p.type == 'YseDspSampleBuffer*';
+
+/// A result that is a status: void in Dart, a failure thrown.
+bool _isStatus(String type) => type == 'YseStatus';
+
 /// What the generator made of one header.
 final class GeneratedCategory {
   /// The part file, unformatted.
@@ -268,23 +275,28 @@ GeneratedCategory generateCategory(
     }
   }
   // Class token → its functions, by the longest constructor prefix.
-  final tokens = [
+  final tokens = {
     for (final f in functions)
       if (f.name.endsWith('_create'))
         f.name.substring('yse_dsp_'.length, f.name.length - '_create'.length),
-  ]..sort((a, b) => b.length.compareTo(a.length));
+    ...category.handles.keys,
+  }.toList()..sort((a, b) => b.length.compareTo(a.length));
   for (final token in category.classes.keys) {
-    if (!tokens.contains(token)) {
+    if (!tokens.contains(token) || category.handles.containsKey(token)) {
       throw FormatException('no yse_dsp_${token}_create for class $token');
     }
   }
   for (final token in tokens) {
-    if (!category.classes.containsKey(token)) {
+    if (!category.classes.containsKey(token) &&
+        !category.handles.containsKey(token)) {
       throw FormatException('yse_dsp_${token}_create has no class in the spec');
     }
   }
   final members = <String, List<CFunction>>{
     for (final t in category.classes.keys) t: [],
+  };
+  final handleMembers = <String, List<CFunction>>{
+    for (final t in category.handles.keys) t: [],
   };
   final handWritten = <String>[];
   for (final f in functions) {
@@ -292,7 +304,7 @@ GeneratedCategory generateCategory(
       (t) => f.name.startsWith('yse_dsp_${t}_'),
       orElse: () => throw FormatException('${f.name} belongs to no class'),
     );
-    members[token]!.add(f);
+    (members[token] ?? handleMembers[token]!).add(f);
   }
 
   final generated = <String>[];
@@ -317,6 +329,10 @@ GeneratedCategory generateCategory(
       ..write(cls.body)
       ..writeln('}')
       ..writeln();
+  }
+  // A handle that is not a processor: hand-written throughout.
+  for (final fns in handleMembers.values) {
+    handWritten.addAll([for (final f in fns) f.name]);
   }
   if (problems.isNotEmpty) throw FormatException(problems.join('\n'));
   return GeneratedCategory(out.toString(), generated, handWritten);
@@ -380,7 +396,7 @@ final class _ClassGen {
     if (setter == null ||
         setter == getter ||
         category.handWritten.contains(setter.name) ||
-        setter.returnType != 'void' ||
+        (setter.returnType != 'void' && !_isStatus(setter.returnType)) ||
         setter.params.length != getter.params.length + 1 ||
         setter.params.last.type != getter.returnType) {
       return null;
@@ -400,10 +416,22 @@ final class _ClassGen {
     final suffix = _suffix(f);
     final allScalar = rest.every((p) => _isScalar(p.type));
 
+    // set_buffer: binds a sample buffer (#123).
+    if (suffix == 'set_buffer' &&
+        rest.length == 1 &&
+        _isBuffer(rest.single) &&
+        _isStatus(f.returnType)) {
+      _binder(f);
+      generated.add(f.name);
+      return true;
+    }
+
     // get_X (+ set_X): a property, an indexed pair or a read-only getter;
-    // is_X: a flag.
+    // is_X and has_X: a flag.
     final isFlag =
-        suffix.startsWith('is_') && rest.isEmpty && f.returnType == 'int';
+        (suffix.startsWith('is_') || suffix.startsWith('has_')) &&
+        rest.isEmpty &&
+        f.returnType == 'int';
     if ((suffix.startsWith('get_') || isFlag) &&
         allScalar &&
         _isScalar(f.returnType)) {
@@ -421,7 +449,9 @@ final class _ClassGen {
     // set_X without a getter, or any other call on scalars: a method.
     if (!suffix.startsWith('process') &&
         allScalar &&
-        (f.returnType == 'void' || _isScalar(f.returnType))) {
+        (f.returnType == 'void' ||
+            _isStatus(f.returnType) ||
+            _isScalar(f.returnType))) {
       _action(f);
       generated.add(f.name);
       return true;
@@ -486,6 +516,7 @@ final class _ClassGen {
     // while ...", is a flag.
     if (p == null &&
         (_suffix(f).startsWith('is_') ||
+            _suffix(f).startsWith('has_') ||
             RegExp(r'^(Whether|1 when|1 while) ').hasMatch(f.doc ?? ''))) {
       return true;
     }
@@ -608,8 +639,8 @@ final class _ClassGen {
           '${_fromNative(getter.returnType, '$call(handle)', asBool: asBool)};',
         )
         ..writeln(
-          '  set $name($type value) => $setCall(handle, '
-          '${_toNative(value, 'value', asBool: asBool)});',
+          '  set $name($type value) => ${_checked(setter, '$setCall(handle, '
+          '${_toNative(value, 'value', asBool: asBool)})')};',
         )
         ..writeln();
       return;
@@ -643,8 +674,8 @@ final class _ClassGen {
       )
       ..writeln(
         '  void $setName($keyParams, $type $valueName) => '
-        '$setCall(handle, $keyArgs, '
-        '${_toNative(value, valueName, asBool: asBool)});',
+        '${_checked(setter, '$setCall(handle, $keyArgs, '
+        '${_toNative(value, valueName, asBool: asBool)})')};',
       )
       ..writeln();
   }
@@ -682,15 +713,35 @@ final class _ClassGen {
     final call =
         'bindings.${f.bindingName}(handle${args.isEmpty ? '' : ', $args'})';
     final asBool = _isBool(f, null);
-    final type = f.returnType == 'void'
-        ? 'void'
-        : _dartType(f.returnType, asBool: asBool);
+    final isVoid = f.returnType == 'void' || _isStatus(f.returnType);
+    final type = isVoid ? 'void' : _dartType(f.returnType, asBool: asBool);
     body
       ..write(_doc([f]))
       ..writeln(
         '  $type $name($decl) => '
-        '${f.returnType == 'void' ? call : _fromNative(f.returnType, call, asBool: asBool)};',
+        '${isVoid ? _checked(f, call) : _fromNative(f.returnType, call, asBool: asBool)};',
       )
+      ..writeln();
+  }
+
+  /// [call] of [f], its status checked when [f] returns one.
+  String _checked(CFunction f, String call) =>
+      _isStatus(f.returnType) ? 'checkStatus($call, bindings)' : call;
+
+  /// `set_buffer`: binds a sample buffer, or unbinds for null. The
+  /// processor takes its own share, so nothing is kept on the Dart side;
+  /// the handle is only fenced for the length of the call.
+  void _binder(CFunction f) {
+    final name = _claim(_memberName(f, camelCase(_suffix(f))), f);
+    body
+      ..write(_doc([f]))
+      ..writeln('  void $name(SampleBuffer? buffer) {')
+      ..writeln(
+        '    checkStatus(bindings.${f.bindingName}(handle, '
+        'buffer?.handle ?? nullptr), bindings);',
+      )
+      ..writeln('    keepAlive(buffer);')
+      ..writeln('  }')
       ..writeln();
   }
 

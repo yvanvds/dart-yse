@@ -5,7 +5,8 @@ enum CompressorDetector
 
    enum CompressorDetector
 
-Level-detector mode of a [Compressor].
+Level-detector mode of a [Compressor], and of every band of a
+[MultibandCompressor] (`package:yse/dsp.dart`).
 
 Values match `YSE::DSP::MODULES::compressorDetector` (see `compressor.hpp`).
 
@@ -30,6 +31,15 @@ Constructors
 .. code-block:: dart
 
    CompressorDetector(this.native)
+
+Static methods
+--------------
+
+.. code-block:: dart
+
+   static CompressorDetector fromNative(raw.YseCompressorDetector native)
+
+Maps a raw C-side value to its Dart enum.
 
 Properties
 ----------

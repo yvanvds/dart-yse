@@ -11,7 +11,8 @@ One spectrum analyser frame (`~spectroscope`).
 [binFrequency]`(j)` Hz. Before the first frame finishes, [frameNumber]
 is 0 and there are no bins ([isEmpty]).
 
-Read from a patcher with [PHandle.readSpectrum].
+Read from a patcher with [PHandle.readSpectrum], or from a standalone
+`dsp.SpectrumAnalyzer` (`package:yse/dsp.dart`).
 
 Constructors
 ------------

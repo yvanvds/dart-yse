@@ -271,6 +271,148 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <li class="toctree-l2"><a class="reference internal" href="api/midi.html">MIDI</a></li>
 
 
@@ -719,12 +861,154 @@ then <a class="reference internal" href="intro/hello_sound.html"><span class="do
 <li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-filterresponse">dsp.FilterResponse</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-filterbands">dsp.FilterBands</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-zplane">dsp.ZPlane</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-phasor">dsp.Phasor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-cycle">dsp.Cycle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-blsaw">dsp.BlSaw</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-blrect">dsp.BlRect</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-bltri">dsp.BlTri</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-pinknoise">dsp.PinkNoise</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-bandlimitedrandom">dsp.BandLimitedRandom</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-click">dsp.Click</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-pulsetrain">dsp.PulseTrain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-kink">dsp.Kink</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-oscillatorbank">dsp.OscillatorBank</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-triangleshape">dsp.TriangleShape</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-trapezoidshape">dsp.TrapezoidShape</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-samplecounter">dsp.SampleCounter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-adsr">dsp.Adsr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-curvesegments">dsp.CurveSegments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-linesegments">dsp.LineSegments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-zigzag">dsp.Zigzag</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-techno">dsp.Techno</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-eventsequencer">dsp.EventSequencer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-updown">dsp.Updown</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-shapeenvelope">dsp.ShapeEnvelope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-triggeredramp">dsp.TriggeredRamp</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-phasorrate">dsp.PhasorRate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-phasorsubdiv">dsp.PhasorSubdiv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-phasorstepdiv">dsp.PhasorStepDiv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-phasorswing">dsp.PhasorSwing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-phasortwist">dsp.PhasorTwist</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-phasorwhere">dsp.PhasorWhere</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-phasorwhat">dsp.PhasorWhat</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-stepcounter">dsp.StepCounter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-stepfunction">dsp.StepFunction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-sampleholdmemory">dsp.SampleHoldMemory</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-signalstash">dsp.SignalStash</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-snowfall">dsp.Snowfall</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-beatspan">dsp.BeatSpan</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-clockfollower">dsp.ClockFollower</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-accumulator">dsp.Accumulator</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-reversesubtract">dsp.ReverseSubtract</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-reversedivide">dsp.ReverseDivide</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-modulo">dsp.Modulo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-bitwise">dsp.Bitwise</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-bitnot">dsp.Bitnot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-bitshift">dsp.Bitshift</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-bitsafe">dsp.Bitsafe</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-compare">dsp.Compare</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-minimum">dsp.Minimum</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-maximum">dsp.Maximum</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-degrade">dsp.Degrade</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-delta">dsp.Delta</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-downsample">dsp.Downsample</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-fold">dsp.Fold</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-overdrive">dsp.Overdrive</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-carttopolar">dsp.CartToPolar</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-polartocart">dsp.PolarToCart</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-phasewrap">dsp.PhaseWrap</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-round">dsp.Round</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-trunc">dsp.Trunc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-scale">dsp.Scale</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-trig">dsp.Trig</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-arctangent2">dsp.ArcTangent2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-amptodb">dsp.AmpToDb</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-dbtoamp">dsp.DbToAmp</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-mstosamples">dsp.MsToSamples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-samplestoms">dsp.SamplesToMs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-direction">dsp.Direction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-edgedetector">dsp.EdgeDetector</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-schmitttrigger">dsp.SchmittTrigger</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-spikedetector">dsp.SpikeDetector</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-zerocrossing">dsp.ZeroCrossing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-peaktracker">dsp.PeakTracker</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-movingaverage">dsp.MovingAverage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-minmax">dsp.MinMax</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-loudnessmeter">dsp.LoudnessMeter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-pitchtracker">dsp.PitchTracker</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-samplecapture">dsp.SampleCapture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-levelmeter">dsp.LevelMeter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-scopecapture">dsp.ScopeCapture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-spectrumanalyzer">dsp.SpectrumAnalyzer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-plotdata">dsp.PlotData</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-dspreports">dsp.DspReports</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-levelreading">dsp.LevelReading</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-scopetrace">dsp.ScopeTrace</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-spectrumframe">dsp.SpectrumFrame</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-plotframe">dsp.PlotFrame</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-plotsubplot">dsp.PlotSubplot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-plotaxis">dsp.PlotAxis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-comb">dsp.Comb</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-delayline">dsp.DelayLine</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-delaytap">dsp.DelayTap</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-sampledelay">dsp.SampleDelay</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-pitchshifter">dsp.PitchShifter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-tuning">dsp.Tuning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-retune">dsp.Retune</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-frequencyshifter">dsp.FrequencyShifter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-limiter">dsp.Limiter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-multibandcompressor">dsp.MultibandCompressor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-gainfader">dsp.GainFader</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-normalize">dsp.Normalize</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-signalselector">dsp.SignalSelector</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-mixmatrix">dsp.MixMatrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#dsp-voiceallocator">dsp.VoiceAllocator</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-frequencymode">enum dsp.FrequencyMode</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-filtertype">enum dsp.FilterType</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-designresponse">enum dsp.DesignResponse</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-designtopology">enum dsp.DesignTopology</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-designunits">enum dsp.DesignUnits</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-bandmode">enum dsp.BandMode</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-adsrstage">enum dsp.AdsrStage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-curveshape">enum dsp.CurveShape</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-zigzagloop">enum dsp.ZigzagLoop</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-zigzagmode">enum dsp.ZigzagMode</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-rampdurationmode">enum dsp.RampDurationMode</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-ratesync">enum dsp.RateSync</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-subdivsilent">enum dsp.SubdivSilent</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-subdivupdate">enum dsp.SubdivUpdate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-phasorwhatmode">enum dsp.PhasorWhatMode</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-stepcounterdirection">enum dsp.StepCounterDirection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-stepcountersync">enum dsp.StepCounterSync</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-stepfunctionsync">enum dsp.StepFunctionSync</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-memorydirection">enum dsp.MemoryDirection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-sashmode">enum dsp.SashMode</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-stashtrigger">enum dsp.StashTrigger</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-stashmode">enum dsp.StashMode</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-stashrange">enum dsp.StashRange</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-stashinterpolation">enum dsp.StashInterpolation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-snowfallboundary">enum dsp.SnowfallBoundary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-snowfallend">enum dsp.SnowfallEnd</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-snowfallstart">enum dsp.SnowfallStart</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-bitwiseop">enum dsp.BitwiseOp</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-bitmode">enum dsp.BitMode</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-compareop">enum dsp.CompareOp</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-foldmode">enum dsp.FoldMode</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-scalemode">enum dsp.ScaleMode</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-trigfunction">enum dsp.TrigFunction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-averagemode">enum dsp.AverageMode</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-capturemode">enum dsp.CaptureMode</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-leveldetector">enum dsp.LevelDetector</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-levelballistics">enum dsp.LevelBallistics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-scopetrigger">enum dsp.ScopeTrigger</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-scopemode">enum dsp.ScopeMode</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-spectrummode">enum dsp.SpectrumMode</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-plotscale">enum dsp.PlotScale</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-plotfilter">enum dsp.PlotFilter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-pitchquality">enum dsp.PitchQuality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-limitermode">enum dsp.LimiterMode</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-compressordetector">enum dsp.CompressorDetector</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dsp_processors.html#enum-dsp-mixexclusive">enum dsp.MixExclusive</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/midi.html">MIDI</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/midi.html#midifile">MidiFile</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/midi.html#midiout">MidiOut</a></li>

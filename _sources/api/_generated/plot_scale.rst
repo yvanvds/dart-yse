@@ -28,6 +28,15 @@ Constructors
 
    PlotScale(this.native)
 
+Static methods
+--------------
+
+.. code-block:: dart
+
+   static PlotScale fromNative(raw.YseDspPlotScale native)
+
+Maps a raw C-side value to its Dart enum.
+
 Properties
 ----------
 

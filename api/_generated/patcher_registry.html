@@ -274,6 +274,148 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <li class="toctree-l2"><a class="reference internal" href="../midi.html">MIDI</a></li>
 
 
@@ -643,8 +785,9 @@ type. Compare against [Obj] constants, e.g. <cite>PatcherRegistry.type(Obj.dSine
 <p>A fresh JSON snapshot of every registered object’s full metadata.</p>
 <p>The result is one JSON object keyed by type name; each entry holds
 <cite>name</cite>, <cite>category</cite> (e.g. <cite>OSC</cite>, the <cite>YSE_PCAT_</cite> suffix), <cite>is_dsp</cite>,
-<cite>requires_midi_device</cite>, <cite>description</cite>, <cite>inlets</cite>, <cite>outlets</cite> and
-<cite>params</cite>.</p>
+<cite>requires_midi_device</cite>, <cite>dsp_classes</cite> (since libYSE 3.2, see
+[PatcherObjectType.dspClasses]), <cite>description</cite>, <cite>inlets</cite>, <cite>outlets</cite>
+and <cite>params</cite>.</p>
 <p>The engine allocates the buffer per call; this getter releases it
 through <cite>yse_free_string</cite> before returning, so no native memory
 leaks. Returns the empty string if the engine reports an allocation

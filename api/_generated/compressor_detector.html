@@ -274,6 +274,148 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <li class="toctree-l2"><a class="reference internal" href="../midi.html">MIDI</a></li>
 
 
@@ -582,6 +724,7 @@
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#values">Values</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#constructors">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#static-methods">Static methods</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#properties">Properties</a></li>
 </ul>
             </nav>
@@ -599,7 +742,8 @@
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">enum</span><span class="w"> </span><span class="n">CompressorDetector</span>
 </pre></div>
 </div>
-<p>Level-detector mode of a [Compressor].</p>
+<p>Level-detector mode of a [Compressor], and of every band of a
+[MultibandCompressor] (<cite>package:yse/dsp.dart</cite>).</p>
 <p>Values match <cite>YSE::DSP::MODULES::compressorDetector</cite> (see <cite>compressor.hpp</cite>).</p>
 <section id="values">
 <h2>Values<a class="headerlink" href="#values" title="Link to this heading">#</a></h2>
@@ -617,6 +761,13 @@
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">CompressorDetector</span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="kd">native</span><span class="p">)</span>
 </pre></div>
 </div>
+</section>
+<section id="static-methods">
+<h2>Static methods<a class="headerlink" href="#static-methods" title="Link to this heading">#</a></h2>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="n">CompressorDetector</span><span class="w"> </span><span class="n">fromNative</span><span class="p">(</span><span class="n">raw</span><span class="p">.</span><span class="n">YseCompressorDetector</span><span class="w"> </span><span class="kd">native</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Maps a raw C-side value to its Dart enum.</p>
 </section>
 <section id="properties">
 <h2>Properties<a class="headerlink" href="#properties" title="Link to this heading">#</a></h2>
@@ -657,6 +808,7 @@
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#values">Values</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#constructors">Constructors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#static-methods">Static methods</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#properties">Properties</a></li>
 </ul>
   </nav></div>

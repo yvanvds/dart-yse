@@ -16,7 +16,8 @@ minimum and maximum of the samples the point stands for, in
 Before the first trace finishes, [traceNumber] is 0 and the trace has
 no points ([isEmpty]).
 
-Read from a patcher with [PHandle.readScope].
+Read from a patcher with [PHandle.readScope], or from a standalone
+`dsp.ScopeCapture` (`package:yse/dsp.dart`).
 
 Constructors
 ------------

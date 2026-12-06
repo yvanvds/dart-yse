@@ -32,6 +32,15 @@ Constructors
 
    PlotFilter(this.native)
 
+Static methods
+--------------
+
+.. code-block:: dart
+
+   static PlotFilter fromNative(raw.YseDspPlotFilter native)
+
+Maps a raw C-side value to its Dart enum.
+
 Properties
 ----------
 

@@ -274,6 +274,148 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <li class="toctree-l2"><a class="reference internal" href="../midi.html">MIDI</a></li>
 
 
@@ -650,6 +792,9 @@ draw the control. For a scalar control (<cite>.slider</cite>, <cite>.i</cite>, <
 <cite>.incdec</cite>, <cite>.t</cite>) that is its value; for a structured one
 (<cite>.multislider</cite>, <cite>.rslider</cite>, <cite>.matrixctrl</cite>, …) it is every cell,
 space separated, in index order. Empty for an object with no GUI state.</p>
+<p>One read-only exception: a <cite>.preset</cite>’s whole state is its active slot
+alone (<cite>-1</cite> when none), not every cell joined; its other cells say
+which slots hold a snapshot (see [guiValueAt]).</p>
 <p>This is the <em>coherent</em> read: one engine call, one snapshot. The
 per-cell reads ([guiValueCount], [guiValueAt]) are sampled one call at
 a time and may mix cells from before and after an edit.</p>
@@ -713,6 +858,11 @@ objects inside it. Use [subpatcherInlets] instead.</p>
 </div>
 <p>One cell of the GUI state, or <cite>‘’</cite> for an [index] at or past
 [guiValueCount]. Cell 0 of a scalar control equals [guiValue].</p>
+<p>A <cite>.preset</cite> (libYSE 3.2) has <cite>1 + slots</cite> cells: cell 0 is the active
+slot, as in [guiValue] (<cite>-1</cite> when none), and cell <cite>1 + n</cite> reads <cite>1</cite>
+when slot <cite>n</cite> holds a snapshot and <cite>0</cite> when it is empty. A host draws
+stored and empty slots apart from those, and windows the reads to the
+slots it draws.</p>
 <p>The targeted read for repainting one cell without re-parsing the whole
 state. Reads of several cells are <strong>not atomic</strong> across cells; use
 [guiValue] when a coherent snapshot matters. See [guiValue] for the

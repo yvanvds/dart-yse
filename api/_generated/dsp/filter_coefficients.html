@@ -274,6 +274,148 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <li class="toctree-l2"><a class="reference internal" href="../../midi.html">MIDI</a></li>
 
 
@@ -684,13 +826,14 @@ coefficient at the current settings.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="n">processSignal</span><span class="p">({</span><span class="kd">required</span><span class="w"> </span><span class="n">DspBlock</span><span class="w"> </span><span class="n">frequency</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="n">DspBlock</span><span class="w"> </span><span class="n">gain</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="n">DspBlock</span><span class="w"> </span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">DspBlock</span><span class="o">?</span><span class="w"> </span><span class="n">a0</span><span class="p">,</span><span class="w"> </span><span class="n">DspBlock</span><span class="o">?</span><span class="w"> </span><span class="n">a1</span><span class="p">,</span><span class="w"> </span><span class="n">DspBlock</span><span class="o">?</span><span class="w"> </span><span class="n">a2</span><span class="p">,</span><span class="w"> </span><span class="n">DspBlock</span><span class="o">?</span><span class="w"> </span><span class="n">b1</span><span class="p">,</span><span class="w"> </span><span class="n">DspBlock</span><span class="o">?</span><span class="w"> </span><span class="n">b2</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="o">?</span><span class="w"> </span><span class="n">length</span><span class="p">})</span>
 </pre></div>
 </div>
-<p>Produces [length] samples, reading [frequency], [gain] and [q] per sample
-(one value per sample, which also updates the matching settings), into
-[a0], [a1], [a2], [b1] and [b2]. Every output is optional: pass only the
-ones you read. Every block must hold at least [length] samples, and an
-output may be an input block (in place). Returns the number of samples
-written. The frequency, gain and Q read per sample from three arrays of
-<cite>length</cite> samples; all three are required.</p>
+<p>Produces [length] samples (by default as many as [frequency] holds),
+reading [frequency], [gain] and [q] per sample (one value per sample,
+which also updates the matching settings), into [a0], [a1], [a2], [b1] and
+[b2]. Every output is optional: pass only the ones you read. Every block
+must hold at least [length] samples, and an output may be an input block
+(in place). Returns the number of samples written. The frequency, gain and
+Q read per sample from three arrays of <cite>length</cite> samples; all three are
+required.</p>
 </section>
 </section>
 

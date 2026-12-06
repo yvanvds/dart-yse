@@ -274,6 +274,148 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <li class="toctree-l2"><a class="reference internal" href="midi.html">MIDI</a></li>
 
 
@@ -1009,6 +1151,9 @@ draw the control. For a scalar control (<cite>.slider</cite>, <cite>.i</cite>, <
 <cite>.incdec</cite>, <cite>.t</cite>) that is its value; for a structured one
 (<cite>.multislider</cite>, <cite>.rslider</cite>, <cite>.matrixctrl</cite>, …) it is every cell,
 space separated, in index order. Empty for an object with no GUI state.</p>
+<p>One read-only exception: a <cite>.preset</cite>’s whole state is its active slot
+alone (<cite>-1</cite> when none), not every cell joined; its other cells say
+which slots hold a snapshot (see [guiValueAt]).</p>
 <p>This is the <em>coherent</em> read: one engine call, one snapshot. The
 per-cell reads ([guiValueCount], [guiValueAt]) are sampled one call at
 a time and may mix cells from before and after an edit.</p>
@@ -1072,6 +1217,11 @@ objects inside it. Use [subpatcherInlets] instead.</p>
 </div>
 <p>One cell of the GUI state, or <cite>‘’</cite> for an [index] at or past
 [guiValueCount]. Cell 0 of a scalar control equals [guiValue].</p>
+<p>A <cite>.preset</cite> (libYSE 3.2) has <cite>1 + slots</cite> cells: cell 0 is the active
+slot, as in [guiValue] (<cite>-1</cite> when none), and cell <cite>1 + n</cite> reads <cite>1</cite>
+when slot <cite>n</cite> holds a snapshot and <cite>0</cite> when it is empty. A host draws
+stored and empty slots apart from those, and windows the reads to the
+slots it draws.</p>
 <p>The targeted read for repainting one cell without re-parsing the whole
 state. Reads of several cells are <strong>not atomic</strong> across cells; use
 [guiValue] when a coherent snapshot matters. See [guiValue] for the
@@ -1474,7 +1624,8 @@ minimum and maximum of the samples the point stands for, in
 [ys] are the same lists under the names that fit the mode.</p>
 <p>Before the first trace finishes, [traceNumber] is 0 and the trace has
 no points ([isEmpty]).</p>
-<p>Read from a patcher with [PHandle.readScope].</p>
+<p>Read from a patcher with [PHandle.readScope], or from a standalone
+<cite>dsp.ScopeCapture</cite> (<cite>package:yse/dsp.dart</cite>).</p>
 <section id="id15">
 <h2>Constructors<a class="headerlink" href="#id15" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">ScopeTrace</span><span class="p">({</span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">mode</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">traceNumber</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">first</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">second</span><span class="p">})</span>
@@ -1542,7 +1693,8 @@ A host that sees the same number twice is looking at the same trace.</p>
 <p>[bins] holds <cite>fftSize / 2 + 1</cite> values, DC first; bin <cite>j</cite> is
 [binFrequency]`(j)` Hz. Before the first frame finishes, [frameNumber]
 is 0 and there are no bins ([isEmpty]).</p>
-<p>Read from a patcher with [PHandle.readSpectrum].</p>
+<p>Read from a patcher with [PHandle.readSpectrum], or from a standalone
+<cite>dsp.SpectrumAnalyzer</cite> (<cite>package:yse/dsp.dart</cite>).</p>
 <section id="id18">
 <h2>Constructors<a class="headerlink" href="#id18" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">SpectrumFrame</span><span class="p">({</span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">mode</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">fftSize</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">frameNumber</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">sampleRate</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">bins</span><span class="p">})</span>
@@ -1596,7 +1748,8 @@ jump how many it missed.</p>
 </pre></div>
 </div>
 <p>One frame of a 2-D plot (<cite>~plot</cite>): every subplot’s axes and values.</p>
-<p>Read from a patcher with [PHandle.readPlot].</p>
+<p>Read from a patcher with [PHandle.readPlot], or from a standalone
+<cite>dsp.PlotData</cite> (<cite>package:yse/dsp.dart</cite>).</p>
 <section id="id21">
 <h2>Constructors<a class="headerlink" href="#id21" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">PlotFrame</span><span class="p">({</span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">points</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">frameNumber</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="n">subplots</span><span class="p">})</span>
@@ -2009,8 +2162,9 @@ type. Compare against [Obj] constants, e.g. <cite>PatcherRegistry.type(Obj.dSine
 <p>A fresh JSON snapshot of every registered object’s full metadata.</p>
 <p>The result is one JSON object keyed by type name; each entry holds
 <cite>name</cite>, <cite>category</cite> (e.g. <cite>OSC</cite>, the <cite>YSE_PCAT_</cite> suffix), <cite>is_dsp</cite>,
-<cite>requires_midi_device</cite>, <cite>description</cite>, <cite>inlets</cite>, <cite>outlets</cite> and
-<cite>params</cite>.</p>
+<cite>requires_midi_device</cite>, <cite>dsp_classes</cite> (since libYSE 3.2, see
+[PatcherObjectType.dspClasses]), <cite>description</cite>, <cite>inlets</cite>, <cite>outlets</cite>
+and <cite>params</cite>.</p>
 <p>The engine allocates the buffer per call; this getter releases it
 through <cite>yse_free_string</cite> before returning, so no native memory
 leaks. Returns the empty string if the engine reports an allocation
@@ -2056,6 +2210,17 @@ hover; the longer notes live in upstream’s object reference.</p>
 (not macOS / Android), so a palette or a saved patch can mark them
 non-portable. Read from the registry’s metadata JSON
 (<cite>requires_midi_device</cite>); the engine has no dedicated getter.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">List</span><span class="o">&lt;</span><span class="kt">String</span><span class="o">&gt;</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">dspClasses</span>
+</pre></div>
+</div>
+<p>The C++ <cite>YSE::DSP</cite> classes this object runs, fully qualified
+(<cite>YSE::DSP::comb</cite> for <cite>~comb</cite>), the main one first. Empty for an
+object that runs none, such as <cite>~dac</cite> or <cite>~inlet</cite>, and for most
+control objects.</p>
+<p>Where <cite>package:yse/dsp.dart</cite> wraps a class as a standalone processor
+it keeps the C++ name, capitalised: <cite>YSE::DSP::onePole</cite> (run by
+<cite>~onepole</cite>) is <cite>dsp.OnePole</cite>. Read from the registry’s metadata JSON
+(<cite>dsp_classes</cite>, libYSE 3.2); the engine has no dedicated getter.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">inletCount</span>
 </pre></div>
 </div>
@@ -2235,24 +2400,28 @@ named after its <cite>YSE::OBJ</cite> constant in upstream
 <p><code class="docutils literal notranslate"><span class="pre">~adsr</span></code>: ADSR envelope with its times in milliseconds, triggered by a
 gate signal or by numbers: the standard synth envelope, with legato, a
 ramp down before a retrigger, a sustain limit and a play-to-end mode.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::adsr</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dClick</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~click</span></code>: Outputs an impulse, or a short stored waveform, each time it
 is banged: an excitation for filters and resonators such as a
 Karplus-Strong string.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::click</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dCurve</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~curve</span></code>: Curved ramp generator: plays a list of segments back to
 back, each a target, a time in milliseconds and a curvature, for
 envelopes, fades and glides that bend. Bangs when the list is done.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::curveSegments</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dCycle</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~cycle</span></code>: A wavetable oscillator: a cosine by default, or one cycle
 read from a named sample buffer. The phase inlet is added to the running
 phase, for phase modulation.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::cycle</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dIoscbank</span>
 </pre></div>
 </div>
@@ -2260,23 +2429,27 @@ phase, for phase modulation.</p>
 magnitude changes, summed into one signal, reading its table between
 points for a cleaner sine: additive synthesis, and resynthesis from
 analysis data.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::oscillatorBank</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dKink</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~kink</span></code>: Phase distortion: bends a 0-1 ramp, such as a ~phasor, so it
 reaches 0.5 faster or slower than the input, then runs on to 1 in the
 same cycle. Read a cosine with it for phase distortion synthesis.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::kink</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dLine</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~line</span></code>: Linear ramp generator: ramps toward a target over a time in
 milliseconds, or plays a list of target-time pairs back to back for
 envelopes and glides. Bangs when the list is done.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::lineSegments</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dNoise</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~noise</span></code>: White-noise generator. Sends a new block of random samples
 on every audio block.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::noise</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dOscbank</span>
 </pre></div>
 </div>
@@ -2284,29 +2457,34 @@ on every audio block.</p>
 magnitude changes, summed into one signal, reading its table without
 interpolation (cheaper; set the table size with tabpoints): additive
 synthesis, and resynthesis from analysis data.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::oscillatorBank</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dPhasor</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~phasor</span></code>: A ramp from 0 to 1 that wraps around at a given frequency:
 the phase source for wavetable reads, sequencers and sawtooth shapes. A
 negative frequency runs it backwards.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::phasor</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dPink</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~pink</span></code>: Pink-noise generator: random samples with equal energy in
 every octave (-3 dB per octave). Sends a new block on every audio block.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::pinkNoise</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dRamp</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~ramp</span></code>: A single ramp from a start to an end value, started
 sample-accurately when a trigger signal goes from 0 to non-zero. For
 one-shot envelopes driven at audio rate.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::triggeredRamp</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dRand</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~rand</span></code>: Band-limited random signal: picks a new random value at a
 given frequency and glides to it in a straight line. Smooth random
 modulation for vibrato drift or a wandering filter.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::bandLimitedRandom</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dRate</span>
 </pre></div>
 </div>
@@ -2314,18 +2492,21 @@ modulation for vibrato drift or a wandering filter.</p>
 1 makes several ramps per input cycle, above 1 one ramp over several,
 kept in phase with the input. Derives faster and slower clocks from one
 master ramp.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::phasorRate</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dRect</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~rect</span></code>: Antialiased rectangle (pulse) oscillator switching between 1
 and -1. A width of 0.5 is a square wave; sweep the width for pulse-width
 modulation. A sync signal restarts the cycle, for hard sync.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::blRect</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dSaw</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~saw</span></code>: Antialiased sawtooth oscillator, rising from -1 to 1 once per
 cycle: every harmonic, for bright subtractive-synthesis sounds. A sync
 signal restarts the cycle, for hard sync.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::blSaw</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dShape</span>
 </pre></div>
 </div>
@@ -2333,6 +2514,7 @@ signal restarts the cycle, for hard sync.</p>
 as a ~phasor: one cycle of the ramp is one pass through the envelope, so
 its length follows the ramp’s frequency. For envelopes whose shape is
 fixed and whose length follows tempo or note length.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::shapeEnvelope</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dSig</span>
 </pre></div>
 </div>
@@ -2343,6 +2525,7 @@ argument, each holding its value until a number changes it.</p>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~sine</span></code>: Audio-rate sine oscillator. Frequency can be set with a float
 or modulated with a DSP buffer.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::sine</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dSnowfall</span>
 </pre></div>
 </div>
@@ -2350,6 +2533,7 @@ or modulated with a DSP buffer.</p>
 ramp runs: it starts when the ramp starts and ends when it resets,
 bouncing, wrapping or stopping at its boundaries. One voice of a cloud
 of overlapping events.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::snowfall</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dStepdiv</span>
 </pre></div>
 </div>
@@ -2357,30 +2541,35 @@ of overlapping events.</p>
 function, with the step number beside it: per-step envelopes in a
 sequence. The steps share each cycle of an input ramp such as a ~phasor,
 or run free over times in milliseconds.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::phasorStepDiv</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dStepfun</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~stepfun</span></code>: Plays a breakpoint function one segment per cycle of an
 input ramp such as a ~phasor: each cycle travels from one value of the
 pattern to the next, for stepped modulation and pitch sequences.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::stepFunction</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dSubdiv</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~subdiv</span></code>: Splits each cycle of a 0-1 ramp such as a ~phasor into a
 whole number of shorter ramps, in phase with it: tuplets and ratchets.
 Duration and probability patterns make uneven and skipped steps.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::phasorSubdiv</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dSwing</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~swing</span></code>: Splits each cycle of a 0-1 ramp such as a ~phasor into two
 full ramps of unequal length, in phase with it: swing or shuffle on a
 phasor clock.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::phasorSwing</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dSync</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~sync</span></code>: A ramp from 0 to 1 once per beat, at a tempo set by a number,
 by tapping, by MIDI beat clock, by a click track or by a domain clock,
 with the tempo reported and a MIDI beat clock out that follows the ramp.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::clockFollower</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dTrain</span>
 </pre></div>
 </div>
@@ -2388,18 +2577,21 @@ with the tempo reported and a MIDI beat clock out that follows the ramp.</p>
 milliseconds, a pulse width and a phase: a clock, gate or rhythmic
 modulator. Bangs when each pulse begins, as a metronome with a
 fractional interval.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::pulseTrain</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dTrapezoid</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~trapezoid</span></code>: A trapezoid read by a 0-1 phase such as a ~phasor: it
 rises from lo to hi by the ramp-up point, holds hi until the ramp-down
 point, then falls back to lo. For LFO shapes and envelopes.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::trapezoidShape</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dTri</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~tri</span></code>: Antialiased triangle oscillator. A duty cycle of 0.5 is a
 symmetric triangle; towards 0.05 or 0.95 it leans into a sawtooth and
 brightens. A sync signal restarts the cycle, for hard sync.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::blTri</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dTriangle</span>
 </pre></div>
 </div>
@@ -2407,12 +2599,14 @@ brightens. A sync signal restarts the cycle, for hard sync.</p>
 rises from lo to hi at the peak position, then falls back to lo. A peak
 of 0.5 is symmetric, 0 a falling ramp, 1 a rising sawtooth. For LFO
 shapes and envelopes.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::triangleShape</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dTwist</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~twist</span></code>: Bends a linear 0-1 ramp such as a ~phasor into an
 exponential curve, in phase with it: accelerating or slowing clocks and
 curved envelopes.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::phasorTwist</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dUpdown</span>
 </pre></div>
 </div>
@@ -2420,12 +2614,14 @@ curved envelopes.</p>
 by a gate: it rises in a fixed time when the ramp starts and falls in a
 fixed time to end at 0 where the ramp ends, however fast the ramp runs.
 For click-free gating.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::updown</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dZigzag</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~zigzag</span></code>: Breakpoint function: a list of points, each a value and a
 time in milliseconds, played as straight ramps forward or backward at
 any speed, looped or swung back and forth, and edited while it plays.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::zigzag</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">gFilterdesign</span>
 </pre></div>
 </div>
@@ -2433,6 +2629,7 @@ any speed, looped or swung back and forth, and edited while it plays.</p>
 bandpass or bandstop filter of a given order and sends it as
 second-order sections, a coefficient list ~cascade and .filterdetail
 take as they are.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::filterDesign</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">gFilterdetail</span>
 </pre></div>
 </div>
@@ -2440,6 +2637,7 @@ take as they are.</p>
 coefficient list .filterdesign sends): magnitude, phase, phase delay and
 group delay across the spectrum, and the impulse and step responses,
 each as a list.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::filterResponse</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dAllpass</span>
 </pre></div>
 </div>
@@ -2447,6 +2645,7 @@ each as a list.</p>
 y(n-D), on an interpolated delay line with the delay in ms and the gain
 each a number or a signal read per sample: every frequency passes, only
 the phase changes. For reverb diffusers and phase smearing.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::allpass</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dBiquad</span>
 </pre></div>
 </div>
@@ -2454,11 +2653,13 @@ the phase changes. For reverb diffusers and phase smearing.</p>
 coefficients, y(n) = a0 x(n) + a1 x(n-1) + a2 x(n-2) - b1 y(n-1) - b2
 y(n-2), each a number or a signal read per sample: any biquad design, or
 a ringing oscillator.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::biQuad</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dBandpass</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~bp</span></code>: Bandpass filter. Passes a frequency band centered on
 ‘frequency’ with bandwidth shaped by ‘Q’ (resonance).</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::bandPass</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dCascade</span>
 </pre></div>
 </div>
@@ -2466,12 +2667,14 @@ a ringing oscillator.</p>
 a0 x(n) + a1 x(n-1) + a2 x(n-2) - b1 y(n-1) - b2 y(n-2), set by a list
 of coefficients in sets of five: higher-order filters built from
 second-order sections.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::biquadCascade</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dCross</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~cross</span></code>: Third-order crossover: splits a signal at one cutoff into a
 lowpass and a highpass band, 18 dB per octave each, that add back up to
 a flat response. For multiband processing.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::crossover</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dDeltaclip</span>
 </pre></div>
 </div>
@@ -2480,18 +2683,21 @@ next: each change is clipped between a minimum (the steepest fall) and a
 maximum (the steepest rise) per sample. A slew limiter, for declicking
 and turning steps into ramps. Both limits default to 0, which holds the
 output still.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::slewLimiter</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dFffb</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~fffb</span></code>: Bank of bandpass filters in parallel on one input, each with
 its own center frequency, Q, gain and outlet: vocoders, spectral
 shaping, resonator banks.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::filterBank</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dFiltercoeff</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~filtercoeff</span></code>: Biquad filter coefficients from a frequency, a gain
 and a Q, computed per sample for the usual filter types: connect the
 five outlets to ~biquad for filter sweeps at audio rate.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::filterCoefficients</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dFiltergraph</span>
 </pre></div>
 </div>
@@ -2500,12 +2706,14 @@ filter type with a frequency, a gain and a Q, or five coefficients, and
 sends them as the coefficient list ~biquad and ~cascade take. A host
 draws the bands and the response curve; the bands are saved with the
 patch.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::filterBands</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dFreqshift</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~freqshift</span></code>: Frequency shifter: moves every frequency of a signal up
 and down by the same number of Hz (not a pitch shift), for inharmonic,
 metallic sounds and barber-pole phasing.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::frequencyShifter</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dHilbert</span>
 </pre></div>
 </div>
@@ -2513,28 +2721,33 @@ metallic sounds and barber-pole phasing.</p>
 90 degrees apart across the band, the real and imaginary parts of its
 analytic signal. For single-sideband modulation, frequency shifting and
 envelope following.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::hilbert</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dHighpass</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~hp</span></code>: Single-pole highpass filter. Attenuates content below the
 cutoff frequency.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::highPass</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dLores</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~lores</span></code>: Two-pole resonant lowpass filter, 12 dB per octave, with a
 cutoff in Hz and a resonance from 0 to 1: the classic synth filter, from
 a flat roll-off to a ringing peak at the cutoff.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::lores</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dLowpass</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~lp</span></code>: Single-pole lowpass filter. Attenuates content above the cutoff
 frequency.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::lowPass</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dOnepole</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~onepole</span></code>: Single-pole lowpass filter, 6 dB per octave, with its
 cutoff in Hz or on a 0-1 scale: cheap smoothing of a control signal or a
 gentle roll-off of harsh highs.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::onePole</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dPhaseshift</span>
 </pre></div>
 </div>
@@ -2542,6 +2755,7 @@ gentle roll-off of harsh highs.</p>
 a Q, both settable per sample: the level is unchanged, the phase turns
 from 0 to -360 degrees and is -180 at the center frequency. For phaser
 stages and phase distortion.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::phaseShift</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dRampsmooth</span>
 </pre></div>
 </div>
@@ -2549,6 +2763,7 @@ stages and phase distortion.</p>
 the output ramps in a straight line to the new value over rampUp samples
 when rising and rampDown samples when falling. For declicking and
 parameter smoothing. A ramp of 1 passes the signal through.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::rampSmooth</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dReson</span>
 </pre></div>
 </div>
@@ -2556,12 +2771,14 @@ parameter smoothing. A ramp of 1 passes the signal through.</p>
 Hz and a Q, all settable per sample: formants, modal synthesis,
 resonators. The gain at the center frequency is the gain set, whatever
 the frequency and the Q.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::reson</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dSah</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~sah</span></code>: Samples its input each time a trigger signal crosses a
 threshold and holds that value until the next trigger: classic
 sample-and-hold modulation, or latching one value per step of a ~phasor.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::sampleHold</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dSash</span>
 </pre></div>
 </div>
@@ -2569,6 +2786,7 @@ sample-and-hold modulation, or latching one value per step of a ~phasor.</p>
 stored values on one trigger and plays them back on another, so a
 sequence of sampled values can loop, such as a random melody that
 repeats.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::sampleHoldMemory</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dSlide</span>
 </pre></div>
 </div>
@@ -2576,23 +2794,27 @@ repeats.</p>
 output 1/slideUp of the way towards the input while rising and
 1/slideDown while falling. For envelope followers and portamento. A
 slide of 1 passes the signal through.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::slide</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dStash</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~stash</span></code>: Stores signal values into a memory of places and recalls
 them: a sample and hold that remembers, an interpolating lookup table,
 or an audio-rate step sequencer.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::signalStash</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dSvf</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~svf</span></code>: State-variable filter giving a lowpass, a highpass, a bandpass
 and a notch output at once from one center frequency and one resonance,
 with the frequency in Hz or on a 0-1 scale. Stable at every setting.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::stateVariableFilter</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dVcf</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~vcf</span></code>: Resonant bandpass filter whose center frequency is a signal,
 so it can sweep at audio rate. Sharpness sets how narrow the band is.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::vcf</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dZplane</span>
 </pre></div>
 </div>
@@ -2601,6 +2823,7 @@ one to 24 biquad sections, given as the coefficient list ~biquad and
 ~cascade take, sends their zeroes, poles and gains, and turns moved
 poles and zeroes back into coefficients. A host draws the plane; the
 sections are saved with the patch.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::zPlane</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">gReverseSubtract</span>
 </pre></div>
 </div>
@@ -2954,116 +3177,139 @@ toward zero first.</p>
 <p><code class="docutils literal notranslate"><span class="pre">~!-</span></code>: Subtracts the left signal from the right one: ~- with the
 inlets reversed. With a right number of 1 it turns a 0-1 envelope or
 ramp upside down.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::reverseSubtract</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dReversedivide</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~!/</span></code>: Divides the right signal by the left one: ~/ with the inlets
 reversed. With a right number of 1 it gives the reciprocal. A left
 sample of 0 gives 0.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::reverseDivide</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dNotequal</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~!=</span></code>: Outputs 1 where the left signal differs from the right one (by
 more than fuzzy), otherwise 0.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::compare</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dModulo</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~%</span></code>: Divides the left signal by the right one and outputs the
 remainder, with the sign of the left signal. Wraps phases and indexes. A
 divisor of 0 gives 0.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::modulo</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dMultiply</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~*</span></code>: Multiplies an audio signal by another audio signal or by a
 number: a gain stage, or a ring modulator.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::buffer</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dAdd</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~+</span></code>: Adds two audio signals, or adds a number to an audio signal.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::buffer</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dPlusequals</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~+=</span></code>: Adds up its input sample by sample and outputs the running sum:
 turns a constant into a ramp, counts samples, or integrates a rate.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::accumulator</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dSubtract</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~-</span></code>: Subtracts an audio signal, or a number, from an audio signal.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::buffer</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dDivide</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~/</span></code>: Divides an audio signal by another audio signal or by a number.
 A divisor of 0 gives 0.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::buffer</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dLess</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~&lt;</span></code>: Outputs 1 where the left signal is less than the right one,
 otherwise 0. Turns a signal into a gate below a threshold.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::compare</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dLessequal</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~&lt;=</span></code>: Outputs 1 where the left signal is less than or equal to the
 right one (within fuzzy), otherwise 0.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::compare</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dEqual</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~==</span></code>: Outputs 1 where the left signal equals the right one (within
 fuzzy), otherwise 0.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::compare</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dGreater</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~&gt;</span></code>: Outputs 1 where the left signal is greater than the right one,
 otherwise 0. Turns a signal into a gate above a threshold.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::compare</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dGreaterequal</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~&gt;=</span></code>: Outputs 1 where the left signal is greater than or equal to the
 right one (within fuzzy), otherwise 0.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::compare</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dAbs</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~abs</span></code>: Outputs the absolute value of the input: negative samples are
 made positive. A full-wave rectifier.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::abs</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dAcos</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~acos</span></code>: Outputs the arc-cosine of the input in radians. Input outside
 -1..1 is clamped to it, so no NaN reaches the graph.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::trig</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dAcosh</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~acosh</span></code>: Outputs the hyperbolic arc-cosine of the input. Input below
 1 is clamped to 1 (giving 0), so no NaN reaches the graph.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::trig</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dAsin</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~asin</span></code>: Outputs the arc-sine of the input in radians. Input outside
 -1..1 is clamped to it, so no NaN reaches the graph.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::trig</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dAsinh</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~asinh</span></code>: Outputs the hyperbolic arc-sine of the input.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::trig</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dAtan</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~atan</span></code>: Outputs the arc-tangent of the input in radians.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::trig</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dAtan2</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~atan2</span></code>: Outputs the angle of the point (x, y) in radians: the
 two-argument arc-tangent, correct in all four quadrants. The origin
 gives 0.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::arcTangent2</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dAtanh</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~atanh</span></code>: Outputs the hyperbolic arc-tangent of the input. Input is
 clamped just inside -1..1, so 1 gives about 8.66 instead of infinity.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::trig</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dAtodb</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~atodb</span></code>: Converts a linear amplitude to decibels full scale at signal
 rate: 1 is 0 dB, 0.5 is about -6 dB. The sign is ignored, and 0 gives
 -999 dB.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::ampToDb</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dBitand</span>
 </pre></div>
 </div>
@@ -3071,6 +3317,7 @@ rate: 1 is 0 dB, 0.5 is about -6 dB. The sign is ignored, and 0 gives
 bit stays 1 only where both have a 1. Clearing low mantissa bits is a
 coarse bitcrusher. Samples are 32-bit floats, read as raw bit patterns
 or converted to integers (see mode).</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::bitwise</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dBitnot</span>
 </pre></div>
 </div>
@@ -3078,6 +3325,7 @@ or converted to integers (see mode).</p>
 in mode 0 the raw bit pattern is flipped (a result that would be NaN or
 infinity gives 0), in mode 1 the sample is converted to an integer n
 first and gives -n - 1.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::bitnot</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dBitor</span>
 </pre></div>
 </div>
@@ -3085,12 +3333,14 @@ first and gives -n - 1.</p>
 bit is 1 where either has a 1. Samples are 32-bit floats, read as raw
 bit patterns or converted to integers (see mode). A result that would be
 NaN or infinity gives 0.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::bitwise</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dBitsafe</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~bitsafe</span></code>: Replaces NaN and infinite samples with 0 and passes every
 other sample through. Put it at the end of a feedback chain so one bad
 sample cannot stay in the loop.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::bitsafe</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dBitshift</span>
 </pre></div>
 </div>
@@ -3098,6 +3348,7 @@ sample cannot stay in the loop.</p>
 negative right. Samples are 32-bit floats: mode 0 shifts the raw bit
 pattern (a NaN or infinite result gives 0), mode 1 converts to an
 integer first, so each bit left doubles it and each bit right halves it.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::bitshift</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dBitxor</span>
 </pre></div>
 </div>
@@ -3105,6 +3356,7 @@ integer first, so each bit left doubles it and each bit right halves it.</p>
 signal: a bit is 1 where exactly one has a 1. Samples are 32-bit floats,
 read as raw bit patterns or converted to integers (see mode). A result
 that would be NaN or infinity gives 0.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::bitwise</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dCartopol</span>
 </pre></div>
 </div>
@@ -3112,53 +3364,63 @@ that would be NaN or infinity gives 0.</p>
 real and imaginary parts in, the magnitude and phase out. On the two
 outputs of a Hilbert transform it gives the envelope and the
 instantaneous phase.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::cartToPolar</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dClip</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~clip</span></code>: Hard clipper: limits every sample of an audio signal to the
 range low to high. Use it to tame stray peaks, or as a distortion stage.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::clip</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dCos</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~cos</span></code>: Outputs the cosine of a phase: 0 to 1 is one full cycle. Turns
 a ~phasor ramp into a cosine wave. Use ~cosx for an angle in radians.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::cosine</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dCosh</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~cosh</span></code>: Outputs the hyperbolic cosine of the input. The input is
 clamped to -88..88 so the result stays finite.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::trig</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dCosx</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~cosx</span></code>: Outputs the cosine of the input, an angle in radians.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::trig</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dDbtoa</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~dbtoa</span></code>: Converts decibels full scale to a linear amplitude at signal
 rate: 0 dB is 1, -6 dB about 0.5. -999 dB or less gives 0.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::dbToAmp</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dDegrade</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~degrade</span></code>: A bitcrusher: holds the signal at a fraction of the sample
 rate and quantizes it to a number of bits, for lo-fi, aliased and gritty
 sounds.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::degrade</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dDelta</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~delta</span></code>: Outputs the difference between each input sample and the one
 before it. Turns a ramp into its slope and a step into an impulse, and
 marks each wrap of a ~phasor with a large negative sample.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::delta</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dDownsample</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~downsamp</span></code>: Downsamples a signal: takes an input sample every N
 samples and holds it in between, for aliased, lo-fi sounds.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::downsample</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dFtom</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~ftom</span></code>: Converts a frequency in Hz to a MIDI note number at signal
 rate. The inverse of ~mtof, with the same base and ref tuning. A
 frequency of 0 or below gives -1500.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::freqToMidi</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dLog</span>
 </pre></div>
 </div>
@@ -3166,59 +3428,69 @@ frequency of 0 or below gives -1500.</p>
 default). An input of 0 or below gives 0, so no NaN or infinity reaches
 the graph; a base of 0 or below, or of 1, falls back to the natural
 logarithm.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::log</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dMaximum</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~maximum</span></code>: Outputs the larger of the two inputs, sample by sample.
 With a number it limits the signal from below; against 0 it is a
 half-wave rectifier.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::maximum</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dMinimum</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~minimum</span></code>: Outputs the smaller of the two inputs, sample by sample.
 With a number it limits the signal from above.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::minimum</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dMstosamps</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~mstosamps</span></code>: Converts milliseconds to samples at the current sample
 rate. A number or list in is also converted at once and sent from the
 right outlet.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::msToSamples</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dMtof</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~mtof</span></code>: Converts a MIDI note number to a frequency in Hz at signal
 rate, for pitch-modulated oscillators. Equal temperament, tuned with
 base (440 Hz) and ref (note 69).</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::midiToFreq</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dOverdrive</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~overdrive</span></code>: A soft clipper: amplifies the signal by a drive factor
 and rounds its peaks off into -1 to 1, for warm saturation and
 overdrive.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::overdrive</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dPhasewrap</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~phasewrap</span></code>: Wraps the input, an angle in radians, into -pi to pi by
 adding or removing whole turns. Use it on a phase difference or an
 accumulated phase.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::phaseWrap</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dPoltocar</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~poltocar</span></code>: Converts a signal pair from polar to Cartesian form: the
 magnitude and phase in, the real and imaginary parts out. The inverse of
 ~cartopol.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::polarToCart</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dPong</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~pong</span></code>: Keeps a signal inside the range low to high by folding it
 back from the limits, the default, by wrapping it around to the other
 side, or by clipping it: wavefolding, phase wrapping and limiting.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::fold</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dPow</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~pow</span></code>: Raises the base (right inlet) to the power of the exponent
 (left inlet): the order is the reverse of .pow. A base of 0 or below, or
 a result too large for a float, gives 0.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::pow</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dRound</span>
 </pre></div>
 </div>
@@ -3226,12 +3498,14 @@ a result too large for a float, gives 0.</p>
 default, rounds to whole numbers. Rounds to the nearest multiple
 (halfway values away from zero), or down with ‘nearest 0’. A step of 0
 passes the input through.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::round</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dSampstoms</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~sampstoms</span></code>: Converts samples to milliseconds at the current sample
 rate. A number or list in is also converted at once and sent from the
 right outlet.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::samplesToMs</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dScale</span>
 </pre></div>
 </div>
@@ -3239,36 +3513,43 @@ right outlet.</p>
 a straight line or bent into a curve by an exponent: control-voltage
 style range mapping at audio rate. Samples outside the input range map
 past the output range.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::scale</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dSinh</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~sinh</span></code>: Outputs the hyperbolic sine of the input. The input is
 clamped to -88..88 so the result stays finite.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::trig</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dSinx</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~sinx</span></code>: Outputs the sine of the input, an angle in radians.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::trig</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dSqrt</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~sqrt</span></code>: Outputs the square root of the input. Negative input gives 0,
 so no NaN reaches the graph.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::sqrt</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dTanh</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~tanh</span></code>: Outputs the hyperbolic tangent of the input: a smooth soft
 clipper that bends any signal into -1..1. Scale the signal up first to
 drive it harder.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::trig</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dTanx</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~tanx</span></code>: Outputs the tangent of the input, an angle in radians. Near
 odd multiples of pi/2 the result is very large.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::trig</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dTrunc</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~trunc</span></code>: Outputs the input without its fractional part, rounding
 toward zero: 1.7 gives 1 and -1.7 gives -1.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::trunc</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">gButton</span>
 </pre></div>
 </div>
@@ -3524,6 +3805,7 @@ domain clock. It only reads the clock and never creates one.</p>
 <p><code class="docutils literal notranslate"><span class="pre">~count</span></code>: A signal counting samples: it goes up by 1 at every sample
 from its initial value, and can loop below a limit. For indexing into
 buffers and sample-accurate timers.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::sampleCounter</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">mBendin</span>
 </pre></div>
 </div>
@@ -3682,6 +3964,7 @@ support (not macOS / Android).</p>
 <p><code class="docutils literal notranslate"><span class="pre">.poly</span></code>: Assigns notes to a numbered pool of voices. Each note-on
 takes a free voice, and its release comes out with the same voice
 number.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::voiceAllocator</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">mPolyin</span>
 </pre></div>
 </div>
@@ -3904,12 +4187,14 @@ closes the switch.</p>
 <p><code class="docutils literal notranslate"><span class="pre">~gate</span></code>: Sends a signal to one of several outlets, chosen by a number
 or a signal, or to none; the other outlets carry silence. Switches hard,
 or crossfades over a ramp time to avoid clicks.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::signalSelector</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dMatrix</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~matrix</span></code>: Signal routing and mixing matrix: every input reaches every
 output at a gain of its own, set by messages, and each output is the sum
 of its connected inputs. Gain changes ramp, so switching does not click.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::mixMatrix</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dReceive</span>
 </pre></div>
 </div>
@@ -3917,17 +4202,20 @@ of its connected inputs. Gain changes ramp, so switching does not click.</p>
 a cord. A ~send in this patcher is heard in the same block, or one block
 later when that closes a feedback loop; one in another patcher is heard
 one block later.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::signalBusReceiver</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dSelector</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~selector</span></code>: Passes one of several input signals to its outlet, chosen
 by a number or a signal, or none. Switches hard, or crossfades over a
 ramp time to avoid clicks.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::signalSelector</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dSend</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~send</span></code>: Sends a signal to every ~receive with the same name, without
 a cord. Several ~send objects with one name are summed.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::signalBusSender</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dTyperoute</span>
 </pre></div>
 </div>
@@ -4752,6 +5040,7 @@ subpatcher it is in is muted by ~mute.</p>
 <p><code class="docutils literal notranslate"><span class="pre">~poly</span></code>: Plays several copies of the subpatch inside it, voices that
 notes and messages are allocated to; their ~out signals are summed on
 the outlets.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::voiceAllocator</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dThispoly</span>
 </pre></div>
 </div>
@@ -4783,6 +5072,7 @@ own clock, incoming ticks or a YSE domain clock.</p>
 <p><code class="docutils literal notranslate"><span class="pre">~seq</span></code>: Event sequencer driven by a 0..1 ramp: messages stored at
 phase positions, added or recorded live, sent when the ramp crosses
 them.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::eventSequencer</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dTechno</span>
 </pre></div>
 </div>
@@ -4790,34 +5080,40 @@ them.</p>
 pitch, an amplitude, a pitch slide and attack and decay shapes, out as
 pitch and envelope signals. For drum patterns and acid lines at sample
 accuracy.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::techno</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dAverage</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~average</span></code>: The running average of a signal over its last N samples,
 as a signal: the plain mean (bipolar), the mean magnitude (absolute) or
 the root mean square (rms). For envelope following and level detection.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::movingAverage</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dAvg</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~avg</span></code>: Reports the average absolute value of a signal since the last
 bang: cheap level polling.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::movingAverage</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dCapture</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~capture</span></code>: Stores the most recent (or the first) samples of a signal
 and sends them out as lists of numbers on a dump, or writes them to a
 text file. For debugging and test patches.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::sampleCapture</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dChange</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~change</span></code>: Outputs the direction of a signal: 1 while it rises, -1
 while it falls and 0 while it stays the same, comparing each sample with
 the one before it.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::direction</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dEdge</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~edge</span></code>: Bangs when a signal goes from zero to non-zero (left outlet)
 and when it goes from non-zero to zero (right outlet).</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::edgeDetector</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dFzero</span>
 </pre></div>
 </div>
@@ -4825,12 +5121,14 @@ and when it goes from non-zero to zero (right outlet).</p>
 with the YIN method, every period samples over the last size samples,
 and reports the pitch in Hz, the peak amplitude and the onsets of new
 notes.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::pitchTracker</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dGridmeter</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~gridmeter</span></code>: A grid of level meters: measures the peak level of one
 or more signals with attack and release ballistics and keeps each as the
 brightness of a cell, with a mute state per cell, for the host to draw.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::levelMeter</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dLevelmeter</span>
 </pre></div>
 </div>
@@ -4838,6 +5136,7 @@ brightness of a cell, with a mute state per cell, for the host to draw.</p>
 in dB every update interval with the ballistics of a VU meter or a peak
 programme meter, sends it out, and keeps the reading, a held peak and a
 clip indicator for the host to draw.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::levelMeter</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dLoudness</span>
 </pre></div>
 </div>
@@ -4845,18 +5144,21 @@ clip indicator for the host to draw.</p>
 momentary (400 ms), short-term (3 s) and gated integrated loudness of
 one or more signals in LUFS, their loudness range in LU, and their
 sample peak and true peak, on a bang or every interval.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::loudnessMeter</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dMeter</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~meter</span></code>: A peak meter: measures the peak amplitude of a signal every
 update interval and sends it out, and keeps the level, a held peak and a
 clip indicator for the host to draw as LEDs.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::levelMeter</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dMinmax</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~minmax</span></code>: Tracks the running minimum and maximum of a signal: the
 lowest and highest sample values since the last reset, as signals and on
 a bang.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::minMax</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dNumber</span>
 </pre></div>
 </div>
@@ -4864,24 +5166,28 @@ a bang.</p>
 a signal and sends it out every update interval, and outputs the last
 number it was given as a constant signal, ramping to each new number
 over the ramp time. The host draws the number box.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::rampSmooth</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dPeakamp</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~peakamp</span></code>: Reports the peak amplitude of a signal, the largest
 absolute sample value since the last report: on a bang, or every
 interval.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::peakTracker</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dPlot</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~plot</span></code>: The data and axes of a 2-D plot of one or more subplots, each
 set by lists, taken from a signal, or read from a ~buffer, for the host
 to draw.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::plotData</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dScope</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~scope</span></code>: An oscilloscope: captures traces of a signal, or of an X/Y
 pair of signals, with a number of samples per point and an optional
 trigger, for the host to draw.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::scopeCapture</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dSnapshot</span>
 </pre></div>
 </div>
@@ -4893,42 +5199,49 @@ every interval while reporting is on.</p>
 <p><code class="docutils literal notranslate"><span class="pre">~spectroscope</span></code>: A spectrum analyser: the amplitude or phase spectrum
 of a signal, or of a ~pfft’s frames, every update interval, for the host
 to draw as a spectrogram or a sonogram.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::spectrumAnalyzer</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dSpike</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~spike</span></code>: Reports the time in milliseconds between the moments a
 signal goes from zero to non-zero, ignoring transitions that come sooner
 than a refractory period after the last one reported.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::spikeDetector</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dStepcounter</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~stepcounter</span></code>: Counts the jumps in a signal, such as the resets of a
 ~phasor, through a sequence of counts and sends an impulse each time a
 count is reached: a sequence of durations in beats from a steady clock.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::stepCounter</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dThresh</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~thresh</span></code>: A threshold with hysteresis: outputs 1 from the moment the
 signal reaches the high threshold until it falls to the low one, and 0
 otherwise. A gate that does not chatter on a noisy signal.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::schmittTrigger</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dWhat</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~what</span></code>: Sends an impulse, a 1 for one sample, each time a 0-1 ramp
 such as a ~phasor passes one of a list of phase values: rhythmic
 triggers on a phasor clock.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::phasorWhat</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dWhere</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~where</span></code>: Reports the time since a 0-1 ramp such as a ~phasor last
 started its cycle, and the time it will take to finish it, as signals in
 milliseconds: events at set times within a cycle.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::phasorWhere</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dZerox</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~zerox</span></code>: Detects zero crossings: outputs the number of times the
 signal changed sign in each block, a rough measure of noisiness or
 pitch, and a click on every crossing.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::zeroCrossing</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dComp</span>
 </pre></div>
 </div>
@@ -4936,12 +5249,14 @@ pitch, and a click on every crossing.</p>
 both channels are turned down by the same amount, set by the ratio,
 attack and release. Takes a sidechain signal and reports the gain
 reduction.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::MODULES::compressor</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dGain</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~gain</span></code>: A mixer fader: scales a signal by the gain of a slider
 position on a log taper, ramping to each new gain over the interpolation
 time. Position 128 of 158 is unity gain. The host draws the slider.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::gainFader</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dLimi</span>
 </pre></div>
 </div>
@@ -4949,23 +5264,27 @@ time. Position 128 of 158 is unity gain. The host draws the slider.</p>
 lookahead and brings the gain down before a peak arrives, so no output
 sample exceeds the threshold. One inlet and outlet per channel; the
 channels share one gain.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::lookaheadLimiter</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dMultiband</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~multiband</span></code>: A multiband compressor: splits a stereo signal into 2 to
 5 frequency bands, compresses each band on its own and adds them back
 together. Reports the gain reduction of every band.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::multibandCompressor</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dNormalize</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~normalize</span></code>: Normalizes a signal: scales it by a target amplitude
 divided by the largest input amplitude so far, for level matching.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::normalize</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dPeaklim</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~peaklim</span></code>: A stereo brickwall peak limiter for a master bus: both
 channels share one gain, brought down 64 samples before a peak arrives,
 so no output sample exceeds the threshold. Reports the gain reduction.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::lookaheadLimiter</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dWave2d</span>
 </pre></div>
 </div>
@@ -4973,6 +5292,7 @@ so no output sample exceeds the threshold. Reports the gain reduction.</p>
 each one cycle of a waveform: one phase from 0 to 1 scans a row, a
 second picks the row and crossfades between two, so a slow ramp morphs
 from the first cycle to the last (a two-dimensional wavetable).</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::waveReader</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dBuffer</span>
 </pre></div>
 </div>
@@ -4980,12 +5300,14 @@ from the first cycle to the last (a two-dimensional wavetable).</p>
 record and read. Loads and saves audio files, resizes, clears, fills and
 normalizes. Buffers are shared by name across every patch and the host
 program.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::sampleBuffer</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dBuffir</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~buffir</span></code>: A FIR filter whose taps are part of a named sample buffer:
 the signal convolved with up to 4096 of its samples, for custom filters
 and short impulse responses.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::firFilter</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dGroove</span>
 </pre></div>
 </div>
@@ -4993,36 +5315,42 @@ and short impulse responses.</p>
 forward or backward, between loop points it can loop or swing back and
 forth over, with a sync signal that ramps from 0 to 1 over the loop: a
 sampler voice.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::groovePlayer</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dIndex</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~index</span></code>: Reads a named sample buffer at the sample indexes a signal
 gives, without interpolation: a fractional index reads the whole sample
 below it.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::sampleIndexReader</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dInfo</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~info</span></code>: Reports what a named sample buffer holds: its sample rate,
 length and channels, and the name, path, loop points and instrument data
 of the file last loaded into it.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::sampleBuffer</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dLookup</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~lookup</span></code>: Uses part of a named sample buffer as a transfer function:
 a signal from -1 to 1 reads the table from its first entry to its last,
 so a curve drawn into the buffer shapes the signal (waveshaping).</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::transferLookup</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dPeek</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~peek</span></code>: Reads and writes single samples of a named sample buffer by
 message: an index reads the sample there, or writes the value sent just
 before it. Works with the audio stopped too.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::sampleAccess</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dPhasegroove</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~phasegroove</span></code>: Plays the loop of a named sample buffer where a ramp
 from 0 to 1 says, so a ~phasor plays it once per cycle: tempo-locked
 loops and slicing.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::groovePlayer</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dPlay</span>
 </pre></div>
 </div>
@@ -5030,6 +5358,7 @@ loops and slicing.</p>
 normal speed or over a given time, forward or backward, once or in a
 loop, or at the positions a signal gives; bangs when playback reaches
 its end.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::bufferPlayer</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dPlaylist</span>
 </pre></div>
 </div>
@@ -5037,11 +5366,13 @@ its end.</p>
 its own, played from disk one clip at a time, with speed, looping,
 pausing, pitch shift and time stretch; reports clips starting, ending
 and looping. The host draws the list.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::filePlaylist</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dPoke</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~poke</span></code>: Writes a signal into a named sample buffer, each sample at
 the index a second signal gives. An index of -1 writes nothing.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::sampleIndexWriter</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dPolybuffer</span>
 </pre></div>
 </div>
@@ -5049,12 +5380,14 @@ the index a second signal gives. An index of -1 writes nothing.</p>
 on, that sampling objects play by name. Loads sound files one at a time
 or a whole folder, writes them all to a folder, and passes buffer
 messages to one or all.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::sampleBufferSet</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dRecord</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~record</span></code>: Records signals into a named sample buffer, between a start
 and an end point, once or in a loop, with a sync signal that ramps from
 0 to 1 over the recording: live looping and sampling.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::bufferRecorder</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dSfinfo</span>
 </pre></div>
 </div>
@@ -5067,6 +5400,7 @@ sample rate, length, sample type and name. Reads only the file’s header.</p>
 MIDI messages, in stereo: velocity layers, loops, round robin and
 envelopes as the file describes them, with a voice limit, volume and
 Scala tunings.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::sfzSampler</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dSflist</span>
 </pre></div>
 </div>
@@ -5079,12 +5413,14 @@ created with that name play them, each streaming from disk.</p>
 into memory: cues of files, played one by one or in a list, with speed,
 looping, pausing, seeking, pitch shift and time stretch; bangs when
 playback stops.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::fileStreamPlayer</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dSfrecord</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~sfrecord</span></code>: Records signals to a sound file on disk as they play:
 until stopped, for a time, or the last stretch in a loop, in AIFF, WAV,
 FLAC and other types, with fades, dither and the time recorded.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::fileRecorder</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dStretch</span>
 </pre></div>
 </div>
@@ -5098,18 +5434,21 @@ bangs when done.</p>
 <p><code class="docutils literal notranslate"><span class="pre">~stutter</span></code>: Records its input all the time and, on a trigger, copies
 the most recent samples into a fragment that one or more phases replay:
 stutter and glitch effects.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::stutter</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dTable</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~table</span></code>: Reads a named sample buffer as a table of values at signal
 rate: looked up at an index, stepped through on triggers, or drawn from
 at random with each entry’s value as its weight.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::tableLookup</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dWave</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~wave</span></code>: Reads a region of a named sample buffer as one cycle of a
 waveform: a phase from 0 to 1, such as a ~phasor, scans it from start to
 end, so any sample becomes a wavetable oscillator.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::waveReader</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dWaveform</span>
 </pre></div>
 </div>
@@ -5117,12 +5456,14 @@ end, so any sample becomes a wavetable oscillator.</p>
 to draw: the part shown, the selection, and mouse gestures that select,
 scroll, zoom or draw into the samples. Sends the selection and links to
 other views.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::waveformView</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dFbinshift</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~fbinshift</span></code>: A frequency shifter for a ~pfft’s spectral frames: every
 bin of the spectrum moved by the same number of Hz, the frame’s phase
 turned so the moved partials stay continuous from frame to frame.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::spectralFreqShift</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dFft</span>
 </pre></div>
 </div>
@@ -5130,6 +5471,7 @@ turned so the moved partials stay continuous from frame to frame.</p>
 interval samples, a frame of size samples is transformed and its
 spectrum put out over the next size samples, one bin per sample, as real
 and imaginary signals with the bin index on the sync outlet.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::streamingFft</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dFftin</span>
 </pre></div>
 </div>
@@ -5153,6 +5495,7 @@ frame at a time.</p>
 <p><code class="docutils literal notranslate"><span class="pre">~frame</span></code>: Puts out a list as a frame: value k as bin k of every
 spectral frame inside a ~pfft, or as sample k of every block elsewhere.
 A spectrum drawn from data, or frozen from a ~framesnap.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::frameSource</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dFrameaccum</span>
 </pre></div>
 </div>
@@ -5160,30 +5503,35 @@ A spectrum drawn from data, or frozen from a ~framesnap.</p>
 value plus the sum at the same place over the frames before, optionally
 wrapped into -pi to pi. On a ~framedelta’s phase deviations, the running
 phase of a phase vocoder.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::frameAccumulate</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dFrameaverage</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~frameaverage</span></code>: The running average of every bin over the last
 frames: each value’s mean with the values at the same place in the
 frames before. On a ~pfft’s magnitudes, a spectrum smoothed in time.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::frameAverage</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dFramedelta</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~framedelta</span></code>: The change of every bin since the previous frame: each
 value minus the value at the same place in the frame before. On the
 phases of a ~pfft’s frames, the phase deviation of a phase vocoder.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::frameDelta</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dFramesmooth</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~framesmooth</span></code>: A running average along every frame that never reaches
 into the next: each value’s mean with its neighbours in the same frame.
 On a ~pfft’s magnitudes, a spectrum smoothed across frequency.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::frameSmooth</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dFramesnap</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~framesnap</span></code>: Reports a frame as lists of numbers: a ~pfft’s spectral
 frame bin by bin, or a block elsewhere, on a bang or every interval
 while reporting is on.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::frameSnapshot</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dGizmo</span>
 </pre></div>
 </div>
@@ -5191,6 +5539,7 @@ while reporting is on.</p>
 the spectrum, with the bins around it, moved to its transposed
 frequency, its phase turned so the partial stays continuous from frame
 to frame.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::spectralPitchShift</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dIfft</span>
 </pre></div>
 </div>
@@ -5198,6 +5547,7 @@ to frame.</p>
 frame: every interval samples, a frame of size bins (bin k at sample k)
 is transformed back and put out over the next size samples, as real and
 imaginary signals. Resynthesises what ~fft takes apart.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::streamingInverseFft</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dPfft</span>
 </pre></div>
 </div>
@@ -5205,6 +5555,7 @@ imaginary signals. Resynthesises what ~fft takes apart.</p>
 cut into overlapping windowed frames and transformed, the objects inside
 process the bins (~fftin to ~fftout), and the result is transformed back
 and overlap-added to the outlets.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::stftAnalysis</span></code>, <code class="docutils literal notranslate"><span class="pre">YSE::DSP::stftSynthesis</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dVectral</span>
 </pre></div>
 </div>
@@ -5212,6 +5563,7 @@ and overlap-added to the outlets.</p>
 index: each value against the value at the same index in the frames
 before it, with a linear ramp (rampsmooth), a logarithmic slide or a
 limited change per frame (deltaclip).</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::vectral</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dComb</span>
 </pre></div>
 </div>
@@ -5219,6 +5571,7 @@ limited change per frame (deltaclip).</p>
 interpolated delay line with the delay in ms and the three gains each a
 number or a signal read per sample. For flanging, Karplus-Strong strings
 and resonators.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::comb</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dDelay</span>
 </pre></div>
 </div>
@@ -5226,6 +5579,7 @@ and resonators.</p>
 to the memory set when it is made. A number delay crossfades over the
 ramp time; a signal delay is read per sample and interpolated. For
 alignment and short delays.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::sampleDelay</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dPitchshift</span>
 </pre></div>
 </div>
@@ -5233,6 +5587,7 @@ alignment and short delays.</p>
 in cents, keeping their duration: a low-latency granular dual delay
 line, or a phase vocoder for steadier tone at more latency. The last
 outlet reports the latency.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::pitchShifter</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dRetune</span>
 </pre></div>
 </div>
@@ -5240,24 +5595,28 @@ outlet reports the latency.</p>
 toward the nearest enabled note of a scale, or toward a pitch you give
 it: autotune. The scale is a note list in cents or ratios on a base
 note, with any subset enabled.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::retune</span></code>, <code class="docutils literal notranslate"><span class="pre">YSE::DSP::tuning</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dTapin</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~tapin</span></code>: The input of a delay line. Connect its outlet to the left
 inlet of ~tapout, which reads the line at one or more delay times.
 Feedback from ~tapout back into ~tapin is allowed.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::delayLine</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dTapout</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~tapout</span></code>: Reads the delay line of a ~tapin at one or more delay
 times. One tap per argument, each with its own delay inlet and output.
 Feedback from an output back into the ~tapin is allowed.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::delayTap</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="n">dTeeth</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~teeth</span></code>: Comb filter with separate delays, y(n) = a x(n) + b x(n-F) +
 c y(n-B), on interpolated delay lines with both delays in ms and the
 three gains each a number or a signal read per sample.</p>
+<p>Runs <code class="docutils literal notranslate"><span class="pre">YSE::DSP::comb</span></code>.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="kt">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">all</span>
 </pre></div>
 </div>

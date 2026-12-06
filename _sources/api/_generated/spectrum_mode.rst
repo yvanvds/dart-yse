@@ -32,6 +32,15 @@ Constructors
 
    SpectrumMode(this.native)
 
+Static methods
+--------------
+
+.. code-block:: dart
+
+   static SpectrumMode fromNative(raw.YseDspSpectrumMode native)
+
+Maps a raw C-side value to its Dart enum.
+
 Properties
 ----------
 

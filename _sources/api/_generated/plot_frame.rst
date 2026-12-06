@@ -7,7 +7,8 @@ PlotFrame
 
 One frame of a 2-D plot (`~plot`): every subplot's axes and values.
 
-Read from a patcher with [PHandle.readPlot].
+Read from a patcher with [PHandle.readPlot], or from a standalone
+`dsp.PlotData` (`package:yse/dsp.dart`).
 
 Constructors
 ------------

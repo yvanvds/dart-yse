@@ -56,6 +56,20 @@ non-portable. Read from the registry's metadata JSON
 
 .. code-block:: dart
 
+   List<String> get dspClasses
+
+The C++ `YSE::DSP` classes this object runs, fully qualified
+(`YSE::DSP::comb` for `~comb`), the main one first. Empty for an
+object that runs none, such as `~dac` or `~inlet`, and for most
+control objects.
+
+Where `package:yse/dsp.dart` wraps a class as a standalone processor
+it keeps the C++ name, capitalised: `YSE::DSP::onePole` (run by
+`~onepole`) is `dsp.OnePole`. Read from the registry's metadata JSON
+(`dsp_classes`, libYSE 3.2); the engine has no dedicated getter.
+
+.. code-block:: dart
+
    int get inletCount
 
 Number of inlets on this object type.

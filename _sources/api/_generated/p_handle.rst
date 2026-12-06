@@ -77,6 +77,10 @@ draw the control. For a scalar control (`.slider`, `.i`, `.f`, `.dial`,
 (`.multislider`, `.rslider`, `.matrixctrl`, ...) it is every cell,
 space separated, in index order. Empty for an object with no GUI state.
 
+One read-only exception: a `.preset`'s whole state is its active slot
+alone (`-1` when none), not every cell joined; its other cells say
+which slots hold a snapshot (see [guiValueAt]).
+
 This is the *coherent* read: one engine call, one snapshot. The
 per-cell reads ([guiValueCount], [guiValueAt]) are sampled one call at
 a time and may mix cells from before and after an edit.
@@ -161,6 +165,12 @@ Methods
 
 One cell of the GUI state, or `''` for an [index] at or past
 [guiValueCount]. Cell 0 of a scalar control equals [guiValue].
+
+A `.preset` (libYSE 3.2) has `1 + slots` cells: cell 0 is the active
+slot, as in [guiValue] (`-1` when none), and cell `1 + n` reads `1`
+when slot `n` holds a snapshot and `0` when it is empty. A host draws
+stored and empty slots apart from those, and windows the reads to the
+slots it draws.
 
 The targeted read for repainting one cell without re-parsing the whole
 state. Reads of several cells are **not atomic** across cells; use

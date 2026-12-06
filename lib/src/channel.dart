@@ -141,11 +141,22 @@ class Channel {
   static Channel get gui => Channel._borrowed(bindings.channel_gui());
 
   /// Volume in the range [0.0, 1.0].
+  ///
+  /// Setting it outside a session (before `System.init*()` or after
+  /// `System.close()`) is a no-op, and the getter keeps the last value set
+  /// in a session.
   double get volume => _b.channel_get_volume(_handle);
-  set volume(double value) => _b.channel_set_volume(_handle, value);
+  set volume(double value) {
+    if (isValid) _b.channel_set_volume(_handle, value);
+  }
 
   /// Re-parent this channel. All attached sounds and subchannels follow.
-  void moveTo(Channel parent) => _b.channel_move_to(_handle, parent._handle);
+  ///
+  /// A no-op outside a session, or when [parent] has no live implementation
+  /// (a channel created in an earlier session).
+  void moveTo(Channel parent) {
+    if (isValid && parent.isValid) _b.channel_move_to(_handle, parent._handle);
+  }
 
   /// Move the engine's reverb onto this channel.
   ///
@@ -160,14 +171,30 @@ class Channel {
   /// Only one channel holds the reverb at a time: calling this on another
   /// channel moves it there, and disposing the holding channel detaches it,
   /// back to no channel.
-  void attachReverb() => _b.channel_attach_reverb(_handle);
+  ///
+  /// A no-op outside a session.
+  void attachReverb() {
+    if (isValid) _b.channel_attach_reverb(_handle);
+  }
 
   /// Whether sounds on this channel may be virtualised when the engine
   /// runs out of voices.
+  ///
+  /// Setting it outside a session is a no-op.
   bool get virtual => _b.channel_get_virtual(_handle) != 0;
-  set virtual(bool value) => _b.channel_set_virtual(_handle, value ? 1 : 0);
+  set virtual(bool value) {
+    if (isValid) _b.channel_set_virtual(_handle, value ? 1 : 0);
+  }
 
   /// Whether this channel has a live implementation.
+  ///
+  /// The pre-built channels ([master], [fx], …) are engine-owned objects that
+  /// outlive a session, and a created channel survives `System.close()`, but
+  /// the implementation behind either only exists between `System.init*()`
+  /// and `System.close()`. The engine's writers dereference it unguarded
+  /// (upstream yvanvds/yse-soundengine#1352), so [volume], [virtual], [dsp],
+  /// [attachReverb] and [moveTo] check this first and are silent no-ops
+  /// without it (#105).
   bool get isValid => _b.channel_is_valid(_handle) != 0;
 
   /// The channel's *log* name: the value passed to [Channel.create] (or
@@ -324,6 +351,9 @@ class Channel {
   /// attached. The reference is dropped when the head is replaced, the
   /// channel is [dispose]d, or `System.close()` ends the session. This
   /// mirrors `Sound.dsp` at the channel level.
+  ///
+  /// Assigning outside a session is a no-op: nothing is attached and the
+  /// wrapper holds no reference.
   DspObject? get dsp {
     // Consult the engine so the getter reflects the live insert slot, then
     // hand back the wrapper we already hold for that handle.
@@ -333,6 +363,7 @@ class Channel {
   }
 
   set dsp(DspObject? head) {
+    if (!isValid) return;
     _b.channel_set_dsp(_handle, head?.handle ?? nullptr);
     if (head == null) {
       _inserts.remove(_handle.address);

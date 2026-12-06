@@ -205,6 +205,15 @@ re-export them.
   Setting the flag on a clock that no longer exists throws
   `YseException`.
 
+### Channel writes outside a session (#105)
+
+- `Channel.volume`, `virtual`, `dsp`, `attachReverb()` and `moveTo()` are
+  no-ops when the channel has no live implementation: the pre-built
+  channels (`Channel.master`, `fx`, …) before `System.init*()` or after
+  `System.close()`, and a created channel that outlived its session.
+  `moveTo()` also does nothing under such a parent. Each of these used to
+  segfault the process. A refused `dsp` assignment holds no reference.
+
 ### Not yet wrapped
 
 - The patcher's file **path resolver** (#107), which maps the file names
@@ -214,6 +223,8 @@ re-export them.
 
 Open in yvanvds/yse-soundengine:
 
+- #1352: the engine's channel writers dereference a null
+  implementation outside a session; the wrapper guards them (#105).
 - #1349: once the last sound is disposed nothing renders, and the
   channel peak meters keep the last block's level instead of falling to
   0. Keep one (possibly stopped) sound alive when a meter must fall to

@@ -231,7 +231,8 @@ class System {
   /// Also removes the [occlusion] callback, releases every `Bus`
   /// subscription and tap, closing their streams (re-subscribe after the
   /// next init), clears the send callback of every `Patcher` with a
-  /// `Patcher.messages` listener (closing that stream), forgets every
+  /// `Patcher.messages` listener (closing that stream), removes every
+  /// `Patcher.pathResolver` (install it again after the next init), forgets every
   /// `Channel.busName` (the engine drops the channel's bus subscription with
   /// the session), and drops the Dart references that kept `Channel.dsp`
   /// inserts alive.

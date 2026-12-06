@@ -216,11 +216,56 @@ the process working directory, on every platform (on Windows since libYSE
   data a user may have downloaded, and a write truncates whatever it
   names.
 
-The engine lets a host lift the confinement with a path resolver that
-maps every name a patch uses; the wrapper does not expose it yet
-(`#107 <https://github.com/yvanvds/dart-yse/issues/107>`_). Until then,
-run the process in the folder a patch should write to. Upstream:
+A host lifts the confinement, and takes over every file decision, with a
+**path resolver** (:py:attr:`Patcher.pathResolver`). Upstream:
 :yse-cpp:`File input and output <patcher/files.html>`.
+
+The host's path resolver
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+While a :class:`PatcherPathResolver` is installed, every file the patch
+reads or writes is a :class:`PatcherFileRequest`: the name exactly as the
+patch gave it (relative or absolute), a :class:`PatcherFileAccess`
+(``read`` or ``write``), and the requesting object's type and ID. The
+resolver answers with the absolute path to open, or ``null`` to refuse:
+
+.. code-block:: dart
+
+   // import 'package:path/path.dart' as p;
+   patcher.pathResolver = (request) {
+     final name = p.basename(request.name);
+     if (request.access == PatcherFileAccess.write && !name.endsWith('.txt')) {
+       return null; // refused: fails like a missing file
+     }
+     return p.join(projectFolder.path, name);
+   };
+
+- **The engine applies no rules of its own** while a resolver is
+  installed: writes are no longer confined to the working directory, and
+  the resolver is the host's policy for reads and writes alike. A patch is
+  data that may come from anywhere, so map its names into a folder of your
+  choosing.
+- **It may be asynchronous.** The engine asks on its background file
+  thread and parks the file job; the wrapper posts each request to the
+  isolate through a ``NativeCallable.listener``, and the resolver's
+  ``FutureOr<String?>`` is the answer.
+- **Failures fail the request** the way a missing file does: a ``null``
+  answer, an empty path, a path of 512 UTF-8 bytes or more, a resolver
+  that throws (or whose future completes with an error), and a request
+  not answered within :py:attr:`Patcher.pathResolverTimeout` (5 s by
+  default, checked while the patcher renders). A throw and an over-long
+  path are also written to the engine log.
+- **Removing it** (``pathResolver = null``) restores the working-directory
+  rules. :py:meth:`Patcher.dispose` and ``System.close()`` remove it too;
+  install it again after the next init. Requests still queued to the
+  isolate at that point are refused, and an answer that arrives after its
+  request timed out or its patcher was disposed is harmlessly ignored.
+
+.. include:: _generated/patcher_path_resolver.rst
+
+.. include:: _generated/patcher_file_request.rst
+
+.. include:: _generated/patcher_file_access.rst
 
 OutType
 -------

@@ -33,7 +33,7 @@ upgrade page:
 - **Patch file writes are confined to the working directory.** An
   absolute or `..` name in `.coll`, `.textfile`, `~sfrecord`, `~buffer`
   or `~polybuffer` writes is refused with a warning. Reads are unchanged.
-  The engine's path resolver, which lifts this, is not wrapped yet (#107).
+  A host lifts this with `Patcher.pathResolver` (#107).
 - **Relative paths on Windows** resolve against the working directory, as
   on Linux (3.1 looked next to the executable).
 - **`System.openDevice` opens only the outputs the layout uses**:
@@ -214,10 +214,22 @@ re-export them.
   `moveTo()` also does nothing under such a parent. Each of these used to
   segfault the process. A refused `dsp` assignment holds no reference.
 
-### Not yet wrapped
+### Patcher path resolver (#107)
 
-- The patcher's file **path resolver** (#107), which maps the file names
-  a patch reads and writes and lifts the write confinement.
+- `Patcher.pathResolver` wraps `yse_patcher_set_path_resolver` /
+  `yse_patcher_resolve_reply`: a `PatcherPathResolver` gets a
+  `PatcherFileRequest` (the name as the patch gave it, a
+  `PatcherFileAccess` of `read` or `write`, the requesting object's type
+  and ID) for every file the patch reads or writes, and answers with the
+  absolute path to open, or `null` to refuse. It may be asynchronous: the
+  engine parks the file job, and the wrapper posts each request to the
+  isolate through a `NativeCallable.listener`. With a resolver installed
+  the write confinement is lifted and the host decides every path.
+  `Patcher.pathResolverTimeout` (5 s by default) fails an unanswered
+  request. A resolver that throws, or answers with a path of 512 bytes or
+  more, refuses the request and logs it. `dispose()` and `System.close()`
+  remove the resolver; requests still queued to the isolate are refused,
+  and every native request block is freed once.
 
 ### Known upstream issues
 

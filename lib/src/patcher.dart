@@ -385,12 +385,155 @@ class Patcher implements Finalizable {
     controller?.close();
   }
 
+  // ─── file path resolver ────────────────────────────────────────────────
+
+  PatcherPathResolver? _pathResolver;
+  Duration _pathResolverTimeout = defaultPathResolverTimeout;
+  _ResolverBridge? _resolverBridge;
+
+  /// Patchers whose path resolver is installed, held strongly for the same
+  /// reason as [_sending]: the engine can call into them until it is
+  /// removed.
+  static final Set<Patcher> _resolving = {};
+
+  /// The [pathResolverTimeout] a patcher starts with: 5 seconds, the
+  /// engine's default.
+  static const Duration defaultPathResolverTimeout = Duration(seconds: 5);
+
+  /// The host's resolver for every file this patch reads or writes, or
+  /// `null` (the default) for the engine's own rules.
+  ///
+  /// While a resolver is installed, every file access the patch triggers
+  /// asks it first: the `read` / `write` messages of `.coll`, `.textfile`,
+  /// `.qlist`, `.mtr`, `.seq`, `~seq`, `.dict.serialize`,
+  /// `.dict.deserialize` and `~capture`, the sound files `~buffer` reads
+  /// and writes (its file argument included), the files `~sfinfo` reports
+  /// on, those `~sfplay`, `~sflist` and `~playlist` stream, those
+  /// `~sfrecord` records into, and the files `~sfizz` reads. Relative and
+  /// absolute names alike, so the host decides where every file lives.
+  ///
+  /// The resolver gets a [PatcherFileRequest] and answers with the path to
+  /// open, or `null` to refuse. The engine opens exactly the path it is
+  /// given, so answer with an **absolute** path. A refusal, an empty path,
+  /// a path of 512 UTF-8 bytes or more, and a resolver that throws (or
+  /// whose future completes with an error) all fail the request the way a
+  /// missing file does; a throw, an error and an over-long path are also
+  /// written to the engine log (see `Log.messages`). A request not
+  /// answered within [pathResolverTimeout] fails the same way; the timeout
+  /// is checked while the patcher renders.
+  ///
+  /// With a resolver installed the engine applies **no rules of its own**:
+  /// the write confinement to the working directory is lifted, and the
+  /// resolver is the host's policy for reads and writes alike. A patch is
+  /// data that may come from anywhere, so map its names into a folder of
+  /// your choosing rather than passing them through unchecked.
+  ///
+  /// Setting `null` removes the resolver: relative names resolve against
+  /// the working directory again and writes are confined to it. Replacing
+  /// one resolver with another needs no engine call; requests already
+  /// handed to the old one are still answered by it.
+  ///
+  /// ## Threading
+  ///
+  /// The engine asks on its background file thread and parks the file job
+  /// rather than blocking it. The wrapper posts each request to this
+  /// isolate through a `NativeCallable.listener`, so the resolver runs on
+  /// the isolate's event loop, never inside an engine callback, and may be
+  /// asynchronous. Each request's native strings are copied and released
+  /// exactly once, including requests still queued to this isolate when
+  /// the resolver is removed: those are refused.
+  ///
+  /// ## Lifecycle
+  ///
+  /// The resolver can be installed before the engine is initialised; it
+  /// takes effect at init. [dispose] and `System.close()` remove it, so
+  /// install it again after the next init. An answer that arrives after
+  /// the request timed out, or after the patcher was disposed, is
+  /// harmlessly refused by the engine. Throws [StateError] on a disposed
+  /// patcher and [YseException] if the engine could not install it (the
+  /// previous resolver is then kept).
+  PatcherPathResolver? get pathResolver => _pathResolver;
+  set pathResolver(PatcherPathResolver? resolver) {
+    _checkNotDisposed('pathResolver');
+    if (resolver == null) {
+      _clearResolver();
+      return;
+    }
+    if (_resolverBridge == null) {
+      final bridge = _ResolverBridge(this);
+      _installResolver(bridge, _pathResolverTimeout);
+      _resolverBridge = bridge;
+      _resolving.add(this);
+    }
+    _pathResolver = resolver;
+  }
+
+  /// How long the engine waits for [pathResolver] to answer a request
+  /// before it fails it. Defaults to [defaultPathResolverTimeout].
+  ///
+  /// Whole milliseconds, at least one. Setting it while a resolver is
+  /// installed re-installs it with the new timeout. Throws [ArgumentError]
+  /// for a timeout under 1 ms or over 2^32 - 1 ms.
+  Duration get pathResolverTimeout => _pathResolverTimeout;
+  set pathResolverTimeout(Duration timeout) {
+    _checkNotDisposed('pathResolverTimeout');
+    final ms = timeout.inMilliseconds;
+    if (ms < 1 || ms > 0xFFFFFFFF) {
+      throw ArgumentError.value(
+        timeout,
+        'timeout',
+        'must be between 1 ms and 2^32 - 1 ms',
+      );
+    }
+    final bridge = _resolverBridge;
+    if (bridge != null) _installResolver(bridge, Duration(milliseconds: ms));
+    _pathResolverTimeout = Duration(milliseconds: ms);
+  }
+
+  void _installResolver(_ResolverBridge bridge, Duration timeout) {
+    final status = _b.patcher_set_path_resolver(
+      _handle,
+      bridge.nativeFunction,
+      nullptr,
+      timeout.inMilliseconds,
+    );
+    try {
+      checkStatus(status, _b);
+    } on YseException {
+      // The engine kept the previous resolver. A fresh bridge was never
+      // handed to it, so it can go; an installed one stays.
+      if (!identical(bridge, _resolverBridge)) bridge.retire();
+      rethrow;
+    }
+  }
+
+  void _clearResolver() {
+    _pathResolver = null;
+    final bridge = _resolverBridge;
+    if (bridge == null) return;
+    _resolverBridge = null;
+    _resolving.remove(this);
+    // Once this returns no engine thread is still inside the callback, so
+    // every request it will ever make is already queued ahead of the drain
+    // marker that retire() posts.
+    _b.patcher_set_path_resolver(_handle, nullptr, nullptr, 0);
+    bridge.retire();
+  }
+
+  void _checkNotDisposed(String member) {
+    if (_handle.address == 0) {
+      throw StateError('Patcher.$member used after dispose()');
+    }
+  }
+
   /// Destroy the underlying native patcher and detach the finalizer.
   ///
-  /// Also clears the send callback and closes [messages].
+  /// Also clears the send callback, closes [messages] and removes the
+  /// [pathResolver].
   void dispose() {
     if (_handle.address == 0) return;
     _closeMessages();
+    _clearResolver();
     _finalizer.detach(this);
     _b.patcher_destroy(_handle);
     _handle = nullptr;
@@ -398,11 +541,223 @@ class Patcher implements Finalizable {
 }
 
 /// Clears the send callback of every patcher with a live
-/// [Patcher.messages] listener and closes those streams. Called by
-/// `System.close()` while the engine is still up. Internal to `lib/src/`.
+/// [Patcher.messages] listener and closes those streams, and removes every
+/// patcher's [Patcher.pathResolver]. Called by `System.close()` while the
+/// engine is still up. Internal to `lib/src/`.
 void closePatcherMessageStreams() {
   for (final p in [...Patcher._sending]) {
     p._closeMessages();
+  }
+  for (final p in [...Patcher._resolving]) {
+    p._clearResolver();
+  }
+}
+
+/// How many path requests the resolver bridge has released with
+/// `yse_patcher_free_message` in this isolate, answered or refused.
+/// Internal (not exported): lets the tests prove no native block leaks.
+int get patcherPathRequestsFreed => _ResolverBridge._freed;
+
+/// Whether a patch reads or writes the file a [PatcherFileRequest] names.
+enum PatcherFileAccess {
+  /// The patch reads the file.
+  read,
+
+  /// The patch writes the file, creating or truncating it.
+  write,
+}
+
+/// Decides where a file a patch names lives: answers a [request] with the
+/// absolute path to open, or `null` to refuse it. May be asynchronous.
+/// Installed with [Patcher.pathResolver].
+typedef PatcherPathResolver =
+    FutureOr<String?> Function(PatcherFileRequest request);
+
+/// One file access a patch asks the host's [Patcher.pathResolver] about.
+final class PatcherFileRequest {
+  /// The patcher the request comes from.
+  final Patcher patcher;
+
+  /// The file name exactly as the patch gave it, relative or absolute.
+  final String name;
+
+  /// Whether the file is read or written.
+  final PatcherFileAccess access;
+
+  /// The requesting object's type, such as `.coll` (see [Obj]).
+  final String objectType;
+
+  /// The requesting object's [PHandle.id]. Look the object up with
+  /// [Patcher.getHandleById] while it is alive; IDs are reused once an
+  /// object is deleted.
+  final int objectId;
+
+  /// A request for [name] by the object [objectId] of [objectType] in
+  /// [patcher]. The engine creates these; the constructor is public so a
+  /// resolver can be tested on its own.
+  const PatcherFileRequest({
+    required this.patcher,
+    required this.name,
+    required this.access,
+    required this.objectType,
+    required this.objectId,
+  });
+
+  @override
+  String toString() =>
+      'PatcherFileRequest(${access.name} "$name" by $objectType #$objectId)';
+}
+
+/// The `NativeCallable.listener` behind one installation of a patcher's
+/// path resolver.
+///
+/// The engine hands over a malloc'd block (`name`, with `object_type`
+/// inside it) that stays valid after the native call returns; the listener
+/// copies both strings and frees the block with
+/// `yse_patcher_free_message(name)`, exactly once. It then asks the
+/// patcher's current resolver and answers with `yse_patcher_resolve_reply`,
+/// or refuses at once when the bridge has been retired.
+///
+/// [retire] works like [_SendBridge.retire]: it detaches the patcher and
+/// posts a drain marker (a NULL `name`, which the engine never sends), and
+/// the callable closes only when the marker arrives, so every request
+/// queued ahead of it is still freed and refused rather than dropped.
+///
+/// The callable does not keep the isolate alive: a patcher with a resolver
+/// left installed must not stop a program from exiting.
+class _ResolverBridge {
+  static int _freed = 0;
+
+  /// The longest answer the engine accepts, in UTF-8 bytes, plus one.
+  static const int _maxPathBytes = 512;
+
+  Patcher? _patcher;
+  late final NativeCallable<YsePatcherPathResolverCallbackFunction> _callable;
+
+  _ResolverBridge(this._patcher) {
+    _callable = NativeCallable<YsePatcherPathResolverCallbackFunction>.listener(
+      _onCall,
+    )..keepIsolateAlive = false;
+  }
+
+  Pointer<NativeFunction<YsePatcherPathResolverCallbackFunction>>
+  get nativeFunction => _callable.nativeFunction;
+
+  void _onCall(
+    Pointer<Void> _,
+    Pointer<YsePatcher> _,
+    int requestId,
+    Pointer<Char> name,
+    int access,
+    Pointer<Char> objectType,
+    int objectId,
+  ) {
+    if (name.address == 0) {
+      _callable.close(); // drain marker: nothing is queued behind it
+      return;
+    }
+    final String decodedName;
+    final String decodedType;
+    try {
+      decodedName = decodeCString(name);
+      decodedType = decodeCString(objectType);
+    } finally {
+      bindings.patcher_free_message(name);
+      _freed++;
+    }
+    final patcher = _patcher;
+    final resolver = patcher?._pathResolver;
+    if (patcher == null || resolver == null) {
+      _reply(requestId, null);
+      return;
+    }
+    final request = PatcherFileRequest(
+      patcher: patcher,
+      name: decodedName,
+      access: access == YsePathAccess.YSE_PATH_WRITE.value
+          ? PatcherFileAccess.write
+          : PatcherFileAccess.read,
+      objectType: decodedType,
+      objectId: objectId,
+    );
+    final FutureOr<String?> answer;
+    try {
+      answer = resolver(request);
+    } catch (e) {
+      _refuseAfterError(requestId, request, e);
+      return;
+    }
+    if (answer is Future<String?>) {
+      answer.then(
+        (path) => _answer(requestId, request, path),
+        onError: (Object e) => _refuseAfterError(requestId, request, e),
+      );
+    } else {
+      _answer(requestId, request, answer);
+    }
+  }
+
+  static void _answer(int requestId, PatcherFileRequest request, String? path) {
+    if (path != null && utf8.encode(path).length >= _maxPathBytes) {
+      _log(
+        'patcher: path resolver answered $request with a path of '
+        '$_maxPathBytes bytes or more; refused',
+      );
+      path = null;
+    }
+    _reply(requestId, path == null || path.isEmpty ? null : path);
+  }
+
+  static void _refuseAfterError(
+    int requestId,
+    PatcherFileRequest request,
+    Object error,
+  ) {
+    _log('patcher: path resolver threw for $request; refused: $error');
+    _reply(requestId, null);
+  }
+
+  /// Answer [requestId], or refuse it when [path] is null. A request that
+  /// timed out or whose patcher is gone answers YSE_ERR_INVALID_ARGUMENT,
+  /// which is expected and ignored.
+  static void _reply(int requestId, String? path) {
+    if (path == null) {
+      bindings.patcher_resolve_reply(requestId, nullptr);
+      return;
+    }
+    using((arena) {
+      bindings.patcher_resolve_reply(
+        requestId,
+        path.toNativeUtf8(allocator: arena).cast(),
+      );
+    });
+  }
+
+  static void _log(String message) => using((arena) {
+    final b = bindings;
+    b.log_send_message(
+      b.log_get(),
+      message.toNativeUtf8(allocator: arena).cast(),
+    );
+  });
+
+  /// Stop resolving: refuse whatever is still queued, then close the
+  /// callable once its queue has drained. Call only after the engine can
+  /// no longer invoke it.
+  void retire() {
+    _patcher = null;
+    _callable.nativeFunction
+        .asFunction<
+          void Function(
+            Pointer<Void>,
+            Pointer<YsePatcher>,
+            int,
+            Pointer<Char>,
+            int,
+            Pointer<Char>,
+            int,
+          )
+        >()(nullptr, nullptr, 0, nullptr, 0, nullptr, 0);
   }
 }
 

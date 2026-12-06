@@ -253,20 +253,19 @@ warning (``patcher: write refused, ...``). This covers ``.coll``,
    //   [.coll scores]  <-  write scores.txt
    Directory.current = projectFolder;
 
-The engine lets a host lift the confinement with a **path resolver** that
-maps every file name a patch uses. The wrapper does not expose it yet
-(`#107 <https://github.com/yvanvds/dart-yse/issues/107>`_), so in 0.3.0
-the working directory is the only way. The confinement does not apply to
+Or lift the confinement with a **path resolver**,
+:py:attr:`Patcher.pathResolver`, which maps every file name a patch uses
+to the path the host chooses:
+
+.. code-block:: dart
+
+   // import 'package:path/path.dart' as p;
+   patcher.pathResolver = (request) =>
+       p.join(projectFolder.path, p.basename(request.name));
+
+The confinement does not apply to
 the host's own files: ``dsp.SampleBuffer.write``, ``dsp.FileRecorder`` and
 ``Log.logfile`` take any path.
-
-Not yet available
------------------
-
-One libYSE 3.2 host feature has no Dart API in 0.3.0: **the patcher path
-resolver** (`#107 <https://github.com/yvanvds/dart-yse/issues/107>`_),
-which maps the file names a patch reads and writes and lifts the write
-confinement.
 
 Still open upstream
 -------------------

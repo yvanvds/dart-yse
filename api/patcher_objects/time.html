@@ -282,6 +282,11 @@
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="index.html">Patcher object reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="filters.html">Filters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="delay.html">Delay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dynamics.html">Dynamics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sampling.html">Sampling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="spectral.html">Spectral</a></li>
+<li class="toctree-l3"><a class="reference internal" href="analysis.html">Analysis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="math.html">Math</a></li>
 <li class="toctree-l3"><a class="reference internal" href="random.html">Random</a></li>
 <li class="toctree-l3"><a class="reference internal" href="routing.html">Routing</a></li>
@@ -550,6 +555,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#translate"><code class="docutils literal notranslate"><span class="pre">.translate</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#transport"><code class="docutils literal notranslate"><span class="pre">.transport</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#when"><code class="docutils literal notranslate"><span class="pre">.when</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#count"><code class="docutils literal notranslate"><span class="pre">~count</span></code></a></li>
 </ul>
             </nav>
         </div>
@@ -564,7 +570,7 @@
   <section id="time">
 <h1>Time<a class="headerlink" href="#time" title="Link to this heading">#</a></h1>
 <p>Clocks, delays, ramps, rate limiting and tempo.</p>
-<p>17 objects. Every entry is
+<p>18 objects. Every entry is
 pulled directly from the engine registry, which reads the <code class="docutils literal notranslate"><span class="pre">ADD_DESCRIPTION</span></code>
 / <code class="docutils literal notranslate"><span class="pre">INLET_DOC</span></code> / <code class="docutils literal notranslate"><span class="pre">OUTLET_DOC</span></code> / <code class="docutils literal notranslate"><span class="pre">PARAM_DOC</span></code> macros in the libYSE
 source; the longer notes under each summary are ported from the libYSE
@@ -591,6 +597,7 @@ files, …) lead to the libYSE documentation, which also has this
 <li><p><a class="reference internal" href="#translate" id="id15"><code class="docutils literal notranslate"><span class="pre">.translate</span></code></a></p></li>
 <li><p><a class="reference internal" href="#transport" id="id16"><code class="docutils literal notranslate"><span class="pre">.transport</span></code></a></p></li>
 <li><p><a class="reference internal" href="#when" id="id17"><code class="docutils literal notranslate"><span class="pre">.when</span></code></a></p></li>
+<li><p><a class="reference internal" href="#count" id="id18"><code class="docutils literal notranslate"><span class="pre">~count</span></code></a></p></li>
 </ul>
 </nav>
 <section id="bline">
@@ -2760,6 +2767,147 @@ use.</p>
 </table>
 </div>
 </section>
+<section id="count">
+<h2><a class="toc-backref" href="#id18" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~count</span></code></a><a class="headerlink" href="#count" title="Link to this heading">#</a></h2>
+<p>A signal counting samples: it goes up by 1 at every sample from its initial value, and can loop below a limit. For indexing into buffers and sample-accurate timers.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dCount</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Outputs a signal that goes up by 1 at every sample, for reading a buffer
+sample by sample or timing events to the sample. A new counter waits at its
+initial value; with a third argument of 1 it counts from the start.</p>
+<p><strong>Messages (left inlet)</strong></p>
+<ul class="simple">
+<li><p>bang: count from the initial value.</p></li>
+<li><p>an int: make it the initial value and count from it.</p></li>
+<li><p>a float, <code class="docutils literal notranslate"><span class="pre">min</span> <span class="pre">&lt;n&gt;</span></code> or <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">&lt;n&gt;</span></code>: change the initial value without
+restarting (while stopped, the output changes to it).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">stop</span></code>: stop and go back to the initial value.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;initial&gt;</span> <span class="pre">&lt;limit&gt;</span> <span class="pre">&lt;enable&gt;</span></code>: set all three; enable 1 counts from the
+initial value, 0 stops. Two numbers set the initial value and the limit
+only.</p></li>
+</ul>
+<p>A signal in the left inlet counts while it is not 0: each time it turns
+non-zero the count restarts from the initial value, and where it is 0 the
+output is the initial value.</p>
+<p><strong>Limit.</strong> A number in the right inlet, or the second argument, makes the
+counter loop: the count goes back to the initial value instead of reaching
+the limit, so <code class="docutils literal notranslate"><span class="pre">[~count</span> <span class="pre">0</span> <span class="pre">4</span> <span class="pre">1]</span></code> counts 0 1 2 3 0 1 2 3. 0 means no limit.
+The right outlet counts how many times the count has gone back since it last
+started.</p>
+<p>The count is exact up to 16777216 (about 6 minutes at 44.1 kHz); past that a
+float signal rounds it. A fourth argument (autoreset) is accepted and has no
+effect: the counter starts from its initial value when it is created.
+Messages are not saved with the patch; the arguments are.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~count 0 44100 1] -&gt; [~/ 44100.]   a 0-1 ramp, once a second at 44.1 kHz
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>enable</p></td>
+<td><p>BUFFER, FLOAT, INT, BANG</p></td>
+<td><p>any</p></td>
+<td><p>A signal counts while it is not 0. bang restarts from the initial value; an int sets it and restarts; a float, ‘min &lt;n&gt;’ and ‘set &lt;n&gt;’ set it without a restart; ‘stop’ stops; ‘&lt;initial&gt; &lt;limit&gt; &lt;enable&gt;’ sets all three.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>limit</p></td>
+<td><p>FLOAT, INT</p></td>
+<td><p>integer</p></td>
+<td><p>The count limit, never output: the count goes back to the initial value instead. 0 means no limit. Does not restart.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>count</p></td>
+<td><p>BUFFER</p></td>
+<td><p>integer</p></td>
+<td><p>The count, or the initial value while stopped.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>carry</p></td>
+<td><p>BUFFER</p></td>
+<td><p>0 or more</p></td>
+<td><p>How many times the count has gone back to the initial value.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>initial</p></td>
+<td><p>0</p></td>
+<td><p>integer</p></td>
+<td><p>The value counting starts from and goes back to.</p></td>
+</tr>
+<tr class="row-odd"><td><p>limit</p></td>
+<td><p>0</p></td>
+<td><p>integer</p></td>
+<td><p>The count limit, never output; 0 means no limit.</p></td>
+</tr>
+<tr class="row-even"><td><p>enable</p></td>
+<td><p>0</p></td>
+<td><p>0 or 1</p></td>
+<td><p>1 counts from the start, 0 waits for a bang.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
 </section>
 
 
@@ -2826,6 +2974,7 @@ use.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#translate"><code class="docutils literal notranslate"><span class="pre">.translate</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#transport"><code class="docutils literal notranslate"><span class="pre">.transport</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#when"><code class="docutils literal notranslate"><span class="pre">.when</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#count"><code class="docutils literal notranslate"><span class="pre">~count</span></code></a></li>
 </ul>
   </nav></div>
 

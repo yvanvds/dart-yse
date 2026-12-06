@@ -282,6 +282,11 @@
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="index.html">Patcher object reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="filters.html">Filters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="delay.html">Delay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dynamics.html">Dynamics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sampling.html">Sampling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="spectral.html">Spectral</a></li>
+<li class="toctree-l3"><a class="reference internal" href="analysis.html">Analysis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="math.html">Math</a></li>
 <li class="toctree-l3"><a class="reference internal" href="random.html">Random</a></li>
 <li class="toctree-l3"><a class="reference internal" href="routing.html">Routing</a></li>
@@ -2049,8 +2054,11 @@ without deleting it.</p>
 </pre></div>
 </div>
 <p>The GUI value has one cell per node, <code class="docutils literal notranslate"><span class="pre">&lt;x&gt;</span> <span class="pre">&lt;y&gt;</span> <span class="pre">&lt;radius&gt;</span></code>. Writing the whole
-value back restores the number of nodes as well. Positions are not saved with
-the patch; only the <code class="docutils literal notranslate"><span class="pre">count</span></code> argument is.</p>
+value back restores the number of nodes as well. The patch saves every node’s
+position and radius, so a reloaded <code class="docutils literal notranslate"><span class="pre">.nodes</span></code> comes back with the field as it
+was left, including a node count a list changed. The cursor is not saved. An
+older patch that holds only the <code class="docutils literal notranslate"><span class="pre">count</span></code> argument loads with that many nodes
+at 0 0 with radius 1.</p>
 <p><strong>Inlets</strong></p>
 <div class="pst-scrollable-table-container"><table class="table">
 <colgroup>

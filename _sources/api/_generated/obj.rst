@@ -22,10 +22,60 @@ Static accessors
 
 .. code-block:: dart
 
+   static const String dAdsr
+
+``~adsr``: ADSR envelope with its times in milliseconds, triggered by a
+gate signal or by numbers: the standard synth envelope, with legato, a
+ramp down before a retrigger, a sustain limit and a play-to-end mode.
+
+.. code-block:: dart
+
+   static const String dClick
+
+``~click``: Outputs an impulse, or a short stored waveform, each time it
+is banged: an excitation for filters and resonators such as a
+Karplus-Strong string.
+
+.. code-block:: dart
+
+   static const String dCurve
+
+``~curve``: Curved ramp generator: plays a list of segments back to
+back, each a target, a time in milliseconds and a curvature, for
+envelopes, fades and glides that bend. Bangs when the list is done.
+
+.. code-block:: dart
+
+   static const String dCycle
+
+``~cycle``: A wavetable oscillator: a cosine by default, or one cycle
+read from a named sample buffer. The phase inlet is added to the running
+phase, for phase modulation.
+
+.. code-block:: dart
+
+   static const String dIoscbank
+
+``~ioscbank``: A bank of sine oscillators with smoothed frequency and
+magnitude changes, summed into one signal, reading its table between
+points for a cleaner sine: additive synthesis, and resynthesis from
+analysis data.
+
+.. code-block:: dart
+
+   static const String dKink
+
+``~kink``: Phase distortion: bends a 0-1 ramp, such as a ~phasor, so it
+reaches 0.5 faster or slower than the input, then runs on to 1 in the
+same cycle. Read a cosine with it for phase distortion synthesis.
+
+.. code-block:: dart
+
    static const String dLine
 
-``~line``: Linear-ramp generator. Ramps an audio-rate value toward a
-target over a given time in ms.
+``~line``: Linear ramp generator: ramps toward a target over a time in
+milliseconds, or plays a list of target-time pairs back to back for
+envelopes and glides. Bangs when the list is done.
 
 .. code-block:: dart
 
@@ -36,10 +86,84 @@ on every audio block.
 
 .. code-block:: dart
 
+   static const String dOscbank
+
+``~oscbank``: A bank of sine oscillators with smoothed frequency and
+magnitude changes, summed into one signal, reading its table without
+interpolation (cheaper; set the table size with tabpoints): additive
+synthesis, and resynthesis from analysis data.
+
+.. code-block:: dart
+
+   static const String dPhasor
+
+``~phasor``: A ramp from 0 to 1 that wraps around at a given frequency:
+the phase source for wavetable reads, sequencers and sawtooth shapes. A
+negative frequency runs it backwards.
+
+.. code-block:: dart
+
+   static const String dPink
+
+``~pink``: Pink-noise generator: random samples with equal energy in
+every octave (-3 dB per octave). Sends a new block on every audio block.
+
+.. code-block:: dart
+
+   static const String dRamp
+
+``~ramp``: A single ramp from a start to an end value, started
+sample-accurately when a trigger signal goes from 0 to non-zero. For
+one-shot envelopes driven at audio rate.
+
+.. code-block:: dart
+
+   static const String dRand
+
+``~rand``: Band-limited random signal: picks a new random value at a
+given frequency and glides to it in a straight line. Smooth random
+modulation for vibrato drift or a wandering filter.
+
+.. code-block:: dart
+
+   static const String dRate
+
+``~rate``: Time-scales a 0-1 ramp such as a ~phasor: a multiplier below
+1 makes several ramps per input cycle, above 1 one ramp over several,
+kept in phase with the input. Derives faster and slower clocks from one
+master ramp.
+
+.. code-block:: dart
+
+   static const String dRect
+
+``~rect``: Antialiased rectangle (pulse) oscillator switching between 1
+and -1. A width of 0.5 is a square wave; sweep the width for pulse-width
+modulation. A sync signal restarts the cycle, for hard sync.
+
+.. code-block:: dart
+
    static const String dSaw
 
-``~saw``: Audio-rate sawtooth oscillator. Frequency can be set with a
-float or modulated with a DSP buffer.
+``~saw``: Antialiased sawtooth oscillator, rising from -1 to 1 once per
+cycle: every harmonic, for bright subtractive-synthesis sounds. A sync
+signal restarts the cycle, for hard sync.
+
+.. code-block:: dart
+
+   static const String dShape
+
+``~shape``: A breakpoint envelope played over the length of a ramp such
+as a ~phasor: one cycle of the ramp is one pass through the envelope, so
+its length follows the ramp's frequency. For envelopes whose shape is
+fixed and whose length follows tempo or note length.
+
+.. code-block:: dart
+
+   static const String dSig
+
+``~sig``: Turns numbers into constant audio signals: one outlet per
+argument, each holding its value until a number changes it.
 
 .. code-block:: dart
 
@@ -50,10 +174,225 @@ or modulated with a DSP buffer.
 
 .. code-block:: dart
 
+   static const String dSnowfall
+
+``~snowfall``: A particle of one to four values that moves while a 0-1
+ramp runs: it starts when the ramp starts and ends when it resets,
+bouncing, wrapping or stopping at its boundaries. One voice of a cloud
+of overlapping events.
+
+.. code-block:: dart
+
+   static const String dStepdiv
+
+``~stepdiv``: Plays a fresh 0-1 ramp for each step of a stepped
+function, with the step number beside it: per-step envelopes in a
+sequence. The steps share each cycle of an input ramp such as a ~phasor,
+or run free over times in milliseconds.
+
+.. code-block:: dart
+
+   static const String dStepfun
+
+``~stepfun``: Plays a breakpoint function one segment per cycle of an
+input ramp such as a ~phasor: each cycle travels from one value of the
+pattern to the next, for stepped modulation and pitch sequences.
+
+.. code-block:: dart
+
+   static const String dSubdiv
+
+``~subdiv``: Splits each cycle of a 0-1 ramp such as a ~phasor into a
+whole number of shorter ramps, in phase with it: tuplets and ratchets.
+Duration and probability patterns make uneven and skipped steps.
+
+.. code-block:: dart
+
+   static const String dSwing
+
+``~swing``: Splits each cycle of a 0-1 ramp such as a ~phasor into two
+full ramps of unequal length, in phase with it: swing or shuffle on a
+phasor clock.
+
+.. code-block:: dart
+
+   static const String dSync
+
+``~sync``: A ramp from 0 to 1 once per beat, at a tempo set by a number,
+by tapping, by MIDI beat clock, by a click track or by a domain clock,
+with the tempo reported and a MIDI beat clock out that follows the ramp.
+
+.. code-block:: dart
+
+   static const String dTrain
+
+``~train``: Pulse train switching between 0 and 1, with its period in
+milliseconds, a pulse width and a phase: a clock, gate or rhythmic
+modulator. Bangs when each pulse begins, as a metronome with a
+fractional interval.
+
+.. code-block:: dart
+
+   static const String dTrapezoid
+
+``~trapezoid``: A trapezoid read by a 0-1 phase such as a ~phasor: it
+rises from lo to hi by the ramp-up point, holds hi until the ramp-down
+point, then falls back to lo. For LFO shapes and envelopes.
+
+.. code-block:: dart
+
+   static const String dTri
+
+``~tri``: Antialiased triangle oscillator. A duty cycle of 0.5 is a
+symmetric triangle; towards 0.05 or 0.95 it leans into a sawtooth and
+brightens. A sync signal restarts the cycle, for hard sync.
+
+.. code-block:: dart
+
+   static const String dTriangle
+
+``~triangle``: A triangle read by a 0-1 phase such as a ~phasor: it
+rises from lo to hi at the peak position, then falls back to lo. A peak
+of 0.5 is symmetric, 0 a falling ramp, 1 a rising sawtooth. For LFO
+shapes and envelopes.
+
+.. code-block:: dart
+
+   static const String dTwist
+
+``~twist``: Bends a linear 0-1 ramp such as a ~phasor into an
+exponential curve, in phase with it: accelerating or slowing clocks and
+curved envelopes.
+
+.. code-block:: dart
+
+   static const String dUpdown
+
+``~updown``: A trapezoid envelope driven by a ramp such as a ~phasor, or
+by a gate: it rises in a fixed time when the ramp starts and falls in a
+fixed time to end at 0 where the ramp ends, however fast the ramp runs.
+For click-free gating.
+
+.. code-block:: dart
+
+   static const String dZigzag
+
+``~zigzag``: Breakpoint function: a list of points, each a value and a
+time in milliseconds, played as straight ramps forward or backward at
+any speed, looped or swung back and forth, and edited while it plays.
+
+.. code-block:: dart
+
+   static const String gFilterdesign
+
+``.filterdesign``: Designs a Butterworth or Chebyshev lowpass, highpass,
+bandpass or bandstop filter of a given order and sends it as
+second-order sections, a coefficient list ~cascade and .filterdetail
+take as they are.
+
+.. code-block:: dart
+
+   static const String gFilterdetail
+
+``.filterdetail``: Details a filter given as second-order sections (the
+coefficient list .filterdesign sends): magnitude, phase, phase delay and
+group delay across the spectrum, and the impulse and step responses,
+each as a list.
+
+.. code-block:: dart
+
+   static const String dAllpass
+
+``~allpass``: Schroeder allpass filter, y(n) = -g x(n) + x(n-D) + g
+y(n-D), on an interpolated delay line with the delay in ms and the gain
+each a number or a signal read per sample: every frequency passes, only
+the phase changes. For reverb diffusers and phase smearing.
+
+.. code-block:: dart
+
+   static const String dBiquad
+
+``~biquad``: Two-pole, two-zero filter driven directly by five
+coefficients, y(n) = a0 x(n) + a1 x(n-1) + a2 x(n-2) - b1 y(n-1) - b2
+y(n-2), each a number or a signal read per sample: any biquad design, or
+a ringing oscillator.
+
+.. code-block:: dart
+
    static const String dBandpass
 
 ``~bp``: Bandpass filter. Passes a frequency band centered on
 'frequency' with bandwidth shaped by 'Q' (resonance).
+
+.. code-block:: dart
+
+   static const String dCascade
+
+``~cascade``: Cascade of biquad filters in series, each section y(n) =
+a0 x(n) + a1 x(n-1) + a2 x(n-2) - b1 y(n-1) - b2 y(n-2), set by a list
+of coefficients in sets of five: higher-order filters built from
+second-order sections.
+
+.. code-block:: dart
+
+   static const String dCross
+
+``~cross``: Third-order crossover: splits a signal at one cutoff into a
+lowpass and a highpass band, 18 dB per octave each, that add back up to
+a flat response. For multiband processing.
+
+.. code-block:: dart
+
+   static const String dDeltaclip
+
+``~deltaclip``: Limits how far a signal may move from one sample to the
+next: each change is clipped between a minimum (the steepest fall) and a
+maximum (the steepest rise) per sample. A slew limiter, for declicking
+and turning steps into ramps. Both limits default to 0, which holds the
+output still.
+
+.. code-block:: dart
+
+   static const String dFffb
+
+``~fffb``: Bank of bandpass filters in parallel on one input, each with
+its own center frequency, Q, gain and outlet: vocoders, spectral
+shaping, resonator banks.
+
+.. code-block:: dart
+
+   static const String dFiltercoeff
+
+``~filtercoeff``: Biquad filter coefficients from a frequency, a gain
+and a Q, computed per sample for the usual filter types: connect the
+five outlets to ~biquad for filter sweeps at audio rate.
+
+.. code-block:: dart
+
+   static const String dFiltergraph
+
+``~filtergraph``: A filter editor: holds one to 24 biquad bands, each a
+filter type with a frequency, a gain and a Q, or five coefficients, and
+sends them as the coefficient list ~biquad and ~cascade take. A host
+draws the bands and the response curve; the bands are saved with the
+patch.
+
+.. code-block:: dart
+
+   static const String dFreqshift
+
+``~freqshift``: Frequency shifter: moves every frequency of a signal up
+and down by the same number of Hz (not a pitch shift), for inharmonic,
+metallic sounds and barber-pole phasing.
+
+.. code-block:: dart
+
+   static const String dHilbert
+
+``~hilbert``: Phase quadrature filter: splits a signal into two outputs
+90 degrees apart across the band, the real and imaginary parts of its
+analytic signal. For single-sideband modulation, frequency shifting and
+envelope following.
 
 .. code-block:: dart
 
@@ -64,6 +403,14 @@ cutoff frequency.
 
 .. code-block:: dart
 
+   static const String dLores
+
+``~lores``: Two-pole resonant lowpass filter, 12 dB per octave, with a
+cutoff in Hz and a resonance from 0 to 1: the classic synth filter, from
+a flat roll-off to a ringing peak at the cutoff.
+
+.. code-block:: dart
+
    static const String dLowpass
 
 ``~lp``: Single-pole lowpass filter. Attenuates content above the cutoff
@@ -71,10 +418,97 @@ frequency.
 
 .. code-block:: dart
 
+   static const String dOnepole
+
+``~onepole``: Single-pole lowpass filter, 6 dB per octave, with its
+cutoff in Hz or on a 0-1 scale: cheap smoothing of a control signal or a
+gentle roll-off of harsh highs.
+
+.. code-block:: dart
+
+   static const String dPhaseshift
+
+``~phaseshift``: Second-order allpass with a center frequency in Hz and
+a Q, both settable per sample: the level is unchanged, the phase turns
+from 0 to -360 degrees and is -180 at the center frequency. For phaser
+stages and phase distortion.
+
+.. code-block:: dart
+
+   static const String dRampsmooth
+
+``~rampsmooth``: Smooths a signal linearly: each time the input changes,
+the output ramps in a straight line to the new value over rampUp samples
+when rising and rampDown samples when falling. For declicking and
+parameter smoothing. A ramp of 1 passes the signal through.
+
+.. code-block:: dart
+
+   static const String dReson
+
+``~reson``: Resonant bandpass filter with a gain, a center frequency in
+Hz and a Q, all settable per sample: formants, modal synthesis,
+resonators. The gain at the center frequency is the gain set, whatever
+the frequency and the Q.
+
+.. code-block:: dart
+
+   static const String dSah
+
+``~sah``: Samples its input each time a trigger signal crosses a
+threshold and holds that value until the next trigger: classic
+sample-and-hold modulation, or latching one value per step of a ~phasor.
+
+.. code-block:: dart
+
+   static const String dSash
+
+``~sash``: Sample and hold with memory: records its input into a ring of
+stored values on one trigger and plays them back on another, so a
+sequence of sampled values can loop, such as a random melody that
+repeats.
+
+.. code-block:: dart
+
+   static const String dSlide
+
+``~slide``: Smooths a signal logarithmically: each sample moves the
+output 1/slideUp of the way towards the input while rising and
+1/slideDown while falling. For envelope followers and portamento. A
+slide of 1 passes the signal through.
+
+.. code-block:: dart
+
+   static const String dStash
+
+``~stash``: Stores signal values into a memory of places and recalls
+them: a sample and hold that remembers, an interpolating lookup table,
+or an audio-rate step sequencer.
+
+.. code-block:: dart
+
+   static const String dSvf
+
+``~svf``: State-variable filter giving a lowpass, a highpass, a bandpass
+and a notch output at once from one center frequency and one resonance,
+with the frequency in Hz or on a 0-1 scale. Stable at every setting.
+
+.. code-block:: dart
+
    static const String dVcf
 
 ``~vcf``: Resonant bandpass filter whose center frequency is a signal,
 so it can sweep at audio rate. Sharpness sets how narrow the band is.
+
+.. code-block:: dart
+
+   static const String dZplane
+
+``~zplane``: Shows a filter as poles and zeroes on the z plane: holds
+one to 24 biquad sections, given as the coefficient list ~biquad and
+~cascade take, sends their zeroes, poles and gains, and turns moved
+poles and zeroes back into coefficients. A host draws the plane; the
+sections are saved with the patch.
 
 .. code-block:: dart
 
@@ -553,29 +987,227 @@ toward zero first.
 
 .. code-block:: dart
 
+   static const String dReversesubstract
+
+``~!-``: Subtracts the left signal from the right one: ~- with the
+inlets reversed. With a right number of 1 it turns a 0-1 envelope or
+ramp upside down.
+
+.. code-block:: dart
+
+   static const String dReversedivide
+
+``~!/``: Divides the right signal by the left one: ~/ with the inlets
+reversed. With a right number of 1 it gives the reciprocal. A left
+sample of 0 gives 0.
+
+.. code-block:: dart
+
+   static const String dNotequal
+
+``~!=``: Outputs 1 where the left signal differs from the right one (by
+more than fuzzy), otherwise 0.
+
+.. code-block:: dart
+
+   static const String dModulo
+
+``~%``: Divides the left signal by the right one and outputs the
+remainder, with the sign of the left signal. Wraps phases and indexes. A
+divisor of 0 gives 0.
+
+.. code-block:: dart
+
    static const String dMultiply
 
 ``~*``: Multiplies an audio signal by another audio signal or by a
-float: a gain stage, or a ring modulator.
+number: a gain stage, or a ring modulator.
 
 .. code-block:: dart
 
    static const String dAdd
 
-``~+``: Adds two audio signals, or adds a float to an audio signal.
+``~+``: Adds two audio signals, or adds a number to an audio signal.
+
+.. code-block:: dart
+
+   static const String dPlusequals
+
+``~+=``: Adds up its input sample by sample and outputs the running sum:
+turns a constant into a ramp, counts samples, or integrates a rate.
 
 .. code-block:: dart
 
    static const String dSubtract
 
-``~-``: Subtracts an audio signal, or a float, from an audio signal.
+``~-``: Subtracts an audio signal, or a number, from an audio signal.
 
 .. code-block:: dart
 
    static const String dDivide
 
-``~/``: Divides an audio signal by another audio signal or by a float. A
-float of 0 leaves the signal unchanged.
+``~/``: Divides an audio signal by another audio signal or by a number.
+A divisor of 0 gives 0.
+
+.. code-block:: dart
+
+   static const String dLess
+
+``~<``: Outputs 1 where the left signal is less than the right one,
+otherwise 0. Turns a signal into a gate below a threshold.
+
+.. code-block:: dart
+
+   static const String dLessequal
+
+``~<=``: Outputs 1 where the left signal is less than or equal to the
+right one (within fuzzy), otherwise 0.
+
+.. code-block:: dart
+
+   static const String dEqual
+
+``~==``: Outputs 1 where the left signal equals the right one (within
+fuzzy), otherwise 0.
+
+.. code-block:: dart
+
+   static const String dGreater
+
+``~>``: Outputs 1 where the left signal is greater than the right one,
+otherwise 0. Turns a signal into a gate above a threshold.
+
+.. code-block:: dart
+
+   static const String dGreaterequal
+
+``~>=``: Outputs 1 where the left signal is greater than or equal to the
+right one (within fuzzy), otherwise 0.
+
+.. code-block:: dart
+
+   static const String dAbs
+
+``~abs``: Outputs the absolute value of the input: negative samples are
+made positive. A full-wave rectifier.
+
+.. code-block:: dart
+
+   static const String dAcos
+
+``~acos``: Outputs the arc-cosine of the input in radians. Input outside
+-1..1 is clamped to it, so no NaN reaches the graph.
+
+.. code-block:: dart
+
+   static const String dAcosh
+
+``~acosh``: Outputs the hyperbolic arc-cosine of the input. Input below
+1 is clamped to 1 (giving 0), so no NaN reaches the graph.
+
+.. code-block:: dart
+
+   static const String dAsin
+
+``~asin``: Outputs the arc-sine of the input in radians. Input outside
+-1..1 is clamped to it, so no NaN reaches the graph.
+
+.. code-block:: dart
+
+   static const String dAsinh
+
+``~asinh``: Outputs the hyperbolic arc-sine of the input.
+
+.. code-block:: dart
+
+   static const String dAtan
+
+``~atan``: Outputs the arc-tangent of the input in radians.
+
+.. code-block:: dart
+
+   static const String dAtan2
+
+``~atan2``: Outputs the angle of the point (x, y) in radians: the
+two-argument arc-tangent, correct in all four quadrants. The origin
+gives 0.
+
+.. code-block:: dart
+
+   static const String dAtanh
+
+``~atanh``: Outputs the hyperbolic arc-tangent of the input. Input is
+clamped just inside -1..1, so 1 gives about 8.66 instead of infinity.
+
+.. code-block:: dart
+
+   static const String dAtodb
+
+``~atodb``: Converts a linear amplitude to decibels full scale at signal
+rate: 1 is 0 dB, 0.5 is about -6 dB. The sign is ignored, and 0 gives
+-999 dB.
+
+.. code-block:: dart
+
+   static const String dBitand
+
+``~bitand``: Bitwise and of the input with a mask or a second signal: a
+bit stays 1 only where both have a 1. Clearing low mantissa bits is a
+coarse bitcrusher. Samples are 32-bit floats, read as raw bit patterns
+or converted to integers (see mode).
+
+.. code-block:: dart
+
+   static const String dBitnot
+
+``~bitnot``: Inverts every bit of the input. Samples are 32-bit floats:
+in mode 0 the raw bit pattern is flipped (a result that would be NaN or
+infinity gives 0), in mode 1 the sample is converted to an integer n
+first and gives -n - 1.
+
+.. code-block:: dart
+
+   static const String dBitor
+
+``~bitor``: Bitwise or of the input with a mask or a second signal: a
+bit is 1 where either has a 1. Samples are 32-bit floats, read as raw
+bit patterns or converted to integers (see mode). A result that would be
+NaN or infinity gives 0.
+
+.. code-block:: dart
+
+   static const String dBitsafe
+
+``~bitsafe``: Replaces NaN and infinite samples with 0 and passes every
+other sample through. Put it at the end of a feedback chain so one bad
+sample cannot stay in the loop.
+
+.. code-block:: dart
+
+   static const String dBitshift
+
+``~bitshift``: Shifts the bits of the input: positive shifts left,
+negative right. Samples are 32-bit floats: mode 0 shifts the raw bit
+pattern (a NaN or infinite result gives 0), mode 1 converts to an
+integer first, so each bit left doubles it and each bit right halves it.
+
+.. code-block:: dart
+
+   static const String dBitxor
+
+``~bitxor``: Bitwise exclusive-or of the input with a mask or a second
+signal: a bit is 1 where exactly one has a 1. Samples are 32-bit floats,
+read as raw bit patterns or converted to integers (see mode). A result
+that would be NaN or infinity gives 0.
+
+.. code-block:: dart
+
+   static const String dCartopol
+
+``~cartopol``: Converts a signal pair from Cartesian to polar form: the
+real and imaginary parts in, the magnitude and phase out. On the two
+outputs of a Hilbert transform it gives the envelope and the
+instantaneous phase.
 
 .. code-block:: dart
 
@@ -583,6 +1215,212 @@ float of 0 leaves the signal unchanged.
 
 ``~clip``: Hard clipper: limits every sample of an audio signal to the
 range low to high. Use it to tame stray peaks, or as a distortion stage.
+
+.. code-block:: dart
+
+   static const String dCos
+
+``~cos``: Outputs the cosine of a phase: 0 to 1 is one full cycle. Turns
+a ~phasor ramp into a cosine wave. Use ~cosx for an angle in radians.
+
+.. code-block:: dart
+
+   static const String dCosh
+
+``~cosh``: Outputs the hyperbolic cosine of the input. The input is
+clamped to -88..88 so the result stays finite.
+
+.. code-block:: dart
+
+   static const String dCosx
+
+``~cosx``: Outputs the cosine of the input, an angle in radians.
+
+.. code-block:: dart
+
+   static const String dDbtoa
+
+``~dbtoa``: Converts decibels full scale to a linear amplitude at signal
+rate: 0 dB is 1, -6 dB about 0.5. -999 dB or less gives 0.
+
+.. code-block:: dart
+
+   static const String dDegrade
+
+``~degrade``: A bitcrusher: holds the signal at a fraction of the sample
+rate and quantizes it to a number of bits, for lo-fi, aliased and gritty
+sounds.
+
+.. code-block:: dart
+
+   static const String dDelta
+
+``~delta``: Outputs the difference between each input sample and the one
+before it. Turns a ramp into its slope and a step into an impulse, and
+marks each wrap of a ~phasor with a large negative sample.
+
+.. code-block:: dart
+
+   static const String dDownsample
+
+``~downsamp``: Downsamples a signal: takes an input sample every N
+samples and holds it in between, for aliased, lo-fi sounds.
+
+.. code-block:: dart
+
+   static const String dFtom
+
+``~ftom``: Converts a frequency in Hz to a MIDI note number at signal
+rate. The inverse of ~mtof, with the same base and ref tuning. A
+frequency of 0 or below gives -1500.
+
+.. code-block:: dart
+
+   static const String dLog
+
+``~log``: Outputs the logarithm of the input in the given base (e by
+default). An input of 0 or below gives 0, so no NaN or infinity reaches
+the graph; a base of 0 or below, or of 1, falls back to the natural
+logarithm.
+
+.. code-block:: dart
+
+   static const String dMaximum
+
+``~maximum``: Outputs the larger of the two inputs, sample by sample.
+With a number it limits the signal from below; against 0 it is a
+half-wave rectifier.
+
+.. code-block:: dart
+
+   static const String dMinimum
+
+``~minimum``: Outputs the smaller of the two inputs, sample by sample.
+With a number it limits the signal from above.
+
+.. code-block:: dart
+
+   static const String dMstosamps
+
+``~mstosamps``: Converts milliseconds to samples at the current sample
+rate. A number or list in is also converted at once and sent from the
+right outlet.
+
+.. code-block:: dart
+
+   static const String dMtof
+
+``~mtof``: Converts a MIDI note number to a frequency in Hz at signal
+rate, for pitch-modulated oscillators. Equal temperament, tuned with
+base (440 Hz) and ref (note 69).
+
+.. code-block:: dart
+
+   static const String dOverdrive
+
+``~overdrive``: A soft clipper: amplifies the signal by a drive factor
+and rounds its peaks off into -1 to 1, for warm saturation and
+overdrive.
+
+.. code-block:: dart
+
+   static const String dPhasewrap
+
+``~phasewrap``: Wraps the input, an angle in radians, into -pi to pi by
+adding or removing whole turns. Use it on a phase difference or an
+accumulated phase.
+
+.. code-block:: dart
+
+   static const String dPoltocar
+
+``~poltocar``: Converts a signal pair from polar to Cartesian form: the
+magnitude and phase in, the real and imaginary parts out. The inverse of
+~cartopol.
+
+.. code-block:: dart
+
+   static const String dPong
+
+``~pong``: Keeps a signal inside the range low to high by folding it
+back from the limits, the default, by wrapping it around to the other
+side, or by clipping it: wavefolding, phase wrapping and limiting.
+
+.. code-block:: dart
+
+   static const String dPow
+
+``~pow``: Raises the base (right inlet) to the power of the exponent
+(left inlet): the order is the reverse of .pow. A base of 0 or below, or
+a result too large for a float, gives 0.
+
+.. code-block:: dart
+
+   static const String dRound
+
+``~round``: Rounds the input to a multiple of the step: a step of 1, the
+default, rounds to whole numbers. Rounds to the nearest multiple
+(halfway values away from zero), or down with 'nearest 0'. A step of 0
+passes the input through.
+
+.. code-block:: dart
+
+   static const String dSampstoms
+
+``~sampstoms``: Converts samples to milliseconds at the current sample
+rate. A number or list in is also converted at once and sent from the
+right outlet.
+
+.. code-block:: dart
+
+   static const String dScale
+
+``~scale``: Maps a signal from the input range onto the output range, as
+a straight line or bent into a curve by an exponent: control-voltage
+style range mapping at audio rate. Samples outside the input range map
+past the output range.
+
+.. code-block:: dart
+
+   static const String dSinh
+
+``~sinh``: Outputs the hyperbolic sine of the input. The input is
+clamped to -88..88 so the result stays finite.
+
+.. code-block:: dart
+
+   static const String dSinx
+
+``~sinx``: Outputs the sine of the input, an angle in radians.
+
+.. code-block:: dart
+
+   static const String dSqrt
+
+``~sqrt``: Outputs the square root of the input. Negative input gives 0,
+so no NaN reaches the graph.
+
+.. code-block:: dart
+
+   static const String dTanh
+
+``~tanh``: Outputs the hyperbolic tangent of the input: a smooth soft
+clipper that bends any signal into -1..1. Scale the signal up first to
+drive it harder.
+
+.. code-block:: dart
+
+   static const String dTanx
+
+``~tanx``: Outputs the tangent of the input, an angle in radians. Near
+odd multiples of pi/2 the result is very large.
+
+.. code-block:: dart
+
+   static const String dTrunc
+
+``~trunc``: Outputs the input without its fractional part, rounding
+toward zero: 1.7 gives 1 and -1.7 gives -1.
 
 .. code-block:: dart
 
@@ -919,6 +1757,14 @@ domain clock. It only reads the clock and never creates one.
 
 .. code-block:: dart
 
+   static const String dCount
+
+``~count``: A signal counting samples: it goes up by 1 at every sample
+from its initial value, and can loop below a limit. For indexing into
+buffers and sample-accurate timers.
+
+.. code-block:: dart
+
    static const String mBendin
 
 ``.bendin``: MIDI pitch-bend input at 7-bit resolution: reports the
@@ -1142,6 +1988,13 @@ each held key separately, as pitch, pressure and channel.
 
 Holds a MIDI port: only in builds with MIDI device
 support (not macOS / Android).
+
+.. code-block:: dart
+
+   static const String mPolymidiin
+
+``.polymidiin``: Inside a ~poly: the MIDI messages its midievent and
+mpeevent messages give this voice, as byte lists.
 
 .. code-block:: dart
 
@@ -1419,6 +2272,54 @@ inverse of .funnel.
 ``.switch``: Passes messages from one of its right-hand inlets to the
 outlet, chosen by a number in the left inlet. Inlets count from 1; 0
 closes the switch.
+
+.. code-block:: dart
+
+   static const String dGate
+
+``~gate``: Sends a signal to one of several outlets, chosen by a number
+or a signal, or to none; the other outlets carry silence. Switches hard,
+or crossfades over a ramp time to avoid clicks.
+
+.. code-block:: dart
+
+   static const String dMatrix
+
+``~matrix``: Signal routing and mixing matrix: every input reaches every
+output at a gain of its own, set by messages, and each output is the sum
+of its connected inputs. Gain changes ramp, so switching does not click.
+
+.. code-block:: dart
+
+   static const String dReceive
+
+``~receive``: Outputs the sum of every ~send with the same name, without
+a cord. A ~send in this patcher is heard in the same block, or one block
+later when that closes a feedback loop; one in another patcher is heard
+one block later.
+
+.. code-block:: dart
+
+   static const String dSelector
+
+``~selector``: Passes one of several input signals to its outlet, chosen
+by a number or a signal, or none. Switches hard, or crossfades over a
+ramp time to avoid clicks.
+
+.. code-block:: dart
+
+   static const String dSend
+
+``~send``: Sends a signal to every ~receive with the same name, without
+a cord. Several ~send objects with one name are summed.
+
+.. code-block:: dart
+
+   static const String dTyperoute
+
+``~typeroute``: Sorts what arrives at its one inlet by type: a signal
+goes out the left outlet, every message (bang, number, list or word
+message) out the right one. Lets one inlet of a subpatcher take either.
 
 .. code-block:: dart
 
@@ -2368,15 +3269,61 @@ sends out what is stored.
    static const String dAdc
 
 ``~adc``: The patch's audio input. When the patcher runs as an insert
-effect, each outlet carries one channel of the audio it processes.
+effect, each outlet carries one channel of the audio it processes. Also
+turns the patcher's audio on and off.
 
 .. code-block:: dart
 
    static const String dDac
 
-``~dac``: The patch's audio output. Each inlet is one output channel,
-passed on to the sound or insert that hosts the patcher. A patch is
-silent until a signal reaches this object.
+``~dac``: The patch's audio output. Each inlet goes to one output
+channel, passed on to the sound or insert that hosts the patcher. Also
+turns the patcher's audio on and off.
+
+.. code-block:: dart
+
+   static const String dDspstate
+
+``~dspstate``: Reports whether the patcher's DSP is on, the sample rate
+and the block size: on a bang, and by itself whenever the DSP is turned
+on or off.
+
+.. code-block:: dart
+
+   static const String dDspstress
+
+``~dspstress``: Reports how much of the available time the patcher takes
+to process its audio, in percent, at a regular interval and only when it
+changes.
+
+.. code-block:: dart
+
+   static const String dDsptime
+
+``~dsptime``: Reports the milliseconds of audio the patcher has
+processed since its DSP was last turned on. Counts processed samples,
+not the wall clock.
+
+.. code-block:: dart
+
+   static const String dEzadc
+
+``~ezadc``: The patch's audio input as an on/off button: ~adc, plus a
+GUI value that shows whether the patcher's audio is on.
+
+.. code-block:: dart
+
+   static const String dEzdac
+
+``~ezdac``: The patch's audio output as an on/off button: ~dac, plus a
+GUI value that shows whether the patcher's audio is on.
+
+.. code-block:: dart
+
+   static const String gVoiceIn
+
+``.in``: Inside a ~poly: the messages sent to one of its inlets, as the
+~poly routes them to this voice.
 
 .. code-block:: dart
 
@@ -2385,6 +3332,13 @@ silent until a signal reaches this object.
 ``.inlet``: A message inlet of the subpatcher it is in. With index N,
 whatever the parent sends to the subpatcher's inlet N comes out of this
 object, inside the subpatcher.
+
+.. code-block:: dart
+
+   static const String gVoiceOut
+
+``.out``: Inside a ~poly: sends a message out of one of its message
+outlets, after the voice's number on its last outlet.
 
 .. code-block:: dart
 
@@ -2403,6 +3357,21 @@ the parent connects to by pin number. Its pins are the .inlet, .outlet,
 
 .. code-block:: dart
 
+   static const String dBegin
+
+``~begin``: Outputs a constant signal of 0, to mark the start of a
+chain. Connected to a signal inlet it adds nothing. To switch a chain
+off, use ~mute on a subpatcher.
+
+.. code-block:: dart
+
+   static const String dVoiceIn
+
+``~in``: Inside a ~poly: the signal on one of its inlets, the same in
+every voice.
+
+.. code-block:: dart
+
    static const String dInlet
 
 ``~inlet``: A signal inlet of the subpatcher it is in. With index N, the
@@ -2411,10 +3380,47 @@ object, inside the subpatcher.
 
 .. code-block:: dart
 
+   static const String dMute
+
+``~mute``: Switches signal processing in subpatchers off and on. Connect
+the outlet to any inlet of a subpatcher: 1 mutes the signal objects
+inside it, 0 unmutes them.
+
+.. code-block:: dart
+
+   static const String dVoiceOut
+
+``~out``: Inside a ~poly: a signal the ~poly adds, over every voice, to
+one of its signal outlets.
+
+.. code-block:: dart
+
    static const String dOutlet
 
 ``~outlet``: A signal outlet of the subpatcher it is in. With index N,
 the signal that arrives here leaves the subpatcher through its outlet N.
+
+.. code-block:: dart
+
+   static const String dPass
+
+``~pass``: Passes a signal on unchanged, and outputs silence while the
+subpatcher it is in is muted by ~mute.
+
+.. code-block:: dart
+
+   static const String dPoly
+
+``~poly``: Plays several copies of the subpatch inside it, voices that
+notes and messages are allocated to; their ~out signals are summed on
+the outlets.
+
+.. code-block:: dart
+
+   static const String dThispoly
+
+``~thispoly``: Inside a ~poly: sets the voice busy or free for note
+allocation, mutes it, and reports its number.
 
 .. code-block:: dart
 
@@ -2441,6 +3447,641 @@ receivers of that name.
 ``.seq``: Records a stream of raw MIDI bytes with its timing and plays
 it back. Reads and writes standard MIDI files; playback can follow its
 own clock, incoming ticks or a YSE domain clock.
+
+.. code-block:: dart
+
+   static const String dSeq
+
+``~seq``: Event sequencer driven by a 0..1 ramp: messages stored at
+phase positions, added or recorded live, sent when the ramp crosses
+them.
+
+.. code-block:: dart
+
+   static const String dTechno
+
+``~techno``: A step sequencer read by a 0-1 phase signal: per step a
+pitch, an amplitude, a pitch slide and attack and decay shapes, out as
+pitch and envelope signals. For drum patterns and acid lines at sample
+accuracy.
+
+.. code-block:: dart
+
+   static const String dAverage
+
+``~average``: The running average of a signal over its last N samples,
+as a signal: the plain mean (bipolar), the mean magnitude (absolute) or
+the root mean square (rms). For envelope following and level detection.
+
+.. code-block:: dart
+
+   static const String dAvg
+
+``~avg``: Reports the average absolute value of a signal since the last
+bang: cheap level polling.
+
+.. code-block:: dart
+
+   static const String dCapture
+
+``~capture``: Stores the most recent (or the first) samples of a signal
+and sends them out as lists of numbers on a dump, or writes them to a
+text file. For debugging and test patches.
+
+.. code-block:: dart
+
+   static const String dChange
+
+``~change``: Outputs the direction of a signal: 1 while it rises, -1
+while it falls and 0 while it stays the same, comparing each sample with
+the one before it.
+
+.. code-block:: dart
+
+   static const String dEdge
+
+``~edge``: Bangs when a signal goes from zero to non-zero (left outlet)
+and when it goes from non-zero to zero (right outlet).
+
+.. code-block:: dart
+
+   static const String dFzero
+
+``~fzero``: Estimates the fundamental frequency of a monophonic signal
+with the YIN method, every period samples over the last size samples,
+and reports the pitch in Hz, the peak amplitude and the onsets of new
+notes.
+
+.. code-block:: dart
+
+   static const String dGridmeter
+
+``~gridmeter``: A grid of level meters: measures the peak level of one
+or more signals with attack and release ballistics and keeps each as the
+brightness of a cell, with a mute state per cell, for the host to draw.
+
+.. code-block:: dart
+
+   static const String dLevelmeter
+
+``~levelmeter``: An RMS level meter: measures the RMS level of a signal
+in dB every update interval with the ballistics of a VU meter or a peak
+programme meter, sends it out, and keeps the reading, a held peak and a
+clip indicator for the host to draw.
+
+.. code-block:: dart
+
+   static const String dLoudness
+
+``~loudness``: Measures loudness after EBU R 128 and ITU-R BS.1770: the
+momentary (400 ms), short-term (3 s) and gated integrated loudness of
+one or more signals in LUFS, their loudness range in LU, and their
+sample peak and true peak, on a bang or every interval.
+
+.. code-block:: dart
+
+   static const String dMeter
+
+``~meter``: A peak meter: measures the peak amplitude of a signal every
+update interval and sends it out, and keeps the level, a held peak and a
+clip indicator for the host to draw as LEDs.
+
+.. code-block:: dart
+
+   static const String dMinmax
+
+``~minmax``: Tracks the running minimum and maximum of a signal: the
+lowest and highest sample values since the last reset, as signals and on
+a bang.
+
+.. code-block:: dart
+
+   static const String dNumber
+
+``~number``: A signal monitor and constant generator: shows the value of
+a signal and sends it out every update interval, and outputs the last
+number it was given as a constant signal, ramping to each new number
+over the ramp time. The host draws the number box.
+
+.. code-block:: dart
+
+   static const String dPeakamp
+
+``~peakamp``: Reports the peak amplitude of a signal, the largest
+absolute sample value since the last report: on a bang, or every
+interval.
+
+.. code-block:: dart
+
+   static const String dPlot
+
+``~plot``: The data and axes of a 2-D plot of one or more subplots, each
+set by lists, taken from a signal, or read from a ~buffer, for the host
+to draw.
+
+.. code-block:: dart
+
+   static const String dScope
+
+``~scope``: An oscilloscope: captures traces of a signal, or of an X/Y
+pair of signals, with a number of samples per point and an optional
+trigger, for the host to draw.
+
+.. code-block:: dart
+
+   static const String dSnapshot
+
+``~snapshot``: Reports the value of a signal as a number: on a bang, or
+every interval while reporting is on.
+
+.. code-block:: dart
+
+   static const String dSpectroscope
+
+``~spectroscope``: A spectrum analyser: the amplitude or phase spectrum
+of a signal, or of a ~pfft's frames, every update interval, for the host
+to draw as a spectrogram or a sonogram.
+
+.. code-block:: dart
+
+   static const String dSpike
+
+``~spike``: Reports the time in milliseconds between the moments a
+signal goes from zero to non-zero, ignoring transitions that come sooner
+than a refractory period after the last one reported.
+
+.. code-block:: dart
+
+   static const String dStepcounter
+
+``~stepcounter``: Counts the jumps in a signal, such as the resets of a
+~phasor, through a sequence of counts and sends an impulse each time a
+count is reached: a sequence of durations in beats from a steady clock.
+
+.. code-block:: dart
+
+   static const String dThresh
+
+``~thresh``: A threshold with hysteresis: outputs 1 from the moment the
+signal reaches the high threshold until it falls to the low one, and 0
+otherwise. A gate that does not chatter on a noisy signal.
+
+.. code-block:: dart
+
+   static const String dWhat
+
+``~what``: Sends an impulse, a 1 for one sample, each time a 0-1 ramp
+such as a ~phasor passes one of a list of phase values: rhythmic
+triggers on a phasor clock.
+
+.. code-block:: dart
+
+   static const String dWhere
+
+``~where``: Reports the time since a 0-1 ramp such as a ~phasor last
+started its cycle, and the time it will take to finish it, as signals in
+milliseconds: events at set times within a cycle.
+
+.. code-block:: dart
+
+   static const String dZerox
+
+``~zerox``: Detects zero crossings: outputs the number of times the
+signal changed sign in each block, a rough measure of noisiness or
+pitch, and a click on every crossing.
+
+.. code-block:: dart
+
+   static const String dComp
+
+``~comp``: A stereo compressor: when the level goes over the threshold,
+both channels are turned down by the same amount, set by the ratio,
+attack and release. Takes a sidechain signal and reports the gain
+reduction.
+
+.. code-block:: dart
+
+   static const String dGain
+
+``~gain``: A mixer fader: scales a signal by the gain of a slider
+position on a log taper, ramping to each new gain over the interpolation
+time. Position 128 of 158 is unity gain. The host draws the slider.
+
+.. code-block:: dart
+
+   static const String dLimi
+
+``~limi``: A brickwall lookahead peak limiter: delays the signal by the
+lookahead and brings the gain down before a peak arrives, so no output
+sample exceeds the threshold. One inlet and outlet per channel; the
+channels share one gain.
+
+.. code-block:: dart
+
+   static const String dMultiband
+
+``~multiband``: A multiband compressor: splits a stereo signal into 2 to
+5 frequency bands, compresses each band on its own and adds them back
+together. Reports the gain reduction of every band.
+
+.. code-block:: dart
+
+   static const String dNormalize
+
+``~normalize``: Normalizes a signal: scales it by a target amplitude
+divided by the largest input amplitude so far, for level matching.
+
+.. code-block:: dart
+
+   static const String dPeaklim
+
+``~peaklim``: A stereo brickwall peak limiter for a master bus: both
+channels share one gain, brought down 64 samples before a peak arrives,
+so no output sample exceeds the threshold. Reports the gain reduction.
+
+.. code-block:: dart
+
+   static const String dWave2d
+
+``~2d.wave``: Reads a region of a named sample buffer cut into rows,
+each one cycle of a waveform: one phase from 0 to 1 scans a row, a
+second picks the row and crossfades between two, so a slow ramp morphs
+from the first cycle to the last (a two-dimensional wavetable).
+
+.. code-block:: dart
+
+   static const String dBuffer
+
+``~buffer``: A named buffer of audio samples that sampling objects play,
+record and read. Loads and saves audio files, resizes, clears, fills and
+normalizes. Buffers are shared by name across every patch and the host
+program.
+
+.. code-block:: dart
+
+   static const String dBuffir
+
+``~buffir``: A FIR filter whose taps are part of a named sample buffer:
+the signal convolved with up to 4096 of its samples, for custom filters
+and short impulse responses.
+
+.. code-block:: dart
+
+   static const String dGroove
+
+``~groove``: Plays a named sample buffer at the speed of a signal,
+forward or backward, between loop points it can loop or swing back and
+forth over, with a sync signal that ramps from 0 to 1 over the loop: a
+sampler voice.
+
+.. code-block:: dart
+
+   static const String dIndex
+
+``~index``: Reads a named sample buffer at the sample indexes a signal
+gives, without interpolation: a fractional index reads the whole sample
+below it.
+
+.. code-block:: dart
+
+   static const String dInfo
+
+``~info``: Reports what a named sample buffer holds: its sample rate,
+length and channels, and the name, path, loop points and instrument data
+of the file last loaded into it.
+
+.. code-block:: dart
+
+   static const String dLookup
+
+``~lookup``: Uses part of a named sample buffer as a transfer function:
+a signal from -1 to 1 reads the table from its first entry to its last,
+so a curve drawn into the buffer shapes the signal (waveshaping).
+
+.. code-block:: dart
+
+   static const String dPeek
+
+``~peek``: Reads and writes single samples of a named sample buffer by
+message: an index reads the sample there, or writes the value sent just
+before it. Works with the audio stopped too.
+
+.. code-block:: dart
+
+   static const String dPhasegroove
+
+``~phasegroove``: Plays the loop of a named sample buffer where a ramp
+from 0 to 1 says, so a ~phasor plays it once per cycle: tempo-locked
+loops and slicing.
+
+.. code-block:: dart
+
+   static const String dPlay
+
+``~play``: Plays a named sample buffer from a start to an end point at
+normal speed or over a given time, forward or backward, once or in a
+loop, or at the positions a signal gives; bangs when playback reaches
+its end.
+
+.. code-block:: dart
+
+   static const String dPlaylist
+
+``~playlist``: A list of sound files, each a clip with a selection of
+its own, played from disk one clip at a time, with speed, looping,
+pausing, pitch shift and time stretch; reports clips starting, ending
+and looping. The host draws the list.
+
+.. code-block:: dart
+
+   static const String dPoke
+
+``~poke``: Writes a signal into a named sample buffer, each sample at
+the index a second signal gives. An index of -1 writes nothing.
+
+.. code-block:: dart
+
+   static const String dPolybuffer
+
+``~polybuffer``: A numbered collection of buffers, name.1, name.2 and so
+on, that sampling objects play by name. Loads sound files one at a time
+or a whole folder, writes them all to a folder, and passes buffer
+messages to one or all.
+
+.. code-block:: dart
+
+   static const String dRecord
+
+``~record``: Records signals into a named sample buffer, between a start
+and an end point, once or in a loop, with a sync signal that ramps from
+0 to 1 over the recording: live looping and sampling.
+
+.. code-block:: dart
+
+   static const String dSfinfo
+
+``~sfinfo``: Reports what a sound file holds: its channels, sample size,
+sample rate, length, sample type and name. Reads only the file's header.
+
+.. code-block:: dart
+
+   static const String dSfizz
+
+``~sfizz``: Plays an SFZ sampled instrument from keys and velocities or
+MIDI messages, in stereo: velocity layers, loops, round robin and
+envelopes as the file describes them, with a voice limit, volume and
+Scala tunings.
+
+.. code-block:: dart
+
+   static const String dSflist
+
+``~sflist``: Keeps cues of sound files under a name: the ~sfplay objects
+created with that name play them, each streaming from disk.
+
+.. code-block:: dart
+
+   static const String dSfplay
+
+``~sfplay``: Plays sound files streamed from disk, without loading them
+into memory: cues of files, played one by one or in a list, with speed,
+looping, pausing, seeking, pitch shift and time stretch; bangs when
+playback stops.
+
+.. code-block:: dart
+
+   static const String dSfrecord
+
+``~sfrecord``: Records signals to a sound file on disk as they play:
+until stopped, for a time, or the last stretch in a loop, in AIFF, WAV,
+FLAC and other types, with fades, dither and the time recorded.
+
+.. code-block:: dart
+
+   static const String dStretch
+
+``~stretch``: Changes the length and the pitch of a named buffer's
+contents independently, in the background: twice as long at the same
+pitch, or an octave up at the same length. Reports its progress and
+bangs when done.
+
+.. code-block:: dart
+
+   static const String dStutter
+
+``~stutter``: Records its input all the time and, on a trigger, copies
+the most recent samples into a fragment that one or more phases replay:
+stutter and glitch effects.
+
+.. code-block:: dart
+
+   static const String dTable
+
+``~table``: Reads a named sample buffer as a table of values at signal
+rate: looked up at an index, stepped through on triggers, or drawn from
+at random with each entry's value as its weight.
+
+.. code-block:: dart
+
+   static const String dWave
+
+``~wave``: Reads a region of a named sample buffer as one cycle of a
+waveform: a phase from 0 to 1, such as a ~phasor, scans it from start to
+end, so any sample becomes a wavetable oscillator.
+
+.. code-block:: dart
+
+   static const String dWaveform
+
+``~waveform``: The view of a waveform display of a ~buffer, for the host
+to draw: the part shown, the selection, and mouse gestures that select,
+scroll, zoom or draw into the samples. Sends the selection and links to
+other views.
+
+.. code-block:: dart
+
+   static const String dFbinshift
+
+``~fbinshift``: A frequency shifter for a ~pfft's spectral frames: every
+bin of the spectrum moved by the same number of Hz, the frame's phase
+turned so the moved partials stay continuous from frame to frame.
+
+.. code-block:: dart
+
+   static const String dFft
+
+``~fft``: A Fourier transform of a signal, frame by frame: every
+interval samples, a frame of size samples is transformed and its
+spectrum put out over the next size samples, one bin per sample, as real
+and imaginary signals with the bin index on the sync outlet.
+
+.. code-block:: dart
+
+   static const String dFftin
+
+``~fftin``: Inside a ~pfft: the spectrum of one of its signal inlets,
+the real and imaginary parts of each bin and the bin's index, a spectral
+frame at a time.
+
+.. code-block:: dart
+
+   static const String dFftinfo
+
+``~fftinfo``: Inside a ~pfft: reports its FFT size, spectral frame size,
+hop and full-spectrum flag, when the subpatch first runs and on a bang.
+
+.. code-block:: dart
+
+   static const String dFftout
+
+``~fftout``: Inside a ~pfft: the spectrum one of its signal outlets is
+resynthesised from, real and imaginary parts of each bin, a spectral
+frame at a time.
+
+.. code-block:: dart
+
+   static const String dFrame
+
+``~frame``: Puts out a list as a frame: value k as bin k of every
+spectral frame inside a ~pfft, or as sample k of every block elsewhere.
+A spectrum drawn from data, or frozen from a ~framesnap.
+
+.. code-block:: dart
+
+   static const String dFrameaccum
+
+``~frameaccum``: A running sum of every bin over successive frames: each
+value plus the sum at the same place over the frames before, optionally
+wrapped into -pi to pi. On a ~framedelta's phase deviations, the running
+phase of a phase vocoder.
+
+.. code-block:: dart
+
+   static const String dFrameaverage
+
+``~frameaverage``: The running average of every bin over the last
+frames: each value's mean with the values at the same place in the
+frames before. On a ~pfft's magnitudes, a spectrum smoothed in time.
+
+.. code-block:: dart
+
+   static const String dFramedelta
+
+``~framedelta``: The change of every bin since the previous frame: each
+value minus the value at the same place in the frame before. On the
+phases of a ~pfft's frames, the phase deviation of a phase vocoder.
+
+.. code-block:: dart
+
+   static const String dFramesmooth
+
+``~framesmooth``: A running average along every frame that never reaches
+into the next: each value's mean with its neighbours in the same frame.
+On a ~pfft's magnitudes, a spectrum smoothed across frequency.
+
+.. code-block:: dart
+
+   static const String dFramesnap
+
+``~framesnap``: Reports a frame as lists of numbers: a ~pfft's spectral
+frame bin by bin, or a block elsewhere, on a bang or every interval
+while reporting is on.
+
+.. code-block:: dart
+
+   static const String dGizmo
+
+``~gizmo``: A pitch shifter for a ~pfft's spectral frames: every peak of
+the spectrum, with the bins around it, moved to its transposed
+frequency, its phase turned so the partial stays continuous from frame
+to frame.
+
+.. code-block:: dart
+
+   static const String dIfft
+
+``~ifft``: An inverse Fourier transform of a stream of bins, frame by
+frame: every interval samples, a frame of size bins (bin k at sample k)
+is transformed back and put out over the next size samples, as real and
+imaginary signals. Resynthesises what ~fft takes apart.
+
+.. code-block:: dart
+
+   static const String dPfft
+
+``~pfft``: A subpatch run once per spectral frame: each signal inlet is
+cut into overlapping windowed frames and transformed, the objects inside
+process the bins (~fftin to ~fftout), and the result is transformed back
+and overlap-added to the outlets.
+
+.. code-block:: dart
+
+   static const String dVectral
+
+``~vectral``: Smooths a stream of frames, such as spectra, index by
+index: each value against the value at the same index in the frames
+before it, with a linear ramp (rampsmooth), a logarithmic slide or a
+limited change per frame (deltaclip).
+
+.. code-block:: dart
+
+   static const String dComb
+
+``~comb``: Comb filter, y(n) = a x(n) + b x(n-D) + c y(n-D), on an
+interpolated delay line with the delay in ms and the three gains each a
+number or a signal read per sample. For flanging, Karplus-Strong strings
+and resonators.
+
+.. code-block:: dart
+
+   static const String dDelay
+
+``~delay``: Delays a signal by a number of samples, from none at all up
+to the memory set when it is made. A number delay crossfades over the
+ramp time; a signal delay is read per sample and interpolated. For
+alignment and short delays.
+
+.. code-block:: dart
+
+   static const String dPitchshift
+
+``~pitchshift``: Shifts the pitch of one or more channels by a ratio or
+in cents, keeping their duration: a low-latency granular dual delay
+line, or a phase vocoder for steadier tone at more latency. The last
+outlet reports the latency.
+
+.. code-block:: dart
+
+   static const String dRetune
+
+``~retune``: Detects the pitch of a voice or instrument and corrects it
+toward the nearest enabled note of a scale, or toward a pitch you give
+it: autotune. The scale is a note list in cents or ratios on a base
+note, with any subset enabled.
+
+.. code-block:: dart
+
+   static const String dTapin
+
+``~tapin``: The input of a delay line. Connect its outlet to the left
+inlet of ~tapout, which reads the line at one or more delay times.
+Feedback from ~tapout back into ~tapin is allowed.
+
+.. code-block:: dart
+
+   static const String dTapout
+
+``~tapout``: Reads the delay line of a ~tapin at one or more delay
+times. One tap per argument, each with its own delay inlet and output.
+Feedback from an output back into the ~tapin is allowed.
+
+.. code-block:: dart
+
+   static const String dTeeth
+
+``~teeth``: Comb filter with separate delays, y(n) = a x(n) + b x(n-F) +
+c y(n-B), on interpolated delay lines with both delays in ms and the
+three gains each a number or a signal read per sample.
 
 .. code-block:: dart
 

@@ -282,6 +282,11 @@
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="index.html">Patcher object reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="filters.html">Filters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="delay.html">Delay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dynamics.html">Dynamics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sampling.html">Sampling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="spectral.html">Spectral</a></li>
+<li class="toctree-l3"><a class="reference internal" href="analysis.html">Analysis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="math.html">Math</a></li>
 <li class="toctree-l3"><a class="reference internal" href="random.html">Random</a></li>
 <li class="toctree-l3"><a class="reference internal" href="routing.html">Routing</a></li>
@@ -533,11 +538,20 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#in"><code class="docutils literal notranslate"><span class="pre">.in</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#inlet"><code class="docutils literal notranslate"><span class="pre">.inlet</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#out"><code class="docutils literal notranslate"><span class="pre">.out</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#outlet"><code class="docutils literal notranslate"><span class="pre">.outlet</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#patcher"><code class="docutils literal notranslate"><span class="pre">patcher</span></code></a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1"><code class="docutils literal notranslate"><span class="pre">~inlet</span></code></a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2"><code class="docutils literal notranslate"><span class="pre">~outlet</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#begin"><code class="docutils literal notranslate"><span class="pre">~begin</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1"><code class="docutils literal notranslate"><span class="pre">~in</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2"><code class="docutils literal notranslate"><span class="pre">~inlet</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mute"><code class="docutils literal notranslate"><span class="pre">~mute</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3"><code class="docutils literal notranslate"><span class="pre">~out</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4"><code class="docutils literal notranslate"><span class="pre">~outlet</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pass"><code class="docutils literal notranslate"><span class="pre">~pass</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#poly"><code class="docutils literal notranslate"><span class="pre">~poly</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#thispoly"><code class="docutils literal notranslate"><span class="pre">~thispoly</span></code></a></li>
 </ul>
             </nav>
         </div>
@@ -552,7 +566,7 @@
   <section id="subpatchers">
 <h1>Subpatchers<a class="headerlink" href="#subpatchers" title="Link to this heading">#</a></h1>
 <p>Subpatchers and the inlets and outlets that form their boundary.</p>
-<p>5 objects. Every entry is
+<p>14 objects. Every entry is
 pulled directly from the engine registry, which reads the <code class="docutils literal notranslate"><span class="pre">ADD_DESCRIPTION</span></code>
 / <code class="docutils literal notranslate"><span class="pre">INLET_DOC</span></code> / <code class="docutils literal notranslate"><span class="pre">OUTLET_DOC</span></code> / <code class="docutils literal notranslate"><span class="pre">PARAM_DOC</span></code> macros in the libYSE
 source; the longer notes under each summary are ported from the libYSE
@@ -562,15 +576,90 @@ files, …) lead to the libYSE documentation, which also has this
 <a class="extlink-yse-cpp reference external" href="https://yvanvds.github.io/yse-soundengine/patcher/objects/subpatchers.html">category’s page</a>.</p>
 <nav class="contents local" id="contents">
 <ul class="simple">
-<li><p><a class="reference internal" href="#inlet" id="id3"><code class="docutils literal notranslate"><span class="pre">.inlet</span></code></a></p></li>
-<li><p><a class="reference internal" href="#outlet" id="id4"><code class="docutils literal notranslate"><span class="pre">.outlet</span></code></a></p></li>
-<li><p><a class="reference internal" href="#patcher" id="id5"><code class="docutils literal notranslate"><span class="pre">patcher</span></code></a></p></li>
-<li><p><a class="reference internal" href="#id1" id="id6"><code class="docutils literal notranslate"><span class="pre">~inlet</span></code></a></p></li>
-<li><p><a class="reference internal" href="#id2" id="id7"><code class="docutils literal notranslate"><span class="pre">~outlet</span></code></a></p></li>
+<li><p><a class="reference internal" href="#in" id="id5"><code class="docutils literal notranslate"><span class="pre">.in</span></code></a></p></li>
+<li><p><a class="reference internal" href="#inlet" id="id6"><code class="docutils literal notranslate"><span class="pre">.inlet</span></code></a></p></li>
+<li><p><a class="reference internal" href="#out" id="id7"><code class="docutils literal notranslate"><span class="pre">.out</span></code></a></p></li>
+<li><p><a class="reference internal" href="#outlet" id="id8"><code class="docutils literal notranslate"><span class="pre">.outlet</span></code></a></p></li>
+<li><p><a class="reference internal" href="#patcher" id="id9"><code class="docutils literal notranslate"><span class="pre">patcher</span></code></a></p></li>
+<li><p><a class="reference internal" href="#begin" id="id10"><code class="docutils literal notranslate"><span class="pre">~begin</span></code></a></p></li>
+<li><p><a class="reference internal" href="#id1" id="id11"><code class="docutils literal notranslate"><span class="pre">~in</span></code></a></p></li>
+<li><p><a class="reference internal" href="#id2" id="id12"><code class="docutils literal notranslate"><span class="pre">~inlet</span></code></a></p></li>
+<li><p><a class="reference internal" href="#mute" id="id13"><code class="docutils literal notranslate"><span class="pre">~mute</span></code></a></p></li>
+<li><p><a class="reference internal" href="#id3" id="id14"><code class="docutils literal notranslate"><span class="pre">~out</span></code></a></p></li>
+<li><p><a class="reference internal" href="#id4" id="id15"><code class="docutils literal notranslate"><span class="pre">~outlet</span></code></a></p></li>
+<li><p><a class="reference internal" href="#pass" id="id16"><code class="docutils literal notranslate"><span class="pre">~pass</span></code></a></p></li>
+<li><p><a class="reference internal" href="#poly" id="id17"><code class="docutils literal notranslate"><span class="pre">~poly</span></code></a></p></li>
+<li><p><a class="reference internal" href="#thispoly" id="id18"><code class="docutils literal notranslate"><span class="pre">~thispoly</span></code></a></p></li>
 </ul>
 </nav>
+<section id="in">
+<h2><a class="toc-backref" href="#id5" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.in</span></code></a><a class="headerlink" href="#in" title="Link to this heading">#</a></h2>
+<p>Inside a ~poly: the messages sent to one of its inlets, as the ~poly routes them to this voice.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.gVoiceIn</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>Control-rate</p>
+</dd>
+</dl>
+<p>Outputs, in its voice, whatever the <code class="docutils literal notranslate"><span class="pre">~poly</span></code> passes that voice on inlet
+<code class="docutils literal notranslate"><span class="pre">index</span></code>: a bang, a number or a list, as it arrived. Outside a <code class="docutils literal notranslate"><span class="pre">~poly</span></code> it
+outputs nothing. Several <code class="docutils literal notranslate"><span class="pre">.in</span></code> objects may share an index.</p>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>message</p></td>
+<td><p>ANY</p></td>
+<td><p>—</p></td>
+<td><p>Whatever the ~poly passes this voice on inlet index.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>index</p></td>
+<td><p>0</p></td>
+<td><p>0-15</p></td>
+<td><p>Which inlet of the ~poly this reads, from 0.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
 <section id="inlet">
-<h2><a class="toc-backref" href="#id3" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.inlet</span></code></a><a class="headerlink" href="#inlet" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id6" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.inlet</span></code></a><a class="headerlink" href="#inlet" title="Link to this heading">#</a></h2>
 <p>A message inlet of the subpatcher it is in. With index N, whatever the parent sends to the subpatcher’s inlet N comes out of this object, inside the subpatcher.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Dart<span class="colon">:</span></dt>
@@ -670,8 +759,74 @@ arrives as a list.</p>
 </table>
 </div>
 </section>
+<section id="out">
+<h2><a class="toc-backref" href="#id7" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.out</span></code></a><a class="headerlink" href="#out" title="Link to this heading">#</a></h2>
+<p>Inside a ~poly: sends a message out of one of its message outlets, after the voice’s number on its last outlet.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.gVoiceOut</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>Control-rate</p>
+</dd>
+</dl>
+<p>Inside a <code class="docutils literal notranslate"><span class="pre">~poly</span></code>, sends what arrives out of the <code class="docutils literal notranslate"><span class="pre">~poly</span></code>’s message outlet
+<code class="docutils literal notranslate"><span class="pre">index</span></code>, after the voice’s number on its last outlet. Outside a <code class="docutils literal notranslate"><span class="pre">~poly</span></code>,
+or with an index the <code class="docutils literal notranslate"><span class="pre">~poly</span></code> has no message outlet for, it sends nothing.</p>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>message</p></td>
+<td><p>FLOAT, INT, BANG, LIST</p></td>
+<td><p>—</p></td>
+<td><p>Any message, sent out of the ~poly’s message outlet index.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>index</p></td>
+<td><p>0</p></td>
+<td><p>0-15</p></td>
+<td><p>Which message outlet of the ~poly this sends from, from 0.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
 <section id="outlet">
-<h2><a class="toc-backref" href="#id4" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.outlet</span></code></a><a class="headerlink" href="#outlet" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id8" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.outlet</span></code></a><a class="headerlink" href="#outlet" title="Link to this heading">#</a></h2>
 <p>A message outlet of the subpatcher it is in. With index N, whatever arrives here leaves the subpatcher through its outlet N.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Dart<span class="colon">:</span></dt>
@@ -762,7 +917,7 @@ arrives as a list.</p>
 </div>
 </section>
 <section id="patcher">
-<h2><a class="toc-backref" href="#id5" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">patcher</span></code></a><a class="headerlink" href="#patcher" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id9" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">patcher</span></code></a><a class="headerlink" href="#patcher" title="Link to this heading">#</a></h2>
 <p>A subpatcher: groups part of a patch into one object that the parent connects to by pin number. Its pins are the .inlet, .outlet, ~inlet and ~outlet objects placed inside it.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Dart<span class="colon">:</span></dt>
@@ -772,21 +927,158 @@ arrives as a list.</p>
 <dd class="field-even"><p>Control-rate</p>
 </dd>
 </dl>
-<p>A <code class="docutils literal notranslate"><span class="pre">patcher</span></code> object has no inlets, outlets or arguments of its own. Create
-its contents with <code class="docutils literal notranslate"><span class="pre">Patcher.createObject</span></code> on the same patcher and move them inside
-with <code class="docutils literal notranslate"><span class="pre">Patcher.setContainer</span></code>. Its pins are the boundary objects among its direct
-contents: inlet N is the <code class="docutils literal notranslate"><span class="pre">.inlet</span></code> or <code class="docutils literal notranslate"><span class="pre">~inlet</span></code> with index N, and outlet N
-the <code class="docutils literal notranslate"><span class="pre">.outlet</span></code> or <code class="docutils literal notranslate"><span class="pre">~outlet</span></code> with index N. Connect to the subpatcher by pin
+<p>A <code class="docutils literal notranslate"><span class="pre">patcher</span></code> object has no inlets or outlets of its own. Create its contents
+with <code class="docutils literal notranslate"><span class="pre">Patcher.createObject</span></code> on the same patcher and move them inside with
+<code class="docutils literal notranslate"><span class="pre">Patcher.setContainer</span></code>. Its pins are the boundary objects among its direct contents:
+inlet N is the <code class="docutils literal notranslate"><span class="pre">.inlet</span></code> or <code class="docutils literal notranslate"><span class="pre">~inlet</span></code> with index N, and outlet N the
+<code class="docutils literal notranslate"><span class="pre">.outlet</span></code> or <code class="docutils literal notranslate"><span class="pre">~outlet</span></code> with index N. Connect to the subpatcher by pin
 number, as to any object.</p>
+<p>The one argument is the subpatcher’s name, free text for a host to show as its
+title: <code class="docutils literal notranslate"><span class="pre">patcher</span> <span class="pre">gain</span></code> or <code class="docutils literal notranslate"><span class="pre">patcher</span> <span class="pre">lead</span> <span class="pre">synth</span></code>. The object keeps the text as
+given and does nothing else with it, so a subpatcher is addressed by its
+handle, never by this name. Renaming one with <code class="docutils literal notranslate"><span class="pre">PHandle.setParams</span></code> keeps its contents
+and its cords.</p>
 <p>Subpatchers nest, and nesting costs the audio thread nothing. Deleting a
 subpatcher deletes everything inside it. On load, the contents fire their
 <code class="docutils literal notranslate"><span class="pre">.loadbang</span></code> objects together with the rest of the patch, in no set order.</p>
-<p>Names are not local: a <code class="docutils literal notranslate"><span class="pre">.r</span> <span class="pre">freq</span></code> inside a subpatcher hears every <code class="docutils literal notranslate"><span class="pre">freq</span></code> in
-the whole patcher. <a class="extlink-yse-cpp reference external" href="https://yvanvds.github.io/yse-soundengine/patcher/subpatchers.html">Subpatchers</a> explains how to build, connect,
-save and edit subpatchers.</p>
+<p>Send and receive names are not local: a <code class="docutils literal notranslate"><span class="pre">.r</span> <span class="pre">freq</span></code> inside a subpatcher hears
+every <code class="docutils literal notranslate"><span class="pre">freq</span></code> in the whole patcher. <a class="extlink-yse-cpp reference external" href="https://yvanvds.github.io/yse-soundengine/patcher/subpatchers.html">Subpatchers</a> explains how
+to build, connect, save and edit subpatchers.</p>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>name</p></td>
+<td><p>—</p></td>
+<td><p>any text</p></td>
+<td><p>The subpatch’s name, for a host to show as its title. Any text, spaces included; the object keeps it as given and does nothing else with it.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="begin">
+<h2><a class="toc-backref" href="#id10" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~begin</span></code></a><a class="headerlink" href="#begin" title="Link to this heading">#</a></h2>
+<p>Outputs a constant signal of 0, to mark the start of a chain. Connected to a signal inlet it adds nothing. To switch a chain off, use ~mute on a subpatcher.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dBegin</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Connected to a signal inlet, it adds 0 and changes nothing. It does not
+switch anything off; to stop a part of a patch computing, put that part in a
+subpatcher and use <code class="docutils literal notranslate"><span class="pre">~mute</span></code>.</p>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>out</p></td>
+<td><p>BUFFER</p></td>
+<td><p>0</p></td>
+<td><p>A constant 0.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 </section>
 <section id="id1">
-<h2><a class="toc-backref" href="#id6" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~inlet</span></code></a><a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id11" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~in</span></code></a><a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<p>Inside a ~poly: the signal on one of its inlets, the same in every voice.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dVoiceIn</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>The <code class="docutils literal notranslate"><span class="pre">~poly</span></code>’s signal inlet <code class="docutils literal notranslate"><span class="pre">index</span></code>, the same buffer in every voice and
+passed on without a copy. Outside a <code class="docutils literal notranslate"><span class="pre">~poly</span></code>, or for an inlet the <code class="docutils literal notranslate"><span class="pre">~poly</span></code>
+does not have, it outputs silence.</p>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>signal</p></td>
+<td><p>BUFFER</p></td>
+<td><p>—</p></td>
+<td><p>The ~poly’s inlet index, passed on without a copy.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>index</p></td>
+<td><p>0</p></td>
+<td><p>0-15</p></td>
+<td><p>Which inlet of the ~poly this reads, from 0.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id2">
+<h2><a class="toc-backref" href="#id12" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~inlet</span></code></a><a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
 <p>A signal inlet of the subpatcher it is in. With index N, the signal the parent connects to the subpatcher’s inlet N comes out of this object, inside the subpatcher.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Dart<span class="colon">:</span></dt>
@@ -879,8 +1171,156 @@ inlet, nothing comes out.</p>
 </table>
 </div>
 </section>
-<section id="id2">
-<h2><a class="toc-backref" href="#id7" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~outlet</span></code></a><a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<section id="mute">
+<h2><a class="toc-backref" href="#id13" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~mute</span></code></a><a class="headerlink" href="#mute" title="Link to this heading">#</a></h2>
+<p>Switches signal processing in subpatchers off and on. Connect the outlet to any inlet of a subpatcher: 1 mutes the signal objects inside it, 0 unmutes them.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dMute</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Connect the outlet to any inlet of a subpatcher, by pin number. One
+<code class="docutils literal notranslate"><span class="pre">~mute</span></code> can control several subpatchers.</p>
+<ul class="simple">
+<li><p>A number: non-zero mutes the signal objects directly inside the
+subpatcher, 0 unmutes them. Nested subpatchers keep running.</p></li>
+<li><p>A list <code class="docutils literal notranslate"><span class="pre">&lt;mute&gt;</span> <span class="pre">&lt;nested&gt;</span></code>: the same, and with <code class="docutils literal notranslate"><span class="pre">&lt;nested&gt;</span></code> non-zero the
+signal objects in nested subpatchers too, at any depth. <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">1</span></code> mutes
+everything inside, <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">1</span></code> unmutes everything inside. The two settings are
+separate, so after <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">1</span></code> a plain <code class="docutils literal notranslate"><span class="pre">0</span></code> leaves the nested ones muted.</p></li>
+</ul>
+<p>A muted signal object does not compute, and its signal outlets carry silence,
+so the subpatcher outputs silence and whatever it feeds keeps running. A
+<code class="docutils literal notranslate"><span class="pre">~dac</span></code> inside adds nothing. Messages and control objects inside keep
+working. Nothing is delivered down the cord: the boundary object behind the
+pin never sees the mute, and a cord to anything that is not a subpatcher’s
+inlet does nothing. The mute is not saved. See <a class="extlink-yse-cpp reference external" href="https://yvanvds.github.io/yse-soundengine/patcher/subpatchers.html">Subpatchers</a>.</p>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>mute</p></td>
+<td><p>FLOAT, INT, LIST</p></td>
+<td><p>0 or 1</p></td>
+<td><p>A number: non-zero mutes, 0 unmutes. A list &lt;mute&gt; &lt;nested&gt;: with nested non-zero, the subpatchers nested inside are muted or unmuted too.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>to subpatcher</p></td>
+<td><p>ANY</p></td>
+<td><p>—</p></td>
+<td><p>Connect to any inlet of a subpatcher to control it. Carries no messages: nothing arrives at the subpatcher’s inlet.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id3">
+<h2><a class="toc-backref" href="#id14" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~out</span></code></a><a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<p>Inside a ~poly: a signal the ~poly adds, over every voice, to one of its signal outlets.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dVoiceOut</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>What arrives is added, over every voice that is not muted, to the
+<code class="docutils literal notranslate"><span class="pre">~poly</span></code>’s signal outlet <code class="docutils literal notranslate"><span class="pre">index</span></code>. Several <code class="docutils literal notranslate"><span class="pre">~out</span></code> objects with one index
+add up too.</p>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>signal</p></td>
+<td><p>BUFFER</p></td>
+<td><p>—</p></td>
+<td><p>This voice’s part of the ~poly’s signal outlet index.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>index</p></td>
+<td><p>0</p></td>
+<td><p>0-15</p></td>
+<td><p>Which signal outlet of the ~poly this adds to, from 0.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id4">
+<h2><a class="toc-backref" href="#id15" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~outlet</span></code></a><a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
 <p>A signal outlet of the subpatcher it is in. With index N, the signal that arrives here leaves the subpatcher through its outlet N.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Dart<span class="colon">:</span></dt>
@@ -971,6 +1411,381 @@ passed on as by <code class="docutils literal notranslate"><span class="pre">~in
 </table>
 </div>
 </section>
+<section id="pass">
+<h2><a class="toc-backref" href="#id16" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~pass</span></code></a><a class="headerlink" href="#pass" title="Link to this heading">#</a></h2>
+<p>Passes a signal on unchanged, and outputs silence while the subpatcher it is in is muted by ~mute.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dPass</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Put it before a <code class="docutils literal notranslate"><span class="pre">~outlet</span></code>. Unmuted, the input passes through without a
+copy. Inside a muted subpatcher it outputs silence, as every muted object
+does, so a muted subpatcher is already silent without it.</p>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>in</p></td>
+<td><p>BUFFER</p></td>
+<td><p>-1.0 to 1.0</p></td>
+<td><p>The signal to pass on. Unconnected, it reads 0.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>out</p></td>
+<td><p>BUFFER</p></td>
+<td><p>-1.0 to 1.0</p></td>
+<td><p>The input, or silence while the enclosing subpatcher is muted.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="poly">
+<h2><a class="toc-backref" href="#id17" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~poly</span></code></a><a class="headerlink" href="#poly" title="Link to this heading">#</a></h2>
+<p>Plays several copies of the subpatch inside it, voices that notes and messages are allocated to; their ~out signals are summed on the outlets.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dPoly</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>A container like <code class="docutils literal notranslate"><span class="pre">patcher</span></code>: put objects inside it with <code class="docutils literal notranslate"><span class="pre">Patcher.setContainer</span></code>.
+What is inside is the definition of one voice and does not run itself; the
+<code class="docutils literal notranslate"><span class="pre">~poly</span></code> plays <code class="docutils literal notranslate"><span class="pre">voices</span></code> copies of it, each with its own state, and adds up
+what their <code class="docutils literal notranslate"><span class="pre">~out</span></code> objects put out. An edit inside (an object created,
+deleted, connected or given new arguments) rebuilds every voice from the new
+contents; a voice that was muted stays muted, and so do its <code class="docutils literal notranslate"><span class="pre">exclude</span></code>,
+<code class="docutils literal notranslate"><span class="pre">bypass</span></code> and <code class="docutils literal notranslate"><span class="pre">automute</span></code>.</p>
+<p>The pins come from the arguments, not from the objects inside:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">inlets</span></code> inlets. Inlet N carries a signal to every voice’s <code class="docutils literal notranslate"><span class="pre">~in</span> <span class="pre">N</span></code>
+(an unconnected inlet is silence) and messages to the <code class="docutils literal notranslate"><span class="pre">.in</span> <span class="pre">N</span></code> objects.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">outlets</span></code> signal outlets: outlet N is the sum, over the voices, of their
+<code class="docutils literal notranslate"><span class="pre">~out</span> <span class="pre">N</span></code> objects.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">messages</span></code> message outlets after them: what the <code class="docutils literal notranslate"><span class="pre">.out</span> <span class="pre">N</span></code> objects send.</p></li>
+<li><p>One last outlet: the number of the voice whose <code class="docutils literal notranslate"><span class="pre">.out</span></code> sends, sent just
+before the message.</p></li>
+</ul>
+<p>Messages on any inlet are delivered to that inlet’s <code class="docutils literal notranslate"><span class="pre">.in</span></code> objects:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">target</span> <span class="pre">&lt;voice&gt;</span></code>: the voice the messages that follow go to, from 1. 0
+means every voice (the default), a negative number none, a number above
+the voice count the last voice.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">note</span> <span class="pre">&lt;message&gt;</span></code>: the message to the first voice that is not busy, the
+lowest one. A voice is busy while its <code class="docutils literal notranslate"><span class="pre">~thispoly</span></code> says so, and from the
+moment it is given a note until the end of the next block, so a chord sent
+in one go spreads over several voices. With <code class="docutils literal notranslate"><span class="pre">steal</span></code> on and every voice
+busy, the voice that was started longest ago gets it; with <code class="docutils literal notranslate"><span class="pre">steal</span></code> off it
+is dropped.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">midinote</span> <span class="pre">&lt;pitch&gt;</span> <span class="pre">&lt;velocity&gt;</span></code>: a velocity above 0 goes where <code class="docutils literal notranslate"><span class="pre">note</span></code>
+would, and that voice then holds the pitch; <code class="docutils literal notranslate"><span class="pre">&lt;pitch&gt;</span> <span class="pre">0</span></code> goes to the voice
+holding it. Both arrive at the <code class="docutils literal notranslate"><span class="pre">.in</span></code> as the list <code class="docutils literal notranslate"><span class="pre">pitch</span> <span class="pre">velocity</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">midievent</span> <span class="pre">&lt;status&gt;</span> <span class="pre">&lt;data&gt;</span> <span class="pre">[&lt;data&gt;]</span></code>: a MIDI channel message as bytes,
+for the <code class="docutils literal notranslate"><span class="pre">.polymidiin</span></code> objects in the voices. A note-on (status 144-159,
+velocity above 0) goes where <code class="docutils literal notranslate"><span class="pre">midinote</span></code> would and that voice then holds
+the key; its note-off (status 128-143, or velocity 0) goes to that voice.
+Poly pressure goes to the voice holding the key, every other channel
+message to the target. A fourth number is ignored.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mpeevent</span> <span class="pre">&lt;master&gt;</span> <span class="pre">&lt;zone&gt;</span> <span class="pre">&lt;voice&gt;</span> <span class="pre">&lt;channel&gt;</span> <span class="pre">&lt;status&gt;</span> <span class="pre">&lt;data&gt;</span> <span class="pre">[&lt;data&gt;]</span></code>:
+what <code class="docutils literal notranslate"><span class="pre">.mpeparse</span></code>’s rightmost outlet sends. It goes to voice <code class="docutils literal notranslate"><span class="pre">voice</span></code>
+directly, with no allocation: in MPE a note’s channel is its voice. Voice
+-1 is every voice; a voice above the voice count gets nothing. The status
+byte’s channel is taken from <code class="docutils literal notranslate"><span class="pre">channel</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">allnotesoff</span></code>: <code class="docutils literal notranslate"><span class="pre">&lt;pitch&gt;</span> <span class="pre">0</span></code> to every voice holding a <code class="docutils literal notranslate"><span class="pre">midinote</span></code>, and a
+note-off on its channel to every voice holding a <code class="docutils literal notranslate"><span class="pre">midievent</span></code> note, lowest
+voice first.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mute</span> <span class="pre">&lt;voice&gt;</span> <span class="pre">&lt;0|1&gt;</span></code>: mutes or unmutes a voice; voice 0 is every voice. A
+muted voice does not compute and adds nothing to the outlets. Its
+<code class="docutils literal notranslate"><span class="pre">~thispoly</span></code> reports the change.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">voices</span> <span class="pre">&lt;n&gt;</span></code>: the voice count while it plays, 1 to 128. Voices are added
+after the last one or removed from the end, shortly after the message (the
+patcher makes them outside the audio thread). The voices that stay are not
+rebuilt: they keep playing, and keep their mute, busy flag, held notes,
+<code class="docutils literal notranslate"><span class="pre">exclude</span></code>, <code class="docutils literal notranslate"><span class="pre">bypass</span></code> and <code class="docutils literal notranslate"><span class="pre">automute</span></code>. A removed voice’s notes are
+forgotten; a voice added starts new and fires no <code class="docutils literal notranslate"><span class="pre">.loadbang</span></code>. A target
+above the new count becomes the count. The count is not saved: a saved
+patch has the <code class="docutils literal notranslate"><span class="pre">voices</span></code> argument.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">busymap</span> <span class="pre">[&lt;outlet&gt;]</span></code>: a list with a 0 or a 1 for every voice, from voice
+1, out of message outlet <code class="docutils literal notranslate"><span class="pre">outlet</span></code> (0 if not given): 1 for a voice
+<code class="docutils literal notranslate"><span class="pre">note</span></code> would pass over as busy, because its <code class="docutils literal notranslate"><span class="pre">~thispoly</span></code> says so or it
+was given a note this block.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mutemap</span> <span class="pre">[&lt;outlet&gt;]</span></code>: the same list for the mute state, 1 for a muted
+voice.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">exclude</span> <span class="pre">&lt;voice&gt;</span> <span class="pre">&lt;0|1&gt;</span></code>: 1 takes the voice out of <code class="docutils literal notranslate"><span class="pre">note</span></code>, <code class="docutils literal notranslate"><span class="pre">midinote</span></code>
+and <code class="docutils literal notranslate"><span class="pre">midievent</span></code> allocation: it is never chosen and never stolen. Its
+held notes still end, and other messages still reach it. Voice 0 is every
+voice; the number defaults to 1.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">bypass</span> <span class="pre">&lt;voice&gt;</span> <span class="pre">&lt;0|1&gt;</span></code>: 1 stops the voice rendering and adds the signal
+on inlet N to signal outlet N in its place, for every N the <code class="docutils literal notranslate"><span class="pre">~poly</span></code> has
+both of. Messages still reach it, and it resumes where it stopped. A muted
+voice adds nothing, bypassed or not. Voice 0 is every voice; the number
+defaults to 1.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">steal</span> <span class="pre">&lt;0|1&gt;</span></code>: changes the <code class="docutils literal notranslate"><span class="pre">steal</span></code> argument.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">setvalue</span> <span class="pre">&lt;voice&gt;</span> <span class="pre">&lt;message&gt;</span></code>: the message to that voice (0: every voice)
+without changing the target.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">&lt;message&gt;</span></code>: the message to the target as it is, so it can start
+with one of these words.</p></li>
+</ul>
+<p>Anything else (a bang, a number, a list, another word) goes to the target.
+Messages <code class="docutils literal notranslate"><span class="pre">note</span></code>, <code class="docutils literal notranslate"><span class="pre">setvalue</span></code> and <code class="docutils literal notranslate"><span class="pre">list</span></code> pass on are at most 512
+characters.</p>
+<p>Cords cannot cross the boundary: <code class="docutils literal notranslate"><span class="pre">Connect</span></code> refuses a cord between an object
+inside and one outside, including the <code class="docutils literal notranslate"><span class="pre">~poly</span></code> itself. A <code class="docutils literal notranslate"><span class="pre">~poly</span></code> cannot be
+put inside another <code class="docutils literal notranslate"><span class="pre">~poly</span></code> or a <code class="docutils literal notranslate"><span class="pre">~pfft</span></code>; a <code class="docutils literal notranslate"><span class="pre">patcher</span></code> or a <code class="docutils literal notranslate"><span class="pre">~pfft</span></code>
+inside a voice is copied with it. A <code class="docutils literal notranslate"><span class="pre">~dac</span></code> or <code class="docutils literal notranslate"><span class="pre">~adc</span></code> inside does nothing.
+Names are not local: a <code class="docutils literal notranslate"><span class="pre">.r</span></code> inside receives in every voice. A loaded patch
+fires each voice’s <code class="docutils literal notranslate"><span class="pre">.loadbang</span></code>; voices rebuilt by an edit do not. See
+<a class="extlink-yse-cpp reference external" href="https://yvanvds.github.io/yse-soundengine/patcher/subpatchers.html">Subpatchers</a>.</p>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>in 0</p></td>
+<td><p>BUFFER, FLOAT, INT, BANG, LIST</p></td>
+<td><p>—</p></td>
+<td><p>A signal for the ~in objects with this index inside, and messages for the .in objects with this index: to the target voice, or routed by note, midinote, setvalue; midievent and mpeevent for .polymidiin. Also target, mute, steal, allnotesoff, list, voices, busymap, mutemap, exclude, bypass.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>out</p></td>
+<td><p>BUFFER</p></td>
+<td><p>—</p></td>
+<td><p>The sum over every voice of the ~out objects with this index.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>voice</p></td>
+<td><p>INT</p></td>
+<td><p>1-128</p></td>
+<td><p>The number of the voice whose .out sends, before the message itself.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>name</p></td>
+<td><p>—</p></td>
+<td><p>—</p></td>
+<td><p>A name for the subpatch, for a host to show. The engine does not read it; the contents are placed inside with SetContainer.</p></td>
+</tr>
+<tr class="row-odd"><td><p>voices</p></td>
+<td><p>1</p></td>
+<td><p>1-128</p></td>
+<td><p>How many copies of the subpatch play. Changing it rebuilds them; the voices message changes the count while it plays.</p></td>
+</tr>
+<tr class="row-even"><td><p>inlets</p></td>
+<td><p>1</p></td>
+<td><p>0-16</p></td>
+<td><p>How many inlets: inlet N is the signal of the ~in N objects and the messages of the .in N objects inside.</p></td>
+</tr>
+<tr class="row-odd"><td><p>outlets</p></td>
+<td><p>1</p></td>
+<td><p>0-16</p></td>
+<td><p>How many signal outlets: outlet N is the sum over the voices of the ~out N objects inside.</p></td>
+</tr>
+<tr class="row-even"><td><p>messages</p></td>
+<td><p>0</p></td>
+<td><p>0-16</p></td>
+<td><p>How many message outlets, after the signal outlets: what the .out objects inside send. The last outlet always sends the number of the voice that sent.</p></td>
+</tr>
+<tr class="row-odd"><td><p>steal</p></td>
+<td><p>0</p></td>
+<td><p>0 or non-zero</p></td>
+<td><p>0: a note, midinote or midievent note-on with no free voice is dropped. Any other value: it goes to the voice started longest ago. The steal message changes it.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="thispoly">
+<h2><a class="toc-backref" href="#id18" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~thispoly</span></code></a><a class="headerlink" href="#thispoly" title="Link to this heading">#</a></h2>
+<p>Inside a ~poly: sets the voice busy or free for note allocation, mutes it, and reports its number.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dThispoly</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Says whether its voice is busy, which decides where <code class="docutils literal notranslate"><span class="pre">note</span></code>, <code class="docutils literal notranslate"><span class="pre">midinote</span></code>
+and a <code class="docutils literal notranslate"><span class="pre">midievent</span></code> note-on go:</p>
+<ul class="simple">
+<li><p>A number: non-zero busy, 0 free. <code class="docutils literal notranslate"><span class="pre">busy</span> <span class="pre">&lt;0|1&gt;</span></code> does the same.</p></li>
+<li><p>A signal: busy while any sample of the block is non-zero, set each block.
+An envelope makes a voice busy until it has faded out.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mute</span> <span class="pre">&lt;0|1&gt;</span></code>: mutes or unmutes this voice, as the <code class="docutils literal notranslate"><span class="pre">~poly</span></code>’s <code class="docutils literal notranslate"><span class="pre">mute</span></code>
+does, and reports it.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">automute</span> <span class="pre">&lt;0|1&gt;</span></code>: 1 mutes the voice whenever it is not busy and unmutes
+it when it becomes busy. A note the <code class="docutils literal notranslate"><span class="pre">~poly</span></code> gives the voice unmutes it
+first, so a voice whose busy flag comes from a signal runs and can say it
+is busy; when that signal falls to 0 the voice mutes itself. A voice that
+is not busy is muted as soon as <code class="docutils literal notranslate"><span class="pre">automute</span> <span class="pre">1</span></code> arrives; <code class="docutils literal notranslate"><span class="pre">automute</span> <span class="pre">0</span></code>
+leaves the mute as it is.</p></li>
+<li><p>A bang: the voice count out of the right outlet, then the voice number out
+of the left.</p></li>
+</ul>
+<p>The middle outlet reports the voice’s mute state whenever it changes through
+this object or through the <code class="docutils literal notranslate"><span class="pre">~poly</span></code>. Outside a <code class="docutils literal notranslate"><span class="pre">~poly</span></code> it reports voice 0
+of 1 and changes nothing.</p>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>busy</p></td>
+<td><p>BUFFER, FLOAT, INT, BANG, LIST</p></td>
+<td><p>—</p></td>
+<td><p>A number: non-zero busy, 0 free; a busy voice gets no note, midinote or midievent note-on. A signal: busy while any sample is non-zero. ‘mute 1’ / ‘mute 0’ mutes and unmutes the voice; ‘automute 1’ mutes it whenever it is not busy. A bang reports the voice count and number.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>voice</p></td>
+<td><p>INT</p></td>
+<td><p>0-128</p></td>
+<td><p>The voice number on a bang, from 1; 0 outside a ~poly.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>mute</p></td>
+<td><p>INT</p></td>
+<td><p>0 or 1</p></td>
+<td><p>1 when the voice is muted, 0 when unmuted, as it changes.</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>voices</p></td>
+<td><p>INT</p></td>
+<td><p>1-128</p></td>
+<td><p>The ~poly’s voice count on a bang; 1 outside a ~poly.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
 </section>
 
 
@@ -1020,11 +1835,20 @@ passed on as by <code class="docutils literal notranslate"><span class="pre">~in
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#in"><code class="docutils literal notranslate"><span class="pre">.in</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#inlet"><code class="docutils literal notranslate"><span class="pre">.inlet</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#out"><code class="docutils literal notranslate"><span class="pre">.out</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#outlet"><code class="docutils literal notranslate"><span class="pre">.outlet</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#patcher"><code class="docutils literal notranslate"><span class="pre">patcher</span></code></a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1"><code class="docutils literal notranslate"><span class="pre">~inlet</span></code></a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2"><code class="docutils literal notranslate"><span class="pre">~outlet</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#begin"><code class="docutils literal notranslate"><span class="pre">~begin</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1"><code class="docutils literal notranslate"><span class="pre">~in</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2"><code class="docutils literal notranslate"><span class="pre">~inlet</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mute"><code class="docutils literal notranslate"><span class="pre">~mute</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3"><code class="docutils literal notranslate"><span class="pre">~out</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4"><code class="docutils literal notranslate"><span class="pre">~outlet</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pass"><code class="docutils literal notranslate"><span class="pre">~pass</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#poly"><code class="docutils literal notranslate"><span class="pre">~poly</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#thispoly"><code class="docutils literal notranslate"><span class="pre">~thispoly</span></code></a></li>
 </ul>
   </nav></div>
 

@@ -282,6 +282,11 @@
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="index.html">Patcher object reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="filters.html">Filters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="delay.html">Delay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dynamics.html">Dynamics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sampling.html">Sampling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="spectral.html">Spectral</a></li>
+<li class="toctree-l3"><a class="reference internal" href="analysis.html">Analysis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="math.html">Math</a></li>
 <li class="toctree-l3"><a class="reference internal" href="random.html">Random</a></li>
 <li class="toctree-l3"><a class="reference internal" href="routing.html">Routing</a></li>
@@ -1308,10 +1313,10 @@ the same way.</p></li>
 <p>Between the <code class="docutils literal notranslate"><span class="pre">%</span></code> and the letter a placeholder may have, in this order: the
 flags <code class="docutils literal notranslate"><span class="pre">-</span></code> (align left) and <code class="docutils literal notranslate"><span class="pre">0</span></code> (pad a number with zeros), a width of at
 most 64, and a <code class="docutils literal notranslate"><span class="pre">.precision</span></code> of at most 9 (decimals for <code class="docutils literal notranslate"><span class="pre">%f</span></code>, the most
-characters for <code class="docutils literal notranslate"><span class="pre">%s</span></code>). So <code class="docutils literal notranslate"><span class="pre">%03d</span></code> writes <code class="docutils literal notranslate"><span class="pre">7</span></code> as <code class="docutils literal notranslate"><span class="pre">007</span></code> and <code class="docutils literal notranslate"><span class="pre">%.2f</span></code>
-writes <code class="docutils literal notranslate"><span class="pre">0.5</span></code> as <code class="docutils literal notranslate"><span class="pre">0.50</span></code>. Anything else after a <code class="docutils literal notranslate"><span class="pre">%</span></code>, including a larger
-width or precision, is logged and copied into the output as it was typed. A leading word <code class="docutils literal notranslate"><span class="pre">symout</span></code> is accepted and
-dropped; it changes nothing.</p>
+characters for <code class="docutils literal notranslate"><span class="pre">%s</span></code>). So <code class="docutils literal notranslate"><span class="pre">%03d</span></code> writes <code class="docutils literal notranslate"><span class="pre">7</span></code> as <code class="docutils literal notranslate"><span class="pre">007</span></code> and <code class="docutils literal notranslate"><span class="pre">%.2f</span></code> writes
+<code class="docutils literal notranslate"><span class="pre">0.5</span></code> as <code class="docutils literal notranslate"><span class="pre">0.50</span></code>. Anything else after a <code class="docutils literal notranslate"><span class="pre">%</span></code>, including a larger width or
+precision, is logged and copied into the output as it was typed. A leading word
+<code class="docutils literal notranslate"><span class="pre">symout</span></code> is accepted and dropped; it changes nothing.</p>
 <p><strong>What an inlet stores</strong></p>
 <ul class="simple">
 <li><p>Every inlet takes an int, a float or a list, whatever its placeholder.</p></li>

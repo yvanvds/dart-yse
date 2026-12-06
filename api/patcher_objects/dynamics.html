@@ -1,0 +1,1562 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Dynamics &#8212; dart-yse 0.2</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/sphinx-book-theme.css?v=4418a689" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../../_static/documentation_options.js?v=7f7c277e"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'api/patcher_objects/dynamics';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Sampling" href="sampling.html" />
+    <link rel="prev" title="Delay" href="delay.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.2" />
+  
+    
+    <script src="../../_static/searchtools.js"></script>
+    <script src="../../_static/language_data.js"></script>
+    <script src="../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">dart-yse 0.2</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../../index.html">
+                    dart-yse
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../intro/index.html">What is dart-yse?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../intro/mental_model.html">Mental model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../intro/install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../intro/hello_sound.html">Hello, sound</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../intro/sessions_and_devices.html">Sessions and devices</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../intro/upgrading.html">Upgrading to package:yse 0.2.0 (libYSE 3.1)</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../tutorials/index.html">Tutorials</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../tutorials/06_clocks_and_clips.html">Clocks and clips</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tutorials/05_patcher.html">Patcher: modular synthesis in code</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">API reference</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="../index.html">API Reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../core.html">Core</a></li>
+
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../sounds.html">Sound</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../channels.html">Channel</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../devices.html">Devices</a></li>
+
+
+<li class="toctree-l2"><a class="reference internal" href="../listener.html">Listener</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../reverb.html">Reverb</a></li>
+
+
+<li class="toctree-l2"><a class="reference internal" href="../dsp.html">DSP</a></li>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../midi.html">MIDI</a></li>
+
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../clip.html">Clip transport</a></li>
+
+
+<li class="toctree-l2"><a class="reference internal" href="../synth.html">Synth</a></li>
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../music.html">Music</a></li>
+
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../patcher.html">Patcher</a></li>
+
+
+
+
+
+
+
+
+
+
+<li class="toctree-l2 current active has-children"><a class="reference internal" href="index.html">Patcher object reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="signal_generators.html">Signal generators</a></li>
+<li class="toctree-l3"><a class="reference internal" href="filters.html">Filters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="delay.html">Delay</a></li>
+<li class="toctree-l3 current active"><a class="current reference internal" href="#">Dynamics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sampling.html">Sampling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="spectral.html">Spectral</a></li>
+<li class="toctree-l3"><a class="reference internal" href="analysis.html">Analysis</a></li>
+<li class="toctree-l3"><a class="reference internal" href="math.html">Math</a></li>
+<li class="toctree-l3"><a class="reference internal" href="random.html">Random</a></li>
+<li class="toctree-l3"><a class="reference internal" href="routing.html">Routing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="control_flow.html">Control flow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lists.html">Lists</a></li>
+<li class="toctree-l3"><a class="reference internal" href="strings.html">Strings and symbols</a></li>
+<li class="toctree-l3"><a class="reference internal" href="collections.html">Collections</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dictionaries.html">Dictionaries</a></li>
+<li class="toctree-l3"><a class="reference internal" href="arrays.html">Arrays</a></li>
+<li class="toctree-l3"><a class="reference internal" href="time.html">Time</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sequencing.html">Sequencing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="midi.html">MIDI</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gui.html">GUI controls</a></li>
+<li class="toctree-l3"><a class="reference internal" href="input_output.html">Input and output</a></li>
+<li class="toctree-l3"><a class="reference internal" href="subpatchers.html">Subpatchers</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="../utils.html">Utilities</a></li>
+
+
+<li class="toctree-l2"><a class="reference internal" href="../buffer_io.html">BufferIO</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../log.html">Log</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../bus.html">Bus</a></li>
+
+
+
+
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../live_coding.html">LiveCoding</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../enums.html">Enums</a></li>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</ul>
+</details></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/yvanvds/dart-yse" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/yvanvds/dart-yse/issues/new?title=Issue%20on%20page%20%2Fapi/patcher_objects/dynamics.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../../_sources/api/patcher_objects/dynamics.rst" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.rst</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Dynamics</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#comp"><code class="docutils literal notranslate"><span class="pre">~comp</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gain"><code class="docutils literal notranslate"><span class="pre">~gain</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#limi"><code class="docutils literal notranslate"><span class="pre">~limi</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#multiband"><code class="docutils literal notranslate"><span class="pre">~multiband</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#normalize"><code class="docutils literal notranslate"><span class="pre">~normalize</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#peaklim"><code class="docutils literal notranslate"><span class="pre">~peaklim</span></code></a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="dynamics">
+<h1>Dynamics<a class="headerlink" href="#dynamics" title="Link to this heading">#</a></h1>
+<p>Compressors, limiters, gates and envelope followers.</p>
+<p>6 objects. Every entry is
+pulled directly from the engine registry, which reads the <code class="docutils literal notranslate"><span class="pre">ADD_DESCRIPTION</span></code>
+/ <code class="docutils literal notranslate"><span class="pre">INLET_DOC</span></code> / <code class="docutils literal notranslate"><span class="pre">OUTLET_DOC</span></code> / <code class="docutils literal notranslate"><span class="pre">PARAM_DOC</span></code> macros in the libYSE
+source; the longer notes under each summary are ported from the libYSE
+documentation. The <code class="docutils literal notranslate"><span class="pre">~</span></code> prefix marks DSP / audio-rate objects; <code class="docutils literal notranslate"><span class="pre">.</span></code> marks
+control-rate objects. Links into the patcher guide (messages, time, data,
+files, …) lead to the libYSE documentation, which also has this
+<a class="extlink-yse-cpp reference external" href="https://yvanvds.github.io/yse-soundengine/patcher/objects/dynamics.html">category’s page</a>.</p>
+<nav class="contents local" id="contents">
+<ul class="simple">
+<li><p><a class="reference internal" href="#comp" id="id1"><code class="docutils literal notranslate"><span class="pre">~comp</span></code></a></p></li>
+<li><p><a class="reference internal" href="#gain" id="id2"><code class="docutils literal notranslate"><span class="pre">~gain</span></code></a></p></li>
+<li><p><a class="reference internal" href="#limi" id="id3"><code class="docutils literal notranslate"><span class="pre">~limi</span></code></a></p></li>
+<li><p><a class="reference internal" href="#multiband" id="id4"><code class="docutils literal notranslate"><span class="pre">~multiband</span></code></a></p></li>
+<li><p><a class="reference internal" href="#normalize" id="id5"><code class="docutils literal notranslate"><span class="pre">~normalize</span></code></a></p></li>
+<li><p><a class="reference internal" href="#peaklim" id="id6"><code class="docutils literal notranslate"><span class="pre">~peaklim</span></code></a></p></li>
+</ul>
+</nav>
+<section id="comp">
+<h2><a class="toc-backref" href="#id1" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~comp</span></code></a><a class="headerlink" href="#comp" title="Link to this heading">#</a></h2>
+<p>A stereo compressor: when the level goes over the threshold, both channels are turned down by the same amount, set by the ratio, attack and release. Takes a sidechain signal and reports the gain reduction.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dComp</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>A stereo compressor. When the level goes over the threshold, the signal is
+turned down: with a ratio of 4, a level 8 dB over the threshold comes out 2 dB
+over it. Both channels share one gain, taken from the louder of them, so the
+balance between them stays put. The attack sets how quickly the gain comes
+down when the level rises, the release how quickly it comes back up. Without
+a <code class="docutils literal notranslate"><span class="pre">delay</span></code> the output is not delayed, and a sudden peak can get through
+before the gain has come down.</p>
+<p>Connect a signal to the right inlet and the level is taken from it instead of
+from the left and right signal: a kick drum there makes a bass line duck on
+every hit. Unconnected, the compressor listens to its own input.</p>
+<p>The settings are words and values, as arguments (saved with the patch) or as
+messages to the left inlet (not saved):</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">threshold</span> <span class="pre">&lt;dB&gt;</span></code>: the level above which the signal is compressed, default
+-18, from -60 to 0.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ratio</span> <span class="pre">&lt;n&gt;</span></code>: how hard it is compressed, default 4, from 1 (not at all) to
+20.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">attack</span> <span class="pre">&lt;ms&gt;</span></code> and <code class="docutils literal notranslate"><span class="pre">release</span> <span class="pre">&lt;ms&gt;</span></code>: default 10 and 100, from 0.1 to 2000.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">makeup</span> <span class="pre">&lt;dB&gt;</span></code>: gain after compression, to bring the level back up,
+default 0, from -24 to 24.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">detector</span> <span class="pre">&lt;0|1&gt;</span></code>: how the level is measured: 0 (the default) the peak of
+every sample, 1 the average power over 10 ms, which is smoother and closer
+to how loud it sounds.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mix</span> <span class="pre">&lt;0-1&gt;</span></code>: how much of the compressed signal comes out, default 1; lower
+values blend in the signal as it came in.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">bypass</span> <span class="pre">&lt;0|1&gt;</span></code>: send the signal through unchanged. The level is still
+followed, so switching back does not jump.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">range</span> <span class="pre">&lt;dB&gt;</span></code>: the most the signal is turned down, default 120 (no limit),
+from 0 to 120. With <code class="docutils literal notranslate"><span class="pre">range</span> <span class="pre">6</span></code> a loud passage is never more than 6 dB
+quieter.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">smoothgain</span> <span class="pre">&lt;ms&gt;</span></code>: smooth the gain changes further, after the attack and
+release, default 0 (off), up to 1000.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">freezelevel</span> <span class="pre">&lt;0|1&gt;</span></code>: hold the gain where it is, default 0. The level is
+still followed, so switching back picks up from there.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">progressiverelease</span> <span class="pre">&lt;0|1&gt;</span></code>: let the gain come back up faster the more the
+signal was turned down: twice as fast at 6 dB, three times at 12, default 0.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ngenabled</span> <span class="pre">&lt;0|1&gt;</span></code>: a noise gate, default 0. While the level stays under
+<code class="docutils literal notranslate"><span class="pre">ngthreshold</span> <span class="pre">&lt;dB&gt;</span></code> (default -60, from -96 to 0) the signal fades out over
+the release time, and it fades back in over the attack time.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">delay</span> <span class="pre">&lt;ms&gt;</span></code>: look ahead, default 0. The signal is delayed by this much
+while the level is taken from it undelayed, so the gain is already down
+when a peak comes out. The output is that much late; the delay is rounded
+to samples, at most 4096. Changing it empties the delay, so expect a short
+gap.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sidechainfilterenabled</span> <span class="pre">&lt;0|1&gt;</span></code>: take the level from the signal with its
+lows cut, below <code class="docutils literal notranslate"><span class="pre">sidechainfilterfreq</span> <span class="pre">&lt;Hz&gt;</span></code> (default 100, from 10 to
+20000), default 0. A bass or kick drum then no longer pumps the rest of
+the mix. Only the level is filtered, not the signal that comes out.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">channelcoupling</span> <span class="pre">&lt;0|1&gt;</span></code>: 1 (the default) turns both channels down by the
+same amount; 0 gives each channel a gain of its own, so a loud left channel
+does not turn the right one down. With a sidechain, each channel then
+listens to the sidechain alone.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">meters</span> <span class="pre">&lt;0|1&gt;</span></code>: whether the rightmost outlet reports, default 1.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">meterrate</span> <span class="pre">&lt;ms&gt;</span></code>: how often it reports, default 100; 0 reports every audio
+block.</p></li>
+</ul>
+<p>The rightmost outlet sends the deepest gain reduction since the last report,
+in dB, read at the end of each audio block: 0 when nothing was compressed, -6
+when the signal was halved. The noise gate counts as gain reduction too.
+<code class="docutils literal notranslate"><span class="pre">meterdata</span></code> asks for one report after the next block, even with the meters
+off. An unconnected left or middle inlet reads the last number sent to it,
+else 0.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~comp threshold -24 ratio 6 attack 2 release 80 makeup 4]
+a bass line held in place, brought back up by 4 dB after compression
+
+[~comp threshold -20 ratio 10 attack 0.1 delay 2 sidechainfilterenabled 1]
+a mix held under control without the kick pumping it, 2 ms late
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>left</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>any float</p></td>
+<td><p>The left signal (unconnected, the last number sent here, else 0). Takes threshold &lt;dB&gt;, ratio &lt;n&gt;, attack &lt;ms&gt;, release &lt;ms&gt;, makeup &lt;dB&gt;, detector &lt;0|1&gt;, mix &lt;0-1&gt;, bypass &lt;0|1&gt;, range &lt;dB&gt;, smoothgain &lt;ms&gt;, freezelevel &lt;0|1&gt;, progressiverelease &lt;0|1&gt;, ngenabled &lt;0|1&gt;, ngthreshold &lt;dB&gt;, delay &lt;ms&gt;, sidechainfilterenabled &lt;0|1&gt;, sidechainfilterfreq &lt;Hz&gt;, channelcoupling &lt;0|1&gt;, meters &lt;0|1&gt;, meterrate &lt;ms&gt; and meterdata.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>right</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>any float</p></td>
+<td><p>The right signal (unconnected, the last number sent here, else 0).</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>sidechain</p></td>
+<td><p>BUFFER</p></td>
+<td><p>any float</p></td>
+<td><p>While connected, the level is taken from this signal instead of the left and right signal. Unconnected, the compressor listens to its own input.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>left</p></td>
+<td><p>BUFFER</p></td>
+<td><p>any float</p></td>
+<td><p>The left signal compressed.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>right</p></td>
+<td><p>BUFFER</p></td>
+<td><p>any float</p></td>
+<td><p>The right signal compressed.</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>reduction</p></td>
+<td><p>FLOAT</p></td>
+<td><p>0 or less</p></td>
+<td><p>The deepest gain reduction since the last report, in dB, read at the end of each block: every meterrate ms while meters is on, and after the next block on meterdata.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>settings</p></td>
+<td><p>—</p></td>
+<td><p>words and values</p></td>
+<td><p>Any of ‘threshold &lt;dB&gt;’ (-18, -60 to 0), ‘ratio &lt;n&gt;’ (4, 1 to 20), ‘attack &lt;ms&gt;’ (10), ‘release &lt;ms&gt;’ (100), ‘makeup &lt;dB&gt;’ (0, -24 to 24), ‘detector &lt;0|1&gt;’ (0: peak, 1: RMS), ‘mix &lt;0-1&gt;’ (1, fully compressed), ‘bypass &lt;0|1&gt;’ (0), ‘meters &lt;0|1&gt;’ (1), ‘meterrate &lt;ms&gt;’ (100), ‘range &lt;dB&gt;’ (120, no limit, 0 to 120), ‘smoothgain &lt;ms&gt;’ (0, off, to 1000), ‘freezelevel &lt;0|1&gt;’ (0), ‘progressiverelease &lt;0|1&gt;’ (0), ‘ngenabled &lt;0|1&gt;’ (0), ‘ngthreshold &lt;dB&gt;’ (-60, -96 to 0), ‘delay &lt;ms&gt;’ (0, lookahead, at most 4096 samples), ‘sidechainfilterenabled &lt;0|1&gt;’ (0), ‘sidechainfilterfreq &lt;Hz&gt;’ (100, 10 to 20000) and ‘channelcoupling &lt;0|1&gt;’ (1: linked, 0: each channel on its own).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="gain">
+<h2><a class="toc-backref" href="#id2" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~gain</span></code></a><a class="headerlink" href="#gain" title="Link to this heading">#</a></h2>
+<p>A mixer fader: scales a signal by the gain of a slider position on a log taper, ramping to each new gain over the interpolation time. Position 128 of 158 is unity gain. The host draws the slider.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dGain</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>A mixer fader. The signal in the left inlet comes out multiplied by the gain
+of a slider position, and when the position changes the gain moves to the new
+value in a straight line over the interpolation time, 10 milliseconds unless
+the first argument or the right inlet says otherwise (0 jumps), so moving the
+fader does not click.</p>
+<p>The slider has <code class="docutils literal notranslate"><span class="pre">size</span></code> steps, 158 by default: positions 0 to 157. Position 0
+is silence. Above it the taper is logarithmic: the gain at position <code class="docutils literal notranslate"><span class="pre">p</span></code> is
+<code class="docutils literal notranslate"><span class="pre">scale</span> <span class="pre">*</span> <span class="pre">inc</span> <span class="pre">^</span> <span class="pre">(p</span> <span class="pre">-</span> <span class="pre">size)</span></code>, so each step multiplies the gain by <code class="docutils literal notranslate"><span class="pre">inc</span></code>.
+With the defaults (<code class="docutils literal notranslate"><span class="pre">scale</span></code> 7.94321, <code class="docutils literal notranslate"><span class="pre">inc</span></code> 1.071519) a step is 0.6 dB and
+ten steps are 6 dB, position 128 is unity gain, position 1 is 76.2 dB below
+unity, and the top position, 157, is 17.4 dB above unity. The arguments are
+<code class="docutils literal notranslate"><span class="pre">interp</span></code>, <code class="docutils literal notranslate"><span class="pre">size</span></code>, <code class="docutils literal notranslate"><span class="pre">scale</span></code> and <code class="docutils literal notranslate"><span class="pre">inc</span></code>, in that order; the words
+<code class="docutils literal notranslate"><span class="pre">interp</span></code>, <code class="docutils literal notranslate"><span class="pre">size</span></code>, <code class="docutils literal notranslate"><span class="pre">scale</span></code> and <code class="docutils literal notranslate"><span class="pre">inc</span></code> followed by a number change them
+while it plays, but are not saved. A position above a new, smaller size moves
+down to the top of the slider.</p>
+<p>A number in the left inlet sets the position (a fraction is dropped, and the
+position is held to the slider) and sends it out the right outlet; a bang
+sends it again. <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">&lt;n&gt;</span></code> sets the position without sending it. The
+position is not saved with the patch, so a fader starts at silence.</p>
+<p>The engine keeps the slider; the host draws it. Its GUI value is two numbers,
+the position and the size, and it can be written back: as a list
+<code class="docutils literal notranslate"><span class="pre">&lt;position&gt;</span> <span class="pre">&lt;size&gt;</span></code>, which sets the size first and then the position as a
+number would, or one number at a time, with <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">0</span> <span class="pre">&lt;position&gt;</span></code> and
+<code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">1</span> <span class="pre">&lt;size&gt;</span></code>. A host lets the user drag the fader by sending the position
+to the left inlet; how it looks is up to the host.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~adc] -&gt; [~gain 20] -&gt; [~dac]
+[.i 128] -&gt; left inlet of [~gain 20]   the input at unity, faded in over 20 ms
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>signal</p></td>
+<td><p>BUFFER, FLOAT, INT, BANG, LIST</p></td>
+<td><p>0 to size - 1</p></td>
+<td><p>The signal to scale; unconnected it reads as silence. A number sets the slider position (its whole part, 0 to size - 1) and sends it out; a bang sends it; a list ‘&lt;position&gt; [&lt;size&gt;]’ is the GUI value back; ‘set &lt;n&gt;’ sets the position without sending it, and ‘set 0 &lt;n&gt;’ / ‘set 1 &lt;size&gt;’ write one GUI cell. Also takes ‘size &lt;n&gt;’, ‘scale &lt;x&gt;’, ‘inc &lt;x&gt;’ and ‘interp &lt;ms&gt;’.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>interp</p></td>
+<td><p>FLOAT, INT</p></td>
+<td><p>0 or more ms</p></td>
+<td><p>The interpolation time in milliseconds: how long the gain takes to reach a new position. 0 jumps.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>out</p></td>
+<td><p>BUFFER</p></td>
+<td><p>any float</p></td>
+<td><p>The signal times the gain, ramped to each new position.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>position</p></td>
+<td><p>INT</p></td>
+<td><p>0 to size - 1</p></td>
+<td><p>The slider position, sent when a number, a list or a bang arrives, not on ‘set’.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>interp</p></td>
+<td><p>10</p></td>
+<td><p>0 or more ms</p></td>
+<td><p>The interpolation time in milliseconds (‘~gain 50’); the right inlet and ‘interp &lt;ms&gt;’ set it too. 0 jumps to each new gain.</p></td>
+</tr>
+<tr class="row-odd"><td><p>size</p></td>
+<td><p>158</p></td>
+<td><p>2 or more</p></td>
+<td><p>The number of slider steps (‘~gain 10 128’): the positions are 0 to size - 1, and the gain at a position p above 0 is scale * inc ^ (p - size).</p></td>
+</tr>
+<tr class="row-even"><td><p>scale</p></td>
+<td><p>7.94321</p></td>
+<td><p>any float</p></td>
+<td><p>The gain one step below the top of the slider times inc (‘~gain 10 158 1’). The default makes position 128 unity gain.</p></td>
+</tr>
+<tr class="row-odd"><td><p>inc</p></td>
+<td><p>1.071519</p></td>
+<td><p>greater than 0</p></td>
+<td><p>The factor between the gains of neighbouring positions (‘~gain 10 158 7.94321 1.122’). The default is 0.6 dB a step.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="limi">
+<h2><a class="toc-backref" href="#id3" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~limi</span></code></a><a class="headerlink" href="#limi" title="Link to this heading">#</a></h2>
+<p>A brickwall lookahead peak limiter: delays the signal by the lookahead and brings the gain down before a peak arrives, so no output sample exceeds the threshold. One inlet and outlet per channel; the channels share one gain.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dLimi</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>A brickwall peak limiter that looks ahead. The signal is delayed by the
+lookahead, and the gain is worked out from the signal before the delay, so it
+can come down gradually and reach what a peak needs by the time that peak
+comes out. No output sample is louder than the threshold (then the postamp),
+and there is no overshoot on a sudden peak. The cost is latency: the output is
+<code class="docutils literal notranslate"><span class="pre">lookahead</span></code> samples late.</p>
+<p>The first two arguments are the number of channels (1-64, default 1), one
+inlet and one outlet each, and the size of the delay line in samples (default
+512), which is the longest lookahead the object can use. All channels share
+one gain, taken from the loudest of them, so a peak on one channel turns the
+others down by the same amount and the balance between them stays put.</p>
+<p>After those, the settings as words and values, which are saved with the patch;
+the same words sent as messages to the left inlet change them while it plays,
+but are not saved:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">threshold</span> <span class="pre">&lt;dB&gt;</span></code>: the highest output level, default 0 (full scale).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">lookahead</span> <span class="pre">&lt;samples&gt;</span></code>: how far ahead the gain looks, default 100, at most
+the delay-line size. Changing it empties the delay line, so expect a short
+gap.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">release</span> <span class="pre">&lt;ms&gt;</span></code>: how long the gain takes to come back up after a peak,
+default 100.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mode</span> <span class="pre">&lt;0|1&gt;</span></code>: the shape of the release: 0 a straight line, 1 (the
+default) a curve that slows as it gets close.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">preamp</span> <span class="pre">&lt;dB&gt;</span></code> and <code class="docutils literal notranslate"><span class="pre">postamp</span> <span class="pre">&lt;dB&gt;</span></code>: gain before and after the limiter,
+default 0. Raising the preamp drives the signal harder into the limiter.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dcblock</span> <span class="pre">&lt;0|1&gt;</span></code>: remove DC offset before limiting, default 0.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">bypass</span> <span class="pre">&lt;0|1&gt;</span></code>: send the signal through unchanged, still delayed by the
+lookahead so switching does not jump in time.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">clear</span></code> empties the delay line and lets the gain return to 1 at once. An
+unconnected inlet reads the last number sent to it, else 0.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~limi 2 512 threshold -1 lookahead 64 release 50]
+a stereo master limiter holding both channels under -1 dB, 64 samples late
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>channel 1</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>any float</p></td>
+<td><p>The signal of channel 1 (unconnected, the last number sent here, else 0). Takes the settings as messages: threshold &lt;dB&gt;, release &lt;ms&gt;, lookahead &lt;samples&gt;, preamp &lt;dB&gt;, postamp &lt;dB&gt;, mode &lt;0|1&gt;, dcblock &lt;0|1&gt;, bypass &lt;0|1&gt;, and clear.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>channel 1</p></td>
+<td><p>BUFFER</p></td>
+<td><p>any float</p></td>
+<td><p>Channel 1 limited to the threshold (then the postamp), lookahead samples late.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>settings</p></td>
+<td><p>1 512</p></td>
+<td><p>numbers, then words and values</p></td>
+<td><p>The channel count (1-64, default 1) and the delay-line size in samples (default 512, the longest lookahead), then any of ‘threshold &lt;dB&gt;’ (0), ‘release &lt;ms&gt;’ (100), ‘lookahead &lt;samples&gt;’ (100), ‘preamp &lt;dB&gt;’ (0), ‘postamp &lt;dB&gt;’ (0), ‘mode &lt;0|1&gt;’ (1), ‘dcblock &lt;0|1&gt;’ (0) and ‘bypass &lt;0|1&gt;’ (0).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="multiband">
+<h2><a class="toc-backref" href="#id4" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~multiband</span></code></a><a class="headerlink" href="#multiband" title="Link to this heading">#</a></h2>
+<p>A multiband compressor: splits a stereo signal into 2 to 5 frequency bands, compresses each band on its own and adds them back together. Reports the gain reduction of every band.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dMultiband</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>A multiband compressor for a stereo signal, the kind used in mastering. The
+signal is split into frequency bands, each band is compressed on its own, and
+the bands are added back together. A loud bass then only turns the bass down,
+and the cymbals above it keep their level. The first argument is the number
+of bands, from 2 to 5 (default 4): <code class="docutils literal notranslate"><span class="pre">~multiband</span> <span class="pre">4</span></code> and <code class="docutils literal notranslate"><span class="pre">~multiband</span> <span class="pre">5</span></code> are
+the usual choices.</p>
+<p>The bands are split by crossovers that fall off at 18 dB per octave. Added
+back together without compression, the bands give the input back at the same
+level at every frequency; only the phase moves a little around each
+crossover. The channels share one gain per band, so the balance between left
+and right stays put, while the bands each have a gain of their own. There is
+no lookahead and no latency.</p>
+<p>The settings are words and values, after the band count as arguments (saved
+with the patch) or as messages to the left inlet (not saved). A band word
+sets every band, or only one when the band’s number follows it:
+<code class="docutils literal notranslate"><span class="pre">threshold</span> <span class="pre">-20</span></code> sets them all, <code class="docutils literal notranslate"><span class="pre">threshold2</span> <span class="pre">-26</span></code> only the second band from
+the bottom.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">threshold</span> <span class="pre">&lt;dB&gt;</span></code>: the level above which a band is compressed, default
+-18, from -60 to 0.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ratio</span> <span class="pre">&lt;n&gt;</span></code>: how hard, default 4, from 1 (not at all) to 20.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">attack</span> <span class="pre">&lt;ms&gt;</span></code> and <code class="docutils literal notranslate"><span class="pre">release</span> <span class="pre">&lt;ms&gt;</span></code>: default 10 and 100, from 0.1 to 2000.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">makeup</span> <span class="pre">&lt;dB&gt;</span></code>: gain after the compression, default 0, from -24 to 24.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">drive</span> <span class="pre">&lt;dB&gt;</span></code>: gain into the band’s compressor, default 0, from -96 to 24.
+More drive is more compression.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">level</span> <span class="pre">&lt;dB&gt;</span></code>: the band’s level in the mix, default 0, from -96 to 24.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">freq1</span></code> to <code class="docutils literal notranslate"><span class="pre">freq4</span> <span class="pre">&lt;Hz&gt;</span></code>: the crossovers, from the bottom up. <code class="docutils literal notranslate"><span class="pre">freq1</span></code>
+lies between bands 1 and 2. The defaults are 1000 for 2 bands; 300 and 3000
+for 3; 200, 1000 and 5000 for 4; 120, 500, 2000 and 8000 for 5.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">output</span> <span class="pre">&lt;dB&gt;</span></code>: gain on the sum of the bands, default 0.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">detector</span> <span class="pre">&lt;0|1&gt;</span></code>: how the level is measured: 0 (the default) the peak of
+every sample, 1 the average power over 10 ms.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">bypass</span> <span class="pre">&lt;0|1&gt;</span></code>: send the signal through unchanged. The bands are still
+followed, so switching back does not jump.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">meters</span> <span class="pre">&lt;0|1&gt;</span></code>: whether the meter outlets report, default 1.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">meterrate</span> <span class="pre">&lt;ms&gt;</span></code>: how often they report, default 100; 0 reports every
+audio block.</p></li>
+</ul>
+<p>After the left and right outlets comes one outlet per band, from the bottom
+up. Each sends its band’s deepest gain reduction since the last report, in
+dB, read at the end of each audio block: 0 when nothing was compressed.
+<code class="docutils literal notranslate"><span class="pre">meterdata</span></code> asks for one report after the next block, even with the meters
+off. An unconnected inlet reads the last number sent to it, else 0.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~multiband 5 threshold -24 ratio 3 ratio1 6 freq1 90 output 2]
+a mix held together, the lowest band held hardest, 2 dB louder overall
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>left</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>any float</p></td>
+<td><p>The left signal (unconnected, the last number sent here, else 0). Takes the settings as messages: threshold, ratio, attack, release, makeup, drive and level &lt;value&gt; (every band, or one with its number after the word: threshold2 &lt;dB&gt;), freq1-freq4 &lt;Hz&gt;, output &lt;dB&gt;, detector &lt;0|1&gt;, bypass &lt;0|1&gt;, meters &lt;0|1&gt;, meterrate &lt;ms&gt;, and meterdata.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>right</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>any float</p></td>
+<td><p>The right signal (unconnected, the last number sent here, else 0).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>left</p></td>
+<td><p>BUFFER</p></td>
+<td><p>any float</p></td>
+<td><p>The left signal compressed, its bands added back together.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>right</p></td>
+<td><p>BUFFER</p></td>
+<td><p>any float</p></td>
+<td><p>The right signal compressed, its bands added back together.</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>band 1</p></td>
+<td><p>FLOAT</p></td>
+<td><p>0 or less</p></td>
+<td><p>The deepest gain reduction of band 1 since the last report, in dB, read at the end of each block: every meterrate ms while meters is on, and after the next block on meterdata.</p></td>
+</tr>
+<tr class="row-odd"><td><p>3</p></td>
+<td><p>band 2</p></td>
+<td><p>FLOAT</p></td>
+<td><p>0 or less</p></td>
+<td><p>The deepest gain reduction of band 2 since the last report, in dB, read at the end of each block: every meterrate ms while meters is on, and after the next block on meterdata.</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>band 3</p></td>
+<td><p>FLOAT</p></td>
+<td><p>0 or less</p></td>
+<td><p>The deepest gain reduction of band 3 since the last report, in dB, read at the end of each block: every meterrate ms while meters is on, and after the next block on meterdata.</p></td>
+</tr>
+<tr class="row-odd"><td><p>5</p></td>
+<td><p>band 4</p></td>
+<td><p>FLOAT</p></td>
+<td><p>0 or less</p></td>
+<td><p>The deepest gain reduction of band 4 since the last report, in dB, read at the end of each block: every meterrate ms while meters is on, and after the next block on meterdata.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>settings</p></td>
+<td><p>4</p></td>
+<td><p>a number, then words and values</p></td>
+<td><p>The band count (2-5, default 4), then any of ‘threshold &lt;dB&gt;’ (-18, -60 to 0), ‘ratio &lt;n&gt;’ (4, 1 to 20), ‘attack &lt;ms&gt;’ (10), ‘release &lt;ms&gt;’ (100), ‘makeup &lt;dB&gt;’ (0, -24 to 24), ‘drive &lt;dB&gt;’ (0) and ‘level &lt;dB&gt;’ (0, both -96 to 24) for every band, or for one band with its number after the word (‘threshold2 -24’); ‘freq1’ to ‘freq4 &lt;Hz&gt;’ (the crossovers, default 200 1000 5000 for 4 bands, 120 500 2000 8000 for 5); ‘output &lt;dB&gt;’ (0); ‘detector &lt;0|1&gt;’ (0: peak, 1: RMS); ‘bypass &lt;0|1&gt;’ (0); ‘meters &lt;0|1&gt;’ (1) and ‘meterrate &lt;ms&gt;’ (100).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="normalize">
+<h2><a class="toc-backref" href="#id5" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~normalize</span></code></a><a class="headerlink" href="#normalize" title="Link to this heading">#</a></h2>
+<p>Normalizes a signal: scales it by a target amplitude divided by the largest input amplitude so far, for level matching.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dNormalize</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Scales a signal so that its loudest sample so far comes out at a target
+amplitude: every sample is multiplied by the amplitude divided by the peak,
+the largest absolute input value received so far. The peak only rises, so the
+output never exceeds the amplitude, and a quiet passage after a loud one stays
+quiet. Use it to match the level of analysis or control signals whose range is
+not known in advance.</p>
+<p>The amplitude goes into the right inlet, as a number or a signal read per
+sample; the creation argument sets it (default 1) and is what is saved with
+the patch. A negative amplitude inverts the signal.</p>
+<p>The peak starts at 0.000001. A number in the left inlet sets it, and a louder
+input sample raises it again. <code class="docutils literal notranslate"><span class="pre">reset</span></code> sets it back to 0.000001 and
+<code class="docutils literal notranslate"><span class="pre">reset</span> <span class="pre">&lt;peak&gt;</span></code> sets it to that value; both work in either inlet, also as
+text through a receive. An input sample that is not a finite number gives 0
+and leaves the peak alone. Unconnected, the left inlet reads 0.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~adc] -&gt; [~* 0.01] -&gt; [~normalize 0.8]
+a quiet input brought up so its loudest moment so far is at 0.8
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>in</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>any float</p></td>
+<td><p>The signal to normalize (unconnected reads 0). A number sets the peak, the largest input amplitude so far. ‘reset’ sets the peak to 0.000001, ‘reset &lt;peak&gt;’ to that value.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>amplitude</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>any float</p></td>
+<td><p>The amplitude the peak is scaled to, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Negative inverts the signal. Takes ‘reset’ as the left inlet does.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>out</p></td>
+<td><p>BUFFER</p></td>
+<td><p>any float</p></td>
+<td><p>The normalized signal: the input times the amplitude divided by the peak, never larger than the amplitude.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>amplitude</p></td>
+<td><p>1</p></td>
+<td><p>any float</p></td>
+<td><p>The target amplitude (‘~normalize 0.5’). A number in the right inlet changes it, but what is saved stays the argument.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="peaklim">
+<h2><a class="toc-backref" href="#id6" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~peaklim</span></code></a><a class="headerlink" href="#peaklim" title="Link to this heading">#</a></h2>
+<p>A stereo brickwall peak limiter for a master bus: both channels share one gain, brought down 64 samples before a peak arrives, so no output sample exceeds the threshold. Reports the gain reduction.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dPeaklim</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>A stereo peak limiter for the end of a master bus, with a gain-reduction
+meter. It uses the same limiter as <code class="docutils literal notranslate"><span class="pre">~limi</span></code>, with two linked channels and a
+fixed lookahead of 64 samples, so the output is 64 samples late.</p>
+<p>The settings are words and values, as arguments (saved with the patch) or as
+messages to the left inlet (not saved):</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">threshold</span> <span class="pre">&lt;dB&gt;</span></code>: the highest output level before the output gain, default
+0.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ingain</span> <span class="pre">&lt;dB&gt;</span></code> and <code class="docutils literal notranslate"><span class="pre">outgain</span> <span class="pre">&lt;dB&gt;</span></code>: gain before and after the limiter,
+default 0.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mode</span> <span class="pre">&lt;0|1&gt;</span></code>: the shape of the release (100 ms): 0 a straight line, 1 (the
+default) a curve.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">bypass</span> <span class="pre">&lt;0|1&gt;</span></code>: send the signal through unchanged, still delayed.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">meters</span> <span class="pre">&lt;0|1&gt;</span></code>: whether the right outlet reports, default 1.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">meterrate</span> <span class="pre">&lt;ms&gt;</span></code>: how often it reports, default 100; 0 reports every audio
+block.</p></li>
+</ul>
+<p>The right outlet sends the deepest gain reduction since the last report, in
+dB: 0 when nothing was limited, -6 when the signal was halved. <code class="docutils literal notranslate"><span class="pre">meterdata</span></code>
+asks for one report after the next block, even with the meters off. An
+unconnected inlet reads the last number sent to it, else 0.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~peaklim threshold -0.3 ingain 3] -&gt; right outlet -&gt; [.f]
+a louder master held under -0.3 dB, with the gain reduction shown in a number box
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>left</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>any float</p></td>
+<td><p>The left signal (unconnected, the last number sent here, else 0). Takes threshold &lt;dB&gt;, ingain &lt;dB&gt;, outgain &lt;dB&gt;, mode &lt;0|1&gt;, bypass &lt;0|1&gt;, meters &lt;0|1&gt;, meterrate &lt;ms&gt; and meterdata.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>right</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>any float</p></td>
+<td><p>The right signal (unconnected, the last number sent here, else 0).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>left</p></td>
+<td><p>BUFFER</p></td>
+<td><p>any float</p></td>
+<td><p>The left signal limited, 64 samples late.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>right</p></td>
+<td><p>BUFFER</p></td>
+<td><p>any float</p></td>
+<td><p>The right signal limited, 64 samples late.</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>reduction</p></td>
+<td><p>FLOAT</p></td>
+<td><p>0 or less</p></td>
+<td><p>The deepest gain reduction since the last report, in dB: every meterrate ms while meters is on, and after the next block on meterdata.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>settings</p></td>
+<td><p>—</p></td>
+<td><p>words and values</p></td>
+<td><p>Any of ‘threshold &lt;dB&gt;’ (0), ‘ingain &lt;dB&gt;’ (0), ‘outgain &lt;dB&gt;’ (0), ‘mode &lt;0|1&gt;’ (1, the release curve: 0 linear, 1 exponential), ‘bypass &lt;0|1&gt;’ (0), ‘meters &lt;0|1&gt;’ (1) and ‘meterrate &lt;ms&gt;’ (100).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="delay.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Delay</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="sampling.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Sampling</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#comp"><code class="docutils literal notranslate"><span class="pre">~comp</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gain"><code class="docutils literal notranslate"><span class="pre">~gain</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#limi"><code class="docutils literal notranslate"><span class="pre">~limi</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#multiband"><code class="docutils literal notranslate"><span class="pre">~multiband</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#normalize"><code class="docutils literal notranslate"><span class="pre">~normalize</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#peaklim"><code class="docutils literal notranslate"><span class="pre">~peaklim</span></code></a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Yvan Vander Sanden
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2025-2026, Yvan Vander Sanden.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

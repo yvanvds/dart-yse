@@ -1,0 +1,1660 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Delay &#8212; dart-yse 0.2</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/sphinx-book-theme.css?v=4418a689" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../../_static/documentation_options.js?v=7f7c277e"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'api/patcher_objects/delay';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Dynamics" href="dynamics.html" />
+    <link rel="prev" title="Filters" href="filters.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.2" />
+  
+    
+    <script src="../../_static/searchtools.js"></script>
+    <script src="../../_static/language_data.js"></script>
+    <script src="../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">dart-yse 0.2</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../../index.html">
+                    dart-yse
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../intro/index.html">What is dart-yse?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../intro/mental_model.html">Mental model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../intro/install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../intro/hello_sound.html">Hello, sound</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../intro/sessions_and_devices.html">Sessions and devices</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../intro/upgrading.html">Upgrading to package:yse 0.2.0 (libYSE 3.1)</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../tutorials/index.html">Tutorials</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../tutorials/06_clocks_and_clips.html">Clocks and clips</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tutorials/05_patcher.html">Patcher: modular synthesis in code</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">API reference</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="../index.html">API Reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../core.html">Core</a></li>
+
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../sounds.html">Sound</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../channels.html">Channel</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../devices.html">Devices</a></li>
+
+
+<li class="toctree-l2"><a class="reference internal" href="../listener.html">Listener</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../reverb.html">Reverb</a></li>
+
+
+<li class="toctree-l2"><a class="reference internal" href="../dsp.html">DSP</a></li>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../midi.html">MIDI</a></li>
+
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../clip.html">Clip transport</a></li>
+
+
+<li class="toctree-l2"><a class="reference internal" href="../synth.html">Synth</a></li>
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../music.html">Music</a></li>
+
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../patcher.html">Patcher</a></li>
+
+
+
+
+
+
+
+
+
+
+<li class="toctree-l2 current active has-children"><a class="reference internal" href="index.html">Patcher object reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="signal_generators.html">Signal generators</a></li>
+<li class="toctree-l3"><a class="reference internal" href="filters.html">Filters</a></li>
+<li class="toctree-l3 current active"><a class="current reference internal" href="#">Delay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dynamics.html">Dynamics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sampling.html">Sampling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="spectral.html">Spectral</a></li>
+<li class="toctree-l3"><a class="reference internal" href="analysis.html">Analysis</a></li>
+<li class="toctree-l3"><a class="reference internal" href="math.html">Math</a></li>
+<li class="toctree-l3"><a class="reference internal" href="random.html">Random</a></li>
+<li class="toctree-l3"><a class="reference internal" href="routing.html">Routing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="control_flow.html">Control flow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lists.html">Lists</a></li>
+<li class="toctree-l3"><a class="reference internal" href="strings.html">Strings and symbols</a></li>
+<li class="toctree-l3"><a class="reference internal" href="collections.html">Collections</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dictionaries.html">Dictionaries</a></li>
+<li class="toctree-l3"><a class="reference internal" href="arrays.html">Arrays</a></li>
+<li class="toctree-l3"><a class="reference internal" href="time.html">Time</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sequencing.html">Sequencing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="midi.html">MIDI</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gui.html">GUI controls</a></li>
+<li class="toctree-l3"><a class="reference internal" href="input_output.html">Input and output</a></li>
+<li class="toctree-l3"><a class="reference internal" href="subpatchers.html">Subpatchers</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="../utils.html">Utilities</a></li>
+
+
+<li class="toctree-l2"><a class="reference internal" href="../buffer_io.html">BufferIO</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../log.html">Log</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../bus.html">Bus</a></li>
+
+
+
+
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../live_coding.html">LiveCoding</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../enums.html">Enums</a></li>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</ul>
+</details></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/yvanvds/dart-yse" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/yvanvds/dart-yse/issues/new?title=Issue%20on%20page%20%2Fapi/patcher_objects/delay.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../../_sources/api/patcher_objects/delay.rst" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.rst</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Delay</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#comb"><code class="docutils literal notranslate"><span class="pre">~comb</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1"><code class="docutils literal notranslate"><span class="pre">~delay</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pitchshift"><code class="docutils literal notranslate"><span class="pre">~pitchshift</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#retune"><code class="docutils literal notranslate"><span class="pre">~retune</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tapin"><code class="docutils literal notranslate"><span class="pre">~tapin</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tapout"><code class="docutils literal notranslate"><span class="pre">~tapout</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#teeth"><code class="docutils literal notranslate"><span class="pre">~teeth</span></code></a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="delay">
+<h1>Delay<a class="headerlink" href="#delay" title="Link to this heading">#</a></h1>
+<p>Delay lines, taps and feedback structures.</p>
+<p>7 objects. Every entry is
+pulled directly from the engine registry, which reads the <code class="docutils literal notranslate"><span class="pre">ADD_DESCRIPTION</span></code>
+/ <code class="docutils literal notranslate"><span class="pre">INLET_DOC</span></code> / <code class="docutils literal notranslate"><span class="pre">OUTLET_DOC</span></code> / <code class="docutils literal notranslate"><span class="pre">PARAM_DOC</span></code> macros in the libYSE
+source; the longer notes under each summary are ported from the libYSE
+documentation. The <code class="docutils literal notranslate"><span class="pre">~</span></code> prefix marks DSP / audio-rate objects; <code class="docutils literal notranslate"><span class="pre">.</span></code> marks
+control-rate objects. Links into the patcher guide (messages, time, data,
+files, …) lead to the libYSE documentation, which also has this
+<a class="extlink-yse-cpp reference external" href="https://yvanvds.github.io/yse-soundengine/patcher/objects/delay.html">category’s page</a>.</p>
+<nav class="contents local" id="contents">
+<ul class="simple">
+<li><p><a class="reference internal" href="#comb" id="id2"><code class="docutils literal notranslate"><span class="pre">~comb</span></code></a></p></li>
+<li><p><a class="reference internal" href="#id1" id="id3"><code class="docutils literal notranslate"><span class="pre">~delay</span></code></a></p></li>
+<li><p><a class="reference internal" href="#pitchshift" id="id4"><code class="docutils literal notranslate"><span class="pre">~pitchshift</span></code></a></p></li>
+<li><p><a class="reference internal" href="#retune" id="id5"><code class="docutils literal notranslate"><span class="pre">~retune</span></code></a></p></li>
+<li><p><a class="reference internal" href="#tapin" id="id6"><code class="docutils literal notranslate"><span class="pre">~tapin</span></code></a></p></li>
+<li><p><a class="reference internal" href="#tapout" id="id7"><code class="docutils literal notranslate"><span class="pre">~tapout</span></code></a></p></li>
+<li><p><a class="reference internal" href="#teeth" id="id8"><code class="docutils literal notranslate"><span class="pre">~teeth</span></code></a></p></li>
+</ul>
+</nav>
+<section id="comb">
+<h2><a class="toc-backref" href="#id2" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~comb</span></code></a><a class="headerlink" href="#comb" title="Link to this heading">#</a></h2>
+<p>Comb filter, y(n) = a x(n) + b x(n-D) + c y(n-D), on an interpolated delay line with the delay in ms and the three gains each a number or a signal read per sample. For flanging, Karplus-Strong strings and resonators.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dComb</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>A comb filter: the input, the input some time ago and the output the same
+time ago, each with its own gain.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>y(n) = a x(n) + b x(n-D) + c y(n-D)
+</pre></div>
+</div>
+<p>With only <code class="docutils literal notranslate"><span class="pre">b</span></code> the filter is a plain delay; <code class="docutils literal notranslate"><span class="pre">a</span></code> and <code class="docutils literal notranslate"><span class="pre">b</span></code> together cut
+notches into the spectrum, evenly spaced, the classic flanger sound when the
+delay moves. <code class="docutils literal notranslate"><span class="pre">c</span></code> feeds the output back, so the filter rings at the
+frequency <code class="docutils literal notranslate"><span class="pre">1000</span> <span class="pre">/</span> <span class="pre">D</span></code> (D in ms) and its multiples, each echo <code class="docutils literal notranslate"><span class="pre">c</span></code> times the
+one before: a resonator, or a plucked string when a short burst of noise goes
+in.</p>
+<p>The creation arguments are the maximum delay in ms, the delay in ms and the
+gains <code class="docutils literal notranslate"><span class="pre">a</span></code>, <code class="docutils literal notranslate"><span class="pre">b</span></code> and <code class="docutils literal notranslate"><span class="pre">c</span></code> (<code class="docutils literal notranslate"><span class="pre">~comb</span> <span class="pre">50</span> <span class="pre">5</span> <span class="pre">1</span> <span class="pre">0</span> <span class="pre">0.9</span></code>); they default to 10 and
+zeros, which is silent. The maximum sizes the delay lines when the object is
+made, for rates up to 192 kHz, so nothing is allocated while it runs; changing
+it rebuilds the object. The delay and the gains are numbers or signals in the
+four right inlets, read per sample, or a list of up to four numbers in any
+inlet. A connected signal wins over the number, which is used again once the
+cord is gone.</p>
+<p>The delay follows the sample rate and is interpolated between samples, so it
+can be swept. It is held between one sample and the maximum. <code class="docutils literal notranslate"><span class="pre">c</span></code> is held
+between -1 and 1; at exactly 1 or -1 the filter rings forever. <code class="docutils literal notranslate"><span class="pre">clear</span></code> in
+any inlet silences the delay lines. An input sample that is not a finite
+number reads as 0. Unconnected, the left inlet reads 0.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~noise] -&gt; [~comb 50 2.27 0.2 0 0.97] -&gt; [~dac]
+a buzzing resonance near 440 Hz; sweep the delay with a slow ~cycle
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>in</p></td>
+<td><p>BUFFER</p></td>
+<td><p>—</p></td>
+<td><p>The signal to filter (unconnected reads 0). ‘clear’ silences the delay lines; a list of up to four numbers (delay in ms, a, b, c) sets the numbers the other inlets read.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>delay</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>1 sample to the maximum delay</p></td>
+<td><p>The delay D in ms, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Fractional delays are interpolated. Clamped to one sample at the least and the maximum delay at the most. ‘clear’ and a list act as in the left inlet.</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>gain</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>—</p></td>
+<td><p>The gain a of the direct input, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). ‘clear’ and a list act as in the left inlet.</p></td>
+</tr>
+<tr class="row-odd"><td><p>3</p></td>
+<td><p>feedforward</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>—</p></td>
+<td><p>The gain b of the input D ms ago, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). ‘clear’ and a list act as in the left inlet.</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>feedback</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>-1 to 1</p></td>
+<td><p>The gain c of the output D ms ago, a number or a signal read per sample (unconnected, the last number sent here or the creation argument): how much of each echo returns. Clamped to -1 to 1; at 1 or -1 it rings until ‘clear’. ‘clear’ and a list act as in the left inlet.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>out</p></td>
+<td><p>BUFFER</p></td>
+<td><p>—</p></td>
+<td><p>The filtered signal.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>maxdelay</p></td>
+<td><p>10</p></td>
+<td><p>a maximum delay, a delay, then the gains a, b and c</p></td>
+<td><p>The maximum delay in ms, the initial delay in ms, then the gains a, b and c, up to five numbers (‘~comb 50 5 1 0 0.9’; they default to 10, 0, 0, 0 and 0, which is silent). The maximum delay sizes the delay lines, for up to 192 kHz, and is clamped to 0-60000. Later numbers and messages do not change what is saved.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id1">
+<h2><a class="toc-backref" href="#id3" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~delay</span></code></a><a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<p>Delays a signal by a number of samples, from none at all up to the memory set when it is made. A number delay crossfades over the ramp time; a signal delay is read per sample and interpolated. For alignment and short delays.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dDelay</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Delays a signal by a number of samples. The delay can be anything from 0,
+where the signal passes unchanged, up to the longest delay, even less than
+one block, which <code class="docutils literal notranslate"><span class="pre">~tapout</span></code> cannot do. Not to be confused with <code class="docutils literal notranslate"><span class="pre">.delay</span></code>,
+which delays a bang.</p>
+<ul class="simple">
+<li><p>The creation arguments are the memory in samples, the initial delay in
+samples and the ramp time in ms (<code class="docutils literal notranslate"><span class="pre">~delay</span> <span class="pre">44100</span> <span class="pre">200</span> <span class="pre">10</span></code>); they default to
+512, 0 and 0. The memory is allocated when the object is made, so nothing
+is allocated while it runs; changing it rebuilds the object.</p></li>
+<li><p>A number at the right inlet sets the delay in samples; a fraction is
+dropped. <code class="docutils literal notranslate"><span class="pre">&lt;n&gt;</span> <span class="pre">samples</span></code> means the same, and <code class="docutils literal notranslate"><span class="pre">&lt;n&gt;</span> <span class="pre">ms</span></code> sets it in
+milliseconds, rounded to whole samples at the current sample rate. A delay
+in samples lasts longer at a lower sample rate; one in milliseconds does
+not. <code class="docutils literal notranslate"><span class="pre">delay</span> <span class="pre">&lt;time&gt;</span></code> takes the same forms.</p></li>
+<li><p>With a ramp time (<code class="docutils literal notranslate"><span class="pre">ramp</span> <span class="pre">&lt;ms&gt;</span></code>), a new delay crossfades from the old one
+instead of jumping, so the change does not click. A change during a
+crossfade starts a new crossfade from the delay that was fading in.</p></li>
+<li><p>A signal at the right inlet sets the delay sample by sample, in samples,
+read with interpolation, so it can be swept smoothly. It skips the ramp,
+and the number is used again once the cord is gone.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">maxsize</span> <span class="pre">&lt;n&gt;</span></code> sets the longest delay in samples, up to the memory, and
+clears the line. <code class="docutils literal notranslate"><span class="pre">clear</span></code> silences the line. A delay outside 0 and the
+longest delay is held at the nearest end.</p></li>
+<li><p>All of these words work in either inlet. An input sample that is not a
+finite number is written as 0. Unconnected, the left inlet reads 0.</p></li>
+</ul>
+<p>The output cannot be fed back into the input: a loop of signal cords is
+refused. For echoes that repeat, use <code class="docutils literal notranslate"><span class="pre">~tapin</span></code> and <code class="docutils literal notranslate"><span class="pre">~tapout</span></code> or
+<code class="docutils literal notranslate"><span class="pre">~comb</span></code>.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~adc] -&gt; [~delay 4800 96] -&gt; [~dac]
+the input, two milliseconds late at 48 kHz
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>in</p></td>
+<td><p>BUFFER</p></td>
+<td><p>—</p></td>
+<td><p>The signal to delay (unconnected reads 0). ‘clear’ silences the line, ‘maxsize &lt;n&gt;’ sets the longest delay in samples (up to the memory) and clears it, ‘ramp &lt;ms&gt;’ sets the crossfade time, and ‘&lt;n&gt;’, ‘&lt;n&gt; samples’, ‘&lt;n&gt; ms’ or ‘delay &lt;time&gt;’ set the delay.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>delay</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>0 to the longest delay</p></td>
+<td><p>The delay time. A number is samples, the fraction dropped, and crossfades over the ramp time; a signal is read per sample in samples, interpolated, and wins while it is connected. Clamped to 0 and the longest delay. Takes the same words as the left inlet.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>out</p></td>
+<td><p>BUFFER</p></td>
+<td><p>—</p></td>
+<td><p>The delayed signal.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>delay</p></td>
+<td><p>512 0 0</p></td>
+<td><p>a memory, a delay, then a ramp time</p></td>
+<td><p>The memory in samples, the initial delay in samples and the ramp time in ms, up to three numbers (‘~delay 44100 200 10’; they default to 512, 0 and 0). The memory is allocated when the object is made and is clamped to 0-11520000. Later numbers and messages do not change what is saved.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="pitchshift">
+<h2><a class="toc-backref" href="#id4" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~pitchshift</span></code></a><a class="headerlink" href="#pitchshift" title="Link to this heading">#</a></h2>
+<p>Shifts the pitch of one or more channels by a ratio or in cents, keeping their duration: a low-latency granular dual delay line, or a phase vocoder for steadier tone at more latency. The last outlet reports the latency.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dPitchshift</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Shifts the pitch of a signal up or down without changing its speed. The
+shift is a ratio (<code class="docutils literal notranslate"><span class="pre">2</span></code> an octave up, <code class="docutils literal notranslate"><span class="pre">0.5</span></code> an octave down, <code class="docutils literal notranslate"><span class="pre">1</span></code>
+unchanged) or, with <code class="docutils literal notranslate"><span class="pre">usecents</span> <span class="pre">1</span></code>, cents (<code class="docutils literal notranslate"><span class="pre">100</span></code> a semitone up,
+<code class="docutils literal notranslate"><span class="pre">-1200</span></code> an octave down), from two octaves down to two octaves up.</p>
+<ul class="simple">
+<li><p>The first argument is the number of channels: <code class="docutils literal notranslate"><span class="pre">[~pitchshift</span> <span class="pre">2]</span></code> has two
+signal inlets and outlets, shifted alike, and the shift inlet after them.
+Any of the words below may follow with a value, and are saved with the
+patch: <code class="docutils literal notranslate"><span class="pre">[~pitchshift</span> <span class="pre">1</span> <span class="pre">pitchshiftcent</span> <span class="pre">700</span> <span class="pre">quality</span> <span class="pre">good]</span></code>.</p></li>
+<li><p>The last inlet takes the shift as a number or a signal. A number is read
+as a ratio or as cents by what <code class="docutils literal notranslate"><span class="pre">usecents</span></code> was when it arrived. A signal
+is read per sample, as <code class="docutils literal notranslate"><span class="pre">usecents</span></code> says now, and wins over the number.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pitchshift</span> <span class="pre">&lt;ratio&gt;</span></code> and <code class="docutils literal notranslate"><span class="pre">pitchshiftcent</span> <span class="pre">&lt;cents&gt;</span></code> set the shift in
+either unit. <code class="docutils literal notranslate"><span class="pre">enabled</span> <span class="pre">0</span></code> passes the input straight through, with no
+delay; <code class="docutils literal notranslate"><span class="pre">enabled</span> <span class="pre">1</span></code> starts shifting again. All words work in any inlet.</p></li>
+<li><p>A pitch shifter needs some of the past to work with, so its output comes
+late. The last outlet reports that latency in samples: <code class="docutils literal notranslate"><span class="pre">reportlatency</span> <span class="pre">1</span></code>
+sends it now and every time it changes, and <code class="docutils literal notranslate"><span class="pre">getlatency</span></code> sends it once.
+<code class="docutils literal notranslate"><span class="pre">getlatency</span> <span class="pre">1</span></code> and <code class="docutils literal notranslate"><span class="pre">getlatency</span> <span class="pre">0</span></code> are the same as <code class="docutils literal notranslate"><span class="pre">reportlatency</span></code>.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">quality</span></code> picks how the shifting is done, and with it the latency:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 14.0%" />
+<col style="width: 46.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>quality</p></th>
+<th class="head"><p>how</p></th>
+<th class="head"><p>latency at 48 kHz</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">basic</span></code> (default)</p></td>
+<td><p>Two overlapping grains of 1024 samples read a delay line, each
+aligned with the other so a tone stays in phase.</p></td>
+<td><p>2 samples unshifted, about 160 a semitone away, 642 an octave up
+(13 ms)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">good</span></code></p></td>
+<td><p>The same with grains of 2048 samples: aligns lower notes (down to
+about 94 Hz instead of 187), and its level wavers more slowly.</p></td>
+<td><p>about twice <code class="docutils literal notranslate"><span class="pre">basic</span></code>’s</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">better</span></code></p></td>
+<td><p>A phase vocoder: the spectrum, 2048 samples at a time, with its
+peaks moved to their new pitch.</p></td>
+<td><p>2048 samples (43 ms)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">best</span></code></p></td>
+<td><p>The phase vocoder with 4096 samples and more overlap.</p></td>
+<td><p>4096 samples (85 ms)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The grain modes are quick and suit live playing and small corrections, but
+where the grains cross a chord or noise partly cancels, so its level wavers
+about 94 times a second (<code class="docutils literal notranslate"><span class="pre">basic</span></code>), and an attack can be heard twice. The
+phase vocoder keeps a steady tone at its level, at the price of more delay
+and smeared attacks. In the grain modes the latency depends on the shift;
+<code class="docutils literal notranslate"><span class="pre">constantlatency</span> <span class="pre">1</span></code> holds it at its largest (1666 samples for <code class="docutils literal notranslate"><span class="pre">basic</span></code>,
+3330 for <code class="docutils literal notranslate"><span class="pre">good</span></code>) whatever the shift, which keeps a shifted copy in time
+with itself while the shift moves. Changing <code class="docutils literal notranslate"><span class="pre">quality</span></code> starts the shifter
+again: the output is silent for the new latency. In every mode the formants
+move with the pitch, so a voice shifted up sounds smaller.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~adc] -&gt; [~pitchshift 1 pitchshiftcent -1200] -&gt; [~dac]
+an octave down
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>channel 1</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>any float</p></td>
+<td><p>The signal of channel 1 (unconnected, the last number sent here, else 0). Takes the attribute messages, as every inlet does.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>shift</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>0.25 to 4, or -2400 to 2400 cents</p></td>
+<td><p>The shift, a ratio (2 an octave up) or, with usecents 1, cents (100 a semitone up): a number or a signal read per sample. Takes pitchshift &lt;ratio&gt;, pitchshiftcent &lt;cents&gt;, quality &lt;basic|good|better|best&gt;, constantlatency, enabled, reportlatency and usecents &lt;0|1&gt;, and getlatency.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>channel 1</p></td>
+<td><p>BUFFER</p></td>
+<td><p>any float</p></td>
+<td><p>Channel 1 shifted, the latency in samples late.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>latency</p></td>
+<td><p>INT</p></td>
+<td><p>0 or more</p></td>
+<td><p>The latency in samples: when reportlatency is turned on, whenever it changes while it is on, and on getlatency.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>settings</p></td>
+<td><p>1</p></td>
+<td><p>a number, then words and values</p></td>
+<td><p>The channel count (1-16, default 1), then any of ‘pitchshift &lt;ratio&gt;’ (1), ‘pitchshiftcent &lt;cents&gt;’, ‘quality &lt;basic|good|better|best&gt;’ (basic), ‘constantlatency &lt;0|1&gt;’ (0), ‘enabled &lt;0|1&gt;’ (1), ‘reportlatency &lt;0|1&gt;’ (0) and ‘usecents &lt;0|1&gt;’ (0).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="retune">
+<h2><a class="toc-backref" href="#id5" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~retune</span></code></a><a class="headerlink" href="#retune" title="Link to this heading">#</a></h2>
+<p>Detects the pitch of a voice or instrument and corrects it toward the nearest enabled note of a scale, or toward a pitch you give it: autotune. The scale is a note list in cents or ratios on a base note, with any subset enabled.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dRetune</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Listens to the pitch of a single voice or instrument and pulls it onto the
+nearest note of a scale: the familiar autotune effect, or, with a little
+correction, a gentle intonation fix. It also works as a pitch detector.</p>
+<ul class="simple">
+<li><p>The first argument is the standard pitch, the A in Hz (<code class="docutils literal notranslate"><span class="pre">440</span></code>). Any of
+the words below may follow with their values, and are saved with the
+patch: <code class="docutils literal notranslate"><span class="pre">[~retune</span> <span class="pre">440</span> <span class="pre">notelist</span> <span class="pre">200</span> <span class="pre">400</span> <span class="pre">500</span> <span class="pre">700</span> <span class="pre">900</span> <span class="pre">1100</span> <span class="pre">notebase</span> <span class="pre">9]</span></code> is
+A major. Every word also works as a message in any inlet.</p></li>
+<li><p><strong>The scale.</strong> <code class="docutils literal notranslate"><span class="pre">notelist</span></code> gives the notes of one octave above the base
+note, in cents (<code class="docutils literal notranslate"><span class="pre">100</span></code> a semitone) or as ratios (<code class="docutils literal notranslate"><span class="pre">9/8</span></code>, <code class="docutils literal notranslate"><span class="pre">3/2</span></code>), as a
+Scala file lists them; the base note itself is always the first note, and
+a <code class="docutils literal notranslate"><span class="pre">1200</span></code> or <code class="docutils literal notranslate"><span class="pre">2/1</span></code> at the end (the octave) is left out. <code class="docutils literal notranslate"><span class="pre">notebase</span></code>
+picks the base note, <code class="docutils literal notranslate"><span class="pre">0</span></code> for C up to <code class="docutils literal notranslate"><span class="pre">11</span></code> for B. The scale repeats at
+every octave. <code class="docutils literal notranslate"><span class="pre">defaulttuning</span></code> goes back to the twelve semitones.</p></li>
+<li><p><strong>Which notes.</strong> <code class="docutils literal notranslate"><span class="pre">enablednotes</span></code> lists the notes of the scale to correct
+toward, counted from <code class="docutils literal notranslate"><span class="pre">0</span></code> (the base note): <code class="docutils literal notranslate"><span class="pre">enablednotes</span> <span class="pre">0</span> <span class="pre">2</span> <span class="pre">4</span></code> in a
+major scale is its first, third and fifth. <code class="docutils literal notranslate"><span class="pre">enablednotes</span> <span class="pre">all</span></code> and
+<code class="docutils literal notranslate"><span class="pre">flush</span></code> turn every note back on. A list of MIDI notes and velocities in
+the left inlet turns notes on (a velocity above 0) or off (0): the note
+number counts from the base note, wrapping round the scale, so with the
+twelve semitones on C, <code class="docutils literal notranslate"><span class="pre">69</span> <span class="pre">0</span></code> turns A off.</p></li>
+<li><p><strong>How much.</strong> <code class="docutils literal notranslate"><span class="pre">correction_amount</span></code> is how far a note is pulled, in
+percent: <code class="docutils literal notranslate"><span class="pre">100</span></code> (the default) right onto the note, <code class="docutils literal notranslate"><span class="pre">0</span></code> not at all.
+<code class="docutils literal notranslate"><span class="pre">correction_threshold</span></code> leaves a note alone while it is within that many
+cents of its target, so a singer’s small drifts stay.</p></li>
+<li><p><strong>When not to.</strong> Sound that has no clear pitch passes through
+uncorrected. <code class="docutils literal notranslate"><span class="pre">correction_ambience_threshold</span></code> (<code class="docutils literal notranslate"><span class="pre">0.3</span></code>) is how clear it
+has to be: higher also corrects noisier or more reverberant sound, lower
+leaves more of it alone. <code class="docutils literal notranslate"><span class="pre">correction_bypass</span></code> leaves hissing sounds such
+as an “s” alone: it is the share of samples, in percent, on which the
+signal changes sign (about 2 for a sung A, 20 to 40 for an “s”) above
+which nothing is corrected. The default, <code class="docutils literal notranslate"><span class="pre">100</span></code>, never bypasses.</p></li>
+<li><p>The middle inlet takes a pitch in Hz to pull every note toward instead
+of the scale, as a signal or a number; <code class="docutils literal notranslate"><span class="pre">0</span></code> goes back to the scale. The
+right inlet adds a detune in cents, as a signal or a number.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">retune</span> <span class="pre">0</span></code> passes the input straight through, without delay; <code class="docutils literal notranslate"><span class="pre">retune</span>
+<span class="pre">1</span></code> corrects again. With <code class="docutils literal notranslate"><span class="pre">pitchdetection</span> <span class="pre">1</span></code> the middle outlet carries
+the detected pitch in Hz as a signal, <code class="docutils literal notranslate"><span class="pre">0</span></code> where there is none, also
+while <code class="docutils literal notranslate"><span class="pre">retune</span></code> is off. <code class="docutils literal notranslate"><span class="pre">windowsize</span></code> is how often, in samples, the
+pitch is measured (256 by default).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">quality</span></code> (<code class="docutils literal notranslate"><span class="pre">basic</span></code>, <code class="docutils literal notranslate"><span class="pre">good</span></code>, <code class="docutils literal notranslate"><span class="pre">better</span></code> or <code class="docutils literal notranslate"><span class="pre">best</span></code>) picks the pitch
+shifter, exactly as for <code class="docutils literal notranslate"><span class="pre">~pitchshift</span></code>, and with it the latency. In the
+grain modes the latency follows the correction: about 130 to 145 samples
+for a correction within 40 cents at <code class="docutils literal notranslate"><span class="pre">basic</span></code>, and 2 when nothing is
+corrected. <code class="docutils literal notranslate"><span class="pre">better</span></code> and <code class="docutils literal notranslate"><span class="pre">best</span></code> are 2048 and 4096 samples whatever
+the correction. The right outlet reports the latency, with
+<code class="docutils literal notranslate"><span class="pre">reportlatency</span></code> and <code class="docutils literal notranslate"><span class="pre">getlatency</span></code> as for <code class="docutils literal notranslate"><span class="pre">~pitchshift</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">use_16bit</span></code> is accepted and changes nothing.</p></li>
+</ul>
+<p>A note is measured over about 2048 samples, so the start of a new note is
+still pulled toward the previous one’s target for a moment, about 20 ms at
+48 kHz. The lowest pitch it hears is about 47 Hz at 48 kHz. It follows a
+single voice: in a chord it finds one pitch at best, and corrects the whole
+chord by it.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~adc] -&gt; [~retune 440 notelist 200 400 500 700 900 1100 notebase 9] -&gt; [~dac]
+a voice pulled onto A major
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>signal</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
+<td><p>any float</p></td>
+<td><p>The signal to correct (unconnected, the last number sent here, else 0). A list of MIDI notes and velocities enables or disables the scale degrees they fall on. Every inlet takes the attribute messages.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>lock</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>0 or a frequency in Hz</p></td>
+<td><p>A pitch in Hz to correct toward instead of the scale, a signal or a number; 0 follows the scale.</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>detune</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>cents</p></td>
+<td><p>A detune in cents added to the correction, a signal or a number.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>signal</p></td>
+<td><p>BUFFER</p></td>
+<td><p>any float</p></td>
+<td><p>The corrected signal, the latency in samples late.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>pitch</p></td>
+<td><p>BUFFER</p></td>
+<td><p>0 or a frequency in Hz</p></td>
+<td><p>With pitchdetection 1, the detected pitch in Hz per sample (0 when there is none); else zeros.</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>latency</p></td>
+<td><p>INT</p></td>
+<td><p>0 or more</p></td>
+<td><p>The latency in samples: when reportlatency is turned on, whenever it changes while it is on, and on getlatency.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>settings</p></td>
+<td><p>440</p></td>
+<td><p>a number, then words and values</p></td>
+<td><p>The standard pitch (the A in Hz, default 440), then any of ‘correction_amount &lt;0-100&gt;’ (100), ‘correction_threshold &lt;cents&gt;’ (0), ‘correction_ambience_threshold &lt;0-1&gt;’ (0.3), ‘correction_bypass &lt;percent&gt;’ (100), ‘notelist &lt;cents or a/b&gt;…’ (chromatic), ‘notebase &lt;0-11&gt;’ (0), ‘enablednotes all|&lt;degree&gt;…’ (all), ‘quality &lt;basic|good|better|best&gt;’ (basic), ‘retune &lt;0|1&gt;’ (1), ‘pitchdetection &lt;0|1&gt;’ (0), ‘windowsize &lt;samples&gt;’ (256), ‘reportlatency &lt;0|1&gt;’ (0) and ‘use_16bit &lt;0|1&gt;’ (ignored).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="tapin">
+<h2><a class="toc-backref" href="#id6" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~tapin</span></code></a><a class="headerlink" href="#tapin" title="Link to this heading">#</a></h2>
+<p>The input of a delay line. Connect its outlet to the left inlet of ~tapout, which reads the line at one or more delay times. Feedback from ~tapout back into ~tapin is allowed.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dTapin</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Records its input into a delay line. The outlet is not an audio output: it
+connects only to the left inlet of <code class="docutils literal notranslate"><span class="pre">~tapout</span></code>, which reads the line. One
+<code class="docutils literal notranslate"><span class="pre">~tapin</span></code> can feed any number of <code class="docutils literal notranslate"><span class="pre">~tapout</span></code> objects.</p>
+<ul class="simple">
+<li><p>The argument is the longest delay, in milliseconds (default 100). The
+memory for it is allocated when the object is created.</p></li>
+<li><p>A number at the inlet sets a new longest delay, up to the argument, and
+clears the line. <code class="docutils literal notranslate"><span class="pre">clear</span></code> clears it without changing the length.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">freeze</span> <span class="pre">1</span></code> stops recording: the line keeps replaying its last longest
+delay of audio. <code class="docutils literal notranslate"><span class="pre">freeze</span> <span class="pre">0</span></code> records again.</p></li>
+</ul>
+<p>A cord from a <code class="docutils literal notranslate"><span class="pre">~tapout</span></code> back into its <code class="docutils literal notranslate"><span class="pre">~tapin</span></code> is feedback, and is
+allowed. A loop of ordinary signal cords is refused, because no object in it
+could ever run first; going through a delay line is how a patch builds an
+echo, a comb or a reverb.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~tapin 2000]   a line up to two seconds long
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>in</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>any signal</p></td>
+<td><p>The signal to record. A number sets the maximum delay in ms (up to the maxdelay argument) and clears the line. Also takes ‘clear’ and ‘freeze &lt;0/1&gt;’.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>line</p></td>
+<td><p>BUFFER</p></td>
+<td><p>—</p></td>
+<td><p>The delay line, shared with ~tapout. Connects only to the left inlet of ~tapout; carries no samples itself.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>maxdelay</p></td>
+<td><p>100</p></td>
+<td><p>0 or more</p></td>
+<td><p>The longest delay in ms. The line’s memory is allocated for this, at up to 192 kHz.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="tapout">
+<h2><a class="toc-backref" href="#id7" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~tapout</span></code></a><a class="headerlink" href="#tapout" title="Link to this heading">#</a></h2>
+<p>Reads the delay line of a ~tapin at one or more delay times. One tap per argument, each with its own delay inlet and output. Feedback from an output back into the ~tapin is allowed.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dTapout</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Reads the delay line of the <code class="docutils literal notranslate"><span class="pre">~tapin</span></code> connected to its left inlet. Each
+argument is one tap with its own delay inlet and output, so
+<code class="docutils literal notranslate"><span class="pre">[~tapout</span> <span class="pre">100</span> <span class="pre">250</span> <span class="pre">400]</span></code> has three.</p>
+<ul class="simple">
+<li><p>A number at a tap’s inlet sets that tap’s delay in milliseconds. The delay
+is rounded to whole samples, and a change jumps.</p></li>
+<li><p>A signal at a tap’s inlet sets the delay sample by sample, read with
+interpolation, so a moving delay bends the pitch smoothly (chorus,
+flanger). A connected signal wins over the number.</p></li>
+<li><p>A list at the left inlet sets the delays of several taps, from the first
+one on.</p></li>
+<li><p>The shortest delay is one block of samples, the longest is the
+<code class="docutils literal notranslate"><span class="pre">~tapin</span></code>’s. A delay outside that range is held at the nearest end.</p></li>
+<li><p>With no <code class="docutils literal notranslate"><span class="pre">~tapin</span></code> connected, the outputs are silent.</p></li>
+</ul>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~tapin 1000]
+ |
+[~tapout 300]   an echo 300 ms later; send it through [~* 0.5] back
+                into ~tapin for repeats that fade by half each time
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>line, delay 1</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
+<td><p>one block - the ~tapin’s maximum</p></td>
+<td><p>The link from ~tapin’s outlet, and the delay of tap 1. Delay of tap 1 in ms: a signal (interpolated) or a number (a fixed delay used while no signal is connected). A list sets the fixed delays of several taps.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>tap 1</p></td>
+<td><p>BUFFER</p></td>
+<td><p>any signal</p></td>
+<td><p>The line delayed by tap 1’s delay time.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>delays</p></td>
+<td><p>0</p></td>
+<td><p>one or more ms values</p></td>
+<td><p>The starting delay of each tap in ms, one argument per tap (at most 64). The number of arguments is the number of taps.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="teeth">
+<h2><a class="toc-backref" href="#id8" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~teeth</span></code></a><a class="headerlink" href="#teeth" title="Link to this heading">#</a></h2>
+<p>Comb filter with separate delays, y(n) = a x(n) + b x(n-F) + c y(n-B), on interpolated delay lines with both delays in ms and the three gains each a number or a signal read per sample.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dTeeth</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>The comb filter of <code class="docutils literal notranslate"><span class="pre">~comb</span></code> with a separate delay for each path.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>y(n) = a x(n) + b x(n-F) + c y(n-B)
+</pre></div>
+</div>
+<p>The second inlet is the feedforward delay <code class="docutils literal notranslate"><span class="pre">F</span></code>, the third the feedback delay
+<code class="docutils literal notranslate"><span class="pre">B</span></code>, both in ms; then the gains <code class="docutils literal notranslate"><span class="pre">a</span></code>, <code class="docutils literal notranslate"><span class="pre">b</span></code> and <code class="docutils literal notranslate"><span class="pre">c</span></code>. With <code class="docutils literal notranslate"><span class="pre">F</span></code> and
+<code class="docutils literal notranslate"><span class="pre">B</span></code> equal it is <code class="docutils literal notranslate"><span class="pre">~comb</span></code>. Apart from the second delay it works the same:
+the creation arguments are the maximum delay, the two delays and the three
+gains (<code class="docutils literal notranslate"><span class="pre">~teeth</span> <span class="pre">50</span> <span class="pre">3</span> <span class="pre">7</span> <span class="pre">1</span> <span class="pre">0.5</span> <span class="pre">0.8</span></code>); a list in any inlet sets up to five
+numbers in that order; <code class="docutils literal notranslate"><span class="pre">clear</span></code> silences the lines.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~click] -&gt; [~teeth 50 1.3 4.1 1 0.5 0.8] -&gt; [~dac]
+notches from the short path, ringing from the long one
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>in</p></td>
+<td><p>BUFFER</p></td>
+<td><p>—</p></td>
+<td><p>The signal to filter (unconnected reads 0). ‘clear’ silences the delay lines; a list of up to five numbers (feedforward delay, feedback delay, a, b, c) sets the numbers the other inlets read.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>ffdelay</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>1 sample to the maximum delay</p></td>
+<td><p>The feedforward delay F in ms, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Fractional delays are interpolated. Clamped to one sample at the least and the maximum delay at the most. ‘clear’ and a list act as in the left inlet.</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>fbdelay</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>1 sample to the maximum delay</p></td>
+<td><p>The feedback delay B in ms, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Interpolated and clamped as the feedforward delay. ‘clear’ and a list act as in the left inlet.</p></td>
+</tr>
+<tr class="row-odd"><td><p>3</p></td>
+<td><p>gain</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>—</p></td>
+<td><p>The gain a of the direct input, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). ‘clear’ and a list act as in the left inlet.</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>feedforward</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>—</p></td>
+<td><p>The gain b of the input F ms ago, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). ‘clear’ and a list act as in the left inlet.</p></td>
+</tr>
+<tr class="row-odd"><td><p>5</p></td>
+<td><p>feedback</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>-1 to 1</p></td>
+<td><p>The gain c of the output B ms ago, a number or a signal read per sample (unconnected, the last number sent here or the creation argument): how much of each echo returns. Clamped to -1 to 1; at 1 or -1 it rings until ‘clear’. ‘clear’ and a list act as in the left inlet.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>out</p></td>
+<td><p>BUFFER</p></td>
+<td><p>—</p></td>
+<td><p>The filtered signal.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>maxdelay</p></td>
+<td><p>10</p></td>
+<td><p>a maximum delay, two delays, then the gains a, b and c</p></td>
+<td><p>The maximum delay in ms, the feedforward and the feedback delay in ms, then the gains a, b and c, up to six numbers (‘~teeth 50 3 7 1 0.5 0.8’; they default to 10 and zeros, which is silent). The maximum delay sizes the delay lines, for up to 192 kHz, and is clamped to 0-60000. Later numbers and messages do not change what is saved.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="filters.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Filters</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="dynamics.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Dynamics</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#comb"><code class="docutils literal notranslate"><span class="pre">~comb</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1"><code class="docutils literal notranslate"><span class="pre">~delay</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pitchshift"><code class="docutils literal notranslate"><span class="pre">~pitchshift</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#retune"><code class="docutils literal notranslate"><span class="pre">~retune</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tapin"><code class="docutils literal notranslate"><span class="pre">~tapin</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tapout"><code class="docutils literal notranslate"><span class="pre">~tapout</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#teeth"><code class="docutils literal notranslate"><span class="pre">~teeth</span></code></a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Yvan Vander Sanden
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2025-2026, Yvan Vander Sanden.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

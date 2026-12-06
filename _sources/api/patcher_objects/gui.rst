@@ -1162,8 +1162,11 @@ without deleting it.
    [.nodes 2]   0 0 1  1 0 1,  then 0.5 0  =>  right: 0.5 0.5,  left: 0.5 0.5
 
 The GUI value has one cell per node, ``<x> <y> <radius>``. Writing the whole
-value back restores the number of nodes as well. Positions are not saved with
-the patch; only the ``count`` argument is.
+value back restores the number of nodes as well. The patch saves every node's
+position and radius, so a reloaded ``.nodes`` comes back with the field as it
+was left, including a node count a list changed. The cursor is not saved. An
+older patch that holds only the ``count`` argument loads with that many nodes
+at 0 0 with radius 1.
 
 **Inlets**
 
@@ -1522,7 +1525,7 @@ either order. The GUI value has two cells, low end first.
      - end/range
      - FLOAT, INT, BANG, LIST
      - minimum-maximum
-     - A number sets one end; a list sets both ends; 'set <0|1> <value>' moves the low or the high end; a bang sends again. Everything here sends.
+     - A number sets one end; a list sets both ends; 'set <0\|1> <value>' moves the low or the high end; a bang sends again. Everything here sends.
    * - 1
      - end
      - FLOAT, INT
@@ -2089,7 +2092,7 @@ control.
      - x/position
      - FLOAT, INT, BANG, LIST
      - xminimum-xmaximum
-     - A number sets x; a list 'x y' sets both; 'set <0|1> <value>' sets x or y; a bang sends again. Everything here sends.
+     - A number sets x; a list 'x y' sets both; 'set <0\|1> <value>' sets x or y; a bang sends again. Everything here sends.
    * - 1
      - y
      - FLOAT, INT

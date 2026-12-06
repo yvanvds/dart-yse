@@ -11,7 +11,7 @@ Time
 
 Clocks, delays, ramps, rate limiting and tempo.
 
-17 objects. Every entry is
+18 objects. Every entry is
 pulled directly from the engine registry, which reads the ``ADD_DESCRIPTION``
 / ``INLET_DOC`` / ``OUTLET_DOC`` / ``PARAM_DOC`` macros in the libYSE
 source; the longer notes under each summary are ported from the libYSE
@@ -694,7 +694,7 @@ waiting messages are dropped.
      - in
      - FLOAT, INT, BANG, LIST
      - bang, int, float, list, 'clock <name>', 'threshold <time>', 'quantize <time>'
-     - Any message, passed or held. 'clock <name>', 'threshold <time>', 'quantize <time>' and 'usurp <0|1>' are settings, not data.
+     - Any message, passed or held. 'clock <name>', 'threshold <time>', 'quantize <time>' and 'usurp <0\|1>' are settings, not data.
    * - 1
      - interval
      - FLOAT, INT, LIST
@@ -1301,8 +1301,8 @@ stopped short of the target. The clock name works as described under
    * - 0
      - time
      - FLOAT, INT, LIST
-     - beats, 'clock <name>', 'active 0|1'
-     - A number sets the beat position and arms the object. 'active 0|1' disarms or re-arms it; 'clock <name>' changes the clock.
+     - beats, 'clock <name>', 'active 0\|1'
+     - A number sets the beat position and arms the object. 'active 0\|1' disarms or re-arms it; 'clock <name>' changes the clock.
 
 
 **Outlets**
@@ -1492,7 +1492,7 @@ gives a negative result. The clock name works as described under ``.when``.
    * - 0
      - value
      - FLOAT, INT, BANG, LIST
-     - a number, a note value, '<n> ticks', bang, 'in|out <format>', 'clock <name>'
+     - a number, a note value, '<n> ticks', bang, 'in\|out <format>', 'clock <name>'
      - A number in the input format, or a note value or tick count, to convert. A bang converts the last value again. 'in <format>', 'out <format>' and 'clock <name>' change the settings.
 
 
@@ -1711,5 +1711,117 @@ use.
      - —
      - —
      - The domain clock to read. Empty reads nothing.
+
+
+``~count``
+----------
+
+A signal counting samples: it goes up by 1 at every sample from its initial value, and can loop below a limit. For indexing into buffers and sample-accurate timers.
+
+:Dart: ``Obj.dCount``
+:Kind: DSP (audio-rate)
+
+Outputs a signal that goes up by 1 at every sample, for reading a buffer
+sample by sample or timing events to the sample. A new counter waits at its
+initial value; with a third argument of 1 it counts from the start.
+
+**Messages (left inlet)**
+
+- bang: count from the initial value.
+- an int: make it the initial value and count from it.
+- a float, ``min <n>`` or ``set <n>``: change the initial value without
+  restarting (while stopped, the output changes to it).
+- ``stop``: stop and go back to the initial value.
+- ``<initial> <limit> <enable>``: set all three; enable 1 counts from the
+  initial value, 0 stops. Two numbers set the initial value and the limit
+  only.
+
+A signal in the left inlet counts while it is not 0: each time it turns
+non-zero the count restarts from the initial value, and where it is 0 the
+output is the initial value.
+
+**Limit.** A number in the right inlet, or the second argument, makes the
+counter loop: the count goes back to the initial value instead of reaching
+the limit, so ``[~count 0 4 1]`` counts 0 1 2 3 0 1 2 3. 0 means no limit.
+The right outlet counts how many times the count has gone back since it last
+started.
+
+The count is exact up to 16777216 (about 6 minutes at 44.1 kHz); past that a
+float signal rounds it. A fourth argument (autoreset) is accepted and has no
+effect: the counter starts from its initial value when it is created.
+Messages are not saved with the patch; the arguments are.
+
+.. code-block:: text
+
+   [~count 0 44100 1] -> [~/ 44100.]   a 0-1 ramp, once a second at 44.1 kHz
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - enable
+     - BUFFER, FLOAT, INT, BANG
+     - any
+     - A signal counts while it is not 0. bang restarts from the initial value; an int sets it and restarts; a float, 'min <n>' and 'set <n>' set it without a restart; 'stop' stops; '<initial> <limit> <enable>' sets all three.
+   * - 1
+     - limit
+     - FLOAT, INT
+     - integer
+     - The count limit, never output: the count goes back to the initial value instead. 0 means no limit. Does not restart.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - count
+     - BUFFER
+     - integer
+     - The count, or the initial value while stopped.
+   * - 1
+     - carry
+     - BUFFER
+     - 0 or more
+     - How many times the count has gone back to the initial value.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - initial
+     - 0
+     - integer
+     - The value counting starts from and goes back to.
+   * - limit
+     - 0
+     - integer
+     - The count limit, never output; 0 means no limit.
+   * - enable
+     - 0
+     - 0 or 1
+     - 1 counts from the start, 0 waits for a bang.
 
 

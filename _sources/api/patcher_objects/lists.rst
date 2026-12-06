@@ -998,8 +998,8 @@ incoming list adds its items; a bang takes from the store.
   items collect until n is set or a bang arrives.
 - ``stream <n>``: the last n items received. Once n have arrived, every new
   list sends the latest n. The right outlet sends how many items are still
-  missing, 0 when the window is full. A bang sends the count, and the window when it is full, again. Without
-  n, nothing is collected.
+  missing, 0 when the window is full. A bang sends the count, and the window
+  when it is full, again. Without n, nothing is collected.
 - ``queue``: an incoming list is stored and nothing is sent. Each bang sends
   the oldest item and removes it.
 - ``stack``: as ``queue``, but each bang sends the newest item.
@@ -1106,7 +1106,7 @@ do not exist: use ``.zl rev``.
      - Description
    * - maxsize mode argument
      - —
-     - [<1-256>] [len|rev|nth|mth|rot|scramble|sort|slice|swap|indexmap|sub|lookup|sect|union|unique|thin|filter|compare|change|reg|iter|join|lace|delace|ecils|group|stream|queue|stack|sum|median] [<argument> ...]
+     - [<1-256>] [len\|rev\|nth\|mth\|rot\|scramble\|sort\|slice\|swap\|indexmap\|sub\|lookup\|sect\|union\|unique\|thin\|filter\|compare\|change\|reg\|iter\|join\|lace\|delace\|ecils\|group\|stream\|queue\|stack\|sum\|median] [<argument> ...]
      - An optional maximum list length, then the mode word, then the mode's argument, which the right inlet replaces later. Without a mode word the object stores lists and sends nothing.
 
 

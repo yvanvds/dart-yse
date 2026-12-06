@@ -11,7 +11,7 @@ Subpatchers
 
 Subpatchers and the inlets and outlets that form their boundary.
 
-5 objects. Every entry is
+14 objects. Every entry is
 pulled directly from the engine registry, which reads the ``ADD_DESCRIPTION``
 / ``INLET_DOC`` / ``OUTLET_DOC`` / ``PARAM_DOC`` macros in the libYSE
 source; the longer notes under each summary are ported from the libYSE
@@ -23,6 +23,53 @@ files, ...) lead to the libYSE documentation, which also has this
 .. contents::
    :local:
    :depth: 1
+
+``.in``
+-------
+
+Inside a ~poly: the messages sent to one of its inlets, as the ~poly routes them to this voice.
+
+:Dart: ``Obj.gVoiceIn``
+:Kind: Control-rate
+
+Outputs, in its voice, whatever the ``~poly`` passes that voice on inlet
+``index``: a bang, a number or a list, as it arrived. Outside a ``~poly`` it
+outputs nothing. Several ``.in`` objects may share an index.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - message
+     - ANY
+     - —
+     - Whatever the ~poly passes this voice on inlet index.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - index
+     - 0
+     - 0-15
+     - Which inlet of the ~poly this reads, from 0.
+
 
 ``.inlet``
 ----------
@@ -98,6 +145,53 @@ arrives as a list.
      - Which inlet of the enclosing subpatcher this object is, shared with ~inlet. Give every boundary object its own number.
 
 
+``.out``
+--------
+
+Inside a ~poly: sends a message out of one of its message outlets, after the voice's number on its last outlet.
+
+:Dart: ``Obj.gVoiceOut``
+:Kind: Control-rate
+
+Inside a ``~poly``, sends what arrives out of the ``~poly``'s message outlet
+``index``, after the voice's number on its last outlet. Outside a ``~poly``,
+or with an index the ``~poly`` has no message outlet for, it sends nothing.
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - message
+     - FLOAT, INT, BANG, LIST
+     - —
+     - Any message, sent out of the ~poly's message outlet index.
+
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - index
+     - 0
+     - 0-15
+     - Which message outlet of the ~poly this sends from, from 0.
+
+
 ``.outlet``
 -----------
 
@@ -168,22 +262,122 @@ A subpatcher: groups part of a patch into one object that the parent connects to
 :Dart: ``Obj.patcher``
 :Kind: Control-rate
 
-A ``patcher`` object has no inlets, outlets or arguments of its own. Create
-its contents with ``Patcher.createObject`` on the same patcher and move them inside
-with ``Patcher.setContainer``. Its pins are the boundary objects among its direct
-contents: inlet N is the ``.inlet`` or ``~inlet`` with index N, and outlet N
-the ``.outlet`` or ``~outlet`` with index N. Connect to the subpatcher by pin
+A ``patcher`` object has no inlets or outlets of its own. Create its contents
+with ``Patcher.createObject`` on the same patcher and move them inside with
+``Patcher.setContainer``. Its pins are the boundary objects among its direct contents:
+inlet N is the ``.inlet`` or ``~inlet`` with index N, and outlet N the
+``.outlet`` or ``~outlet`` with index N. Connect to the subpatcher by pin
 number, as to any object.
+
+The one argument is the subpatcher's name, free text for a host to show as its
+title: ``patcher gain`` or ``patcher lead synth``. The object keeps the text as
+given and does nothing else with it, so a subpatcher is addressed by its
+handle, never by this name. Renaming one with ``PHandle.setParams`` keeps its contents
+and its cords.
 
 Subpatchers nest, and nesting costs the audio thread nothing. Deleting a
 subpatcher deletes everything inside it. On load, the contents fire their
 ``.loadbang`` objects together with the rest of the patch, in no set order.
 
-Names are not local: a ``.r freq`` inside a subpatcher hears every ``freq`` in
-the whole patcher. :yse-cpp:`Subpatchers <patcher/subpatchers.html>` explains how to build, connect,
-save and edit subpatchers.
+Send and receive names are not local: a ``.r freq`` inside a subpatcher hears
+every ``freq`` in the whole patcher. :yse-cpp:`Subpatchers <patcher/subpatchers.html>` explains how
+to build, connect, save and edit subpatchers.
 
 
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - name
+     - —
+     - any text
+     - The subpatch's name, for a host to show as its title. Any text, spaces included; the object keeps it as given and does nothing else with it.
+
+
+``~begin``
+----------
+
+Outputs a constant signal of 0, to mark the start of a chain. Connected to a signal inlet it adds nothing. To switch a chain off, use ~mute on a subpatcher.
+
+:Dart: ``Obj.dBegin``
+:Kind: DSP (audio-rate)
+
+Connected to a signal inlet, it adds 0 and changes nothing. It does not
+switch anything off; to stop a part of a patch computing, put that part in a
+subpatcher and use ``~mute``.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - 0
+     - A constant 0.
+
+
+
+``~in``
+-------
+
+Inside a ~poly: the signal on one of its inlets, the same in every voice.
+
+:Dart: ``Obj.dVoiceIn``
+:Kind: DSP (audio-rate)
+
+The ``~poly``'s signal inlet ``index``, the same buffer in every voice and
+passed on without a copy. Outside a ``~poly``, or for an inlet the ``~poly``
+does not have, it outputs silence.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - signal
+     - BUFFER
+     - —
+     - The ~poly's inlet index, passed on without a copy.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - index
+     - 0
+     - 0-15
+     - Which inlet of the ~poly this reads, from 0.
 
 
 ``~inlet``
@@ -251,6 +445,115 @@ inlet, nothing comes out.
      - Which inlet of the enclosing subpatcher this object is, shared with .inlet. Give every boundary object its own number.
 
 
+``~mute``
+---------
+
+Switches signal processing in subpatchers off and on. Connect the outlet to any inlet of a subpatcher: 1 mutes the signal objects inside it, 0 unmutes them.
+
+:Dart: ``Obj.dMute``
+:Kind: DSP (audio-rate)
+
+Connect the outlet to any inlet of a subpatcher, by pin number. One
+``~mute`` can control several subpatchers.
+
+- A number: non-zero mutes the signal objects directly inside the
+  subpatcher, 0 unmutes them. Nested subpatchers keep running.
+- A list ``<mute> <nested>``: the same, and with ``<nested>`` non-zero the
+  signal objects in nested subpatchers too, at any depth. ``1 1`` mutes
+  everything inside, ``0 1`` unmutes everything inside. The two settings are
+  separate, so after ``1 1`` a plain ``0`` leaves the nested ones muted.
+
+A muted signal object does not compute, and its signal outlets carry silence,
+so the subpatcher outputs silence and whatever it feeds keeps running. A
+``~dac`` inside adds nothing. Messages and control objects inside keep
+working. Nothing is delivered down the cord: the boundary object behind the
+pin never sees the mute, and a cord to anything that is not a subpatcher's
+inlet does nothing. The mute is not saved. See :yse-cpp:`Subpatchers <patcher/subpatchers.html>`.
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - mute
+     - FLOAT, INT, LIST
+     - 0 or 1
+     - A number: non-zero mutes, 0 unmutes. A list <mute> <nested>: with nested non-zero, the subpatchers nested inside are muted or unmuted too.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - to subpatcher
+     - ANY
+     - —
+     - Connect to any inlet of a subpatcher to control it. Carries no messages: nothing arrives at the subpatcher's inlet.
+
+
+
+``~out``
+--------
+
+Inside a ~poly: a signal the ~poly adds, over every voice, to one of its signal outlets.
+
+:Dart: ``Obj.dVoiceOut``
+:Kind: DSP (audio-rate)
+
+What arrives is added, over every voice that is not muted, to the
+``~poly``'s signal outlet ``index``. Several ``~out`` objects with one index
+add up too.
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - signal
+     - BUFFER
+     - —
+     - This voice's part of the ~poly's signal outlet index.
+
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - index
+     - 0
+     - 0-15
+     - Which signal outlet of the ~poly this adds to, from 0.
+
+
 ``~outlet``
 -----------
 
@@ -312,5 +615,305 @@ passed on as by ``~inlet``.
      - 0
      - 0+
      - Which outlet of the enclosing subpatcher this object is, shared with .outlet. Give every boundary object its own number.
+
+
+``~pass``
+---------
+
+Passes a signal on unchanged, and outputs silence while the subpatcher it is in is muted by ~mute.
+
+:Dart: ``Obj.dPass``
+:Kind: DSP (audio-rate)
+
+Put it before a ``~outlet``. Unmuted, the input passes through without a
+copy. Inside a muted subpatcher it outputs silence, as every muted object
+does, so a muted subpatcher is already silent without it.
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER
+     - -1.0 to 1.0
+     - The signal to pass on. Unconnected, it reads 0.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - -1.0 to 1.0
+     - The input, or silence while the enclosing subpatcher is muted.
+
+
+
+``~poly``
+---------
+
+Plays several copies of the subpatch inside it, voices that notes and messages are allocated to; their ~out signals are summed on the outlets.
+
+:Dart: ``Obj.dPoly``
+:Kind: DSP (audio-rate)
+
+A container like ``patcher``: put objects inside it with ``Patcher.setContainer``.
+What is inside is the definition of one voice and does not run itself; the
+``~poly`` plays ``voices`` copies of it, each with its own state, and adds up
+what their ``~out`` objects put out. An edit inside (an object created,
+deleted, connected or given new arguments) rebuilds every voice from the new
+contents; a voice that was muted stays muted, and so do its ``exclude``,
+``bypass`` and ``automute``.
+
+The pins come from the arguments, not from the objects inside:
+
+- ``inlets`` inlets. Inlet N carries a signal to every voice's ``~in N``
+  (an unconnected inlet is silence) and messages to the ``.in N`` objects.
+- ``outlets`` signal outlets: outlet N is the sum, over the voices, of their
+  ``~out N`` objects.
+- ``messages`` message outlets after them: what the ``.out N`` objects send.
+- One last outlet: the number of the voice whose ``.out`` sends, sent just
+  before the message.
+
+Messages on any inlet are delivered to that inlet's ``.in`` objects:
+
+- ``target <voice>``: the voice the messages that follow go to, from 1. 0
+  means every voice (the default), a negative number none, a number above
+  the voice count the last voice.
+- ``note <message>``: the message to the first voice that is not busy, the
+  lowest one. A voice is busy while its ``~thispoly`` says so, and from the
+  moment it is given a note until the end of the next block, so a chord sent
+  in one go spreads over several voices. With ``steal`` on and every voice
+  busy, the voice that was started longest ago gets it; with ``steal`` off it
+  is dropped.
+- ``midinote <pitch> <velocity>``: a velocity above 0 goes where ``note``
+  would, and that voice then holds the pitch; ``<pitch> 0`` goes to the voice
+  holding it. Both arrive at the ``.in`` as the list ``pitch velocity``.
+- ``midievent <status> <data> [<data>]``: a MIDI channel message as bytes,
+  for the ``.polymidiin`` objects in the voices. A note-on (status 144-159,
+  velocity above 0) goes where ``midinote`` would and that voice then holds
+  the key; its note-off (status 128-143, or velocity 0) goes to that voice.
+  Poly pressure goes to the voice holding the key, every other channel
+  message to the target. A fourth number is ignored.
+- ``mpeevent <master> <zone> <voice> <channel> <status> <data> [<data>]``:
+  what ``.mpeparse``'s rightmost outlet sends. It goes to voice ``voice``
+  directly, with no allocation: in MPE a note's channel is its voice. Voice
+  -1 is every voice; a voice above the voice count gets nothing. The status
+  byte's channel is taken from ``channel``.
+- ``allnotesoff``: ``<pitch> 0`` to every voice holding a ``midinote``, and a
+  note-off on its channel to every voice holding a ``midievent`` note, lowest
+  voice first.
+- ``mute <voice> <0|1>``: mutes or unmutes a voice; voice 0 is every voice. A
+  muted voice does not compute and adds nothing to the outlets. Its
+  ``~thispoly`` reports the change.
+- ``voices <n>``: the voice count while it plays, 1 to 128. Voices are added
+  after the last one or removed from the end, shortly after the message (the
+  patcher makes them outside the audio thread). The voices that stay are not
+  rebuilt: they keep playing, and keep their mute, busy flag, held notes,
+  ``exclude``, ``bypass`` and ``automute``. A removed voice's notes are
+  forgotten; a voice added starts new and fires no ``.loadbang``. A target
+  above the new count becomes the count. The count is not saved: a saved
+  patch has the ``voices`` argument.
+- ``busymap [<outlet>]``: a list with a 0 or a 1 for every voice, from voice
+  1, out of message outlet ``outlet`` (0 if not given): 1 for a voice
+  ``note`` would pass over as busy, because its ``~thispoly`` says so or it
+  was given a note this block.
+- ``mutemap [<outlet>]``: the same list for the mute state, 1 for a muted
+  voice.
+- ``exclude <voice> <0|1>``: 1 takes the voice out of ``note``, ``midinote``
+  and ``midievent`` allocation: it is never chosen and never stolen. Its
+  held notes still end, and other messages still reach it. Voice 0 is every
+  voice; the number defaults to 1.
+- ``bypass <voice> <0|1>``: 1 stops the voice rendering and adds the signal
+  on inlet N to signal outlet N in its place, for every N the ``~poly`` has
+  both of. Messages still reach it, and it resumes where it stopped. A muted
+  voice adds nothing, bypassed or not. Voice 0 is every voice; the number
+  defaults to 1.
+- ``steal <0|1>``: changes the ``steal`` argument.
+- ``setvalue <voice> <message>``: the message to that voice (0: every voice)
+  without changing the target.
+- ``list <message>``: the message to the target as it is, so it can start
+  with one of these words.
+
+Anything else (a bang, a number, a list, another word) goes to the target.
+Messages ``note``, ``setvalue`` and ``list`` pass on are at most 512
+characters.
+
+Cords cannot cross the boundary: ``Connect`` refuses a cord between an object
+inside and one outside, including the ``~poly`` itself. A ``~poly`` cannot be
+put inside another ``~poly`` or a ``~pfft``; a ``patcher`` or a ``~pfft``
+inside a voice is copied with it. A ``~dac`` or ``~adc`` inside does nothing.
+Names are not local: a ``.r`` inside receives in every voice. A loaded patch
+fires each voice's ``.loadbang``; voices rebuilt by an edit do not. See
+:yse-cpp:`Subpatchers <patcher/subpatchers.html>`.
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in 0
+     - BUFFER, FLOAT, INT, BANG, LIST
+     - —
+     - A signal for the ~in objects with this index inside, and messages for the .in objects with this index: to the target voice, or routed by note, midinote, setvalue; midievent and mpeevent for .polymidiin. Also target, mute, steal, allnotesoff, list, voices, busymap, mutemap, exclude, bypass.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - —
+     - The sum over every voice of the ~out objects with this index.
+   * - 1
+     - voice
+     - INT
+     - 1-128
+     - The number of the voice whose .out sends, before the message itself.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - name
+     - —
+     - —
+     - A name for the subpatch, for a host to show. The engine does not read it; the contents are placed inside with SetContainer.
+   * - voices
+     - 1
+     - 1-128
+     - How many copies of the subpatch play. Changing it rebuilds them; the voices message changes the count while it plays.
+   * - inlets
+     - 1
+     - 0-16
+     - How many inlets: inlet N is the signal of the ~in N objects and the messages of the .in N objects inside.
+   * - outlets
+     - 1
+     - 0-16
+     - How many signal outlets: outlet N is the sum over the voices of the ~out N objects inside.
+   * - messages
+     - 0
+     - 0-16
+     - How many message outlets, after the signal outlets: what the .out objects inside send. The last outlet always sends the number of the voice that sent.
+   * - steal
+     - 0
+     - 0 or non-zero
+     - 0: a note, midinote or midievent note-on with no free voice is dropped. Any other value: it goes to the voice started longest ago. The steal message changes it.
+
+
+``~thispoly``
+-------------
+
+Inside a ~poly: sets the voice busy or free for note allocation, mutes it, and reports its number.
+
+:Dart: ``Obj.dThispoly``
+:Kind: DSP (audio-rate)
+
+Says whether its voice is busy, which decides where ``note``, ``midinote``
+and a ``midievent`` note-on go:
+
+- A number: non-zero busy, 0 free. ``busy <0|1>`` does the same.
+- A signal: busy while any sample of the block is non-zero, set each block.
+  An envelope makes a voice busy until it has faded out.
+- ``mute <0|1>``: mutes or unmutes this voice, as the ``~poly``'s ``mute``
+  does, and reports it.
+- ``automute <0|1>``: 1 mutes the voice whenever it is not busy and unmutes
+  it when it becomes busy. A note the ``~poly`` gives the voice unmutes it
+  first, so a voice whose busy flag comes from a signal runs and can say it
+  is busy; when that signal falls to 0 the voice mutes itself. A voice that
+  is not busy is muted as soon as ``automute 1`` arrives; ``automute 0``
+  leaves the mute as it is.
+- A bang: the voice count out of the right outlet, then the voice number out
+  of the left.
+
+The middle outlet reports the voice's mute state whenever it changes through
+this object or through the ``~poly``. Outside a ``~poly`` it reports voice 0
+of 1 and changes nothing.
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - busy
+     - BUFFER, FLOAT, INT, BANG, LIST
+     - —
+     - A number: non-zero busy, 0 free; a busy voice gets no note, midinote or midievent note-on. A signal: busy while any sample is non-zero. 'mute 1' / 'mute 0' mutes and unmutes the voice; 'automute 1' mutes it whenever it is not busy. A bang reports the voice count and number.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - voice
+     - INT
+     - 0-128
+     - The voice number on a bang, from 1; 0 outside a ~poly.
+   * - 1
+     - mute
+     - INT
+     - 0 or 1
+     - 1 when the voice is muted, 0 when unmuted, as it changes.
+   * - 2
+     - voices
+     - INT
+     - 1-128
+     - The ~poly's voice count on a bang; 1 outside a ~poly.
+
 
 

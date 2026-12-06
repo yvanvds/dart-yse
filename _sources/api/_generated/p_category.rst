@@ -129,6 +129,36 @@ Values
 
    Timed recorders / players (`.seq`, `.mtr`, `.qlist`).
 
+.. _p_category.analysis:
+
+``analysis``
+
+   Signal analysis and metering (`~snapshot`, `~peakamp`, `~zerox`, ...).
+
+.. _p_category.dynamics:
+
+``dynamics``
+
+   Dynamics processing (`~comp`, `~limi`, `~peaklim`, `~multiband`, ...).
+
+.. _p_category.sampling:
+
+``sampling``
+
+   Recording into and playing from buffers (`~play`, `~groove`, ...).
+
+.. _p_category.spectral:
+
+``spectral``
+
+   FFT and frequency-domain processing (`~fft`, `~pfft`, ...).
+
+.. _p_category.delay:
+
+``delay``
+
+   Delay lines and feedback structures (`~tapin`, `~tapout`, `~comb`, ...).
+
 Constructors
 ------------
 

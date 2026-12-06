@@ -282,6 +282,11 @@
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="index.html">Patcher object reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="filters.html">Filters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="delay.html">Delay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dynamics.html">Dynamics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sampling.html">Sampling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="spectral.html">Spectral</a></li>
+<li class="toctree-l3"><a class="reference internal" href="analysis.html">Analysis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="math.html">Math</a></li>
 <li class="toctree-l3"><a class="reference internal" href="random.html">Random</a></li>
 <li class="toctree-l3"><a class="reference internal" href="routing.html">Routing</a></li>
@@ -619,7 +624,8 @@ order they were first written.</p></li>
 <p>Every <code class="docutils literal notranslate"><span class="pre">.dict</span></code> with the same name in a patcher uses the same dictionary, and
 two patchers with the same name share theirs. A <code class="docutils literal notranslate"><span class="pre">.dict</span></code> without a name
 keeps a private dictionary and sends no reference. The contents are saved
-with the patch as nested JSON. See <a class="extlink-yse-cpp reference external" href="https://yvanvds.github.io/yse-soundengine/patcher/data.html#data-sharing">Sharing a store by name</a> and
+with the patch as nested JSON, and a reloaded dictionary keeps the order its
+entries were first written. See <a class="extlink-yse-cpp reference external" href="https://yvanvds.github.io/yse-soundengine/patcher/data.html#data-sharing">Sharing a store by name</a> and
 <a class="extlink-yse-cpp reference external" href="https://yvanvds.github.io/yse-soundengine/patcher/data.html#data-saved">What is saved with the patch</a>.</p>
 <p><strong>The other .dict objects</strong></p>
 <p>The other objects in this category each work on one or more named
@@ -881,6 +887,7 @@ sends. It replaces the contents of the named dictionary, and the reference
 then leaves the outlet:</p>
 <ul class="simple">
 <li><p>Nested objects become <code class="docutils literal notranslate"><span class="pre">::</span></code> key paths.</p></li>
+<li><p>The entries are stored in the order the document writes them.</p></li>
 <li><p>An array becomes a list value. Arrays and objects inside an array are
 dropped.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">true</span></code> and <code class="docutils literal notranslate"><span class="pre">false</span></code> become <code class="docutils literal notranslate"><span class="pre">1</span></code> and <code class="docutils literal notranslate"><span class="pre">0</span></code>; <code class="docutils literal notranslate"><span class="pre">null</span></code> becomes an empty

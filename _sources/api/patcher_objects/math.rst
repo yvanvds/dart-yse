@@ -11,7 +11,7 @@ Math
 
 Arithmetic, comparison, conversion, scaling and analysis of numbers.
 
-69 objects. Every entry is
+122 objects. Every entry is
 pulled directly from the engine registry, which reads the ``ADD_DESCRIPTION``
 / ``INLET_DOC`` / ``OUTLET_DOC`` / ``PARAM_DOC`` macros in the libYSE
 source; the longer notes under each summary are ported from the libYSE
@@ -4543,31 +4543,13 @@ Logical OR: sends 1 when either operand is non-zero, otherwise 0.
      - Starting right operand.
 
 
-``~*``
-------
+``~!-``
+-------
 
-Multiplies an audio signal by another audio signal or by a float: a gain stage, or a ring modulator.
+Subtracts the left signal from the right one: ~- with the inlets reversed. With a right number of 1 it turns a 0-1 envelope or ramp upside down.
 
-:Dart: ``Obj.dMultiply``
+:Dart: ``Obj.dReversesubstract``
 :Kind: DSP (audio-rate)
-
-**The audio-rate operators**
-
-``~+``, ``~-``, ``~*`` and ``~/`` share these rules:
-
-- The left inlet takes the audio signal. Nothing comes out while no audio
-  reaches it.
-- The right inlet takes an audio signal or a number, int or float. While
-  audio is connected there, it is used sample by sample; otherwise the last
-  number is used, or the argument until a number arrives.
-- A new number takes effect at the next audio block and is not smoothed, so a
-  large jump can click. Ramp it with ``~line`` instead.
-- When no argument is given, ``~+`` and ``~-`` use 0 and ``~*`` and ``~/``
-  use 1, so a bare object passes the signal through unchanged.
-
-.. code-block:: text
-
-   [~* 0.5]   halves the signal's level
 
 **Inlets**
 
@@ -4582,9 +4564,292 @@ Multiplies an audio signal by another audio signal or by a float: a gain stage, 
      - Description
    * - 0
      - left
+     - BUFFER, FLOAT, INT
+     - any float
+     - The value subtracted: a signal, or a number used while no signal is connected.
+   * - 1
+     - right
+     - BUFFER, FLOAT, INT
+     - any float
+     - The value subtracted from: a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
      - BUFFER
      - any float
-     - Audio signal.
+     - right - left.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - right
+     - 0
+     - any float
+     - Number used while no signal is connected to the right inlet.
+
+
+``~!/``
+-------
+
+Divides the right signal by the left one: ~/ with the inlets reversed. With a right number of 1 it gives the reciprocal. A left sample of 0 gives 0.
+
+:Dart: ``Obj.dReversedivide``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - left
+     - BUFFER, FLOAT, INT
+     - any float
+     - The divisor: a signal, or a number used while no signal is connected. 0 makes the result 0.
+   * - 1
+     - right
+     - BUFFER, FLOAT, INT
+     - any float
+     - The value divided: a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - any float
+     - right / left, or 0 where left is 0.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - right
+     - 1
+     - any float
+     - Number used while no signal is connected to the right inlet.
+
+
+``~!=``
+-------
+
+Outputs 1 where the left signal differs from the right one (by more than fuzzy), otherwise 0.
+
+:Dart: ``Obj.dNotequal``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - left
+     - BUFFER, FLOAT, INT
+     - any float
+     - The signal compared: a signal, or a number used while no signal is connected.
+   * - 1
+     - right
+     - BUFFER, FLOAT, INT
+     - any float
+     - What the left signal is compared with: a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - 0 or 1
+     - 1 where left != right, 0 elsewhere.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - right
+     - 0
+     - any float
+     - Right operand used while no signal is connected to the right inlet.
+   * - fuzzy
+     - 0
+     - >= 0
+     - Equality tolerance: values this close or closer count as equal. 0 compares exactly.
+
+
+``~%``
+------
+
+Divides the left signal by the right one and outputs the remainder, with the sign of the left signal. Wraps phases and indexes. A divisor of 0 gives 0.
+
+:Dart: ``Obj.dModulo``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - left
+     - BUFFER, FLOAT, INT
+     - any float
+     - The value divided: a signal, or a number used while no signal is connected.
+   * - 1
+     - right
+     - BUFFER, FLOAT, INT
+     - any float
+     - The divisor: a signal, or a number used while no signal is connected. 0 makes the result 0.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - any float
+     - The remainder of left / right, with the sign of left, or 0 where right is 0.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - right
+     - 1
+     - any float
+     - Divisor used while no signal is connected to the right inlet.
+
+
+``~*``
+------
+
+Multiplies an audio signal by another audio signal or by a number: a gain stage, or a ring modulator.
+
+:Dart: ``Obj.dMultiply``
+:Kind: DSP (audio-rate)
+
+**The audio-rate operators**
+
+``~+``, ``~-``, ``~*`` and ``~/`` share these rules:
+
+- Both inlets take an audio signal or a number, int or float. While audio is
+  connected to an inlet, it is used sample by sample and a number sent there
+  is kept for later; otherwise the last number is used. The left number
+  starts at 0. The right one starts at the argument, which is saved with the
+  patch; a number sent to the inlet later is not.
+- A new number takes effect at the next audio block and is not smoothed, so a
+  large jump can click. Ramp it with ``~line`` instead.
+- When no argument is given, ``~+`` and ``~-`` use 0 and ``~*`` and ``~/``
+  use 1, so a bare object passes the signal through unchanged.
+
+.. code-block:: text
+
+   [~* 0.5]   halves the signal's level
+   [~/]       1 on the left inlet, audio on the right: the reciprocal of the audio
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - left
+     - BUFFER, FLOAT, INT
+     - any float
+     - Audio signal, or a number used while no audio is connected.
    * - 1
      - right
      - BUFFER, FLOAT, INT
@@ -4621,15 +4886,15 @@ Multiplies an audio signal by another audio signal or by a float: a gain stage, 
      - Range
      - Description
    * - right
-     - 1.0
+     - 1
      - any float
-     - Float used while no audio is connected to the right inlet.
+     - Number used while no audio is connected to the right inlet.
 
 
 ``~+``
 ------
 
-Adds two audio signals, or adds a float to an audio signal.
+Adds two audio signals, or adds a number to an audio signal.
 
 :Dart: ``Obj.dAdd``
 :Kind: DSP (audio-rate)
@@ -4647,9 +4912,9 @@ Adds two audio signals, or adds a float to an audio signal.
      - Description
    * - 0
      - left
-     - BUFFER
+     - BUFFER, FLOAT, INT
      - any float
-     - Audio signal.
+     - Audio signal, or a number used while no audio is connected.
    * - 1
      - right
      - BUFFER, FLOAT, INT
@@ -4688,13 +4953,78 @@ Adds two audio signals, or adds a float to an audio signal.
    * - right
      - 0
      - any float
-     - Float used while no audio is connected to the right inlet.
+     - Number used while no audio is connected to the right inlet.
+
+
+``~+=``
+-------
+
+Adds up its input sample by sample and outputs the running sum: turns a constant into a ramp, counts samples, or integrates a rate.
+
+:Dart: ``Obj.dPlusequals``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT, BANG
+     - any float
+     - The signal summed: a signal, or a number used while no signal is connected. A bang sets the sum to 0; 'set <x>' sets it to x.
+   * - 1
+     - reset
+     - BUFFER
+     - any float
+     - Reset signal: the sum restarts from 0 at every sample where it is not 0.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - any float
+     - The sum of every input sample so far.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - initial
+     - 0
+     - any float
+     - The sum the object starts from.
 
 
 ``~-``
 ------
 
-Subtracts an audio signal, or a float, from an audio signal.
+Subtracts an audio signal, or a number, from an audio signal.
 
 :Dart: ``Obj.dSubtract``
 :Kind: DSP (audio-rate)
@@ -4712,9 +5042,9 @@ Subtracts an audio signal, or a float, from an audio signal.
      - Description
    * - 0
      - left
-     - BUFFER
+     - BUFFER, FLOAT, INT
      - any float
-     - Audio signal.
+     - Audio signal, or a number used while no audio is connected.
    * - 1
      - right
      - BUFFER, FLOAT, INT
@@ -4753,20 +5083,21 @@ Subtracts an audio signal, or a float, from an audio signal.
    * - right
      - 0
      - any float
-     - Float used while no audio is connected to the right inlet.
+     - Number used while no audio is connected to the right inlet.
 
 
 ``~/``
 ------
 
-Divides an audio signal by another audio signal or by a float. A float of 0 leaves the signal unchanged.
+Divides an audio signal by another audio signal or by a number. A divisor of 0 gives 0.
 
 :Dart: ``Obj.dDivide``
 :Kind: DSP (audio-rate)
 
-A number of 0 on the right inlet leaves the signal unchanged. An audio divisor
-that reaches 0 produces infinite samples, so keep it away from 0. The other
-rules are described under ``~*``.
+A divisor of 0 gives 0, whether it is a number on the right inlet or a sample
+of the audio connected there, so a silent divisor cannot put an infinity into
+the signal chain. A divisor merely close to 0 still gives a large value. The
+other rules are described under ``~*``.
 
 **Inlets**
 
@@ -4781,14 +5112,14 @@ rules are described under ``~*``.
      - Description
    * - 0
      - left
-     - BUFFER
+     - BUFFER, FLOAT, INT
      - any float
-     - Audio signal.
+     - Audio signal, or a number used while no audio is connected.
    * - 1
      - right
      - BUFFER, FLOAT, INT
-     - any non-zero float
-     - Audio signal, or a number used while no audio is connected. A number of 0 leaves the signal unchanged.
+     - any float
+     - Audio signal, or a number used while no audio is connected. A divisor of 0 gives 0.
 
 
 **Outlets**
@@ -4806,7 +5137,7 @@ rules are described under ``~*``.
      - out
      - BUFFER
      - any float
-     - left / right.
+     - left / right, or 0 where right is 0.
 
 
 **Parameters**
@@ -4820,9 +5151,1217 @@ rules are described under ``~*``.
      - Range
      - Description
    * - right
-     - 1.0
-     - any non-zero float
-     - Float used while no audio is connected to the right inlet. 0 leaves the signal unchanged.
+     - 1
+     - any float
+     - Number used while no audio is connected to the right inlet. 0 makes the result 0.
+
+
+``~<``
+------
+
+Outputs 1 where the left signal is less than the right one, otherwise 0. Turns a signal into a gate below a threshold.
+
+:Dart: ``Obj.dLess``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - left
+     - BUFFER, FLOAT, INT
+     - any float
+     - The signal compared: a signal, or a number used while no signal is connected.
+   * - 1
+     - right
+     - BUFFER, FLOAT, INT
+     - any float
+     - What the left signal is compared with: a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - 0 or 1
+     - 1 where left < right, 0 elsewhere.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - right
+     - 0
+     - any float
+     - Right operand used while no signal is connected to the right inlet.
+
+
+``~<=``
+-------
+
+Outputs 1 where the left signal is less than or equal to the right one (within fuzzy), otherwise 0.
+
+:Dart: ``Obj.dLessequal``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - left
+     - BUFFER, FLOAT, INT
+     - any float
+     - The signal compared: a signal, or a number used while no signal is connected.
+   * - 1
+     - right
+     - BUFFER, FLOAT, INT
+     - any float
+     - What the left signal is compared with: a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - 0 or 1
+     - 1 where left <= right, 0 elsewhere.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - right
+     - 0
+     - any float
+     - Right operand used while no signal is connected to the right inlet.
+   * - fuzzy
+     - 0
+     - >= 0
+     - Equality tolerance: values this close or closer count as equal. 0 compares exactly.
+
+
+``~==``
+-------
+
+Outputs 1 where the left signal equals the right one (within fuzzy), otherwise 0.
+
+:Dart: ``Obj.dEqual``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - left
+     - BUFFER, FLOAT, INT
+     - any float
+     - The signal compared: a signal, or a number used while no signal is connected.
+   * - 1
+     - right
+     - BUFFER, FLOAT, INT
+     - any float
+     - What the left signal is compared with: a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - 0 or 1
+     - 1 where left == right, 0 elsewhere.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - right
+     - 0
+     - any float
+     - Right operand used while no signal is connected to the right inlet.
+   * - fuzzy
+     - 0
+     - >= 0
+     - Equality tolerance: values this close or closer count as equal. 0 compares exactly.
+
+
+``~>``
+------
+
+Outputs 1 where the left signal is greater than the right one, otherwise 0. Turns a signal into a gate above a threshold.
+
+:Dart: ``Obj.dGreater``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - left
+     - BUFFER, FLOAT, INT
+     - any float
+     - The signal compared: a signal, or a number used while no signal is connected.
+   * - 1
+     - right
+     - BUFFER, FLOAT, INT
+     - any float
+     - What the left signal is compared with: a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - 0 or 1
+     - 1 where left > right, 0 elsewhere.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - right
+     - 0
+     - any float
+     - Right operand used while no signal is connected to the right inlet.
+
+
+``~>=``
+-------
+
+Outputs 1 where the left signal is greater than or equal to the right one (within fuzzy), otherwise 0.
+
+:Dart: ``Obj.dGreaterequal``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - left
+     - BUFFER, FLOAT, INT
+     - any float
+     - The signal compared: a signal, or a number used while no signal is connected.
+   * - 1
+     - right
+     - BUFFER, FLOAT, INT
+     - any float
+     - What the left signal is compared with: a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - 0 or 1
+     - 1 where left >= right, 0 elsewhere.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - right
+     - 0
+     - any float
+     - Right operand used while no signal is connected to the right inlet.
+   * - fuzzy
+     - 0
+     - >= 0
+     - Equality tolerance: values this close or closer count as equal. 0 compares exactly.
+
+
+``~abs``
+--------
+
+Outputs the absolute value of the input: negative samples are made positive. A full-wave rectifier.
+
+:Dart: ``Obj.dAbs``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT
+     - any float
+     - The input: a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - >= 0
+     - The absolute value of the input.
+
+
+
+``~acos``
+---------
+
+Outputs the arc-cosine of the input in radians. Input outside -1..1 is clamped to it, so no NaN reaches the graph.
+
+:Dart: ``Obj.dAcos``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT
+     - -1 to 1 (clamped)
+     - The input: a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - 0 to pi
+     - The angle whose cosine is the input.
+
+
+
+``~acosh``
+----------
+
+Outputs the hyperbolic arc-cosine of the input. Input below 1 is clamped to 1 (giving 0), so no NaN reaches the graph.
+
+:Dart: ``Obj.dAcosh``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT
+     - >= 1 (clamped)
+     - The input: a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - >= 0
+     - The hyperbolic arc-cosine of the input.
+
+
+
+``~asin``
+---------
+
+Outputs the arc-sine of the input in radians. Input outside -1..1 is clamped to it, so no NaN reaches the graph.
+
+:Dart: ``Obj.dAsin``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT
+     - -1 to 1 (clamped)
+     - The input: a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - -pi/2 to pi/2
+     - The angle whose sine is the input.
+
+
+
+``~asinh``
+----------
+
+Outputs the hyperbolic arc-sine of the input.
+
+:Dart: ``Obj.dAsinh``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT
+     - any float
+     - The input: a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - any float
+     - The hyperbolic arc-sine of the input.
+
+
+
+``~atan``
+---------
+
+Outputs the arc-tangent of the input in radians.
+
+:Dart: ``Obj.dAtan``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT
+     - any float
+     - The input: a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - -pi/2 to pi/2
+     - The angle whose tangent is the input.
+
+
+
+``~atan2``
+----------
+
+Outputs the angle of the point (x, y) in radians: the two-argument arc-tangent, correct in all four quadrants. The origin gives 0.
+
+:Dart: ``Obj.dAtan2``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - y
+     - BUFFER, FLOAT, INT
+     - any float
+     - The y coordinate: a signal, or a number used while no signal is connected.
+   * - 1
+     - x
+     - BUFFER, FLOAT, INT
+     - any float
+     - The x coordinate: a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - -pi to pi
+     - The angle of (x, y), measured from the positive x axis.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - x
+     - 0
+     - any float
+     - x coordinate used while no signal is connected to the right inlet.
+
+
+``~atanh``
+----------
+
+Outputs the hyperbolic arc-tangent of the input. Input is clamped just inside -1..1, so 1 gives about 8.66 instead of infinity.
+
+:Dart: ``Obj.dAtanh``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT
+     - -1 to 1 (clamped)
+     - The input: a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - about -8.66 to 8.66
+     - The hyperbolic arc-tangent of the input.
+
+
+
+``~atodb``
+----------
+
+Converts a linear amplitude to decibels full scale at signal rate: 1 is 0 dB, 0.5 is about -6 dB. The sign is ignored, and 0 gives -999 dB.
+
+:Dart: ``Obj.dAtodb``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT
+     - any float
+     - The input: a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - -999 dB or higher
+     - The level in dB.
+
+
+
+``~bitand``
+-----------
+
+Bitwise and of the input with a mask or a second signal: a bit stays 1 only where both have a 1. Clearing low mantissa bits is a coarse bitcrusher. Samples are 32-bit floats, read as raw bit patterns or converted to integers (see mode).
+
+:Dart: ``Obj.dBitand``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT
+     - any float
+     - The input: a signal, or a number used while no signal is connected. 'bits' and up to 32 ones and zeros (most significant first) set the mask; 'mode 0-3' sets the mode.
+   * - 1
+     - mask
+     - BUFFER, FLOAT, INT
+     - any int or float
+     - The mask: an int is used as a 32-bit pattern, a float is read as the mode reads the right operand. A connected signal is used sample by sample instead.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - any float, never NaN or infinity
+     - The bitwise and of the input and the mask.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - mask
+     - 0
+     - any int
+     - 32-bit mask used while no signal is connected to the right inlet.
+   * - mode
+     - 0
+     - 0 to 3
+     - 0: both operands as raw float bits. 1: both converted to integers. 2: input raw, mask integer. 3: input integer, mask raw.
+
+
+``~bitnot``
+-----------
+
+Inverts every bit of the input. Samples are 32-bit floats: in mode 0 the raw bit pattern is flipped (a result that would be NaN or infinity gives 0), in mode 1 the sample is converted to an integer n first and gives -n - 1.
+
+:Dart: ``Obj.dBitnot``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT
+     - any float
+     - The input: a signal, or a number used while no signal is connected. 'mode 0' or 'mode 1' sets the mode.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - any float, never NaN or infinity
+     - The input with every bit inverted.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - mode
+     - 0
+     - 0 or 1
+     - 0 reads samples as raw 32-bit float patterns, 1 converts them to integers first.
+
+
+``~bitor``
+----------
+
+Bitwise or of the input with a mask or a second signal: a bit is 1 where either has a 1. Samples are 32-bit floats, read as raw bit patterns or converted to integers (see mode). A result that would be NaN or infinity gives 0.
+
+:Dart: ``Obj.dBitor``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT
+     - any float
+     - The input: a signal, or a number used while no signal is connected. 'bits' and up to 32 ones and zeros (most significant first) set the mask; 'mode 0-3' sets the mode.
+   * - 1
+     - mask
+     - BUFFER, FLOAT, INT
+     - any int or float
+     - The mask: an int is used as a 32-bit pattern, a float is read as the mode reads the right operand. A connected signal is used sample by sample instead.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - any float, never NaN or infinity
+     - The bitwise or of the input and the mask.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - mask
+     - 0
+     - any int
+     - 32-bit mask used while no signal is connected to the right inlet.
+   * - mode
+     - 0
+     - 0 to 3
+     - 0: both operands as raw float bits. 1: both converted to integers. 2: input raw, mask integer. 3: input integer, mask raw.
+
+
+``~bitsafe``
+------------
+
+Replaces NaN and infinite samples with 0 and passes every other sample through. Put it at the end of a feedback chain so one bad sample cannot stay in the loop.
+
+:Dart: ``Obj.dBitsafe``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT
+     - any float
+     - The input: a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - any finite float
+     - The input with NaN and infinity replaced by 0.
+
+
+
+``~bitshift``
+-------------
+
+Shifts the bits of the input: positive shifts left, negative right. Samples are 32-bit floats: mode 0 shifts the raw bit pattern (a NaN or infinite result gives 0), mode 1 converts to an integer first, so each bit left doubles it and each bit right halves it.
+
+:Dart: ``Obj.dBitshift``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT
+     - any float
+     - The input: a signal, or a number used while no signal is connected. 'shift n' sets the shift, 'mode 0' or 'mode 1' the mode.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - any float, never NaN or infinity
+     - The input with its bits shifted.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - shift
+     - 0
+     - -32 to 32 (beyond empties the word)
+     - Bits to shift: positive moves left, negative moves right.
+   * - mode
+     - 0
+     - 0 or 1
+     - 0 reads samples as raw 32-bit float patterns, 1 converts them to integers first.
+
+
+``~bitxor``
+-----------
+
+Bitwise exclusive-or of the input with a mask or a second signal: a bit is 1 where exactly one has a 1. Samples are 32-bit floats, read as raw bit patterns or converted to integers (see mode). A result that would be NaN or infinity gives 0.
+
+:Dart: ``Obj.dBitxor``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT
+     - any float
+     - The input: a signal, or a number used while no signal is connected. 'bits' and up to 32 ones and zeros (most significant first) set the mask; 'mode 0-3' sets the mode.
+   * - 1
+     - mask
+     - BUFFER, FLOAT, INT
+     - any int or float
+     - The mask: an int is used as a 32-bit pattern, a float is read as the mode reads the right operand. A connected signal is used sample by sample instead.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - any float, never NaN or infinity
+     - The bitwise exclusive-or of the input and the mask.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - mask
+     - 0
+     - any int
+     - 32-bit mask used while no signal is connected to the right inlet.
+   * - mode
+     - 0
+     - 0 to 3
+     - 0: both operands as raw float bits. 1: both converted to integers. 2: input raw, mask integer. 3: input integer, mask raw.
+
+
+``~cartopol``
+-------------
+
+Converts a signal pair from Cartesian to polar form: the real and imaginary parts in, the magnitude and phase out. On the two outputs of a Hilbert transform it gives the envelope and the instantaneous phase.
+
+:Dart: ``Obj.dCartopol``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - real
+     - BUFFER, FLOAT, INT
+     - any float
+     - The real part (x): a signal, or a number used while no signal is connected.
+   * - 1
+     - imaginary
+     - BUFFER, FLOAT, INT
+     - any float
+     - The imaginary part (y): a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - magnitude
+     - BUFFER
+     - 0 or higher
+     - The distance of (real, imaginary) from the origin.
+   * - 1
+     - phase
+     - BUFFER
+     - -pi to pi
+     - The angle of (real, imaginary) in radians, from the positive real axis.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - imaginary
+     - 0
+     - any float
+     - Imaginary part used while no signal is connected to the right inlet.
 
 
 ``~clip``
@@ -4901,5 +6440,1710 @@ audio block.
      - 1.0
      - any float
      - Starting upper limit.
+
+
+``~cos``
+--------
+
+Outputs the cosine of a phase: 0 to 1 is one full cycle. Turns a ~phasor ramp into a cosine wave. Use ~cosx for an angle in radians.
+
+:Dart: ``Obj.dCos``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT
+     - any float, wraps every 1
+     - A phase, 0 to 1 per cycle: a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - -1 to 1
+     - The cosine of 2 pi times the phase.
+
+
+
+``~cosh``
+---------
+
+Outputs the hyperbolic cosine of the input. The input is clamped to -88..88 so the result stays finite.
+
+:Dart: ``Obj.dCosh``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT
+     - -88 to 88 (clamped)
+     - The input: a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - >= 1
+     - The hyperbolic cosine of the input.
+
+
+
+``~cosx``
+---------
+
+Outputs the cosine of the input, an angle in radians.
+
+:Dart: ``Obj.dCosx``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT
+     - any float
+     - An angle in radians: a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - -1 to 1
+     - The cosine of the input.
+
+
+
+``~dbtoa``
+----------
+
+Converts decibels full scale to a linear amplitude at signal rate: 0 dB is 1, -6 dB about 0.5. -999 dB or less gives 0.
+
+:Dart: ``Obj.dDbtoa``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT
+     - any float in dB
+     - The input: a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - 0 or higher
+     - The linear amplitude.
+
+
+
+``~degrade``
+------------
+
+A bitcrusher: holds the signal at a fraction of the sample rate and quantizes it to a number of bits, for lo-fi, aliased and gritty sounds.
+
+:Dart: ``Obj.dDegrade``
+:Kind: DSP (audio-rate)
+
+A bitcrusher with two settings. The ratio, 0 to 1, is the fraction of the
+sample rate at which a new input sample is taken; between two takes the last
+one is held. At 1 every sample is taken, at 0.5 every second one, at 0.25
+every fourth one, and at 0 the last sample taken is held until the ratio
+rises again. A ratio such as 0.3 that does not divide the rate evenly takes
+samples at slightly uneven distances, but the average stays exact over any
+length of time. The ratio counts samples, so the result is the same at any
+sample rate.
+
+The bits, 1 to 24, set the quantization: the held sample is rounded down to
+a multiple of 2 to the power of (1 - bits). One bit leaves -1 and 0 for a
+signal between -1 and 1, two bits -1, -0.5, 0 and 0.5, and 24 bits are
+practically transparent. A fractional number of bits is truncated. Nothing
+is clipped, so a sample outside -1 to 1 is quantized with the same step.
+
+Both settings take a number or a signal read per sample. A ratio outside 0
+to 1 and bits outside 1 to 24 are brought to the nearest end of the range.
+An input sample that is not a finite number is not taken; the held sample
+stays.
+
+.. code-block:: text
+
+   [~cycle 220] -> [~degrade 0.125 4] -> [~dac]   held 8 samples, 16 levels
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER
+     - any float
+     - The signal to degrade (unconnected reads 0).
+   * - 1
+     - ratio
+     - BUFFER, FLOAT, INT
+     - 0 to 1
+     - The fraction of the sample rate at which a new input sample is taken; between two takes the last one is held. 1 takes every sample, 0.5 every second one, 0 holds for good. A number or a signal read per sample (unconnected, the last number sent here or the creation argument).
+   * - 2
+     - bits
+     - BUFFER, FLOAT, INT
+     - 1 to 24
+     - The number of bits the output is quantized to; a fraction is truncated. A number or a signal read per sample (unconnected, the last number sent here or the creation argument).
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - any float
+     - The degraded signal: the held sample, rounded down to a step of 2 to the power of (1 - bits).
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - ratio
+     - 1
+     - 0 to 1
+     - The sample rate ratio ('~degrade 0.25'). A number in the middle inlet changes it, but what is saved stays the argument.
+   * - bits
+     - 24
+     - 1 to 24
+     - The number of bits ('~degrade 0.25 8'). A number in the right inlet changes it, but what is saved stays the argument.
+
+
+``~delta``
+----------
+
+Outputs the difference between each input sample and the one before it. Turns a ramp into its slope and a step into an impulse, and marks each wrap of a ~phasor with a large negative sample.
+
+:Dart: ``Obj.dDelta``
+:Kind: DSP (audio-rate)
+
+Each output sample is the input sample minus the input sample before it. The
+sample before the first is 0, so the first output is the first input; after
+that the last sample of each block is carried into the next. A constant
+gives 0, a ramp gives its slope, a step gives a single sample the size of the
+step, and a single impulse gives that impulse followed by its negative.
+
+On a ``~phasor`` the output is the small rise per sample, except at each
+wrap, where one sample is close to -1. Compare it with a threshold to find
+the start of every cycle. A number in the inlet, used while no signal is
+connected, shows as one sample of difference when it changes and as 0 while
+it stays the same. An input sample that is not a finite number makes that
+output sample and the next one not finite as well.
+
+.. code-block:: text
+
+   [~phasor 2] -> [~delta] -> [~< -0.5]   1 at the first sample of each cycle
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT
+     - any float
+     - The input: a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - any float
+     - The input sample minus the input sample before it; the sample before the first is 0.
+
+
+
+``~downsamp``
+-------------
+
+Downsamples a signal: takes an input sample every N samples and holds it in between, for aliased, lo-fi sounds.
+
+:Dart: ``Obj.dDownsample``
+:Kind: DSP (audio-rate)
+
+Takes an input sample every so many samples and holds it until the next
+take, the classic sample-rate reduction that folds high frequencies back
+down as aliasing. The period is the number of samples each take is held:
+at 1 every sample passes unchanged, at 4 every fourth one is taken and
+held for four samples. The first sample is always a take. Nothing is
+quantized, so the samples taken pass exactly.
+
+A fractional period such as 2.5 takes samples at slightly uneven distances
+(samples 0, 3, 5, 8, 10 ...) whose average stays exact over any length of
+time. The period counts samples, so the result is the same at any sample
+rate; to hold for a fixed time, multiply the time by the sample rate.
+
+The period takes a number or a signal read per sample. Lowered below the
+samples already held, it takes the next sample at once and counts on from
+there. A period below 1 is raised to 1. An input sample that is not a
+finite number is not taken; the held sample stays.
+
+.. code-block:: text
+
+   [~saw 110] -> [~downsamp 6] -> [~dac]   a new sample every 6, 8 kHz at 48 kHz
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER
+     - any float
+     - The signal to downsample (unconnected reads 0).
+   * - 1
+     - period
+     - BUFFER, FLOAT, INT
+     - 1 or more
+     - The number of samples each take is held: 1 takes every sample, 4 every fourth one; a fraction such as 2.5 takes at uneven distances with an exact average. A number or a signal read per sample (unconnected, the last number sent here or the creation argument).
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - any float
+     - The downsampled signal: the sample last taken.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - period
+     - 1
+     - 1 or more
+     - The period in samples ('~downsamp 8'). A number in the right inlet changes it, but what is saved stays the argument.
+
+
+``~ftom``
+---------
+
+Converts a frequency in Hz to a MIDI note number at signal rate. The inverse of ~mtof, with the same base and ref tuning. A frequency of 0 or below gives -1500.
+
+:Dart: ``Obj.dFtom``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT
+     - any float
+     - A frequency in Hz: a signal, or a number used while no signal is connected. 'base <Hz>' and 'ref <note>' retune.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - -1500 or higher
+     - The MIDI note number, with fractions. Never NaN or infinity.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - base
+     - 440
+     - above 0 Hz
+     - Frequency of the reference note, in Hz. 0 or below counts as 440. Also set with 'base <Hz>'.
+   * - ref
+     - 69
+     - any float
+     - The MIDI note that sounds at the base frequency. Also set with 'ref <note>'.
+
+
+``~log``
+--------
+
+Outputs the logarithm of the input in the given base (e by default). An input of 0 or below gives 0, so no NaN or infinity reaches the graph; a base of 0 or below, or of 1, falls back to the natural logarithm.
+
+:Dart: ``Obj.dLog``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT
+     - > 0 (0 and below give 0)
+     - The input: a signal, or a number used while no signal is connected.
+   * - 1
+     - base
+     - BUFFER, FLOAT, INT
+     - > 0, not 1
+     - The base: a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - any float
+     - The logarithm of the input.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - base
+     - 2.718282
+     - > 0, not 1
+     - Base used while no signal is connected to the right inlet.
+
+
+``~maximum``
+------------
+
+Outputs the larger of the two inputs, sample by sample. With a number it limits the signal from below; against 0 it is a half-wave rectifier.
+
+:Dart: ``Obj.dMaximum``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - left
+     - BUFFER, FLOAT, INT
+     - any float
+     - The signal compared: a signal, or a number used while no signal is connected.
+   * - 1
+     - right
+     - BUFFER, FLOAT, INT
+     - any float
+     - What the left signal is compared with: a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - any float
+     - The larger of left and right at each sample.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - right
+     - 0
+     - any float
+     - Right operand used while no signal is connected to the right inlet.
+
+
+``~minimum``
+------------
+
+Outputs the smaller of the two inputs, sample by sample. With a number it limits the signal from above.
+
+:Dart: ``Obj.dMinimum``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - left
+     - BUFFER, FLOAT, INT
+     - any float
+     - The signal compared: a signal, or a number used while no signal is connected.
+   * - 1
+     - right
+     - BUFFER, FLOAT, INT
+     - any float
+     - What the left signal is compared with: a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - any float
+     - The smaller of left and right at each sample.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - right
+     - 0
+     - any float
+     - Right operand used while no signal is connected to the right inlet.
+
+
+``~mstosamps``
+--------------
+
+Converts milliseconds to samples at the current sample rate. A number or list in is also converted at once and sent from the right outlet.
+
+:Dart: ``Obj.dMstosamps``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT, LIST
+     - any float
+     - Milliseconds: a signal, or a number used while no signal is connected. A number or list is also converted to the right outlet.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - any float
+     - The time in samples.
+   * - 1
+     - number
+     - ANY
+     - any float
+     - Numbers and lists in, converted to samples.
+
+
+
+``~mtof``
+---------
+
+Converts a MIDI note number to a frequency in Hz at signal rate, for pitch-modulated oscillators. Equal temperament, tuned with base (440 Hz) and ref (note 69).
+
+:Dart: ``Obj.dMtof``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT
+     - any float
+     - A MIDI note number, fractions allowed: a signal, or a number used while no signal is connected. 'base <Hz>' and 'ref <note>' retune.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - 0 Hz or higher
+     - The frequency of the note. Never NaN or infinity.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - base
+     - 440
+     - above 0 Hz
+     - Frequency of the reference note, in Hz. 0 or below counts as 440. Also set with 'base <Hz>'.
+   * - ref
+     - 69
+     - any float
+     - The MIDI note that sounds at the base frequency. Also set with 'ref <note>'.
+
+
+``~overdrive``
+--------------
+
+A soft clipper: amplifies the signal by a drive factor and rounds its peaks off into -1 to 1, for warm saturation and overdrive.
+
+:Dart: ``Obj.dOverdrive``
+:Kind: DSP (audio-rate)
+
+A soft clipper: the signal is amplified by the drive and its peaks are
+rounded off so that the output never leaves -1 to 1, the warm saturation of
+an overdriven amplifier. For a sample between -1 and 1 with magnitude a,
+the output has magnitude 1 - (1 - a) to the power of the drive and keeps
+the sign of the sample; a sample at or beyond full scale gives -1 or 1.
+
+At drive 1 the object is linear: a signal within -1 to 1 passes unchanged,
+anything louder is clipped. Above 1, quiet samples are amplified by about
+the drive and loud ones are bent towards -1 and 1, which they meet without
+a corner; the usual range is 1 to 10. Between 0 and 1 the curve bends the
+other way and pushes quiet samples towards 0 with a sharp corner at full
+scale, a harsh and heavy distortion; at 0 everything inside -1 to 1 is
+silenced. A negative drive turns the curve over and gives samples of the
+opposite sign, still limited to -1 to 1, an extreme effect to use with
+care.
+
+The drive takes a number or a signal read per sample. A drive that is not a
+finite number is ignored. The object keeps no state between samples, so the
+result is the same at any sample rate.
+
+.. code-block:: text
+
+   [~cycle 110] -> [~* 2] -> [~overdrive 4] -> [~dac]   rounded peaks, louder body
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER
+     - any float
+     - The signal to distort (unconnected reads 0).
+   * - 1
+     - drive
+     - BUFFER, FLOAT, INT
+     - any float, usually 1 to 10
+     - The drive factor: 1 is linear, higher values amplify and round off more, values below 1 distort heavily. A number or a signal read per sample (unconnected, the last number sent here or the creation argument).
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - -1 to 1
+     - The distorted signal: for an input of magnitude a below 1, a magnitude of 1 - (1 - a) to the power of the drive with the sign of the input; -1 or 1 at or beyond full scale.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - drive
+     - 1
+     - any float, usually 1 to 10
+     - The drive factor ('~overdrive 4'). A number in the right inlet changes it, but what is saved stays the argument.
+
+
+``~phasewrap``
+--------------
+
+Wraps the input, an angle in radians, into -pi to pi by adding or removing whole turns. Use it on a phase difference or an accumulated phase.
+
+:Dart: ``Obj.dPhasewrap``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT
+     - any float
+     - An angle in radians: a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - -pi to pi
+     - The input wrapped into -pi to pi; pi itself gives -pi.
+
+
+
+``~poltocar``
+-------------
+
+Converts a signal pair from polar to Cartesian form: the magnitude and phase in, the real and imaginary parts out. The inverse of ~cartopol.
+
+:Dart: ``Obj.dPoltocar``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - magnitude
+     - BUFFER, FLOAT, INT
+     - any float
+     - The distance from the origin: a signal, or a number used while no signal is connected.
+   * - 1
+     - phase
+     - BUFFER, FLOAT, INT
+     - any float
+     - The angle in radians: a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - real
+     - BUFFER
+     - any float
+     - The real part: magnitude times the cosine of the phase.
+   * - 1
+     - imaginary
+     - BUFFER
+     - any float
+     - The imaginary part: magnitude times the sine of the phase.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - phase
+     - 0
+     - any float
+     - Phase in radians used while no signal is connected to the right inlet.
+
+
+``~pong``
+---------
+
+Keeps a signal inside the range low to high by folding it back from the limits, the default, by wrapping it around to the other side, or by clipping it: wavefolding, phase wrapping and limiting.
+
+:Dart: ``Obj.dPong``
+:Kind: DSP (audio-rate)
+
+The signal counterpart of ``.pong``: every sample inside the range passes
+unchanged, and every sample outside it is brought back in. The first
+argument sets the mode, the next two the range, 0 to 1 when they are left
+out:
+
+- 0, fold (the default): a sample past a limit is reflected back, as many
+  times as needed. With the range 0 to 1, 1.25 gives 0.75 and -0.25 gives
+  0.25. Driving a sine past the limits with ``~*`` folds its peaks over and
+  adds bright harmonics, the wavefolder of west-coast synthesis.
+- 1, wrap: a sample past a limit comes back in from the other side. The
+  range includes the low limit but not the high one, so 1 gives 0 and 1.25
+  gives 0.25. A rising ramp becomes a sawtooth, and a phase that keeps
+  growing stays in its cycle.
+- 2, clip: a sample past a limit is held at it, as with ``~clip``.
+
+The modes are numbered differently from ``.pong``, which also has a
+pass-through mode. ``mode fold``, ``mode wrap`` or ``mode clip`` (or
+``mode`` with 0 to 2) changes the mode, and ``range`` with two numbers sets
+both limits. The limit inlets take numbers or signals read per sample, so a
+moving range is followed sample by sample. Limits given high to low are
+swapped, and when they are equal every sample becomes that value. A limit
+that is not a finite number is ignored. An infinite sample goes to the
+limit it ran past, and an undefined sample (NaN) counts as 0. The object
+keeps no state between samples, so the result is the same at any sample
+rate.
+
+.. code-block:: text
+
+   [~cycle 110] -> [~* 3] -> [~pong 0 -1 1] -> [~dac]   a loud sine folded back into -1 to 1
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT
+     - any float
+     - The signal to keep in range, or a number used while no signal is connected (unconnected reads 0). 'mode fold', 'mode wrap' or 'mode clip' (or 'mode 0' to 'mode 2') sets the mode; 'range' with two numbers sets both limits.
+   * - 1
+     - low
+     - BUFFER, FLOAT, INT
+     - any float
+     - The lower limit. A number or a signal read per sample (unconnected, the last number sent here or the creation argument).
+   * - 2
+     - high
+     - BUFFER, FLOAT, INT
+     - any float
+     - The upper limit. A number or a signal read per sample (unconnected, the last number sent here or the creation argument). Limits given high to low are swapped.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - low to high
+     - The signal: unchanged inside the range; outside it, reflected back from the limits (fold), carried around to the other side with the upper limit itself giving the lower one (wrap), or pinned to the nearest limit (clip).
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - mode
+     - 0
+     - 0 to 2
+     - 0 folds, 1 wraps, 2 clips ('~pong 1 -1 1'). A 'mode' message changes it, but what is saved stays the argument.
+   * - low
+     - 0
+     - any float
+     - The lower limit ('~pong 0 -0.5 0.5'). A number in the middle inlet or a 'range' message changes it, but what is saved stays the argument.
+   * - high
+     - 1
+     - any float
+     - The upper limit. A number in the right inlet or a 'range' message changes it, but what is saved stays the argument.
+
+
+``~pow``
+--------
+
+Raises the base (right inlet) to the power of the exponent (left inlet): the order is the reverse of .pow. A base of 0 or below, or a result too large for a float, gives 0.
+
+:Dart: ``Obj.dPow``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - exponent
+     - BUFFER, FLOAT, INT
+     - any float
+     - The exponent: a signal, or a number used while no signal is connected.
+   * - 1
+     - base
+     - BUFFER, FLOAT, INT
+     - > 0 (0 and below give 0)
+     - The base: a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - >= 0
+     - The base to the power of the exponent.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - base
+     - 0
+     - > 0 (0 and below give 0)
+     - Base used while no signal is connected to the right inlet.
+
+
+``~round``
+----------
+
+Rounds the input to a multiple of the step: a step of 1, the default, rounds to whole numbers. Rounds to the nearest multiple (halfway values away from zero), or down with 'nearest 0'. A step of 0 passes the input through.
+
+:Dart: ``Obj.dRound``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT
+     - any float
+     - The input: a signal, or a number used while no signal is connected. 'nearest 1' rounds to the nearest multiple, 'nearest 0' rounds down.
+   * - 1
+     - step
+     - BUFFER, FLOAT, INT
+     - any float, 0 = off
+     - The step: a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - any float
+     - The input rounded to a multiple of the step.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - step
+     - 1
+     - any float
+     - Step used while no signal is connected to the right inlet. 0 passes the input through.
+   * - nearest
+     - 1
+     - 0 or 1
+     - 1 rounds to the nearest multiple, 0 rounds down.
+
+
+``~sampstoms``
+--------------
+
+Converts samples to milliseconds at the current sample rate. A number or list in is also converted at once and sent from the right outlet.
+
+:Dart: ``Obj.dSampstoms``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT, LIST
+     - any float
+     - Samples: a signal, or a number used while no signal is connected. A number or list is also converted to the right outlet.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - any float
+     - The time in milliseconds.
+   * - 1
+     - number
+     - ANY
+     - any float
+     - Numbers and lists in, converted to milliseconds.
+
+
+
+``~scale``
+----------
+
+Maps a signal from the input range onto the output range, as a straight line or bent into a curve by an exponent: control-voltage style range mapping at audio rate. Samples outside the input range map past the output range.
+
+:Dart: ``Obj.dScale``
+:Kind: DSP (audio-rate)
+
+The signal counterpart of ``.scale``, with the same formula in its default
+form: every sample is mapped from the input range onto the output range, and
+the exponent bends the mapping into a curve. The arguments are ``inLow``,
+``inHigh``, ``outLow``, ``outHigh`` and the exponent, 0 to 1 onto 0 to 1 as a
+straight line when they are left out, so the signal passes unchanged:
+
+.. code-block:: text
+
+   n   = (in - inLow) / (inHigh - inLow)
+   out = outLow + (outHigh - outLow) * n ^ exponent
+
+Below ``inLow``, where n is negative, the curve is mirrored. Nothing is
+limited: a sample outside the input range maps past the output range. Follow
+with ``~clip`` to keep it inside.
+
+The sixth argument, or the message ``classic`` with a number, picks the
+formula:
+
+- 0 (the default): the curve above. The exponent should be above 0.
+- 1: the legacy linedrive formula, kept for old patches, where the exponent
+  is a base (1.06 is typical) and the input is not normalized. Not
+  recommended for new work.
+- 2: as 0, except that when ``outLow`` is above ``outHigh`` the exponent is
+  inverted, so a downward mapping keeps the curve of the upward one.
+
+Every inlet past the first takes a number or a signal read per sample.
+Either range may run from high to low. When ``inLow`` equals ``inHigh``, the
+result is ``outLow``. A result that is not a finite number gives 0, and a
+setting that is not a finite number is ignored. The object keeps no state
+between samples, so the result is the same at any sample rate.
+
+.. code-block:: text
+
+   [~cycle 2] -> [~scale -1 1 200 800] -> [~sine] -> [~dac]   a tone swept from 200 to 800 Hz and back
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT
+     - any float
+     - The signal to map, or a number used while no signal is connected (unconnected reads 0). 'classic 0', 'classic 1' or 'classic 2' sets the formula.
+   * - 1
+     - inLow
+     - BUFFER, FLOAT, INT
+     - any float
+     - The input value that maps to outLow. A number or a signal read per sample (unconnected, the last number sent here or the creation argument).
+   * - 2
+     - inHigh
+     - BUFFER, FLOAT, INT
+     - any float
+     - The input value that maps to outHigh. A number or a signal read per sample (unconnected, the last number sent here or the creation argument).
+   * - 3
+     - outLow
+     - BUFFER, FLOAT, INT
+     - any float
+     - The output for inLow. A number or a signal read per sample (unconnected, the last number sent here or the creation argument).
+   * - 4
+     - outHigh
+     - BUFFER, FLOAT, INT
+     - any float
+     - The output for inHigh. A number or a signal read per sample (unconnected, the last number sent here or the creation argument).
+   * - 5
+     - exponent
+     - BUFFER, FLOAT, INT
+     - above 0
+     - The curve: 1 is a straight line, above 1 starts slowly and ends fast, below 1 the opposite. A number or a signal read per sample (unconnected, the last number sent here or the creation argument).
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - any float
+     - The mapped signal. A result that is not a finite number gives 0; a collapsed input range gives outLow.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - inLow
+     - 0
+     - any float
+     - The input value that maps to outLow ('~scale -1 1 200 800'). A number in its inlet changes it, but what is saved stays the argument.
+   * - inHigh
+     - 1
+     - any float
+     - The input value that maps to outHigh. A number in its inlet changes it, but what is saved stays the argument.
+   * - outLow
+     - 0
+     - any float
+     - The output for inLow. A number in its inlet changes it, but what is saved stays the argument.
+   * - outHigh
+     - 1
+     - any float
+     - The output for inHigh. A number in its inlet changes it, but what is saved stays the argument.
+   * - exponent
+     - 1
+     - above 0
+     - The curve ('~scale 0 1 0 1 2'): a power of the normalized input, or a base in classic 1. A number in its inlet changes it, but what is saved stays the argument.
+   * - classic
+     - 0
+     - 0 to 2
+     - The formula: 0 the power curve; 1 the legacy linedrive formula; 2 the power curve with the exponent inverted when outLow is above outHigh. A 'classic' message changes it, but what is saved stays the argument.
+
+
+``~sinh``
+---------
+
+Outputs the hyperbolic sine of the input. The input is clamped to -88..88 so the result stays finite.
+
+:Dart: ``Obj.dSinh``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT
+     - -88 to 88 (clamped)
+     - The input: a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - any float
+     - The hyperbolic sine of the input.
+
+
+
+``~sinx``
+---------
+
+Outputs the sine of the input, an angle in radians.
+
+:Dart: ``Obj.dSinx``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT
+     - any float
+     - An angle in radians: a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - -1 to 1
+     - The sine of the input.
+
+
+
+``~sqrt``
+---------
+
+Outputs the square root of the input. Negative input gives 0, so no NaN reaches the graph.
+
+:Dart: ``Obj.dSqrt``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT
+     - >= 0 (below gives 0)
+     - The input: a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - >= 0
+     - The square root of the input.
+
+
+
+``~tanh``
+---------
+
+Outputs the hyperbolic tangent of the input: a smooth soft clipper that bends any signal into -1..1. Scale the signal up first to drive it harder.
+
+:Dart: ``Obj.dTanh``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT
+     - any float
+     - The input: a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - -1 to 1
+     - The hyperbolic tangent of the input.
+
+
+
+``~tanx``
+---------
+
+Outputs the tangent of the input, an angle in radians. Near odd multiples of pi/2 the result is very large.
+
+:Dart: ``Obj.dTanx``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT
+     - any float
+     - An angle in radians: a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - any float
+     - The tangent of the input.
+
+
+
+``~trunc``
+----------
+
+Outputs the input without its fractional part, rounding toward zero: 1.7 gives 1 and -1.7 gives -1.
+
+:Dart: ``Obj.dTrunc``
+:Kind: DSP (audio-rate)
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT
+     - any float
+     - The input: a signal, or a number used while no signal is connected.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - any whole number
+     - The input truncated toward zero.
+
 
 

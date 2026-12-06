@@ -1,0 +1,3303 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Analysis &#8212; dart-yse 0.2</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/sphinx-book-theme.css?v=4418a689" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../../_static/documentation_options.js?v=7f7c277e"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'api/patcher_objects/analysis';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Math" href="math.html" />
+    <link rel="prev" title="Spectral" href="spectral.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.2" />
+  
+    
+    <script src="../../_static/searchtools.js"></script>
+    <script src="../../_static/language_data.js"></script>
+    <script src="../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">dart-yse 0.2</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../../index.html">
+                    dart-yse
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../intro/index.html">What is dart-yse?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../intro/mental_model.html">Mental model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../intro/install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../intro/hello_sound.html">Hello, sound</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../intro/sessions_and_devices.html">Sessions and devices</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../intro/upgrading.html">Upgrading to package:yse 0.2.0 (libYSE 3.1)</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../tutorials/index.html">Tutorials</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../tutorials/06_clocks_and_clips.html">Clocks and clips</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tutorials/05_patcher.html">Patcher: modular synthesis in code</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">API reference</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="../index.html">API Reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../core.html">Core</a></li>
+
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../sounds.html">Sound</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../channels.html">Channel</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../devices.html">Devices</a></li>
+
+
+<li class="toctree-l2"><a class="reference internal" href="../listener.html">Listener</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../reverb.html">Reverb</a></li>
+
+
+<li class="toctree-l2"><a class="reference internal" href="../dsp.html">DSP</a></li>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../midi.html">MIDI</a></li>
+
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../clip.html">Clip transport</a></li>
+
+
+<li class="toctree-l2"><a class="reference internal" href="../synth.html">Synth</a></li>
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../music.html">Music</a></li>
+
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../patcher.html">Patcher</a></li>
+
+
+
+
+
+
+
+
+
+
+<li class="toctree-l2 current active has-children"><a class="reference internal" href="index.html">Patcher object reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="signal_generators.html">Signal generators</a></li>
+<li class="toctree-l3"><a class="reference internal" href="filters.html">Filters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="delay.html">Delay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dynamics.html">Dynamics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sampling.html">Sampling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="spectral.html">Spectral</a></li>
+<li class="toctree-l3 current active"><a class="current reference internal" href="#">Analysis</a></li>
+<li class="toctree-l3"><a class="reference internal" href="math.html">Math</a></li>
+<li class="toctree-l3"><a class="reference internal" href="random.html">Random</a></li>
+<li class="toctree-l3"><a class="reference internal" href="routing.html">Routing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="control_flow.html">Control flow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lists.html">Lists</a></li>
+<li class="toctree-l3"><a class="reference internal" href="strings.html">Strings and symbols</a></li>
+<li class="toctree-l3"><a class="reference internal" href="collections.html">Collections</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dictionaries.html">Dictionaries</a></li>
+<li class="toctree-l3"><a class="reference internal" href="arrays.html">Arrays</a></li>
+<li class="toctree-l3"><a class="reference internal" href="time.html">Time</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sequencing.html">Sequencing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="midi.html">MIDI</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gui.html">GUI controls</a></li>
+<li class="toctree-l3"><a class="reference internal" href="input_output.html">Input and output</a></li>
+<li class="toctree-l3"><a class="reference internal" href="subpatchers.html">Subpatchers</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="../utils.html">Utilities</a></li>
+
+
+<li class="toctree-l2"><a class="reference internal" href="../buffer_io.html">BufferIO</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../log.html">Log</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../bus.html">Bus</a></li>
+
+
+
+
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../live_coding.html">LiveCoding</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../enums.html">Enums</a></li>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</ul>
+</details></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/yvanvds/dart-yse" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/yvanvds/dart-yse/issues/new?title=Issue%20on%20page%20%2Fapi/patcher_objects/analysis.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../../_sources/api/patcher_objects/analysis.rst" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.rst</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Analysis</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#average"><code class="docutils literal notranslate"><span class="pre">~average</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#avg"><code class="docutils literal notranslate"><span class="pre">~avg</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#capture"><code class="docutils literal notranslate"><span class="pre">~capture</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#change"><code class="docutils literal notranslate"><span class="pre">~change</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#edge"><code class="docutils literal notranslate"><span class="pre">~edge</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fzero"><code class="docutils literal notranslate"><span class="pre">~fzero</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gridmeter"><code class="docutils literal notranslate"><span class="pre">~gridmeter</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#levelmeter"><code class="docutils literal notranslate"><span class="pre">~levelmeter</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#loudness"><code class="docutils literal notranslate"><span class="pre">~loudness</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#meter"><code class="docutils literal notranslate"><span class="pre">~meter</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#minmax"><code class="docutils literal notranslate"><span class="pre">~minmax</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#number"><code class="docutils literal notranslate"><span class="pre">~number</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#peakamp"><code class="docutils literal notranslate"><span class="pre">~peakamp</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#plot"><code class="docutils literal notranslate"><span class="pre">~plot</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scope"><code class="docutils literal notranslate"><span class="pre">~scope</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#snapshot"><code class="docutils literal notranslate"><span class="pre">~snapshot</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#spectroscope"><code class="docutils literal notranslate"><span class="pre">~spectroscope</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#spike"><code class="docutils literal notranslate"><span class="pre">~spike</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#stepcounter"><code class="docutils literal notranslate"><span class="pre">~stepcounter</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#thresh"><code class="docutils literal notranslate"><span class="pre">~thresh</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what"><code class="docutils literal notranslate"><span class="pre">~what</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#where"><code class="docutils literal notranslate"><span class="pre">~where</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#zerox"><code class="docutils literal notranslate"><span class="pre">~zerox</span></code></a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="analysis">
+<h1>Analysis<a class="headerlink" href="#analysis" title="Link to this heading">#</a></h1>
+<p>Measuring signals: levels, pitch, zero crossings and snapshots.</p>
+<p>23 objects. Every entry is
+pulled directly from the engine registry, which reads the <code class="docutils literal notranslate"><span class="pre">ADD_DESCRIPTION</span></code>
+/ <code class="docutils literal notranslate"><span class="pre">INLET_DOC</span></code> / <code class="docutils literal notranslate"><span class="pre">OUTLET_DOC</span></code> / <code class="docutils literal notranslate"><span class="pre">PARAM_DOC</span></code> macros in the libYSE
+source; the longer notes under each summary are ported from the libYSE
+documentation. The <code class="docutils literal notranslate"><span class="pre">~</span></code> prefix marks DSP / audio-rate objects; <code class="docutils literal notranslate"><span class="pre">.</span></code> marks
+control-rate objects. Links into the patcher guide (messages, time, data,
+files, …) lead to the libYSE documentation, which also has this
+<a class="extlink-yse-cpp reference external" href="https://yvanvds.github.io/yse-soundengine/patcher/objects/analysis.html">category’s page</a>.</p>
+<nav class="contents local" id="contents">
+<ul class="simple">
+<li><p><a class="reference internal" href="#average" id="id1"><code class="docutils literal notranslate"><span class="pre">~average</span></code></a></p></li>
+<li><p><a class="reference internal" href="#avg" id="id2"><code class="docutils literal notranslate"><span class="pre">~avg</span></code></a></p></li>
+<li><p><a class="reference internal" href="#capture" id="id3"><code class="docutils literal notranslate"><span class="pre">~capture</span></code></a></p></li>
+<li><p><a class="reference internal" href="#change" id="id4"><code class="docutils literal notranslate"><span class="pre">~change</span></code></a></p></li>
+<li><p><a class="reference internal" href="#edge" id="id5"><code class="docutils literal notranslate"><span class="pre">~edge</span></code></a></p></li>
+<li><p><a class="reference internal" href="#fzero" id="id6"><code class="docutils literal notranslate"><span class="pre">~fzero</span></code></a></p></li>
+<li><p><a class="reference internal" href="#gridmeter" id="id7"><code class="docutils literal notranslate"><span class="pre">~gridmeter</span></code></a></p></li>
+<li><p><a class="reference internal" href="#levelmeter" id="id8"><code class="docutils literal notranslate"><span class="pre">~levelmeter</span></code></a></p></li>
+<li><p><a class="reference internal" href="#loudness" id="id9"><code class="docutils literal notranslate"><span class="pre">~loudness</span></code></a></p></li>
+<li><p><a class="reference internal" href="#meter" id="id10"><code class="docutils literal notranslate"><span class="pre">~meter</span></code></a></p></li>
+<li><p><a class="reference internal" href="#minmax" id="id11"><code class="docutils literal notranslate"><span class="pre">~minmax</span></code></a></p></li>
+<li><p><a class="reference internal" href="#number" id="id12"><code class="docutils literal notranslate"><span class="pre">~number</span></code></a></p></li>
+<li><p><a class="reference internal" href="#peakamp" id="id13"><code class="docutils literal notranslate"><span class="pre">~peakamp</span></code></a></p></li>
+<li><p><a class="reference internal" href="#plot" id="id14"><code class="docutils literal notranslate"><span class="pre">~plot</span></code></a></p></li>
+<li><p><a class="reference internal" href="#scope" id="id15"><code class="docutils literal notranslate"><span class="pre">~scope</span></code></a></p></li>
+<li><p><a class="reference internal" href="#snapshot" id="id16"><code class="docutils literal notranslate"><span class="pre">~snapshot</span></code></a></p></li>
+<li><p><a class="reference internal" href="#spectroscope" id="id17"><code class="docutils literal notranslate"><span class="pre">~spectroscope</span></code></a></p></li>
+<li><p><a class="reference internal" href="#spike" id="id18"><code class="docutils literal notranslate"><span class="pre">~spike</span></code></a></p></li>
+<li><p><a class="reference internal" href="#stepcounter" id="id19"><code class="docutils literal notranslate"><span class="pre">~stepcounter</span></code></a></p></li>
+<li><p><a class="reference internal" href="#thresh" id="id20"><code class="docutils literal notranslate"><span class="pre">~thresh</span></code></a></p></li>
+<li><p><a class="reference internal" href="#what" id="id21"><code class="docutils literal notranslate"><span class="pre">~what</span></code></a></p></li>
+<li><p><a class="reference internal" href="#where" id="id22"><code class="docutils literal notranslate"><span class="pre">~where</span></code></a></p></li>
+<li><p><a class="reference internal" href="#zerox" id="id23"><code class="docutils literal notranslate"><span class="pre">~zerox</span></code></a></p></li>
+</ul>
+</nav>
+<section id="average">
+<h2><a class="toc-backref" href="#id1" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~average</span></code></a><a class="headerlink" href="#average" title="Link to this heading">#</a></h2>
+<p>The running average of a signal over its last N samples, as a signal: the plain mean (bipolar), the mean magnitude (absolute) or the root mean square (rms). For envelope following and level detection.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dAverage</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Averages a signal over its last N samples and outputs the result as a
+signal, one value per sample. It follows the level of a signal: an envelope
+follower, a level meter or a smoothed control. There are three modes.
+<code class="docutils literal notranslate"><span class="pre">bipolar</span></code>, the default, is the plain mean, so a tone centred on 0 averages
+near 0 and only the DC offset remains. <code class="docutils literal notranslate"><span class="pre">absolute</span></code> is the mean of the
+absolute values. <code class="docutils literal notranslate"><span class="pre">rms</span></code> is the root mean square, the usual measure of
+loudness.</p>
+<p>The first argument is the longest interval in samples, 100 by default,
+and the object starts with that interval. The second argument is the mode
+word, such as <code class="docutils literal notranslate"><span class="pre">~average</span> <span class="pre">1000</span> <span class="pre">rms</span></code>. A number sent to the inlet changes the
+interval, clamped to 1 and the maximum. The words <code class="docutils literal notranslate"><span class="pre">bipolar</span></code>, <code class="docutils literal notranslate"><span class="pre">absolute</span></code>
+and <code class="docutils literal notranslate"><span class="pre">rms</span></code>, or <code class="docutils literal notranslate"><span class="pre">mode</span></code> followed by one of them, change the mode. Until a
+full interval of samples has arrived, the missing ones count as 0, so the
+output ramps up from silence. A sample that is not a number or is infinite
+also counts as 0.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~cycle 480] -&gt; [~average 100 rms]   about 0.707: one full cycle at 48 kHz
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>signal</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>any float</p></td>
+<td><p>The signal to average; unconnected it reads as silence. A number sets the averaging interval in samples, clamped to 1 and the maximum. ‘bipolar’, ‘absolute’ and ‘rms’ set the mode, as does ‘mode’ followed by one of them.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>average</p></td>
+<td><p>BUFFER</p></td>
+<td><p>any float</p></td>
+<td><p>The average of the last interval samples at every sample: their mean in bipolar mode, their mean absolute value in absolute mode, their root mean square in rms mode. Before a full interval has arrived the missing samples count as 0.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>average</p></td>
+<td><p>100 bipolar</p></td>
+<td><p>a maximum interval, then a mode</p></td>
+<td><p>The maximum averaging interval in samples, which is also the initial interval, then the mode: bipolar, absolute or rms (‘~average 1000 rms’). The maximum sizes the history and is clamped to 1-1048576. Later numbers and messages do not change what is saved.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="avg">
+<h2><a class="toc-backref" href="#id2" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~avg</span></code></a><a class="headerlink" href="#avg" title="Link to this heading">#</a></h2>
+<p>Reports the average absolute value of a signal since the last bang: cheap level polling.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dAvg</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Reports the average absolute value of a signal since the last report: a
+cheap way to poll the level of a signal from control logic. Every bang
+outputs the mean of the absolute sample values that arrived since the
+previous bang, then starts measuring again, so a <code class="docutils literal notranslate"><span class="pre">.metro</span></code> driving the bang
+sets how often the level is read. A bang is answered at the start of the
+next block with the average up to there. With no samples since the last
+bang, the report is 0. A sample that is not a number or is infinite counts
+as 0. Use <code class="docutils literal notranslate"><span class="pre">~average</span></code> for a running average as a signal.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~cycle 440] -&gt; [~avg]   about 0.637 (2/pi) on every bang
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>signal</p></td>
+<td><p>BUFFER, BANG</p></td>
+<td><p>any float</p></td>
+<td><p>The signal to measure; unconnected it reads as silence. A bang reports the average so far and starts again.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>average</p></td>
+<td><p>FLOAT</p></td>
+<td><p>0 or more</p></td>
+<td><p>The mean absolute sample value since the last bang. 0 when nothing was measured.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="capture">
+<h2><a class="toc-backref" href="#id3" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~capture</span></code></a><a class="headerlink" href="#capture" title="Link to this heading">#</a></h2>
+<p>Stores the most recent (or the first) samples of a signal and sends them out as lists of numbers on a dump, or writes them to a text file. For debugging and test patches.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dCapture</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Stores the samples of a signal so a patch can look at them: by default the
+most recent 4096, or with an <code class="docutils literal notranslate"><span class="pre">f</span></code> argument the first ones, until <code class="docutils literal notranslate"><span class="pre">clear</span></code>.
+A bang or <code class="docutils literal notranslate"><span class="pre">dump</span></code> sends them out, oldest first: the right outlet first sends
+how many follow, then the left outlet sends them as lists of at most 256
+numbers, each short enough for any list object to hold. The dump is taken
+from the store as it is at the end of the next block; a large store goes out
+over several blocks while recording goes on. <code class="docutils literal notranslate"><span class="pre">write</span></code> followed by a file
+name saves the store as text, one value per line. The arguments are an
+optional <code class="docutils literal notranslate"><span class="pre">f</span></code>, the number of samples to keep, then up to 10 positions in
+each block to store instead of every sample. The stored samples are not
+saved with the patch.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~cycle 440] -&gt; [~capture f 64]   a bang: 64, then the first 64 samples as one list
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>signal</p></td>
+<td><p>BUFFER, FLOAT, INT, BANG</p></td>
+<td><p>any float</p></td>
+<td><p>The signal to store, or a number used while no signal is connected. A bang or ‘dump’ sends the stored values; ‘clear’ empties the store; ‘write’ followed by a file name saves them as text, one value per line.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>values</p></td>
+<td><p>LIST</p></td>
+<td><p>list</p></td>
+<td><p>On a dump, the stored values oldest first, as lists of at most 256 values. A large store goes out over several blocks.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>count</p></td>
+<td><p>INT</p></td>
+<td><p>0 and up</p></td>
+<td><p>On a dump, how many values follow, before the first list.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>capture</p></td>
+<td><p>4096</p></td>
+<td><p>‘f’, a sample count, then block positions</p></td>
+<td><p>An optional ‘f’ to keep the first samples instead of the most recent ones, the number of samples to keep (clamped to 1-1048576), then up to 10 positions in each block, counted from 0, to store instead of every sample (‘~capture f 1000 0 64’). The stored samples are not saved with the patch.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="change">
+<h2><a class="toc-backref" href="#id4" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~change</span></code></a><a class="headerlink" href="#change" title="Link to this heading">#</a></h2>
+<p>Outputs the direction of a signal: 1 while it rises, -1 while it falls and 0 while it stays the same, comparing each sample with the one before it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dChange</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Compares each input sample with the one before it: the output is 1 when the
+sample is higher, -1 when it is lower and 0 when it is the same. Only the
+direction counts, not the size of the step, so the smallest rise gives 1.
+The sample before the first is 0; after that the last sample of each block
+is carried into the next.</p>
+<p>A rising ramp gives a steady 1 and a falling one a steady -1. On a sine the
+output flips at every peak and trough. On a <code class="docutils literal notranslate"><span class="pre">~phasor</span></code> it is 1 except at
+each wrap, where one sample is -1. A number in the inlet, used while no
+signal is connected, shows as one sample of 1 or -1 when it goes up or down
+and as 0 while it stays the same. An input sample that is not a number gives
+0, both for itself and for the sample after it.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~cycle 2] -&gt; [~change] -&gt; [~== 1]   1 while the sine rises, 0 while it falls
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>in</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>any float</p></td>
+<td><p>The input: a signal, or a number used while no signal is connected.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>out</p></td>
+<td><p>BUFFER</p></td>
+<td><p>-1, 0 or 1</p></td>
+<td><p>1 if the input sample is above the one before it, -1 if it is below, 0 if it is the same; the sample before the first is 0.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="edge">
+<h2><a class="toc-backref" href="#id5" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~edge</span></code></a><a class="headerlink" href="#edge" title="Link to this heading">#</a></h2>
+<p>Bangs when a signal goes from zero to non-zero (left outlet) and when it goes from non-zero to zero (right outlet).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dEdge</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Turns a signal that switches on and off into events. The left outlet bangs
+when the input goes from zero to non-zero, the right outlet when it goes from
+non-zero back to zero. Only zero counts as off: any other value, however
+small, is on, and so is a sample that is not a number. The sample before the
+first is zero, so a signal that starts on gives a left bang after the first
+block.</p>
+<p>The bangs go out after the audio block in which the transition happened, the
+right outlet first. A block with several transitions of one kind gives one
+bang on that outlet. A number in the inlet, used while no signal is
+connected, is a transition at the start of the next block when it turns zero
+or non-zero.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~cycle 1] -&gt; [~&gt; 0] -&gt; [~edge]   left bang as the sine turns positive, right bang as it turns back
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>in</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>any float</p></td>
+<td><p>The input: a signal, or a number used while no signal is connected.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>rise</p></td>
+<td><p>BANG</p></td>
+<td><p>bang</p></td>
+<td><p>A bang after a block in which the input went from zero to non-zero.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>fall</p></td>
+<td><p>BANG</p></td>
+<td><p>bang</p></td>
+<td><p>A bang after a block in which the input went from non-zero to zero.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="fzero">
+<h2><a class="toc-backref" href="#id6" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~fzero</span></code></a><a class="headerlink" href="#fzero" title="Link to this heading">#</a></h2>
+<p>Estimates the fundamental frequency of a monophonic signal with the YIN method, every period samples over the last size samples, and reports the pitch in Hz, the peak amplitude and the onsets of new notes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dFzero</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Estimates the pitch of a single voice or instrument and sends it in Hz from
+the left outlet, with the peak amplitude from the middle outlet. Every
+<code class="docutils literal notranslate"><span class="pre">period</span></code> samples it looks at the last <code class="docutils literal notranslate"><span class="pre">size</span></code> samples and searches them
+for the shortest lag at which the signal repeats itself (the YIN method). A
+signal that does not repeat clearly enough, such as noise or a chord, gives
+no pitch; <code class="docutils literal notranslate"><span class="pre">tolerance</span></code> sets how strict that is, lower being stricter. The
+lowest pitch it can find is the sample rate divided by half the size, less
+one: 47 Hz for the default 2048 samples at 48 kHz. A pitch outside
+<code class="docutils literal notranslate"><span class="pre">freqmin</span></code> to <code class="docutils literal notranslate"><span class="pre">freqmax</span></code> is not sent, and an analysis whose peak is below
+<code class="docutils literal notranslate"><span class="pre">threshold</span></code> sends nothing at all.</p>
+<p>The estimate describes the whole analysis buffer, so it lags the input by
+about half the size, and right after an attack or a change of note, while
+the buffer holds both sounds, it can land an octave off before it settles.</p>
+<p>The right outlet bangs on an onset: the peak rising to <code class="docutils literal notranslate"><span class="pre">onsetamp</span></code> from
+below, or the pitch moving <code class="docutils literal notranslate"><span class="pre">onsetpitch</span></code> semitones or more from the note’s
+for two analyses in a row. A note’s pitch settles for <code class="docutils literal notranslate"><span class="pre">size</span></code> samples after
+it starts. Onsets closer together than <code class="docutils literal notranslate"><span class="pre">onsetperiod</span></code> samples are dropped.
+With <code class="docutils literal notranslate"><span class="pre">onsetlist</span> <span class="pre">1</span></code> the onset is a list of the pitch at the onset (0 when
+none was found yet) and its amplitude instead of a bang.</p>
+<p>The settings are also the arguments, in this order: <code class="docutils literal notranslate"><span class="pre">size</span></code>, <code class="docutils literal notranslate"><span class="pre">period</span></code>,
+<code class="docutils literal notranslate"><span class="pre">freqmin</span></code>, <code class="docutils literal notranslate"><span class="pre">freqmax</span></code>, <code class="docutils literal notranslate"><span class="pre">threshold</span></code>, <code class="docutils literal notranslate"><span class="pre">onsetamp</span></code>, <code class="docutils literal notranslate"><span class="pre">onsetpitch</span></code>,
+<code class="docutils literal notranslate"><span class="pre">onsetperiod</span></code>, <code class="docutils literal notranslate"><span class="pre">onsetlist</span></code> and <code class="docutils literal notranslate"><span class="pre">tolerance</span></code> (<code class="docutils literal notranslate"><span class="pre">~fzero</span> <span class="pre">1024</span> <span class="pre">256</span></code>).
+Arguments are saved with the patch; messages are not. <code class="docutils literal notranslate"><span class="pre">quiet</span></code> is accepted
+and does nothing.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~cycle 220] -&gt; [~fzero] -&gt; [.f]   about 220
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>signal</p></td>
+<td><p>BUFFER</p></td>
+<td><p>any float</p></td>
+<td><p>The signal to analyse; unconnected it reads as silence. Takes ‘size &lt;n&gt;’, ‘period &lt;n&gt;’, ‘freqmin &lt;hz&gt;’, ‘freqmax &lt;hz&gt;’, ‘threshold &lt;x&gt;’, ‘onsetamp &lt;x&gt;’, ‘onsetpitch &lt;semitones&gt;’, ‘onsetperiod &lt;n&gt;’, ‘onsetlist &lt;0/1&gt;’ and ‘tolerance &lt;x&gt;’ (not saved).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>pitch</p></td>
+<td><p>FLOAT</p></td>
+<td><p>freqmin to freqmax Hz</p></td>
+<td><p>The estimated fundamental frequency in Hz, after each analysis that found one within freqmin to freqmax and above the threshold.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>amplitude</p></td>
+<td><p>FLOAT</p></td>
+<td><p>threshold or more</p></td>
+<td><p>The peak amplitude of the analysis buffer, after each analysis at or above the threshold.</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>onset</p></td>
+<td><p>ANY</p></td>
+<td><p>bang, or a list of two floats</p></td>
+<td><p>A bang when a new note starts: the peak amplitude rises to onsetamp, or the pitch moves onsetpitch semitones from the note’s. With onsetlist 1, a list of the pitch in Hz (0 when none was found yet) and the peak amplitude instead.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>size</p></td>
+<td><p>2048</p></td>
+<td><p>128 to 4096</p></td>
+<td><p>Samples in each analysis, rounded down to a power of two from 128 to 4096. The lowest pitch it finds is the sample rate divided by half of it, less one.</p></td>
+</tr>
+<tr class="row-odd"><td><p>period</p></td>
+<td><p>512</p></td>
+<td><p>16 to 4096</p></td>
+<td><p>Samples between two analyses.</p></td>
+</tr>
+<tr class="row-even"><td><p>freqmin</p></td>
+<td><p>40</p></td>
+<td><p>above 0</p></td>
+<td><p>The lowest pitch reported, in Hz.</p></td>
+</tr>
+<tr class="row-odd"><td><p>freqmax</p></td>
+<td><p>4000</p></td>
+<td><p>above 0</p></td>
+<td><p>The highest pitch reported, in Hz.</p></td>
+</tr>
+<tr class="row-even"><td><p>threshold</p></td>
+<td><p>0.01</p></td>
+<td><p>0 or more</p></td>
+<td><p>An analysis whose peak amplitude is below this reports nothing.</p></td>
+</tr>
+<tr class="row-odd"><td><p>onsetamp</p></td>
+<td><p>0.1</p></td>
+<td><p>0 or more</p></td>
+<td><p>A rise of the peak amplitude to this or above is an onset; 0 turns it off.</p></td>
+</tr>
+<tr class="row-even"><td><p>onsetpitch</p></td>
+<td><p>1</p></td>
+<td><p>0 or more semitones</p></td>
+<td><p>A pitch this many semitones from the current note’s is an onset; 0 turns it off.</p></td>
+</tr>
+<tr class="row-odd"><td><p>onsetperiod</p></td>
+<td><p>2048</p></td>
+<td><p>0 or more</p></td>
+<td><p>The fewest samples between two onsets.</p></td>
+</tr>
+<tr class="row-even"><td><p>onsetlist</p></td>
+<td><p>0</p></td>
+<td><p>0 or 1</p></td>
+<td><p>1 sends a list of the pitch and amplitude on an onset, 0 a bang.</p></td>
+</tr>
+<tr class="row-odd"><td><p>tolerance</p></td>
+<td><p>0.15</p></td>
+<td><p>0 to 1</p></td>
+<td><p>How far from perfectly periodic a signal may be and still have a pitch: lower is stricter.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="gridmeter">
+<h2><a class="toc-backref" href="#id7" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~gridmeter</span></code></a><a class="headerlink" href="#gridmeter" title="Link to this heading">#</a></h2>
+<p>A grid of level meters: measures the peak level of one or more signals with attack and release ballistics and keeps each as the brightness of a cell, with a mute state per cell, for the host to draw.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dGridmeter</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Shows the levels of several signals as the brightness of a grid of cells,
+one cell per signal inlet; the first argument is how many. Each level is a
+peak level with attack and release ballistics, 300 ms each by default. The
+GUI value holds a brightness per cell, then a mute state per cell. A
+brightness is 0 at the bottom of the range, <code class="docutils literal notranslate"><span class="pre">-range</span></code> dB (60 by default),
+and 1 at 0 dB; above 1 the signal is louder than 0 dB, where the host shows
+the hot colour.</p>
+<p>The mute states are for the host to draw and for the patch to use: after
+<code class="docutils literal notranslate"><span class="pre">mute</span> <span class="pre">&lt;cell&gt;</span> <span class="pre">&lt;0|1&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">muteall</span> <span class="pre">&lt;0|1&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">solo</span> <span class="pre">&lt;cell&gt;</span></code> or a list of 0s
+and 1s, the outlet sends every cell’s state at the end of the next block, 1
+for muted. Cells count from 1, and <code class="docutils literal notranslate"><span class="pre">solo</span> <span class="pre">0</span></code> unmutes all of them. The
+arguments are the cell count, the range in dB, the attack, the release and
+the update interval in milliseconds (<code class="docutils literal notranslate"><span class="pre">~gridmeter</span> <span class="pre">8</span> <span class="pre">48</span> <span class="pre">300</span> <span class="pre">300</span> <span class="pre">20</span></code>).</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~cycle 1000] -&gt; [~* 0.5] -&gt; [~gridmeter 1]   a cell at about 0.9
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>signal</p></td>
+<td><p>BUFFER, LIST</p></td>
+<td><p>any float</p></td>
+<td><p>The signal of the first cell; unconnected it reads as silence. Also takes ‘mute &lt;cell&gt; &lt;0|1&gt;’, ‘muteall &lt;0|1&gt;’, ‘solo &lt;cell&gt;’ (every other cell muted, 0 unmutes all), a list of mute states from cell 1, ‘range &lt;dB&gt;’, ‘attack &lt;ms&gt;’, ‘release &lt;ms&gt;’ and ‘interval &lt;ms&gt;’. Cells count from 1.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>mutes</p></td>
+<td><p>LIST</p></td>
+<td><p>a list of 0 or 1</p></td>
+<td><p>The mute state of every cell, 1 muted and 0 active, sent after the block that follows a mute, muteall, solo or list.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>gridmeter</p></td>
+<td><p>1 60 300 300 20</p></td>
+<td><p>a cell count, a range in dB, then times in ms</p></td>
+<td><p>The number of cells, one signal inlet each (1-64), the range in dB that the brightness covers below 0 dB, the attack and the release in milliseconds, and the update interval in milliseconds (10-2000): ‘~gridmeter 8 48’. Later messages do not change what is saved.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="levelmeter">
+<h2><a class="toc-backref" href="#id8" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~levelmeter</span></code></a><a class="headerlink" href="#levelmeter" title="Link to this heading">#</a></h2>
+<p>An RMS level meter: measures the RMS level of a signal in dB every update interval with the ballistics of a VU meter or a peak programme meter, sends it out, and keeps the reading, a held peak and a clip indicator for the host to draw.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dLevelmeter</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>An RMS level meter in dB. Every update interval, 20 ms unless the second
+argument says otherwise, it measures the root mean square of that interval,
+moves its reading toward it with attack and release ballistics, and sends
+the reading out. The GUI value holds the reading, the held peak, both in dB,
+and the clip indicator; silence reads -200.</p>
+<p>The first argument, or <code class="docutils literal notranslate"><span class="pre">mode</span></code>, picks the ballistics of a standard meter:</p>
+<ul class="simple">
+<li><p>0: fast, no ballistics and no offset</p></li>
+<li><p>1: VU, 330 ms attack and release, 0 at -20 dBFS</p></li>
+<li><p>2: DIN, 10 ms attack, 1500 ms release, 0 at -14 dBFS</p></li>
+<li><p>3: BBC, 10 ms attack, 3000 ms release, 0 at -14 dBFS</p></li>
+<li><p>4: Nordic, 5 ms attack, 2000 ms release, 0 at -14 dBFS</p></li>
+<li><p>5: EBU, no attack time, 1500 ms release, 0 at -14 dBFS</p></li>
+</ul>
+<p>The offset is the reference level, the dBFS that reads 0, so a VU meter reads 0
+for a signal at -20 dBFS RMS and +20 at full scale. <code class="docutils literal notranslate"><span class="pre">attack</span></code>, <code class="docutils literal notranslate"><span class="pre">release</span></code> and
+<code class="docutils literal notranslate"><span class="pre">offset</span></code> change one of the three. The third argument is the hold time of the
+held peak. A bang sends the reading; a number is shown as that reading in dB
+and sent out. <code class="docutils literal notranslate"><span class="pre">clear</span></code> turns the clip indicator off and drops the held peak.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~cycle 1000] -&gt; [~* 0.5] -&gt; [~levelmeter 1]   about 11 on a VU meter
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>signal</p></td>
+<td><p>BUFFER, FLOAT, INT, BANG</p></td>
+<td><p>any float</p></td>
+<td><p>The signal to measure; unconnected it reads as silence. A bang sends the latest reading; a number is shown as that reading in dB and sent out. Also takes ‘mode &lt;0-5&gt;’, ‘attack &lt;ms&gt;’, ‘release &lt;ms&gt;’, ‘offset &lt;dB&gt;’, ‘interval &lt;ms&gt;’, ‘hold &lt;ms&gt;’ and ‘clear’, which turns the clip indicator off and drops the held peak.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>dB</p></td>
+<td><p>FLOAT</p></td>
+<td><p>-200 or more dB</p></td>
+<td><p>The RMS level in dB after the ballistics, against the offset, sent every update interval. -200 for silence.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>mode</p></td>
+<td><p>0</p></td>
+<td><p>0-5</p></td>
+<td><p>The ballistics: attack, release and the dBFS that reads 0. 0 fast (none), 1 VU (330 ms, 330 ms, -20 dBFS), 2 DIN (10 ms, 1500 ms, -14 dBFS), 3 BBC (10 ms, 3000 ms, -14 dBFS), 4 Nordic (5 ms, 2000 ms, -14 dBFS), 5 EBU (0 ms, 1500 ms, -14 dBFS) (‘~levelmeter 1’).</p></td>
+</tr>
+<tr class="row-odd"><td><p>interval</p></td>
+<td><p>20</p></td>
+<td><p>10-2000 ms</p></td>
+<td><p>The update interval in milliseconds: the window the RMS is taken over, and how often the reading is sent (‘~levelmeter 0 50’). 10 to 2000.</p></td>
+</tr>
+<tr class="row-even"><td><p>hold</p></td>
+<td><p>0</p></td>
+<td><p>0 or more ms</p></td>
+<td><p>How long the held peak stays up, in milliseconds, before it drops to the reading (‘~levelmeter 1 20 2000’). 0 makes the held peak the reading.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="loudness">
+<h2><a class="toc-backref" href="#id9" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~loudness</span></code></a><a class="headerlink" href="#loudness" title="Link to this heading">#</a></h2>
+<p>Measures loudness after EBU R 128 and ITU-R BS.1770: the momentary (400 ms), short-term (3 s) and gated integrated loudness of one or more signals in LUFS, their loudness range in LU, and their sample peak and true peak, on a bang or every interval.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dLoudness</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Measures loudness after EBU R 128 and ITU-R BS.1770 in LUFS (loudness units
+relative to full scale): the momentary loudness over the last 400 ms, the
+short-term loudness over the last 3 s, and the integrated loudness of
+everything since the start or the last <code class="docutils literal notranslate"><span class="pre">reset</span></code>, leaving out the parts at -70
+LUFS or below and those 10 LU or more below the rest. The fourth outlet gives
+the loudness range in LU after EBU Tech 3342: how far the short-term loudness
+spreads, from its 10th to its 95th percentile, once 3 s have been measured. The
+last two give the sample peak in dBFS and the true peak in dBTP, which looks
+between the samples by oversampling them 4 times and so also catches the crests
+that fall between them. The signals pass through the K-weighting filters of the
+standard, which follow the sample rate. The first argument sets the number of
+signal inlets; all of them are measured together, each with a weight of 1. A
+bang reports all six values, answered at the start of the next block with the
+values up to there; the second argument, or <code class="docutils literal notranslate"><span class="pre">interval</span></code>, sets a time in
+milliseconds to report automatically. A number picks the inlet whose peaks are
+reported, 0 the highest of all, and reports. Silence reads -200. <code class="docutils literal notranslate"><span class="pre">reset</span></code>
+starts the integrated loudness, the loudness range and the peaks over.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~cycle 1000] -&gt; [~* 0.1] -&gt; [~loudness 1 100]   about -23 LUFS
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>signal</p></td>
+<td><p>BUFFER, FLOAT, INT, BANG</p></td>
+<td><p>any float</p></td>
+<td><p>A signal to measure; unconnected it reads as silence. A bang reports; a number picks the channel whose peaks are reported (0 the highest of all) and reports. Also takes ‘channel &lt;n&gt;’, ‘interval &lt;ms&gt;’ (0 stops automatic reports) and ‘reset’, which starts the integrated loudness and the loudness range and the peaks over.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>momentary</p></td>
+<td><p>FLOAT</p></td>
+<td><p>-200 or more LUFS</p></td>
+<td><p>The momentary loudness in LUFS: the K-weighted level of the last 400 ms. -200 for silence.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>short-term</p></td>
+<td><p>FLOAT</p></td>
+<td><p>-200 or more LUFS</p></td>
+<td><p>The short-term loudness in LUFS: the K-weighted level of the last 3 s. -200 for silence.</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>integrated</p></td>
+<td><p>FLOAT</p></td>
+<td><p>-200 or more LUFS</p></td>
+<td><p>The integrated loudness in LUFS since the start or the last reset, gated at -70 LUFS and 10 LU below the mean. -200 while nothing passes the gates.</p></td>
+</tr>
+<tr class="row-odd"><td><p>3</p></td>
+<td><p>loudness range</p></td>
+<td><p>FLOAT</p></td>
+<td><p>0 or more LU</p></td>
+<td><p>The loudness range in LU since the start or the last reset (EBU Tech 3342): the spread of the short-term loudness between its 10th and 95th percentiles. 0 until 3 s have been measured.</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>sample peak</p></td>
+<td><p>FLOAT</p></td>
+<td><p>-200 or more dBFS</p></td>
+<td><p>The largest sample magnitude since the start or the last reset in dBFS, of the chosen channel or of all channels. -200 for none.</p></td>
+</tr>
+<tr class="row-odd"><td><p>5</p></td>
+<td><p>true peak</p></td>
+<td><p>FLOAT</p></td>
+<td><p>-200 or more dBTP</p></td>
+<td><p>The true peak since the start or the last reset in dBTP, 4 times oversampled (ITU-R BS.1770), of the chosen channel or of all channels. -200 for none.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>loudness</p></td>
+<td><p>1 0</p></td>
+<td><p>a channel count, then an interval in ms</p></td>
+<td><p>The number of signal inlets, measured together (1-64), then the reporting interval in milliseconds, 0 to report only on a bang (‘~loudness 2 100’). Later numbers and messages do not change what is saved.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="meter">
+<h2><a class="toc-backref" href="#id10" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~meter</span></code></a><a class="headerlink" href="#meter" title="Link to this heading">#</a></h2>
+<p>A peak meter: measures the peak amplitude of a signal every update interval and sends it out, and keeps the level, a held peak and a clip indicator for the host to draw as LEDs.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dMeter</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>A peak meter. Every update interval, 50 ms unless the first argument says
+otherwise, it measures the largest absolute sample value of that interval
+and sends it out. The engine only measures; the host draws. It polls the
+GUI value, three numbers: the level and the held peak as amplitudes (1 is
+0 dBFS), and the clip indicator, 1 once a sample went above 1 in magnitude.</p>
+<p>The second argument is the hold time in milliseconds: the held peak stays at
+the highest level for that long before it drops back to the level. A number
+in the inlet is shown as if a signal with that peak had arrived, and is sent
+out as well. <code class="docutils literal notranslate"><span class="pre">clear</span></code> turns the clip indicator off and drops the held peak.
+How many LEDs the level lights, and in which colours, is up to the host.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~cycle 440] -&gt; [~* 0.5] -&gt; [~meter 100]   0.5, ten times a second
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>signal</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>any float</p></td>
+<td><p>The signal to measure; unconnected it reads as silence. A number is shown as if a signal with that peak had arrived, and is sent out. Also takes ‘interval &lt;ms&gt;’, ‘hold &lt;ms&gt;’ and ‘clear’, which turns the clip indicator off and drops the held peak.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>peak</p></td>
+<td><p>FLOAT</p></td>
+<td><p>0 or more</p></td>
+<td><p>The peak amplitude of the last update interval, the largest absolute sample value in it, sent every interval.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>interval</p></td>
+<td><p>50</p></td>
+<td><p>10-2000 ms</p></td>
+<td><p>The update interval in milliseconds: how often the level is measured and sent (‘~meter 100’). 10 to 2000.</p></td>
+</tr>
+<tr class="row-odd"><td><p>hold</p></td>
+<td><p>0</p></td>
+<td><p>0 or more ms</p></td>
+<td><p>How long the held peak stays up, in milliseconds, before it drops to the level (‘~meter 50 1500’). 0 makes the held peak the level.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="minmax">
+<h2><a class="toc-backref" href="#id11" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~minmax</span></code></a><a class="headerlink" href="#minmax" title="Link to this heading">#</a></h2>
+<p>Tracks the running minimum and maximum of a signal: the lowest and highest sample values since the last reset, as signals and on a bang.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dMinmax</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Tracks the lowest and the highest sample value of a signal since the last
+reset. The left outlets carry both as signals, updated on every sample; a
+bang sends them as numbers from the right outlets, answered at the start of
+the next block with the values up to there. A bang does not start over:
+<code class="docutils literal notranslate"><span class="pre">reset</span></code> does, at the start of the next block, after any bang sent with it.
+The right inlet resets sample-accurately: every sample where it is not 0
+starts over at that sample, so a held non-zero number there makes both
+outputs follow the input. Until the first sample both are 0, and a sample
+that is not a number is skipped. Use <code class="docutils literal notranslate"><span class="pre">~peakamp</span></code> for the largest magnitude
+since the last report.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~cycle 440] -&gt; [~minmax]   about -1 and 1, the swing of the sine
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>signal</p></td>
+<td><p>BUFFER, FLOAT, INT, BANG</p></td>
+<td><p>any float</p></td>
+<td><p>The signal to measure, or a number used while no signal is connected. A bang reports the minimum and maximum so far; ‘reset’ starts over.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>reset</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>any float</p></td>
+<td><p>The reset signal, or a number used while none is connected: every sample where it is not 0 starts over at that sample.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>minimum</p></td>
+<td><p>BUFFER</p></td>
+<td><p>any float</p></td>
+<td><p>The lowest sample value since the last reset, after each sample. 0 until the first.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>maximum</p></td>
+<td><p>BUFFER</p></td>
+<td><p>any float</p></td>
+<td><p>The highest sample value since the last reset, after each sample. 0 until the first.</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>minimum on bang</p></td>
+<td><p>FLOAT</p></td>
+<td><p>any float</p></td>
+<td><p>The lowest sample value since the last reset, on a bang.</p></td>
+</tr>
+<tr class="row-odd"><td><p>3</p></td>
+<td><p>maximum on bang</p></td>
+<td><p>FLOAT</p></td>
+<td><p>any float</p></td>
+<td><p>The highest sample value since the last reset, on a bang.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="number">
+<h2><a class="toc-backref" href="#id12" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~number</span></code></a><a class="headerlink" href="#number" title="Link to this heading">#</a></h2>
+<p>A signal monitor and constant generator: shows the value of a signal and sends it out every update interval, and outputs the last number it was given as a constant signal, ramping to each new number over the ramp time. The host draws the number box.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dNumber</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>A number box for signals, for debugging a patch. It does two things at
+once. It monitors the signal in its left inlet: every update interval, 100
+ms unless the second argument says otherwise, it takes one sample of it and
+sends it out the right outlet. And it generates a signal: the left outlet is
+the last number sent to the left inlet as a constant, ramping to each new
+number over the ramp time, the first argument or the right inlet, in
+milliseconds (0 jumps). A list <code class="docutils literal notranslate"><span class="pre">&lt;value&gt;</span> <span class="pre">&lt;ramp&gt;</span></code> sets both. The output
+ignores the monitored signal.</p>
+<p>The engine keeps the state; the host draws the box. Its GUI value is three
+numbers: the value shown, the display mode and the modes allowed. In monitor
+mode (2, the default) the box shows the monitored sample, in output mode (1)
+the last number. <code class="docutils literal notranslate"><span class="pre">mode</span></code> switches, <code class="docutils literal notranslate"><span class="pre">allow</span></code> limits the modes to output (1),
+monitor (2) or both (3), and <code class="docutils literal notranslate"><span class="pre">monitormode</span></code> and <code class="docutils literal notranslate"><span class="pre">sigoutmode</span></code> turn one
+half of that on or off. <code class="docutils literal notranslate"><span class="pre">set</span></code> shows a number without sending it out, and a
+bang in output mode then sends it. <code class="docutils literal notranslate"><span class="pre">min</span></code> and <code class="docutils literal notranslate"><span class="pre">max</span></code> clamp the numbers; on
+their own they remove the limit. How many decimals to show, and in which
+colours, is up to the host.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[.f] -&gt; [~number 50 100 1] -&gt; [~number] -&gt; [.f]   ramps in 50 ms, then shows it
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>signal</p></td>
+<td><p>BUFFER, FLOAT, INT, BANG, LIST</p></td>
+<td><p>any float</p></td>
+<td><p>The signal to monitor; unconnected it reads as silence. A number is clamped to the minimum and maximum, shown, and becomes the output; a list ‘&lt;value&gt; &lt;ramp ms&gt;’ sets the ramp time first; ‘set &lt;n&gt;’ shows a number without outputting it; a bang in output mode outputs the shown number. Also takes ‘mode &lt;1|2&gt;’ (1 output, 2 monitor), ‘allow &lt;1-3&gt;’, ‘monitormode &lt;0|1&gt;’, ‘sigoutmode &lt;0|1&gt;’, ‘min [n]’ and ‘max [n]’ (no number removes the limit), ‘interval &lt;ms&gt;’ and ‘ft1 &lt;ms&gt;’.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>ramp</p></td>
+<td><p>FLOAT, INT</p></td>
+<td><p>0 or more ms</p></td>
+<td><p>The ramp time in milliseconds: how long the output takes to reach a new number. 0 jumps.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>out</p></td>
+<td><p>BUFFER</p></td>
+<td><p>any float</p></td>
+<td><p>The last number as a constant signal, ramped linearly to each new one. It ignores the monitored signal and the mode.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>monitor</p></td>
+<td><p>FLOAT</p></td>
+<td><p>any float</p></td>
+<td><p>The monitored signal, one sample every update interval, in either mode.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>ramp</p></td>
+<td><p>0</p></td>
+<td><p>0 or more ms</p></td>
+<td><p>The ramp time in milliseconds (‘~number 50’); the right inlet and ‘ft1 &lt;ms&gt;’ set it too. 0 jumps to each new number.</p></td>
+</tr>
+<tr class="row-odd"><td><p>interval</p></td>
+<td><p>100</p></td>
+<td><p>10-2000 ms</p></td>
+<td><p>The update interval in milliseconds: how often the monitored signal is shown and sent (‘~number 0 250’). 10 to 2000.</p></td>
+</tr>
+<tr class="row-even"><td><p>mode</p></td>
+<td><p>2</p></td>
+<td><p>1-2</p></td>
+<td><p>The display mode: 1 shows the output number, 2 the monitored signal (‘~number 0 100 1’). A mode allow excludes gives way to the one it leaves.</p></td>
+</tr>
+<tr class="row-odd"><td><p>allow</p></td>
+<td><p>3</p></td>
+<td><p>1-3</p></td>
+<td><p>Which display modes there are: 1 output only, 2 monitor only, 3 both (‘~number 0 100 1 1’).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="peakamp">
+<h2><a class="toc-backref" href="#id13" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~peakamp</span></code></a><a class="headerlink" href="#peakamp" title="Link to this heading">#</a></h2>
+<p>Reports the peak amplitude of a signal, the largest absolute sample value since the last report: on a bang, or every interval.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dPeakamp</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Reports the peak amplitude of a signal: the largest absolute sample value
+since the last report. A bang reports the peak so far and starts measuring
+again. With a reporting interval, the creation argument or a number sent to
+the inlet, it also reports every interval, each time the peak of just that
+interval, so a level meter needs no <code class="docutils literal notranslate"><span class="pre">.metro</span></code>. An interval of 0 reports only
+on a bang.</p>
+<p>The second argument, or <code class="docutils literal notranslate"><span class="pre">signed</span> <span class="pre">1</span></code>, turns on signed mode: the report is
+the sample with the largest magnitude, with its sign, so a window holding
+0.5 and -0.8 reports -0.8 instead of 0.8. A window with no samples in it
+reports 0. A bang is answered at the start of the next block with the peak
+up to there, and several reports in one block send only the last.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~cycle 440] -&gt; [~* 0.5] -&gt; [~peakamp 100]   0.5, ten times a second
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>signal</p></td>
+<td><p>BUFFER, FLOAT, INT, BANG</p></td>
+<td><p>any float</p></td>
+<td><p>The signal to measure. A bang reports the peak so far and starts again; a number sets the reporting interval in milliseconds, 0 stops it. Also takes ‘interval &lt;ms&gt;’ and ‘signed &lt;0|1&gt;’.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>peak</p></td>
+<td><p>FLOAT</p></td>
+<td><p>any float</p></td>
+<td><p>The peak since the last report: the largest absolute sample value, or in signed mode that sample with its sign. 0 when nothing was measured.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>interval</p></td>
+<td><p>0</p></td>
+<td><p>0 or more ms</p></td>
+<td><p>Reporting interval in milliseconds (‘~peakamp 100’). 0 reports only on a bang. A number or ‘interval’ changes it, but what is saved stays the argument.</p></td>
+</tr>
+<tr class="row-odd"><td><p>signed</p></td>
+<td><p>0</p></td>
+<td><p>0 or 1</p></td>
+<td><p>1 reports the peak sample with its sign, 0 its absolute value (‘~peakamp 100 1’).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="plot">
+<h2><a class="toc-backref" href="#id14" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~plot</span></code></a><a class="headerlink" href="#plot" title="Link to this heading">#</a></h2>
+<p>The data and axes of a 2-D plot of one or more subplots, each set by lists, taken from a signal, or read from a ~buffer, for the host to draw.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dPlot</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>A 2-D plot. The engine holds the data and the axes and the host draws them.
+The plot has <code class="docutils literal notranslate"><span class="pre">numplots</span></code> subplots, the second argument and 1 unless it says
+otherwise, each with an inlet of its own. Every subplot shows <code class="docutils literal notranslate"><span class="pre">numpoints</span></code>
+values, the first argument and 4 unless it says otherwise, spread across its
+domain.</p>
+<p>A subplot takes its values from one of three places. A number sets its first
+value and a list sets its values from the first on. A signal cord makes it
+show frames of the signal. Each frame takes in <code class="docutils literal notranslate"><span class="pre">audioframesize</span></code> samples
+(the points when it is 0, the default) and shows the first of them. With
+<code class="docutils literal notranslate"><span class="pre">refer</span> <span class="pre">&lt;buffer&gt;</span> <span class="pre">[&lt;channel&gt;]</span> <span class="pre">[&lt;start</span> <span class="pre">ms&gt;]</span> <span class="pre">[&lt;end</span> <span class="pre">ms&gt;]</span></code> it shows a region of a
+<code class="docutils literal notranslate"><span class="pre">~buffer</span></code>, the whole buffer without the times, spread over its points;
+<code class="docutils literal notranslate"><span class="pre">refer</span></code> alone stops. A cord wins over a buffer, and both win over lists.
+Frames of a signal or a buffer come <code class="docutils literal notranslate"><span class="pre">audioframerate</span></code> times a second, the
+fourth argument and 15 unless it says otherwise.</p>
+<p><code class="docutils literal notranslate"><span class="pre">definedomain</span> <span class="pre">&lt;start&gt;</span> <span class="pre">&lt;end&gt;</span> <span class="pre">[linear|log]</span></code> sets the horizontal span of a
+subplot (0 to 1 at first), and <code class="docutils literal notranslate"><span class="pre">definerange</span> <span class="pre">&lt;start&gt;</span> <span class="pre">&lt;end&gt;</span> <span class="pre">[linear|log]</span></code>
+the vertical one (-1 to 1). <code class="docutils literal notranslate"><span class="pre">definexorigin</span></code> and <code class="docutils literal notranslate"><span class="pre">defineyorigin</span></code> set the
+origins. With <code class="docutils literal notranslate"><span class="pre">definefilter</span> <span class="pre">atodb</span></code> the subplot shows its values in
+decibels, and <code class="docutils literal notranslate"><span class="pre">definefilter</span> <span class="pre">none</span></code> shows them as they are again. These go
+to the subplot’s own inlet. <code class="docutils literal notranslate"><span class="pre">numpoints</span></code>, <code class="docutils literal notranslate"><span class="pre">audioframesize</span></code> and
+<code class="docutils literal notranslate"><span class="pre">audioframerate</span></code> set those settings from any inlet. Data and settings show
+from the next audio block. They are not saved with the patch; the arguments
+are.</p>
+<p>The GUI value is the newest frame. It starts with the number of subplots,
+the number of points and a frame number that goes up with every change.
+Then, for each subplot, come nine numbers: the domain’s start, end and scale
+(0 linear, 1 log), the range’s start, end and scale, the X and Y origins and
+the filter (0 none, 1 atodb). Its values follow. Colours, lines, points,
+grids, labels and fonts are up to the host.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~cycle 100] -&gt; [~plot 64 1 0 30]   64 samples of a sine, 30 times a second
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>plot 1</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
+<td><p>any float</p></td>
+<td><p>Subplot 1: a number sets its first value, a list its values from the first on; a signal shows frames of it. ‘definedomain &lt;start&gt; &lt;end&gt; [linear|log]’, ‘definerange &lt;start&gt; &lt;end&gt; [linear|log]’, ‘definexorigin &lt;x&gt;’, ‘defineyorigin &lt;y&gt;’, ‘definefilter &lt;none|atodb&gt;’ set its axes; ‘refer &lt;buffer&gt; [&lt;channel&gt;] [&lt;start ms&gt;] [&lt;end ms&gt;]’ shows part of a ~buffer (‘refer’ alone stops). ‘numpoints &lt;n&gt;’, ‘audioframesize &lt;n&gt;’ and ‘audioframerate &lt;fps&gt;’ set those parameters.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>numpoints</p></td>
+<td><p>4</p></td>
+<td><p>1-4096</p></td>
+<td><p>The values each subplot shows across its domain (‘~plot 64’). Longer lists are kept up to 4096 values; the first numpoints are shown.</p></td>
+</tr>
+<tr class="row-odd"><td><p>numplots</p></td>
+<td><p>1</p></td>
+<td><p>1-16</p></td>
+<td><p>The subplots, one inlet each (‘~plot 64 2’). Changing it rebuilds the inlets.</p></td>
+</tr>
+<tr class="row-even"><td><p>audioframesize</p></td>
+<td><p>0</p></td>
+<td><p>0 or more samples</p></td>
+<td><p>The samples a signal frame takes in (‘~plot 64 1 1024’); its first numpoints are shown. 0, or anything up to numpoints, is numpoints.</p></td>
+</tr>
+<tr class="row-odd"><td><p>audioframerate</p></td>
+<td><p>15</p></td>
+<td><p>0.1-1000</p></td>
+<td><p>How many frames a second a signal or a buffer is shown at (‘~plot 64 1 0 30’).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="scope">
+<h2><a class="toc-backref" href="#id15" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~scope</span></code></a><a class="headerlink" href="#scope" title="Link to this heading">#</a></h2>
+<p>An oscilloscope: captures traces of a signal, or of an X/Y pair of signals, with a number of samples per point and an optional trigger, for the host to draw.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dScope</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>An oscilloscope. The engine captures traces of a signal and the host draws
+them. A trace is <code class="docutils literal notranslate"><span class="pre">bufsize</span></code> points, 128 unless the second argument says
+otherwise, and each point stands for <code class="docutils literal notranslate"><span class="pre">calccount</span></code> samples, 256 unless the
+first argument says otherwise. With one signal, in the left inlet, a point
+holds the minimum and the maximum of its samples, so no peak goes missing.
+With a cord on the right inlet as well, the scope shows X against Y: a point
+holds the first left sample of its samples and the right one beside it.</p>
+<p>The GUI value is the newest finished trace: the mode (0 for a waveform, 1
+for X/Y), the number of points, a trace number that goes up with every new
+trace, and then two numbers per point. Before the first trace it is
+<code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">0</span> <span class="pre">0</span></code>.</p>
+<p>Between traces the scope waits <code class="docutils literal notranslate"><span class="pre">delay</span></code> milliseconds, the third argument.
+The fourth argument, <code class="docutils literal notranslate"><span class="pre">trigger</span></code>, then decides when the next trace starts:
+0 at once, 1 when the signal (or X) rises through <code class="docutils literal notranslate"><span class="pre">triglevel</span></code>, the fifth
+argument, and 2 when it falls through it. A trigger holds a periodic signal
+still on the screen. An int in the left inlet sets <code class="docutils literal notranslate"><span class="pre">calccount</span></code>, in the
+right inlet <code class="docutils literal notranslate"><span class="pre">bufsize</span></code>. Every setting also takes a message of its own name,
+such as <code class="docutils literal notranslate"><span class="pre">trigger</span> <span class="pre">1</span></code>. Colours, the vertical range and the grid are up to
+the host.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~phasor 100] -&gt; [~scope 2 64 0 1 0.5]   a rising ramp from 0.5, held still
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>signal</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>any float</p></td>
+<td><p>The signal to show, or X when the right inlet has a cord; unconnected it reads as silence. An int (or the whole part of a float) sets calccount. Also takes ‘calccount &lt;n&gt;’, ‘bufsize &lt;n&gt;’, ‘delay &lt;ms&gt;’, ‘trigger &lt;0|1|2&gt;’ and ‘triglevel &lt;x&gt;’.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>y</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>any float</p></td>
+<td><p>Y: with a cord here the scope shows X against Y, without one a waveform. An int (or the whole part of a float) sets bufsize.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>calccount</p></td>
+<td><p>256</p></td>
+<td><p>2-8192</p></td>
+<td><p>The samples each point of a trace stands for (‘~scope 64’). A waveform point is their minimum and maximum, an X/Y point the first of them.</p></td>
+</tr>
+<tr class="row-odd"><td><p>bufsize</p></td>
+<td><p>128</p></td>
+<td><p>2-8192</p></td>
+<td><p>The points of a trace (‘~scope 64 256’). A trace covers calccount * bufsize samples.</p></td>
+</tr>
+<tr class="row-even"><td><p>delay</p></td>
+<td><p>0</p></td>
+<td><p>0 or more ms</p></td>
+<td><p>The wait in milliseconds between the end of a trace and the trigger of the next (‘~scope 256 128 500’).</p></td>
+</tr>
+<tr class="row-odd"><td><p>trigger</p></td>
+<td><p>0</p></td>
+<td><p>0, 1 or 2</p></td>
+<td><p>When a trace starts after the delay (‘~scope 256 128 0 1’): 0 at once, 1 when the signal (or X) rises to triglevel, 2 when it falls to it.</p></td>
+</tr>
+<tr class="row-even"><td><p>triglevel</p></td>
+<td><p>0</p></td>
+<td><p>any float</p></td>
+<td><p>The level the triggers watch for (‘~scope 256 128 0 1 0.5’).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="snapshot">
+<h2><a class="toc-backref" href="#id16" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~snapshot</span></code></a><a class="headerlink" href="#snapshot" title="Link to this heading">#</a></h2>
+<p>Reports the value of a signal as a number: on a bang, or every interval while reporting is on.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dSnapshot</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Turns a signal into numbers, for the parts of a patch that work with
+messages.</p>
+<ul class="simple">
+<li><p>A bang reports the value in the last rendered block, at once.</p></li>
+<li><p>With an <code class="docutils literal notranslate"><span class="pre">interval</span></code> (in milliseconds), it also reports on its own: on the
+first block after reporting starts, then once per interval. Reports happen
+at the end of a block, after every signal object has rendered it. An
+interval shorter than a block reports once per block.</p></li>
+<li><p>A non-zero number at the left inlet, or <code class="docutils literal notranslate"><span class="pre">start</span></code>, turns interval reporting
+on; <code class="docutils literal notranslate"><span class="pre">0</span></code> or <code class="docutils literal notranslate"><span class="pre">stop</span></code> turns it off. It is on when the object is created.</p></li>
+<li><p>A number at the right inlet, or <code class="docutils literal notranslate"><span class="pre">interval</span> <span class="pre">&lt;ms&gt;</span></code>, sets the interval. <code class="docutils literal notranslate"><span class="pre">0</span></code>
+stops interval reporting. <code class="docutils literal notranslate"><span class="pre">sampleinterval</span> <span class="pre">&lt;n&gt;</span></code> sets it in samples
+instead, until the next <code class="docutils literal notranslate"><span class="pre">interval</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">offset</span> <span class="pre">&lt;n&gt;</span></code> picks which sample of the block is reported, from 0. A
+number past the end of the block reports the last sample.</p></li>
+</ul>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~snapshot 100]   reports its input ten times a second
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>signal</p></td>
+<td><p>BUFFER, FLOAT, INT, BANG</p></td>
+<td><p>any float</p></td>
+<td><p>The signal to sample. A bang reports the current value; a non-zero number starts interval reporting and 0 stops it. Also takes ‘start’, ‘stop’, ‘interval &lt;ms&gt;’, ‘sampleinterval &lt;samples&gt;’ and ‘offset &lt;index&gt;’.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>interval</p></td>
+<td><p>FLOAT, INT</p></td>
+<td><p>0 or more ms</p></td>
+<td><p>Reporting interval in milliseconds. 0 stops interval reporting.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>value</p></td>
+<td><p>FLOAT</p></td>
+<td><p>any float</p></td>
+<td><p>The sampled value.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>interval</p></td>
+<td><p>0</p></td>
+<td><p>0 or more ms</p></td>
+<td><p>Reporting interval in milliseconds. 0 reports only on a bang. An interval shorter than a block reports once per block.</p></td>
+</tr>
+<tr class="row-odd"><td><p>offset</p></td>
+<td><p>0</p></td>
+<td><p>0-127</p></td>
+<td><p>Which sample of the block is reported.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="spectroscope">
+<h2><a class="toc-backref" href="#id17" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~spectroscope</span></code></a><a class="headerlink" href="#spectroscope" title="Link to this heading">#</a></h2>
+<p>A spectrum analyser: the amplitude or phase spectrum of a signal, or of a ~pfft’s frames, every update interval, for the host to draw as a spectrogram or a sonogram.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dSpectroscope</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>A spectrum analyser. The engine measures the spectrum of a signal and the
+host draws it. Every <code class="docutils literal notranslate"><span class="pre">interval</span></code> milliseconds, 20 unless the first argument
+says otherwise, it takes the latest <code class="docutils literal notranslate"><span class="pre">size</span></code> samples, 4096 unless the third
+argument says otherwise, weights them with a Hann window and transforms
+them. A frame holds <code class="docutils literal notranslate"><span class="pre">size</span> <span class="pre">/</span> <span class="pre">2</span> <span class="pre">+</span> <span class="pre">1</span></code> bins, from DC to half the sample rate.
+The amplitudes are scaled so that a sine reads its own amplitude in its bin.
+With <code class="docutils literal notranslate"><span class="pre">phasespect</span></code> 1, the second argument, the bins hold phases in radians
+instead.</p>
+<p>The GUI value is the newest frame: the mode (0 for amplitudes, 1 for
+phases), the FFT size, the number of bins, a frame number that goes up with
+every new frame, the sample rate, and then one number per bin. Bin <code class="docutils literal notranslate"><span class="pre">j</span></code> is
+<code class="docutils literal notranslate"><span class="pre">j</span> <span class="pre">*</span> <span class="pre">rate</span> <span class="pre">/</span> <span class="pre">size</span></code> Hz. Before the first frame it is <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">0</span> <span class="pre">0</span> <span class="pre">0</span> <span class="pre">0</span></code>. A
+spectrogram draws the newest frame. A sonogram adds one column per new
+frame, and the frame number shows how many columns a slow host missed.</p>
+<p>Inside a <code class="docutils literal notranslate"><span class="pre">~pfft</span></code>, connect <code class="docutils literal notranslate"><span class="pre">~fftin</span></code>’s left outlet to the left inlet and
+its second outlet to the right inlet: the <code class="docutils literal notranslate"><span class="pre">~spectroscope</span></code> then shows the
+<code class="docutils literal notranslate"><span class="pre">~pfft</span></code>’s own frames, one every <code class="docutils literal notranslate"><span class="pre">interval</span></code>. Elsewhere the right inlet
+does nothing. Every setting also takes a message of its own name, such as
+<code class="docutils literal notranslate"><span class="pre">phasespect</span> <span class="pre">1</span></code>. Colours, the frequency and amplitude ranges, logarithmic
+scales and the sonogram’s scrolling are up to the host.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~adc] -&gt; [~spectroscope 50 0 2048]   a spectrum every 50 ms, 1025 bins
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>signal</p></td>
+<td><p>BUFFER</p></td>
+<td><p>any float</p></td>
+<td><p>The signal to analyse; unconnected it reads as silence. Inside a ~pfft, the real part of the bins, from ~fftin’s left outlet. Also takes ‘interval &lt;ms&gt;’, ‘phasespect &lt;0|1&gt;’ and ‘size &lt;n&gt;’.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>imaginary</p></td>
+<td><p>BUFFER</p></td>
+<td><p>any float</p></td>
+<td><p>Inside a ~pfft, the imaginary part of the bins, from ~fftin’s second outlet. Elsewhere it does nothing.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>interval</p></td>
+<td><p>20</p></td>
+<td><p>10-2000 ms</p></td>
+<td><p>The update interval in milliseconds (‘~spectroscope 50’): a frame every interval, at the live sample rate.</p></td>
+</tr>
+<tr class="row-odd"><td><p>phasespect</p></td>
+<td><p>0</p></td>
+<td><p>0 or 1</p></td>
+<td><p>What the bins hold (‘~spectroscope 20 1’): 0 the amplitude, scaled so a sine reads its amplitude in its bin, 1 the phase in radians.</p></td>
+</tr>
+<tr class="row-even"><td><p>size</p></td>
+<td><p>4096</p></td>
+<td><p>16-16384</p></td>
+<td><p>The FFT size outside a ~pfft (‘~spectroscope 20 0 1024’), made the power of two at or above it: a frame holds size / 2 + 1 bins, bin j at j * samplerate / size Hz. Inside a ~pfft the frames are the ~pfft’s.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="spike">
+<h2><a class="toc-backref" href="#id18" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~spike</span></code></a><a class="headerlink" href="#spike" title="Link to this heading">#</a></h2>
+<p>Reports the time in milliseconds between the moments a signal goes from zero to non-zero, ignoring transitions that come sooner than a refractory period after the last one reported.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dSpike</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Measures the time between onsets. Each time the input goes from zero to
+non-zero, the outlet sends the time in milliseconds since the previous
+reported transition, measured to the sample. The first one reports the time
+since the object started. Zero means exactly 0, so any other value, however
+small, is non-zero.</p>
+<p>The refractory period, the creation argument or a number in the right inlet,
+is a time after each reported transition during which further transitions
+are ignored, so a bouncing trigger counts once and every interval is at least
+that long. A bang in the left inlet starts the refractory period again from
+the next block. With several transitions in one block the outlet sends the
+interval of the last one.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~phasor 2] -&gt; [~&gt; 0.5] -&gt; [~spike]   500, twice a second
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>in</p></td>
+<td><p>BUFFER, FLOAT, INT, BANG</p></td>
+<td><p>any float</p></td>
+<td><p>The input: a signal, or a number used while no signal is connected. A bang starts the refractory period again from the next block.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>refractory</p></td>
+<td><p>FLOAT, INT</p></td>
+<td><p>0 or more ms</p></td>
+<td><p>The refractory period in milliseconds: transitions sooner than this after the last one reported are ignored.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>interval</p></td>
+<td><p>FLOAT</p></td>
+<td><p>0 or more ms</p></td>
+<td><p>The time in milliseconds since the last reported zero to non-zero transition (the first one: since the object started). After a block with several, the last one.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>refractory</p></td>
+<td><p>0</p></td>
+<td><p>0 or more ms</p></td>
+<td><p>The refractory period in milliseconds (‘~spike 50’). 0 reports every transition.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="stepcounter">
+<h2><a class="toc-backref" href="#id19" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~stepcounter</span></code></a><a class="headerlink" href="#stepcounter" title="Link to this heading">#</a></h2>
+<p>Counts the jumps in a signal, such as the resets of a ~phasor, through a sequence of counts and sends an impulse each time a count is reached: a sequence of durations in beats from a steady clock.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dStepcounter</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Counts the jumps in a signal, such as the resets of a <code class="docutils literal notranslate"><span class="pre">~phasor</span></code>, through
+a sequence of counts, and sends an impulse each time a count is reached. On
+a phasor clock the sequence <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">1</span> <span class="pre">3</span></code> gives impulses 2 cycles apart, then
+1, then 3, and over again: a rhythm of durations in beats. The middle
+outlet gives the jumps counted in the step playing, the right outlet the
+step’s place in the sequence. A list, a number or <code class="docutils literal notranslate"><span class="pre">seq</span> <span class="pre">&lt;counts...&gt;</span></code>
+replaces the sequence, up to 64 counts, each rounded to a whole number of at
+least 1. With no sequence every jump fires.</p>
+<p>A jump is a change of at least <code class="docutils literal notranslate"><span class="pre">thresh</span></code> (0.75) from one sample to the
+next. <code class="docutils literal notranslate"><span class="pre">direction</span></code> picks which: 0 both (the default), 1 only rises (the
+reset of a <code class="docutils literal notranslate"><span class="pre">~phasor</span></code> with a negative frequency) and 2 only falls (the
+reset of one with a positive frequency). An impulse rises and falls, so it
+is two jumps in direction 0: count impulses with <code class="docutils literal notranslate"><span class="pre">direction</span> <span class="pre">1</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">reset</span></code> starts the sequence over. With <code class="docutils literal notranslate"><span class="pre">startmode</span> <span class="pre">1</span></code> (the default) the
+first jump after a reset fires and starts the sequence; with <code class="docutils literal notranslate"><span class="pre">startmode</span> <span class="pre">0</span></code>
+the sequence starts at the reset and the first jump is the first one
+counted. <code class="docutils literal notranslate"><span class="pre">syncupdate</span></code> says when a new sequence takes effect: 0 at once, 1
+when the step playing ends, 2 when the whole sequence ends. The creation
+arguments are the first sequence, with <code class="docutils literal notranslate"><span class="pre">direction</span></code>, <code class="docutils literal notranslate"><span class="pre">startmode</span></code>,
+<code class="docutils literal notranslate"><span class="pre">syncupdate</span></code> and <code class="docutils literal notranslate"><span class="pre">thresh</span></code> among them if needed; they are saved with the
+patch, later messages are not.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~phasor 4] -&gt; [~stepcounter 2 1 3]   impulses 0.5, 0.25 and 0.75 s apart
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>in</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
+<td><p>—</p></td>
+<td><p>The signal to count the jumps of, usually a ~phasor (unconnected reads 0). A jump is a change of at least the threshold from one sample to the next. A number replaces the sequence with that one count; a list replaces it with its numbers. ‘seq &lt;counts…&gt;’ does the same (none empties it); ‘reset’ starts over; ‘direction &lt;0|1|2&gt;’ (both, up, down); ‘startmode &lt;0|1&gt;’ (1: the first jump fires and starts the sequence); ‘syncupdate &lt;0|1|2&gt;’ (a new sequence at once, after the step, after the sequence); ‘thresh &lt;x&gt;’ (the smallest jump).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>out</p></td>
+<td><p>BUFFER</p></td>
+<td><p>0-1</p></td>
+<td><p>1 for one sample each time a step’s count is reached, 0 otherwise.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>count</p></td>
+<td><p>BUFFER</p></td>
+<td><p>0 or more</p></td>
+<td><p>The jumps counted in the step playing, from 0.</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>step</p></td>
+<td><p>BUFFER</p></td>
+<td><p>0 or more</p></td>
+<td><p>The index of the step playing, its place in the sequence.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>seq</p></td>
+<td><p>—</p></td>
+<td><p>list of whole numbers, 1 or more</p></td>
+<td><p>The counts of the sequence, up to 64, each rounded and at least 1; empty, every jump is a step. ‘direction &lt;n&gt;’, ‘startmode &lt;n&gt;’, ‘syncupdate &lt;n&gt;’ and ‘thresh &lt;x&gt;’ among them set those attributes (default 0, 1, 0 and 0.75). Messages do not change what is saved.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="thresh">
+<h2><a class="toc-backref" href="#id20" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~thresh</span></code></a><a class="headerlink" href="#thresh" title="Link to this heading">#</a></h2>
+<p>A threshold with hysteresis: outputs 1 from the moment the signal reaches the high threshold until it falls to the low one, and 0 otherwise. A gate that does not chatter on a noisy signal.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dThresh</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>A gate with hysteresis, also called a Schmitt trigger. The output turns 1 on
+the first sample at or above the high threshold and stays 1 until a sample at
+or below the low threshold turns it back to 0. Between the two it holds, so
+a noisy signal hovering around one level does not make the gate chatter. The
+output starts at 0.</p>
+<p>The creation arguments are the low threshold, then the high one, both 0 by
+default. The middle and right inlets take a number or a signal for each, and
+a list of two numbers in any inlet sets both. With equal thresholds there is
+no hysteresis: the output is 1 while the input is at or above the threshold.
+A low threshold above the high one is used as the high one. An input sample
+that is not a number leaves the output as it was.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~cycle 1] -&gt; [~thresh -0.5 0.5]   1 from the moment the sine reaches 0.5 until it falls to -0.5
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>in</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>any float</p></td>
+<td><p>The input: a signal, or a number used while no signal is connected. A list of two numbers (low, high) sets the thresholds the other inlets read.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>low</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>any float</p></td>
+<td><p>The low (reset) threshold: at or below it the output turns 0. A number or a signal read per sample (unconnected, the last number sent here or the creation argument). Takes the same list as the left inlet.</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>high</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>any float</p></td>
+<td><p>The high (set) threshold: at or above it the output turns 1. A number or a signal read per sample (unconnected, the last number sent here or the creation argument). Takes the same list as the left inlet.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>out</p></td>
+<td><p>BUFFER</p></td>
+<td><p>0 or 1</p></td>
+<td><p>1 from the first sample at or above the high threshold until the first at or below the low one; with equal thresholds, 1 while at or above it.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>thresh</p></td>
+<td><p>0 0</p></td>
+<td><p>a low threshold, then a high threshold</p></td>
+<td><p>The low and high thresholds, up to two numbers (‘~thresh 0.1 0.5’; both default to 0). A low threshold above the high one is used as the high one. Later numbers and lists do not change what is saved.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="what">
+<h2><a class="toc-backref" href="#id21" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~what</span></code></a><a class="headerlink" href="#what" title="Link to this heading">#</a></h2>
+<p>Sends an impulse, a 1 for one sample, each time a 0-1 ramp such as a ~phasor passes one of a list of phase values: rhythmic triggers on a phasor clock.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dWhat</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Sends an impulse, a 1 for one sample, each time a 0-1 ramp such as a
+<code class="docutils literal notranslate"><span class="pre">~phasor</span></code> passes one of a list of phase values: rhythmic triggers on a
+phasor clock. <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">0.25</span> <span class="pre">0.5</span> <span class="pre">0.75</span></code> gives four even beats per cycle,
+<code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">0.375</span> <span class="pre">0.75</span></code> a 3 + 3 + 2 rhythm. A list, a number or
+<code class="docutils literal notranslate"><span class="pre">matches</span> <span class="pre">&lt;values...&gt;</span></code> replaces the values; <code class="docutils literal notranslate"><span class="pre">clear</span></code> empties them. The
+list holds up to 64 values, and each is a phase, so 1 is the same as 0:
+the reset.</p>
+<p><code class="docutils literal notranslate"><span class="pre">triggermode</span></code> says what counts as passing a value: 0 rising past it, 1
+falling past it, 2 either (the default, for a <code class="docutils literal notranslate"><span class="pre">~phasor</span></code> with a positive
+or a negative frequency) and 3 being exactly equal to it, which a ramp
+seldom is. When rising or falling, a sample that lands exactly on a value
+fires on the next sample, the one that moves on from it. The reset of a
+ramp counts as moving on through 1 to 0, not as a fall through every value.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">syncupdate</span> <span class="pre">1</span></code> a new list waits for the ramp to wrap, so a rhythm
+changes on the beat. The creation arguments are the first values, with
+<code class="docutils literal notranslate"><span class="pre">triggermode</span> <span class="pre">&lt;n&gt;</span></code> and <code class="docutils literal notranslate"><span class="pre">syncupdate</span> <span class="pre">&lt;n&gt;</span></code> among them if needed; they are
+saved with the patch, later messages are not.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~phasor 2] -&gt; [~what 0 0.25 0.5 0.75]   eight impulses a second
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>phase</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
+<td><p>0-1</p></td>
+<td><p>The ramp to watch, a signal from 0 to 1, rising or falling (unconnected reads 0). A number replaces the values with that one value; a list replaces them with its numbers. ‘matches &lt;values…&gt;’ does the same (none empties the list); ‘clear’ empties it; ‘triggermode &lt;0|1|2|3&gt;’ (rising, falling, both, exactly equal); ‘syncupdate &lt;0|1&gt;’ (1: a new list waits for the ramp to wrap).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>out</p></td>
+<td><p>BUFFER</p></td>
+<td><p>0-1</p></td>
+<td><p>1 for one sample each time the ramp passes a value, 0 otherwise.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>values</p></td>
+<td><p>—</p></td>
+<td><p>list of floats, 0 to 1</p></td>
+<td><p>The phase values to watch, up to 64, each wrapped into 0-1. ‘triggermode &lt;n&gt;’ and ‘syncupdate &lt;n&gt;’ among them set those modes (default 2 and 0). Messages do not change what is saved.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="where">
+<h2><a class="toc-backref" href="#id22" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~where</span></code></a><a class="headerlink" href="#where" title="Link to this heading">#</a></h2>
+<p>Reports the time since a 0-1 ramp such as a ~phasor last started its cycle, and the time it will take to finish it, as signals in milliseconds: events at set times within a cycle.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dWhere</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Measures a 0-1 ramp, usually a <code class="docutils literal notranslate"><span class="pre">~phasor</span></code>, in time rather than phase. The
+left outlet gives the time since the ramp last started its cycle and the
+right outlet the time until it ends it, both in milliseconds. To make
+something happen 30 ms before each reset, wait for the right outlet to drop
+to 30 or below.</p>
+<p>The elapsed time is counted from the moment the ramp wrapped, between two
+samples if need be, and keeps counting if the ramp slows down or stops. The
+remaining time is a prediction from how fast the ramp moved on its last
+step, so it follows a change of speed at once; while the ramp stands still
+it keeps its last value. At a constant speed the two add up to the length of
+a cycle.</p>
+<p>A falling ramp, from a <code class="docutils literal notranslate"><span class="pre">~phasor</span></code> with a negative frequency, works the same
+way: its cycle starts at 1 and ends at 0. When the ramp turns around without
+wrapping, or first starts to move, the elapsed time is estimated from its
+speed. Both outlets give 0 until the input first moves.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~phasor 2] -&gt; [~where]   right outlet: 500 at each reset, falling to 0
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>phase</p></td>
+<td><p>BUFFER</p></td>
+<td><p>0-1</p></td>
+<td><p>The ramp to measure, a signal from 0 to 1, rising or falling (unconnected reads 0).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>elapsed</p></td>
+<td><p>BUFFER</p></td>
+<td><p>0 or higher</p></td>
+<td><p>Time since the ramp last started its cycle, in ms.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>remaining</p></td>
+<td><p>BUFFER</p></td>
+<td><p>0 or higher</p></td>
+<td><p>Time until the ramp ends its cycle, in ms, predicted from its current speed.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="zerox">
+<h2><a class="toc-backref" href="#id23" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~zerox</span></code></a><a class="headerlink" href="#zerox" title="Link to this heading">#</a></h2>
+<p>Detects zero crossings: outputs the number of times the signal changed sign in each block, a rough measure of noisiness or pitch, and a click on every crossing.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dZerox</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Counts zero crossings. The left outlet is the number of times the signal
+changed sign in the current block, the same value on every sample of the
+block: a noisy signal crosses often, a low tone rarely, so the count is a
+rough measure of noisiness or pitch. The right outlet is a click on every
+crossing, a single sample at the click volume with 0 between.</p>
+<p>A crossing is a sample above 0 after the last one below it, or the other way
+round. Samples that are exactly 0 are on neither side, so a signal that only
+touches 0 does not cross, and the first non-zero sample after the object
+starts is never a crossing. The click volume is the creation argument, 1 by
+default, and <code class="docutils literal notranslate"><span class="pre">set</span></code> followed by a number changes it.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~cycle 1000] -&gt; [~zerox]   about 5.3 per block of 128 samples at 48 kHz, two clicks per cycle
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>in</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>any float</p></td>
+<td><p>The input: a signal, or a number used while no signal is connected. ‘set &lt;volume&gt;’ sets the height of the clicks.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>count</p></td>
+<td><p>BUFFER</p></td>
+<td><p>0 or more</p></td>
+<td><p>The number of zero crossings in the block, the same on every sample of it. Samples that are exactly 0 are on neither side, so touching 0 is not a crossing.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>click</p></td>
+<td><p>BUFFER</p></td>
+<td><p>0 or the click volume</p></td>
+<td><p>The click volume on each sample where the signal has crossed zero, 0 elsewhere.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>volume</p></td>
+<td><p>1</p></td>
+<td><p>any float</p></td>
+<td><p>The click volume, the height of each click (‘~zerox 0.5’). ‘set’ changes it, but what is saved stays the argument.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="spectral.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Spectral</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="math.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Math</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#average"><code class="docutils literal notranslate"><span class="pre">~average</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#avg"><code class="docutils literal notranslate"><span class="pre">~avg</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#capture"><code class="docutils literal notranslate"><span class="pre">~capture</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#change"><code class="docutils literal notranslate"><span class="pre">~change</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#edge"><code class="docutils literal notranslate"><span class="pre">~edge</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fzero"><code class="docutils literal notranslate"><span class="pre">~fzero</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gridmeter"><code class="docutils literal notranslate"><span class="pre">~gridmeter</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#levelmeter"><code class="docutils literal notranslate"><span class="pre">~levelmeter</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#loudness"><code class="docutils literal notranslate"><span class="pre">~loudness</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#meter"><code class="docutils literal notranslate"><span class="pre">~meter</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#minmax"><code class="docutils literal notranslate"><span class="pre">~minmax</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#number"><code class="docutils literal notranslate"><span class="pre">~number</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#peakamp"><code class="docutils literal notranslate"><span class="pre">~peakamp</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#plot"><code class="docutils literal notranslate"><span class="pre">~plot</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scope"><code class="docutils literal notranslate"><span class="pre">~scope</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#snapshot"><code class="docutils literal notranslate"><span class="pre">~snapshot</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#spectroscope"><code class="docutils literal notranslate"><span class="pre">~spectroscope</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#spike"><code class="docutils literal notranslate"><span class="pre">~spike</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#stepcounter"><code class="docutils literal notranslate"><span class="pre">~stepcounter</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#thresh"><code class="docutils literal notranslate"><span class="pre">~thresh</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what"><code class="docutils literal notranslate"><span class="pre">~what</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#where"><code class="docutils literal notranslate"><span class="pre">~where</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#zerox"><code class="docutils literal notranslate"><span class="pre">~zerox</span></code></a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Yvan Vander Sanden
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2025-2026, Yvan Vander Sanden.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

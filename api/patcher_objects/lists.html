@@ -282,6 +282,11 @@
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="index.html">Patcher object reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="filters.html">Filters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="delay.html">Delay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dynamics.html">Dynamics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sampling.html">Sampling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="spectral.html">Spectral</a></li>
+<li class="toctree-l3"><a class="reference internal" href="analysis.html">Analysis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="math.html">Math</a></li>
 <li class="toctree-l3"><a class="reference internal" href="random.html">Random</a></li>
 <li class="toctree-l3"><a class="reference internal" href="routing.html">Routing</a></li>
@@ -1820,8 +1825,8 @@ list. A bang sends and clears what has been collected so far. Without n,
 items collect until n is set or a bang arrives.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">stream</span> <span class="pre">&lt;n&gt;</span></code>: the last n items received. Once n have arrived, every new
 list sends the latest n. The right outlet sends how many items are still
-missing, 0 when the window is full. A bang sends the count, and the window when it is full, again. Without
-n, nothing is collected.</p></li>
+missing, 0 when the window is full. A bang sends the count, and the window
+when it is full, again. Without n, nothing is collected.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">queue</span></code>: an incoming list is stored and nothing is sent. Each bang sends
 the oldest item and removes it.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">stack</span></code>: as <code class="docutils literal notranslate"><span class="pre">queue</span></code>, but each bang sends the newest item.</p></li>

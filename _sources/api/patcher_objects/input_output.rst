@@ -11,7 +11,7 @@ Input and output
 
 Audio in and out of the graph, named send/receive, and host-facing I/O.
 
-7 objects. Every entry is
+12 objects. Every entry is
 pulled directly from the engine registry, which reads the ``ADD_DESCRIPTION``
 / ``INLET_DOC`` / ``OUTLET_DOC`` / ``PARAM_DOC`` macros in the libYSE
 source; the longer notes under each summary are ported from the libYSE
@@ -378,16 +378,51 @@ host.
 ``~adc``
 --------
 
-The patch's audio input. When the patcher runs as an insert effect, each outlet carries one channel of the audio it processes.
+The patch's audio input. When the patcher runs as an insert effect, each outlet carries one channel of the audio it processes. Also turns the patcher's audio on and off.
 
 :Dart: ``Obj.dAdc``
 :Kind: DSP (audio-rate)
 
-There is one outlet per channel of the patcher, as set by
-``Patcher(mainOutputs: ...)``. The outlets only carry audio when the patcher runs as an
-insert effect. When it is a sound source there is no incoming audio and they
-stay silent; outlets beyond the host's channel count also stay silent. See
-:yse-cpp:`Patcher <patcher/index.html>`.
+Each outlet carries one channel of the host's incoming audio. Without
+arguments there is one outlet per channel of the patcher, as set by
+``Patcher(mainOutputs: ...)``, outlet 1 on channel 1 and so on. Arguments pick the
+channels, counted from 1:
+
+- several numbers are one outlet each: ``~adc 3 4`` has two outlets carrying
+  channels 3 and 4;
+- one number N alone is N outlets on channels 1 to N: ``~adc 4`` has four.
+
+The outlets only carry audio when the patcher runs as an insert effect. When
+it is a sound source there is no incoming audio and they stay silent. An
+outlet whose channel the host buffer does not have, or that is set to
+channel 0, sends nothing. See :yse-cpp:`Patcher <patcher/index.html>`.
+
+The inlet takes messages only:
+
+- ``set <outlet> <channel>`` routes one outlet, both counted from 1.
+  ``set 2 1`` makes the second outlet carry channel 1.
+- A list of numbers routes the outlets from the first: ``3 4``.
+- ``start`` or any number but 0 turns the patcher's audio on; ``stop`` or 0
+  turns it off (see ``~dac``). ``startwindow`` is the same as ``start``.
+
+The arguments are saved with the patch; ``set`` and lists are not.
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - control
+     - FLOAT, INT, LIST
+     - 0 or 1, or a message
+     - A number turns the patcher's audio off (0) or on; also 'start' and 'stop'. 'set <outlet> <channel>' routes one outlet, a list of channels the outlets from the first.
 
 
 **Outlets**
@@ -413,19 +448,65 @@ stay silent; outlets beyond the host's channel count also stay silent. See
      - One channel of the host's incoming audio.
 
 
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - channels
+     - —
+     - 1 to 1024, one or more
+     - The input channel of each outlet, from 1, one outlet per number; one number N alone is channels 1 to N. Without them, one outlet per patcher channel.
+
 
 ``~dac``
 --------
 
-The patch's audio output. Each inlet is one output channel, passed on to the sound or insert that hosts the patcher. A patch is silent until a signal reaches this object.
+The patch's audio output. Each inlet goes to one output channel, passed on to the sound or insert that hosts the patcher. Also turns the patcher's audio on and off.
 
 :Dart: ``Obj.dDac``
 :Kind: DSP (audio-rate)
 
-There is one inlet per channel of the patcher, as set by ``Patcher(mainOutputs: ...)``.
-A patch can hold several ``~dac`` objects. Their channels are added together
-without scaling, so keep the combined level in range. See
-:yse-cpp:`Patcher <patcher/index.html>` for running a patch as a sound or as an insert.
+Each inlet sends its signal to one output channel. Without arguments there
+is one inlet per channel of the patcher, as set by ``Patcher(mainOutputs: ...)``,
+inlet 1 on channel 1 and so on. Arguments pick the channels, counted from 1,
+one inlet per number: ``~dac 3 4`` has two inlets that go to channels 3 and
+4. A channel the patcher does not have is silent, and so is channel 0.
+
+A patch can hold several ``~dac`` objects, and two inlets can go to the same
+channel. All of them are added together without scaling, so keep the
+combined level in range. See :yse-cpp:`Patcher <patcher/index.html>` for running a patch as a
+sound or as an insert.
+
+Every inlet also takes messages:
+
+- ``set <channel>`` routes the inlet it arrives on. More numbers route the
+  inlets after it: ``set 1 2`` on the first inlet.
+- A list of numbers routes the inlets from the first: ``2 1`` swaps a
+  stereo pair.
+- ``start`` or any number but 0 turns the patcher's audio on; ``stop`` or 0
+  turns it off. ``startwindow`` is the same as ``start``.
+
+The switch belongs to the patcher, subpatchers included: every ``~dac``,
+``~adc``, ``~ezdac`` and ``~ezadc`` in it turns the same audio on and off.
+While it is off, messages, timers and incoming MIDI are still handled, but no
+signal object computes, so oscillators and delays keep their state and go
+on from there when the audio comes back on. The patcher outputs silence, and
+so does an insert running it. A patcher starts with its audio on, and
+``Clear()`` turns it back on; the switch is not saved with the patch.
+
+.. code-block:: text
+
+   [~cycle 440] -> [~dac 1 2] both inlets: a tone on channels 1 and 2
+   [.m stop]    -> [~dac 1 2] any inlet: the patcher falls silent
+   [.m start]   -> [~dac 1 2] any inlet: the tone goes on
+
+The arguments are saved with the patch; ``set`` and lists are not.
 
 **Inlets**
 
@@ -440,15 +521,360 @@ without scaling, so keep the combined level in range. See
      - Description
    * - 0
      - in
-     - BUFFER
+     - BUFFER, FLOAT, INT, LIST
      - -1.0 to 1.0
-     - One channel of the patch's audio output.
+     - One channel of the patch's audio output. A number turns the patcher's audio off (0) or on; also 'start', 'stop', 'set <channel>' for this inlet, or a list of channels for the inlets from the first.
    * - 1
      - in
+     - BUFFER, FLOAT, INT, LIST
+     - -1.0 to 1.0
+     - One channel of the patch's audio output. A number turns the patcher's audio off (0) or on; also 'start', 'stop', 'set <channel>' for this inlet, or a list of channels for the inlets from the first.
+
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - channels
+     - —
+     - 1 to 1024, one or more
+     - The output channel of each inlet, from 1, one inlet per number. Without them, one inlet per patcher channel. A channel the patcher does not have is silent.
+
+
+``~dspstate``
+-------------
+
+Reports whether the patcher's DSP is on, the sample rate and the block size: on a bang, and by itself whenever the DSP is turned on or off.
+
+:Dart: ``Obj.dDspstate``
+:Kind: Control-rate
+
+A ``bang`` sends four numbers, right to left: the I/O block size, the signal
+block size, the sample rate in Hz and the patcher's audio switch (1 on, 0
+off). Both block sizes are the 128 samples a patcher renders and exchanges
+per block, whatever buffer size the audio device uses.
+
+The same report goes out by itself at the top of the first block after the
+audio switch changes, so ``~dspstate`` shows a ``stop`` or ``start`` sent to
+any ``~dac`` or ``~adc`` in the patcher. Joining a patcher reports nothing:
+send a bang, for instance from a ``.loadbang``, for the first report.
+
+.. code-block:: text
+
+   [.loadbang] -> [~dspstate] outlet 1: the sample rate, to scale a frequency
+   [.m stop]   -> [~dac]      [~dspstate] outlet 0 sends 0 on the next block
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - bang
+     - BANG
+     - —
+     - Reports the DSP state, sample rate and block size.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - DSP on/off
+     - INT
+     - 0 or 1
+     - 1 when the patcher's DSP is on, 0 when it is off. Sent last, after the other outlets.
+   * - 1
+     - sample rate
+     - FLOAT
+     - Hz
+     - The sample rate.
+   * - 2
+     - signal block size
+     - INT
+     - samples
+     - The number of samples the patcher renders per block.
+   * - 3
+     - I/O block size
+     - INT
+     - samples
+     - The number of samples the patcher takes in and hands out per block.
+
+
+
+``~dspstress``
+--------------
+
+Reports how much of the available time the patcher takes to process its audio, in percent, at a regular interval and only when it changes.
+
+:Dart: ``Obj.dDspstress``
+:Kind: Control-rate
+
+Reports how much of the available time the patcher takes to process its
+audio, in percent: the time a block takes (its messages, timers, signal
+objects and output mix) over the duration of the audio in it. 100 means the
+patch takes as long as the audio lasts; above 100 it cannot keep up. Patches
+that hold no ``~dspstress`` are not timed.
+
+The report is the mean over an interval, 250 ms by default or the argument,
+and goes out only when it differs from the one before. A number sets the
+interval; 0 stops the reports. The interval counts processed audio, like
+``~dsptime``, and the reports go on while the audio switch is off, showing
+the cost of the messages and timers alone. The value differs from run to
+run and from machine to machine. For the load of the whole engine, the host
+can read ``System.instance.cpuLoad``.
+
+The argument is saved with the patch; a number sent to the inlet is not.
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - interval
+     - FLOAT, INT
+     - ms
+     - Sets the reporting interval in ms; 0 stops reporting.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - load
+     - FLOAT
+     - percent
+     - The mean processing time over the interval, as a percentage of the audio's duration. Above 100 the patch cannot keep up.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - interval
+     - 250
+     - ms
+     - The reporting interval in ms; 0 stops reporting.
+
+
+``~dsptime``
+------------
+
+Reports the milliseconds of audio the patcher has processed since its DSP was last turned on. Counts processed samples, not the wall clock.
+
+:Dart: ``Obj.dDsptime``
+:Kind: Control-rate
+
+A ``bang`` sends how many milliseconds of audio the patcher has processed
+since its audio was last turned on (or since it was built). The count
+follows the samples processed, not the wall clock, so it keeps time in
+offline rendering too, and every block adds its own length at the sample
+rate it was rendered at. It stands still while the audio switch is off and
+starts again from 0 when the audio comes back on.
+
+The milliseconds are a float, so after a few hours the value is no longer
+exact to the millisecond.
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - bang
+     - BANG
+     - —
+     - Reports the time processed.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - time
+     - FLOAT
+     - ms
+     - Milliseconds of audio processed since the patcher's DSP was last turned on.
+
+
+
+``~ezadc``
+----------
+
+The patch's audio input as an on/off button: ~adc, plus a GUI value that shows whether the patcher's audio is on.
+
+:Dart: ``Obj.dEzadc``
+:Kind: DSP (audio-rate)
+
+``~adc`` as an on/off button: the same outlets, arguments and messages (see
+``~adc``). Its GUI value is ``on`` or ``off``, the patcher's audio switch,
+as on ``~ezdac``.
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - control
+     - FLOAT, INT, LIST
+     - 0 or 1, or a message
+     - A number turns the patcher's audio off (0) or on; also 'start' and 'stop'. 'set <outlet> <channel>' routes one outlet, a list of channels the outlets from the first.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
      - BUFFER
      - -1.0 to 1.0
-     - One channel of the patch's audio output.
+     - One channel of the host's incoming audio.
+   * - 1
+     - out
+     - BUFFER
+     - -1.0 to 1.0
+     - One channel of the host's incoming audio.
 
 
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - channels
+     - —
+     - 1 to 1024, one or more
+     - The input channel of each outlet, from 1, one outlet per number; one number N alone is channels 1 to N. Without them, one outlet per patcher channel.
+
+
+``~ezdac``
+----------
+
+The patch's audio output as an on/off button: ~dac, plus a GUI value that shows whether the patcher's audio is on.
+
+:Dart: ``Obj.dEzdac``
+:Kind: DSP (audio-rate)
+
+``~dac`` as an on/off button: the same inlets, arguments and messages (see
+``~dac``). Its GUI value is ``on`` or ``off``, the patcher's audio switch,
+so it also shows a ``stop`` sent to any other ``~dac`` or ``~adc``. The GUI
+value is read-only: to make a click work, send the opposite as a number
+(``0`` when it shows ``on``, ``1`` when it shows ``off``). Colours and style
+are left to the host that draws it.
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT, LIST
+     - -1.0 to 1.0
+     - One channel of the patch's audio output. A number turns the patcher's audio off (0) or on; also 'start', 'stop', 'set <channel>' for this inlet, or a list of channels for the inlets from the first.
+   * - 1
+     - in
+     - BUFFER, FLOAT, INT, LIST
+     - -1.0 to 1.0
+     - One channel of the patch's audio output. A number turns the patcher's audio off (0) or on; also 'start', 'stop', 'set <channel>' for this inlet, or a list of channels for the inlets from the first.
+
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - channels
+     - —
+     - 1 to 1024, one or more
+     - The output channel of each inlet, from 1, one inlet per number. Without them, one inlet per patcher channel. A channel the patcher does not have is silent.
 
 

@@ -11,7 +11,7 @@ MIDI
 
 Formatting, parsing and note handling for MIDI, and MIDI device I/O.
 
-45 objects. Every entry is
+46 objects. Every entry is
 pulled directly from the engine registry, which reads the ``ADD_DESCRIPTION``
 / ``INLET_DOC`` / ``OUTLET_DOC`` / ``PARAM_DOC`` macros in the libYSE
 source; the longer notes under each summary are ported from the libYSE
@@ -88,7 +88,7 @@ under ``.midiin``.
    * - port
      - 0
      - 0-7
-     - MIDI input port to listen to, counted from 0; .midiinfo lists them. A port that cannot be opened leaves the object silent, and the patch still loads.
+     - MIDI input port to listen to, counted from 0; .midiinfo lists them. A port that cannot be opened leaves the object silent, and the patch still loads. At most 64 MIDI input objects, across all open patches, can listen to one port; past that an object stays silent and the log names it.
    * - channel
      - 0
      - 0-16
@@ -490,7 +490,7 @@ under ``.midiin``.
    * - port
      - 0
      - 0-7
-     - MIDI input port to listen to, counted from 0; .midiinfo lists them. A port that cannot be opened leaves the object silent, and the patch still loads.
+     - MIDI input port to listen to, counted from 0; .midiinfo lists them. A port that cannot be opened leaves the object silent, and the patch still loads. At most 64 MIDI input objects, across all open patches, can listen to one port; past that an object stays silent and the log names it.
    * - channel
      - 0
      - 0-16
@@ -888,6 +888,10 @@ The objects that receive from a MIDI device (``.midiin``, ``.xmidiin``,
 - The first argument is the input port, counted from 0. ``.midiinfo`` lists
   the ports by name. Several objects can listen to one port; each receives
   every message.
+- At most 64 MIDI input objects can listen to one port, counted across every
+  open patch. A patch that is being closed keeps its places for a moment
+  after it closes. Past the limit an object loads but stays silent, and the
+  log gets an error that names the object and the port.
 - A port that cannot be opened, because the device is missing or another
   program holds it, leaves the object silent. The patch still loads.
 - Changing the port argument while the patch runs recreates the object.
@@ -949,7 +953,7 @@ port.
    * - port
      - 0
      - 0-7
-     - MIDI input port to listen to, counted from 0; .midiinfo lists them. A port that cannot be opened leaves the object silent, and the patch still loads.
+     - MIDI input port to listen to, counted from 0; .midiinfo lists them. A port that cannot be opened leaves the object silent, and the patch still loads. At most 64 MIDI input objects, across all open patches, can listen to one port; past that an object stays silent and the log names it.
 
 
 ``.midiinfo``
@@ -1045,7 +1049,7 @@ time. Only available in builds with MIDI device support.
      - Description
    * - direction
      - input
-     - input | output
+     - input \| output
      - Which ports to list: "input" or "output". Anything else means "input".
 
 
@@ -1424,8 +1428,30 @@ while the patch runs, and is not reported. The member count only changes
 the role reported; nothing is filtered.
 
 Program changes, other controllers, poly pressure and system exclusive are
-not reported here. Wire ``.midiparse`` to the same source to read them. Input
-is read the same way ``.midiparse`` reads it.
+not reported on those outlets. Wire ``.midiparse`` to the same source to read
+them. Input is read the same way ``.midiparse`` reads it.
+
+**The mpeevent outlet**
+
+The rightmost outlet sends every channel message on the zone's master or
+member channels, the configuration message included, for a ``~poly``:
+
+.. code-block:: text
+
+   mpeevent <master> <zone> <voice> <channel> <status> <data> [<data>]
+
+- master: the zone's master channel, 1 or 16.
+- zone: 1 for the lower zone, 2 for the upper.
+- voice: the member channel's place in the zone, from 1. In the lower zone
+  channel 2 is voice 1; in the upper zone channel 15 is. On the master
+  channel it is -1, every voice.
+- channel: 1-16.
+- status and data: the message's bytes as they arrived, the status byte with
+  its channel. A note-off keeps its spelling and a pitch bend both its bytes.
+
+A channel outside the zone sends no event. The event is sent before the
+other outlets. Wire it to a ``~poly`` with ``voices`` set to the member
+count, and read it inside each voice with ``.polymidiin``.
 
 **Inlets**
 
@@ -1485,7 +1511,12 @@ is read the same way ``.midiparse`` reads it.
      - role
      - INT
      - 0-2
-     - The channel's role: 2 master, 1 member, 0 outside the zone. Sent first.
+     - The channel's role: 2 master, 1 member, 0 outside the zone. Sent before the channel and the value.
+   * - 6
+     - mpeevent
+     - LIST
+     - —
+     - Every channel message in the zone as "mpeevent <master> <zone> <voice> <channel> <status> <data> [<data>]", for a ~poly. Sent first.
 
 
 **Parameters**
@@ -1563,7 +1594,7 @@ MIDI note input. Every note-on and note-off received on a MIDI input port leaves
    * - port
      - 0
      - 0-7
-     - MIDI input port to listen to, counted from 0; .midiinfo lists them. A port that cannot be opened leaves the object silent, and the patch still loads.
+     - MIDI input port to listen to, counted from 0; .midiinfo lists them. A port that cannot be opened leaves the object silent, and the patch still loads. At most 64 MIDI input objects, across all open patches, can listen to one port; past that an object stays silent and the log names it.
    * - channel
      - 0
      - 0-16
@@ -1793,7 +1824,7 @@ non-registered number and is reported.
    * - port
      - 0
      - 0-7
-     - MIDI input port to listen to, counted from 0; .midiinfo lists them. A port that cannot be opened leaves the object silent, and the patch still loads.
+     - MIDI input port to listen to, counted from 0; .midiinfo lists them. A port that cannot be opened leaves the object silent, and the patch still loads. At most 64 MIDI input objects, across all open patches, can listen to one port; past that an object stays silent and the log names it.
    * - channel
      - 0
      - 0-16
@@ -2005,7 +2036,7 @@ under ``.midiin``.
    * - port
      - 0
      - 0-7
-     - MIDI input port to listen to, counted from 0; .midiinfo lists them. A port that cannot be opened leaves the object silent, and the patch still loads.
+     - MIDI input port to listen to, counted from 0; .midiinfo lists them. A port that cannot be opened leaves the object silent, and the patch still loads. At most 64 MIDI input objects, across all open patches, can listen to one port; past that an object stays silent and the log names it.
    * - channel
      - 0
      - 0-16
@@ -2186,11 +2217,55 @@ under ``.midiin``.
    * - port
      - 0
      - 0-7
-     - MIDI input port to listen to, counted from 0; .midiinfo lists them. A port that cannot be opened leaves the object silent, and the patch still loads.
+     - MIDI input port to listen to, counted from 0; .midiinfo lists them. A port that cannot be opened leaves the object silent, and the patch still loads. At most 64 MIDI input objects, across all open patches, can listen to one port; past that an object stays silent and the log names it.
    * - channel
      - 0
      - 0-16
      - MIDI channel to listen to, 1-16, or 0 for all channels. Any other value means all channels. The channel outlet stays either way.
+
+
+``.polymidiin``
+---------------
+
+Inside a ~poly: the MIDI messages its midievent and mpeevent messages give this voice, as byte lists.
+
+:Dart: ``Obj.mPolymidiin``
+:Kind: Control-rate
+
+Works only inside a ``~poly``. It has no inlets: it outputs, in its voice,
+the messages the ``~poly``'s ``midievent`` and ``mpeevent`` messages give that
+voice, as numeric byte lists with the status byte first, such as
+``145 60 100``. Wire it to ``.mpeparse`` or ``.midiparse`` to decode them.
+Outside a ``~poly`` it outputs nothing.
+
+.. code-block:: text
+
+   [.mpeparse] rightmost outlet -> [~poly synth 15 1 1]
+   inside the ~poly:  [.polymidiin] -> [.mpeparse] -> note, bend, pressure ...
+
+With ``mpeevent`` every note arrives in the voice its channel names, so its
+pitch bend, pressure and slide reach only that voice; master-channel messages
+reach every voice. With ``midievent`` a note goes to a free voice and its
+note-off follows it. See ``~poly``.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - midi
+     - LIST
+     - 0-255
+     - Each message as a list of bytes, the status byte with its channel first: "145 60 100". Read it with .mpeparse or .midiparse.
+
 
 
 ``.polypressure``
@@ -2398,7 +2473,7 @@ under ``.midiin``.
    * - port
      - 0
      - 0-7
-     - MIDI input port to listen to, counted from 0; .midiinfo lists them. A port that cannot be opened leaves the object silent, and the patch still loads.
+     - MIDI input port to listen to, counted from 0; .midiinfo lists them. A port that cannot be opened leaves the object silent, and the patch still loads. At most 64 MIDI input objects, across all open patches, can listen to one port; past that an object stays silent and the log names it.
    * - channel
      - 0
      - 0-16
@@ -2537,7 +2612,7 @@ other objects on the port. The port argument works as described under
    * - port
      - 0
      - 0-7
-     - MIDI input port to listen to, counted from 0; .midiinfo lists them. A port that cannot be opened leaves the object silent, and the patch still loads.
+     - MIDI input port to listen to, counted from 0; .midiinfo lists them. A port that cannot be opened leaves the object silent, and the patch still loads. At most 64 MIDI input objects, across all open patches, can listen to one port; past that an object stays silent and the log names it.
 
 
 ``.stripnote``
@@ -2830,7 +2905,7 @@ The port argument and the size limit work as described under ``.midiin``.
    * - port
      - 0
      - 0-7
-     - MIDI input port to listen to, counted from 0; .midiinfo lists them. A port that cannot be opened leaves the object silent, and the patch still loads.
+     - MIDI input port to listen to, counted from 0; .midiinfo lists them. A port that cannot be opened leaves the object silent, and the patch still loads. At most 64 MIDI input objects, across all open patches, can listen to one port; past that an object stays silent and the log names it.
 
 
 ``.touchin``
@@ -2890,7 +2965,7 @@ under ``.midiin``.
    * - port
      - 0
      - 0-7
-     - MIDI input port to listen to, counted from 0; .midiinfo lists them. A port that cannot be opened leaves the object silent, and the patch still loads.
+     - MIDI input port to listen to, counted from 0; .midiinfo lists them. A port that cannot be opened leaves the object silent, and the patch still loads. At most 64 MIDI input objects, across all open patches, can listen to one port; past that an object stays silent and the log names it.
    * - channel
      - 0
      - 0-16
@@ -2954,7 +3029,7 @@ under ``.midiin``.
    * - port
      - 0
      - 0-7
-     - MIDI input port to listen to, counted from 0; .midiinfo lists them. A port that cannot be opened leaves the object silent, and the patch still loads.
+     - MIDI input port to listen to, counted from 0; .midiinfo lists them. A port that cannot be opened leaves the object silent, and the patch still loads. At most 64 MIDI input objects, across all open patches, can listen to one port; past that an object stays silent and the log names it.
    * - channel
      - 0
      - 0-16
@@ -3023,7 +3098,7 @@ under ``.midiin``.
    * - port
      - 0
      - 0-7
-     - MIDI input port to listen to, counted from 0; .midiinfo lists them. A port that cannot be opened leaves the object silent, and the patch still loads.
+     - MIDI input port to listen to, counted from 0; .midiinfo lists them. A port that cannot be opened leaves the object silent, and the patch still loads. At most 64 MIDI input objects, across all open patches, can listen to one port; past that an object stays silent and the log names it.
    * - channel
      - 0
      - 0-16
@@ -3229,7 +3304,7 @@ under ``.midiin``.
    * - port
      - 0
      - 0-7
-     - MIDI input port to listen to, counted from 0; .midiinfo lists them. A port that cannot be opened leaves the object silent, and the patch still loads.
+     - MIDI input port to listen to, counted from 0; .midiinfo lists them. A port that cannot be opened leaves the object silent, and the patch still loads. At most 64 MIDI input objects, across all open patches, can listen to one port; past that an object stays silent and the log names it.
    * - channel
      - 0
      - 0-16
@@ -3370,7 +3445,7 @@ The port argument and the size limit work as described under ``.midiin``.
    * - port
      - 0
      - 0-7
-     - MIDI input port to listen to, counted from 0; .midiinfo lists them. A port that cannot be opened leaves the object silent, and the patch still loads.
+     - MIDI input port to listen to, counted from 0; .midiinfo lists them. A port that cannot be opened leaves the object silent, and the patch still loads. At most 64 MIDI input objects, across all open patches, can listen to one port; past that an object stays silent and the log names it.
 
 
 ``.xnotein``
@@ -3442,7 +3517,7 @@ under ``.midiin``.
    * - port
      - 0
      - 0-7
-     - MIDI input port to listen to, counted from 0; .midiinfo lists them. A port that cannot be opened leaves the object silent, and the patch still loads.
+     - MIDI input port to listen to, counted from 0; .midiinfo lists them. A port that cannot be opened leaves the object silent, and the patch still loads. At most 64 MIDI input objects, across all open patches, can listen to one port; past that an object stays silent and the log names it.
    * - channel
      - 0
      - 0-16

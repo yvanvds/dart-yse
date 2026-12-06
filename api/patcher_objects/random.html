@@ -282,6 +282,11 @@
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="index.html">Patcher object reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="filters.html">Filters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="delay.html">Delay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dynamics.html">Dynamics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sampling.html">Sampling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="spectral.html">Spectral</a></li>
+<li class="toctree-l3"><a class="reference internal" href="analysis.html">Analysis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="math.html">Math</a></li>
 <li class="toctree-l3 current active"><a class="current reference internal" href="#">Random</a></li>
 <li class="toctree-l3"><a class="reference internal" href="routing.html">Routing</a></li>
@@ -583,13 +588,14 @@ files, …) lead to the libYSE documentation, which also has this
 <p>An int or float at the left inlet flips the coin just like a bang; its value
 is ignored.</p>
 <p><strong>Seeds</strong></p>
-<p><code class="docutils literal notranslate"><span class="pre">.decide</span></code>, <code class="docutils literal notranslate"><span class="pre">.drunk</span></code>, <code class="docutils literal notranslate"><span class="pre">.prob</span></code> and <code class="docutils literal notranslate"><span class="pre">.urn</span></code> each keep their own random
-sequence, set by the <code class="docutils literal notranslate"><span class="pre">seed</span></code> argument:</p>
+<p><code class="docutils literal notranslate"><span class="pre">.decide</span></code>, <code class="docutils literal notranslate"><span class="pre">.drunk</span></code>, <code class="docutils literal notranslate"><span class="pre">.prob</span></code>, <code class="docutils literal notranslate"><span class="pre">.random</span></code> and <code class="docutils literal notranslate"><span class="pre">.urn</span></code> each keep their
+own random sequence, set by the <code class="docutils literal notranslate"><span class="pre">seed</span></code> argument:</p>
 <ul class="simple">
 <li><p>Any seed other than 0 gives the same sequence on every run, so a generative
 patch can replay exactly.</p></li>
 <li><p>Seed 0, the default, takes a sequence from the engine’s generator. That too
-repeats from run to run, until the host calls <code class="docutils literal notranslate"><span class="pre">System.randomize()</span></code>.</p></li>
+repeats from run to run, until the host calls <code class="docutils literal notranslate"><span class="pre">System.randomize()</span></code>. <code class="docutils literal notranslate"><span class="pre">.random</span></code> is the exception: with seed 0 it
+draws straight from the engine’s generator; see <code class="docutils literal notranslate"><span class="pre">.random</span></code>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">seed</span> <span class="pre">&lt;n&gt;</span></code> (or an int at the seed inlet, where there is one) restarts
 the sequence while the patch runs. A saved patch keeps the seed it was
 created with, not the last one sent.</p></li>
@@ -960,9 +966,22 @@ changing the weight of a stored pair still works.</p>
 <dd class="field-even"><p>Control-rate</p>
 </dd>
 </dl>
-<p><code class="docutils literal notranslate"><span class="pre">.random</span></code> draws from the engine’s generator, so its numbers repeat from run
-to run until the host calls <code class="docutils literal notranslate"><span class="pre">System.randomize()</span></code>, and <code class="docutils literal notranslate"><span class="pre">System.randomSeed()</span></code> makes them replay. It has no seed of its own. A
-range of 0 or less always gives 0.</p>
+<p>A range of 0 or less always gives 0.</p>
+<p><strong>Seed</strong></p>
+<p>With a seed other than 0, <code class="docutils literal notranslate"><span class="pre">.random</span></code> keeps its own sequence, like the other
+objects here (see <code class="docutils literal notranslate"><span class="pre">.decide</span></code>): two <code class="docutils literal notranslate"><span class="pre">.random</span></code> objects with the same seed send
+the same numbers, whatever else draws random numbers meanwhile.</p>
+<p>With seed 0, the default, it draws from the engine’s generator, which every
+unseeded <code class="docutils literal notranslate"><span class="pre">.random</span></code> shares. Its numbers repeat from run to run until the host
+calls <code class="docutils literal notranslate"><span class="pre">System.randomize()</span></code>, and <code class="docutils literal notranslate"><span class="pre">System.randomSeed()</span></code> makes them replay, but each object’s numbers then depend on every other
+draw.</p>
+<p><strong>Messages</strong></p>
+<ul class="simple">
+<li><p>bang: send a random number.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">seed</span> <span class="pre">&lt;n&gt;</span></code>: restart the random sequence; <code class="docutils literal notranslate"><span class="pre">seed</span> <span class="pre">0</span></code> returns to the
+engine’s generator. A saved patch keeps the seed it was created with.</p></li>
+<li><p>an int or float at the right inlet: set the range. Floats are truncated.</p></li>
+</ul>
 <p><strong>Inlets</strong></p>
 <div class="pst-scrollable-table-container"><table class="table">
 <colgroup>
@@ -983,9 +1002,9 @@ range of 0 or less always gives 0.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>bang</p></td>
-<td><p>BANG</p></td>
+<td><p>BANG, LIST</p></td>
 <td><p>bang</p></td>
-<td><p>A bang sends a new random number.</p></td>
+<td><p>A bang sends a new random number. ‘seed &lt;n&gt;’ restarts the random sequence.</p></td>
 </tr>
 <tr class="row-odd"><td><p>1</p></td>
 <td><p>range</p></td>
@@ -1043,6 +1062,11 @@ range of 0 or less always gives 0.</p>
 <td><p>2</p></td>
 <td><p>1+</p></td>
 <td><p>How many different values can come out.</p></td>
+</tr>
+<tr class="row-odd"><td><p>seed</p></td>
+<td><p>0</p></td>
+<td><p>any int</p></td>
+<td><p>Random seed. Any other value than 0 gives the same numbers on every run; 0 uses the engine’s generator.</p></td>
 </tr>
 </tbody>
 </table>

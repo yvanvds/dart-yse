@@ -1,0 +1,2589 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Spectral &#8212; dart-yse 0.2</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/sphinx-book-theme.css?v=4418a689" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../../_static/documentation_options.js?v=7f7c277e"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'api/patcher_objects/spectral';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Analysis" href="analysis.html" />
+    <link rel="prev" title="Sampling" href="sampling.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.2" />
+  
+    
+    <script src="../../_static/searchtools.js"></script>
+    <script src="../../_static/language_data.js"></script>
+    <script src="../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">dart-yse 0.2</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../../index.html">
+                    dart-yse
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../intro/index.html">What is dart-yse?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../intro/mental_model.html">Mental model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../intro/install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../intro/hello_sound.html">Hello, sound</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../intro/sessions_and_devices.html">Sessions and devices</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../intro/upgrading.html">Upgrading to package:yse 0.2.0 (libYSE 3.1)</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../tutorials/index.html">Tutorials</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../tutorials/06_clocks_and_clips.html">Clocks and clips</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tutorials/05_patcher.html">Patcher: modular synthesis in code</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">API reference</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="../index.html">API Reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../core.html">Core</a></li>
+
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../sounds.html">Sound</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../channels.html">Channel</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../devices.html">Devices</a></li>
+
+
+<li class="toctree-l2"><a class="reference internal" href="../listener.html">Listener</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../reverb.html">Reverb</a></li>
+
+
+<li class="toctree-l2"><a class="reference internal" href="../dsp.html">DSP</a></li>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../midi.html">MIDI</a></li>
+
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../clip.html">Clip transport</a></li>
+
+
+<li class="toctree-l2"><a class="reference internal" href="../synth.html">Synth</a></li>
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../music.html">Music</a></li>
+
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../patcher.html">Patcher</a></li>
+
+
+
+
+
+
+
+
+
+
+<li class="toctree-l2 current active has-children"><a class="reference internal" href="index.html">Patcher object reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="signal_generators.html">Signal generators</a></li>
+<li class="toctree-l3"><a class="reference internal" href="filters.html">Filters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="delay.html">Delay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dynamics.html">Dynamics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sampling.html">Sampling</a></li>
+<li class="toctree-l3 current active"><a class="current reference internal" href="#">Spectral</a></li>
+<li class="toctree-l3"><a class="reference internal" href="analysis.html">Analysis</a></li>
+<li class="toctree-l3"><a class="reference internal" href="math.html">Math</a></li>
+<li class="toctree-l3"><a class="reference internal" href="random.html">Random</a></li>
+<li class="toctree-l3"><a class="reference internal" href="routing.html">Routing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="control_flow.html">Control flow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lists.html">Lists</a></li>
+<li class="toctree-l3"><a class="reference internal" href="strings.html">Strings and symbols</a></li>
+<li class="toctree-l3"><a class="reference internal" href="collections.html">Collections</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dictionaries.html">Dictionaries</a></li>
+<li class="toctree-l3"><a class="reference internal" href="arrays.html">Arrays</a></li>
+<li class="toctree-l3"><a class="reference internal" href="time.html">Time</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sequencing.html">Sequencing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="midi.html">MIDI</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gui.html">GUI controls</a></li>
+<li class="toctree-l3"><a class="reference internal" href="input_output.html">Input and output</a></li>
+<li class="toctree-l3"><a class="reference internal" href="subpatchers.html">Subpatchers</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="../utils.html">Utilities</a></li>
+
+
+<li class="toctree-l2"><a class="reference internal" href="../buffer_io.html">BufferIO</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../log.html">Log</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../bus.html">Bus</a></li>
+
+
+
+
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../live_coding.html">LiveCoding</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../enums.html">Enums</a></li>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</ul>
+</details></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/yvanvds/dart-yse" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/yvanvds/dart-yse/issues/new?title=Issue%20on%20page%20%2Fapi/patcher_objects/spectral.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../../_sources/api/patcher_objects/spectral.rst" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.rst</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Spectral</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fbinshift"><code class="docutils literal notranslate"><span class="pre">~fbinshift</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fft"><code class="docutils literal notranslate"><span class="pre">~fft</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fftin"><code class="docutils literal notranslate"><span class="pre">~fftin</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fftinfo"><code class="docutils literal notranslate"><span class="pre">~fftinfo</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fftout"><code class="docutils literal notranslate"><span class="pre">~fftout</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#frame"><code class="docutils literal notranslate"><span class="pre">~frame</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#frameaccum"><code class="docutils literal notranslate"><span class="pre">~frameaccum</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#frameaverage"><code class="docutils literal notranslate"><span class="pre">~frameaverage</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#framedelta"><code class="docutils literal notranslate"><span class="pre">~framedelta</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#framesmooth"><code class="docutils literal notranslate"><span class="pre">~framesmooth</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#framesnap"><code class="docutils literal notranslate"><span class="pre">~framesnap</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gizmo"><code class="docutils literal notranslate"><span class="pre">~gizmo</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ifft"><code class="docutils literal notranslate"><span class="pre">~ifft</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pfft"><code class="docutils literal notranslate"><span class="pre">~pfft</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#vectral"><code class="docutils literal notranslate"><span class="pre">~vectral</span></code></a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="spectral">
+<h1>Spectral<a class="headerlink" href="#spectral" title="Link to this heading">#</a></h1>
+<p>FFT and frequency-domain processing.</p>
+<p>15 objects. Every entry is
+pulled directly from the engine registry, which reads the <code class="docutils literal notranslate"><span class="pre">ADD_DESCRIPTION</span></code>
+/ <code class="docutils literal notranslate"><span class="pre">INLET_DOC</span></code> / <code class="docutils literal notranslate"><span class="pre">OUTLET_DOC</span></code> / <code class="docutils literal notranslate"><span class="pre">PARAM_DOC</span></code> macros in the libYSE
+source; the longer notes under each summary are ported from the libYSE
+documentation. The <code class="docutils literal notranslate"><span class="pre">~</span></code> prefix marks DSP / audio-rate objects; <code class="docutils literal notranslate"><span class="pre">.</span></code> marks
+control-rate objects. Links into the patcher guide (messages, time, data,
+files, …) lead to the libYSE documentation, which also has this
+<a class="extlink-yse-cpp reference external" href="https://yvanvds.github.io/yse-soundengine/patcher/objects/spectral.html">category’s page</a>.</p>
+<nav class="contents local" id="contents">
+<ul class="simple">
+<li><p><a class="reference internal" href="#fbinshift" id="id1"><code class="docutils literal notranslate"><span class="pre">~fbinshift</span></code></a></p></li>
+<li><p><a class="reference internal" href="#fft" id="id2"><code class="docutils literal notranslate"><span class="pre">~fft</span></code></a></p></li>
+<li><p><a class="reference internal" href="#fftin" id="id3"><code class="docutils literal notranslate"><span class="pre">~fftin</span></code></a></p></li>
+<li><p><a class="reference internal" href="#fftinfo" id="id4"><code class="docutils literal notranslate"><span class="pre">~fftinfo</span></code></a></p></li>
+<li><p><a class="reference internal" href="#fftout" id="id5"><code class="docutils literal notranslate"><span class="pre">~fftout</span></code></a></p></li>
+<li><p><a class="reference internal" href="#frame" id="id6"><code class="docutils literal notranslate"><span class="pre">~frame</span></code></a></p></li>
+<li><p><a class="reference internal" href="#frameaccum" id="id7"><code class="docutils literal notranslate"><span class="pre">~frameaccum</span></code></a></p></li>
+<li><p><a class="reference internal" href="#frameaverage" id="id8"><code class="docutils literal notranslate"><span class="pre">~frameaverage</span></code></a></p></li>
+<li><p><a class="reference internal" href="#framedelta" id="id9"><code class="docutils literal notranslate"><span class="pre">~framedelta</span></code></a></p></li>
+<li><p><a class="reference internal" href="#framesmooth" id="id10"><code class="docutils literal notranslate"><span class="pre">~framesmooth</span></code></a></p></li>
+<li><p><a class="reference internal" href="#framesnap" id="id11"><code class="docutils literal notranslate"><span class="pre">~framesnap</span></code></a></p></li>
+<li><p><a class="reference internal" href="#gizmo" id="id12"><code class="docutils literal notranslate"><span class="pre">~gizmo</span></code></a></p></li>
+<li><p><a class="reference internal" href="#ifft" id="id13"><code class="docutils literal notranslate"><span class="pre">~ifft</span></code></a></p></li>
+<li><p><a class="reference internal" href="#pfft" id="id14"><code class="docutils literal notranslate"><span class="pre">~pfft</span></code></a></p></li>
+<li><p><a class="reference internal" href="#vectral" id="id15"><code class="docutils literal notranslate"><span class="pre">~vectral</span></code></a></p></li>
+</ul>
+</nav>
+<section id="fbinshift">
+<h2><a class="toc-backref" href="#id1" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~fbinshift</span></code></a><a class="headerlink" href="#fbinshift" title="Link to this heading">#</a></h2>
+<p>A frequency shifter for a ~pfft’s spectral frames: every bin of the spectrum moved by the same number of Hz, the frame’s phase turned so the moved partials stay continuous from frame to frame.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dFbinshift</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Shifts every frequency of a <code class="docutils literal notranslate"><span class="pre">~pfft</span></code>’s spectral frames by the same number
+of Hz. Where <code class="docutils literal notranslate"><span class="pre">~gizmo</span></code> multiplies frequencies, which keeps a harmonic sound
+harmonic, <code class="docutils literal notranslate"><span class="pre">~fbinshift</span></code> adds to them: 100, 200 and 300 Hz shifted by 50 Hz
+become 150, 250 and 350 Hz, which no longer make one pitch. Small shifts
+give a beating, phasing sound, larger ones a metallic, bell-like one.</p>
+<p>Wire the real and imaginary outlets of a <code class="docutils literal notranslate"><span class="pre">~fftin</span></code> into the left and middle
+inlets, and the two outlets into a <code class="docutils literal notranslate"><span class="pre">~fftout</span></code>. The right inlet is the shift
+in Hz, above 0 up and below 0 down. It takes a number, or a signal that is
+read at the first bin of each frame. The argument is the shift until
+something reaches that inlet, 0 by default. Every bin moves by the nearest
+whole number of bins, and the phase of the whole frame is turned a little
+further each frame, so a shift that falls between bins is still heard at
+the right frequency. Use an overlap of 4 or more for such shifts.</p>
+<p>A frequency moved below 0 Hz or above Nyquist (half the sample rate) folds
+back, as it would alias in a time-domain frequency shifter. After <code class="docutils literal notranslate"><span class="pre">clip</span> <span class="pre">1</span></code>
+it is dropped instead, and <code class="docutils literal notranslate"><span class="pre">clip</span> <span class="pre">0</span></code> (the default) folds again. The
+message is not saved with the patch.</p>
+<p><code class="docutils literal notranslate"><span class="pre">~fbinshift</span></code> takes in a whole frame before it puts out any of it, since a
+shift down needs bins above the ones it lands on, so the objects after it
+run in a later stage of the frame (see <a class="extlink-yse-cpp reference external" href="https://yvanvds.github.io/yse-soundengine/patcher/subpatchers.html">Subpatchers</a>). The second
+argument is the largest frame it keeps, in bins: 4096 by default, enough
+for a <code class="docutils literal notranslate"><span class="pre">~pfft</span></code> of size 8192; bins past it put out 0. Non-finite values
+count as 0. Outside a <code class="docutils literal notranslate"><span class="pre">~pfft</span></code> there are no spectral frames to shift, and
+the real and imaginary inputs pass through unchanged.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>inside [~pfft ring 2048 4]:
+[~fftin 0] real, imaginary -&gt; left, middle inlets of [~fbinshift 75]
+[~fbinshift] real, imaginary -&gt; [~fftout 0]
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>real</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>clip</p></td>
+<td><p>The real parts of the frames, from ~fftin’s outlet 0. A signal; unconnected, the last number sent here (0). ‘clip 1’ drops the bins moved below 0 Hz or above Nyquist, ‘clip 0’ (the default) folds them back as they would alias. Not saved.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>imaginary</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>—</p></td>
+<td><p>The imaginary parts of the frames, from ~fftin’s outlet 1. A signal; unconnected, the last number sent here (0).</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>shift</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>Hz</p></td>
+<td><p>The frequency shift in Hz, either sign: added to every frequency. A signal, read at the first bin of each frame, or a number while unconnected (the shift argument).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>real</p></td>
+<td><p>BUFFER</p></td>
+<td><p>—</p></td>
+<td><p>The real parts of the shifted frames, for ~fftout. Outside a ~pfft, the real input unchanged.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>imaginary</p></td>
+<td><p>BUFFER</p></td>
+<td><p>—</p></td>
+<td><p>The imaginary parts of the shifted frames, for ~fftout. Outside a ~pfft, the imaginary input unchanged.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>shift</p></td>
+<td><p>0</p></td>
+<td><p>Hz</p></td>
+<td><p>The frequency shift in Hz until a number or a signal reaches the shift inlet: above 0 up, below 0 down.</p></td>
+</tr>
+<tr class="row-odd"><td><p>bins</p></td>
+<td><p>4096</p></td>
+<td><p>1-65536</p></td>
+<td><p>The largest frame kept, in bins: half the FFT size of the ~pfft it runs in, or the FFT size with the full spectrum. Bins past it put out 0. Changing it rebuilds the object.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="fft">
+<h2><a class="toc-backref" href="#id2" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~fft</span></code></a><a class="headerlink" href="#fft" title="Link to this heading">#</a></h2>
+<p>A Fourier transform of a signal, frame by frame: every interval samples, a frame of size samples is transformed and its spectrum put out over the next size samples, one bin per sample, as real and imaginary signals with the bin index on the sync outlet.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dFft</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Takes a signal apart into its spectrum, one frame at a time. Every
+<em>interval</em> samples, a frame of <em>size</em> samples is transformed, and its bins
+come out over the next <em>size</em> samples, one per sample: bin k on sample k of
+that output period, its real part on the left outlet, its imaginary part on
+the middle outlet, and k itself on the right (sync) outlet. Bin k is the
+frequency k * samplerate / size; the bins above size / 2 mirror those below
+for a real signal. The values are not divided by the size: a sine of
+amplitude 1 that fits a whole number of cycles in the frame shows up with a
+magnitude of size / 2 in its two bins.</p>
+<p>The output starts the sample after a frame’s last input sample, so it lags
+the input by one frame, and it does not depend on the block size. With the
+interval equal to the size (the default) the frames follow each other with
+no gap: each comes out while the next is taken in. A larger interval uses
+the first <em>size</em> samples of each period and leaves the rest out; the
+outlets are then 0 for the rest of the period, the sync outlet included.</p>
+<p>The arguments are the size (a power of two from 16 to 65536, 512 by
+default; other values are rounded up), the interval (a power of two at
+least the size; 0 or none means the size) and the offset: how many samples
+into the stream the first frame starts, taken modulo the interval. Two
+<code class="docutils literal notranslate"><span class="pre">~fft</span></code> objects with the same size and interval and offsets half a frame
+apart give overlapping frames. The signal reads as 0 before it starts, so
+with an offset the first frame is partly silence.</p>
+<p><code class="docutils literal notranslate"><span class="pre">phase</span> <span class="pre">&lt;n&gt;</span></code> or <code class="docutils literal notranslate"><span class="pre">offset</span> <span class="pre">&lt;n&gt;</span></code> sets a new offset while it plays, from the
+next block on: the frames move along the stream from there, and the frame
+being taken in when it changes comes out mixed. Messages are not saved; the
+arguments are. Changing an argument rebuilds the object.</p>
+<p>An unconnected right inlet reads 0, a real signal. A number sent to an
+unconnected inlet is used as a constant signal.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~cycle 1378.125] -&gt; [~fft 32]   (at 44100 Hz: 1 cycle per frame)
+bins 1 and 31 of every frame have a magnitude of 16, the others 0
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>real</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>—</p></td>
+<td><p>The signal to transform (its real part). A signal; unconnected, the last number sent here (0). Also takes ‘phase &lt;n&gt;’ or ‘offset &lt;n&gt;’: a new offset in samples, taken modulo the interval, from the next block on (not saved).</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>imaginary</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>—</p></td>
+<td><p>The imaginary part of the input, for a complex transform. A signal; unconnected, the last number sent here (0), which transforms a real signal.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>real</p></td>
+<td><p>BUFFER</p></td>
+<td><p>—</p></td>
+<td><p>The real part of the spectrum: bin k at sample k of each output period, which starts the sample after a frame’s last input sample. Bin k is k * samplerate / size Hz; the bins above size / 2 mirror those below for a real input. Not divided by the size; 0 outside an output period.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>imaginary</p></td>
+<td><p>BUFFER</p></td>
+<td><p>—</p></td>
+<td><p>The imaginary part of the spectrum, timed as the real part.</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>sync</p></td>
+<td><p>BUFFER</p></td>
+<td><p>0 to size - 1</p></td>
+<td><p>The index of the bin put out, 0 to size - 1, for reading other frames in step (~index); 0 outside an output period.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>size</p></td>
+<td><p>512</p></td>
+<td><p>16-65536</p></td>
+<td><p>The frame size in samples, rounded up to a power of two. Changing it rebuilds the object.</p></td>
+</tr>
+<tr class="row-odd"><td><p>interval</p></td>
+<td><p>0</p></td>
+<td><p>0, size-16777216</p></td>
+<td><p>Samples from the start of one frame to the next, rounded up to a power of two at or above the size; 0 means the size, frames back to back. With a larger interval the samples after each frame are not used. Changing it rebuilds the object.</p></td>
+</tr>
+<tr class="row-even"><td><p>offset</p></td>
+<td><p>0</p></td>
+<td><p>0 to interval - 1</p></td>
+<td><p>Samples into the stream that the first frame starts, taken modulo the interval: staggers several ~fft objects for overlapping frames. Changing it rebuilds the object.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="fftin">
+<h2><a class="toc-backref" href="#id3" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~fftin</span></code></a><a class="headerlink" href="#fftin" title="Link to this heading">#</a></h2>
+<p>Inside a ~pfft: the spectrum of one of its signal inlets, the real and imaginary parts of each bin and the bin’s index, a spectral frame at a time.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dFftin</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Inside a <code class="docutils literal notranslate"><span class="pre">~pfft</span></code>, puts out the spectrum of one of the <code class="docutils literal notranslate"><span class="pre">~pfft</span></code>’s signal
+inlets, chosen by the first argument (0 is the left inlet). The left outlet
+is the real part of each bin, the middle one the imaginary part and the
+right one the bin’s index, from 0 to the frame size - 1: bin k is the
+frequency k * samplerate / FFT size. In a frame of more than 128 bins the
+outlets carry one pass of 128 bins at a time, and the index says where each
+sample is. The values are not divided by the size: a sine of amplitude 1
+centred on a bin has a magnitude of about size / 4 there under the Hann
+window.</p>
+<p>The second argument is the analysis window of that inlet: <code class="docutils literal notranslate"><span class="pre">hanning</span></code> (the
+default), <code class="docutils literal notranslate"><span class="pre">hamming</span></code>, <code class="docutils literal notranslate"><span class="pre">blackman</span></code>, <code class="docutils literal notranslate"><span class="pre">triangle</span></code> or <code class="docutils literal notranslate"><span class="pre">square</span></code> (no window).
+When two <code class="docutils literal notranslate"><span class="pre">~fftin</span></code> read the same inlet, the one created first sets its
+window. Outside a <code class="docutils literal notranslate"><span class="pre">~pfft</span></code> it puts out silence.</p>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>real</p></td>
+<td><p>BUFFER</p></td>
+<td><p>—</p></td>
+<td><p>The real part of the bins: sample i of each pass is bin first + i, with the bin index on the right outlet. Not divided by the size.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>imaginary</p></td>
+<td><p>BUFFER</p></td>
+<td><p>—</p></td>
+<td><p>The imaginary part of the bins, timed as the real part.</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>bin</p></td>
+<td><p>BUFFER</p></td>
+<td><p>0 to frame size - 1</p></td>
+<td><p>The index of each bin, 0 to the spectral frame size - 1: bin k is k * samplerate / size Hz.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>inlet</p></td>
+<td><p>0</p></td>
+<td><p>0-15</p></td>
+<td><p>Which signal inlet of the ~pfft this reads, from 0.</p></td>
+</tr>
+<tr class="row-odd"><td><p>window</p></td>
+<td><p>hanning</p></td>
+<td><p>—</p></td>
+<td><p>The analysis window of that inlet: square, triangle, hanning, hamming or blackman.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="fftinfo">
+<h2><a class="toc-backref" href="#id4" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~fftinfo</span></code></a><a class="headerlink" href="#fftinfo" title="Link to this heading">#</a></h2>
+<p>Inside a ~pfft: reports its FFT size, spectral frame size, hop and full-spectrum flag, when the subpatch first runs and on a bang.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dFftinfo</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Inside a <code class="docutils literal notranslate"><span class="pre">~pfft</span></code>, reports the FFT size, the spectral frame size (the bins
+the objects inside see: half the FFT size, or the FFT size with the full
+spectrum), the hop (samples from one frame to the next) and the
+full-spectrum flag, on its four outlets from left to right. It reports by
+itself when the <code class="docutils literal notranslate"><span class="pre">~pfft</span></code> first runs its contents and whenever the figures
+change, and again on a bang. Outside a <code class="docutils literal notranslate"><span class="pre">~pfft</span></code> it reports nothing.</p>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>bang</p></td>
+<td><p>BANG</p></td>
+<td><p>—</p></td>
+<td><p>Reports the figures again.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>FFT size</p></td>
+<td><p>INT</p></td>
+<td><p>samples</p></td>
+<td><p>The ~pfft’s FFT size.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>frame size</p></td>
+<td><p>INT</p></td>
+<td><p>bins</p></td>
+<td><p>The bins of a spectral frame inside: half the FFT size, or the FFT size with the full spectrum.</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>hop</p></td>
+<td><p>INT</p></td>
+<td><p>samples</p></td>
+<td><p>Samples from one frame to the next: the FFT size / the overlap.</p></td>
+</tr>
+<tr class="row-odd"><td><p>3</p></td>
+<td><p>full spectrum</p></td>
+<td><p>INT</p></td>
+<td><p>0 or 1</p></td>
+<td><p>1 when the subpatch processes the whole spectrum, else 0.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="fftout">
+<h2><a class="toc-backref" href="#id5" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~fftout</span></code></a><a class="headerlink" href="#fftout" title="Link to this heading">#</a></h2>
+<p>Inside a ~pfft: the spectrum one of its signal outlets is resynthesised from, real and imaginary parts of each bin, a spectral frame at a time.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dFftout</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Inside a <code class="docutils literal notranslate"><span class="pre">~pfft</span></code>, takes the spectrum one of the <code class="docutils literal notranslate"><span class="pre">~pfft</span></code>’s signal outlets
+is resynthesised from, chosen by the first argument (0 is the left outlet):
+the real part of each bin on the left inlet, the imaginary part on the
+right, timed as <code class="docutils literal notranslate"><span class="pre">~fftin</span></code> puts them out. Bins that nothing reaches are 0,
+so an outlet without a <code class="docutils literal notranslate"><span class="pre">~fftout</span></code> is silent; several <code class="docutils literal notranslate"><span class="pre">~fftout</span></code> with the
+same index add up. An unconnected inlet reads the last number sent to it,
+else 0.</p>
+<p>The second argument is the synthesis window of that outlet: <code class="docutils literal notranslate"><span class="pre">hanning</span></code>
+(the default), <code class="docutils literal notranslate"><span class="pre">hamming</span></code>, <code class="docutils literal notranslate"><span class="pre">blackman</span></code>, <code class="docutils literal notranslate"><span class="pre">triangle</span></code> or <code class="docutils literal notranslate"><span class="pre">square</span></code>. The
+overlap-add gain is computed for it together with the analysis window of the
+inlet with the same index (inlet 0 when there is none), so an unchanged
+spectrum comes back at the input’s level. Outside a <code class="docutils literal notranslate"><span class="pre">~pfft</span></code> it does
+nothing.</p>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>real</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>—</p></td>
+<td><p>The real part of the bins, sample i of each pass being bin first + i as ~fftin puts them out. A signal; unconnected, the last number sent here (0).</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>imaginary</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>—</p></td>
+<td><p>The imaginary part of the bins, likewise.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>outlet</p></td>
+<td><p>0</p></td>
+<td><p>0-15</p></td>
+<td><p>Which signal outlet of the ~pfft this writes, from 0.</p></td>
+</tr>
+<tr class="row-odd"><td><p>window</p></td>
+<td><p>hanning</p></td>
+<td><p>—</p></td>
+<td><p>The synthesis window of that outlet: square, triangle, hanning, hamming or blackman.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="frame">
+<h2><a class="toc-backref" href="#id6" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~frame</span></code></a><a class="headerlink" href="#frame" title="Link to this heading">#</a></h2>
+<p>Puts out a list as a frame: value k as bin k of every spectral frame inside a ~pfft, or as sample k of every block elsewhere. A spectrum drawn from data, or frozen from a ~framesnap.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dFrame</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Puts out a list of numbers as a frame. Inside a <code class="docutils literal notranslate"><span class="pre">~pfft</span></code> value k of the list
+is bin k of every spectral frame, so a spectrum can be drawn from data or
+frozen from a <code class="docutils literal notranslate"><span class="pre">~framesnap</span></code>; anywhere else value k is sample k of every
+block. A number is a list of one value.</p>
+<p>The bins after the list put out the fill value, 0 until <code class="docutils literal notranslate"><span class="pre">fill</span></code> sets
+another. The right inlet sets the bin the next lists start at, 0 by default:
+the bins before that keep their values and the bins after the list put out
+the fill value, so lists that each start where the one before ended build up
+one frame. That is how <code class="docutils literal notranslate"><span class="pre">~framesnap</span></code> sends a frame larger than one list, and
+its right outlet sends each list’s first bin, so wiring both outlets of a
+<code class="docutils literal notranslate"><span class="pre">~framesnap</span></code> into both inlets of a <code class="docutils literal notranslate"><span class="pre">~frame</span></code> puts the frame back together.</p>
+<p>In a <code class="docutils literal notranslate"><span class="pre">~pfft</span></code> with the full spectrum, the bins above Nyquist (half the FFT
+size) put out 0. After <code class="docutils literal notranslate"><span class="pre">mirror</span> <span class="pre">1</span></code> they mirror the bins below, as the
+spectrum of a real signal does; <code class="docutils literal notranslate"><span class="pre">mirror</span> <span class="pre">0</span></code> turns that off.</p>
+<p>New values take effect at the start of the next frame, never halfway
+through one. The argument is the most values kept, 4096 by default; the
+values, the fill value and the mirror setting are not saved with the patch.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>inside [~pfft draw 1024 4]:
+[.m 0 0 0 1 0.5 0.25 0.5 1] -&gt; [~frame]
+[~frame] -&gt; left inlet of [~fftout 0]
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>values</p></td>
+<td><p>FLOAT, INT, LIST</p></td>
+<td><p>list, number, fill, mirror</p></td>
+<td><p>A list sets the values from the offset on; the bins after the list put out the fill value. A number is a list of one. ‘fill &lt;value&gt;’ sets the fill value (0); ‘mirror 1’ makes the bins above Nyquist of a full-spectrum ~pfft mirror the ones below instead of putting out 0. Not saved.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>offset</p></td>
+<td><p>FLOAT, INT</p></td>
+<td><p>0 or more</p></td>
+<td><p>The bin the next lists start at; the bins before keep their values. ~framesnap’s right outlet sends it before each list.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>out</p></td>
+<td><p>BUFFER</p></td>
+<td><p>—</p></td>
+<td><p>The frame: bin k (inside a ~pfft) or sample k (elsewhere) is value k, or the fill value.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>bins</p></td>
+<td><p>4096</p></td>
+<td><p>1-65536</p></td>
+<td><p>The most values kept; bins past it put out the fill value. Half the FFT size of the ~pfft it runs in, or the FFT size with the full spectrum. Changing it rebuilds the object.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="frameaccum">
+<h2><a class="toc-backref" href="#id7" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~frameaccum</span></code></a><a class="headerlink" href="#frameaccum" title="Link to this heading">#</a></h2>
+<p>A running sum of every bin over successive frames: each value plus the sum at the same place over the frames before, optionally wrapped into -pi to pi. On a ~framedelta’s phase deviations, the running phase of a phase vocoder.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dFrameaccum</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Puts out a running sum of every bin over successive frames: each value plus
+the sum of the values at the same place in the frames before. After a
+<code class="docutils literal notranslate"><span class="pre">~framedelta</span></code> on the phases of a spectrum it gives the running phase of a
+phase vocoder: change the phase deviations between the two (scaled, they
+move every bin’s frequency, a simple spectral pitch shift), and
+<code class="docutils literal notranslate"><span class="pre">~frameaccum</span></code> builds up the new phases.
+<code class="docutils literal notranslate"><span class="pre">~framedelta</span></code> followed by <code class="docutils literal notranslate"><span class="pre">~frameaccum</span></code> with nothing in between gives
+the frames back.</p>
+<p>Frames, the first frame, a change of frame size, non-finite values and
+<code class="docutils literal notranslate"><span class="pre">clear</span></code> work as for <code class="docutils literal notranslate"><span class="pre">~framedelta</span></code>. The first argument switches on phase
+wrapping: nonzero wraps the sums into -pi to pi and keeps them there, as a
+<code class="docutils literal notranslate"><span class="pre">~phasewrap</span></code> after the object would (pi itself becomes -pi), but without
+the sums growing into the thousands and losing their precision. The second
+argument is the largest frame kept, in bins, 4096 by default.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>inside [~pfft pv 2048 4]:
+[~fftin 0] real, imaginary -&gt; [~cartopol]
+[~cartopol] magnitude -&gt; left inlet of [~poltocar]
+[~cartopol] phase -&gt; [~framedelta] -&gt; [~* 1.5] -&gt; [~frameaccum 1]
+[~frameaccum 1] -&gt; right inlet of [~poltocar]
+[~poltocar] real, imaginary -&gt; [~fftout 0]
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>in</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>—</p></td>
+<td><p>The frames, one value per bin: inside a ~pfft its spectral frames, elsewhere every block counts as a frame. A signal; unconnected, the last number sent here (0). ‘clear’ sets every sum to 0.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>out</p></td>
+<td><p>BUFFER</p></td>
+<td><p>—</p></td>
+<td><p>Each value plus the sum of the same bin over the frames before; with wrap on, wrapped into -pi to pi. 0 for bins past the bins parameter.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>wrap</p></td>
+<td><p>0</p></td>
+<td><p>0 or 1</p></td>
+<td><p>Nonzero wraps the sums into -pi to pi and keeps them there, as a ~phasewrap after the object would without the sums growing and losing precision. Changing it rebuilds the object.</p></td>
+</tr>
+<tr class="row-odd"><td><p>bins</p></td>
+<td><p>4096</p></td>
+<td><p>1-65536</p></td>
+<td><p>The largest frame kept, in bins: half the FFT size of the ~pfft it runs in, or the FFT size with the full spectrum. Bins past it put out 0. Changing it rebuilds the object.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="frameaverage">
+<h2><a class="toc-backref" href="#id8" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~frameaverage</span></code></a><a class="headerlink" href="#frameaverage" title="Link to this heading">#</a></h2>
+<p>The running average of every bin over the last frames: each value’s mean with the values at the same place in the frames before. On a ~pfft’s magnitudes, a spectrum smoothed in time.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dFrameaverage</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Puts out the running average of every bin over the last frames: each value’s
+mean with the values at the same place in the frames before it. That is a
+smoothing in time, bin by bin: fed the magnitudes of a spectrum (the left
+outlet of <code class="docutils literal notranslate"><span class="pre">~cartopol</span></code>), short bursts are spread over several frames and a
+steady sound comes through as it is.</p>
+<p>The first argument is the frame count, how many frames are averaged with the
+current one included: 4 by default, up to 256. The frames before the first
+count as 0, so the first frame comes out at a quarter with the default, the
+second at half, and so on until the count is full; after <code class="docutils literal notranslate"><span class="pre">clear</span></code> the
+average starts from 0 again in the same way.</p>
+<p>Inside a <code class="docutils literal notranslate"><span class="pre">~pfft</span></code> a frame is the <code class="docutils literal notranslate"><span class="pre">~pfft</span></code>’s spectral frame, bin by bin,
+however many passes it takes. Anywhere else the third argument, the frame
+size in samples, says how the signal is cut into frames: sample k of a
+frame is bin k, and frames run on across blocks, as a <code class="docutils literal notranslate"><span class="pre">~fft</span></code> puts out its
+frames one bin per sample. A frame size of 0, the default, makes every block
+a frame, so sample k of a block is averaged with sample k of the blocks
+before. A frame of another size than the one before starts again from 0. A
+value that is not a finite number counts as 0.</p>
+<p>The second argument is the largest frame it keeps, in bins: 4096 by default,
+which serves a <code class="docutils literal notranslate"><span class="pre">~pfft</span></code> up to an FFT size of 8192 (half spectrum). Bins past
+it put out 0. The object keeps the frame count times this many values.
+<code class="docutils literal notranslate"><span class="pre">clear</span></code> sets the stored frames to 0 from the start of the next frame; it is
+not saved.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>inside [~pfft smooth 2048 4]:
+[~fftin 0] real, imaginary -&gt; [~cartopol]
+[~cartopol] magnitude -&gt; [~frameaverage 8] -&gt; left inlet of [~poltocar]
+[~cartopol] phase -&gt; right inlet of [~poltocar]
+[~poltocar] real, imaginary -&gt; [~fftout 0]
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>in</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>—</p></td>
+<td><p>The frames, one value per bin: inside a ~pfft its spectral frames, elsewhere frames of framesize samples, or every block with framesize 0. A signal; unconnected, the last number sent here (0). ‘clear’ sets the stored frames to 0.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>out</p></td>
+<td><p>BUFFER</p></td>
+<td><p>—</p></td>
+<td><p>Each bin’s mean over this frame and the framecount - 1 frames before it, which count as 0 at the start and after a clear. 0 for bins past the bins parameter.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>framecount</p></td>
+<td><p>4</p></td>
+<td><p>1-256</p></td>
+<td><p>How many frames are averaged, the current one included. Changing it rebuilds the object.</p></td>
+</tr>
+<tr class="row-odd"><td><p>bins</p></td>
+<td><p>4096</p></td>
+<td><p>1-65536</p></td>
+<td><p>The largest frame kept, in bins: half the FFT size of the ~pfft it runs in, or the FFT size with the full spectrum. Bins past it put out 0. Changing it rebuilds the object.</p></td>
+</tr>
+<tr class="row-even"><td><p>framesize</p></td>
+<td><p>0</p></td>
+<td><p>0-65536</p></td>
+<td><p>Outside a ~pfft, the frame length in samples: sample k of a frame is bin k, the frames running on across blocks (as a ~fft puts out its frames). 0 makes every block a frame. Inside a ~pfft the frames are the ~pfft’s and this is not used. Changing it rebuilds the object.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="framedelta">
+<h2><a class="toc-backref" href="#id9" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~framedelta</span></code></a><a class="headerlink" href="#framedelta" title="Link to this heading">#</a></h2>
+<p>The change of every bin since the previous frame: each value minus the value at the same place in the frame before. On the phases of a ~pfft’s frames, the phase deviation of a phase vocoder.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dFramedelta</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Puts out the change of every bin since the previous frame: each value minus
+the value at the same place in the frame before. Fed the phases of a
+spectrum (the right outlet of <code class="docutils literal notranslate"><span class="pre">~cartopol</span></code>), that is the phase deviation of
+each bin from one frame to the next, the starting point of a phase vocoder:
+a bin’s phase deviation tells how far its frequency lies from the bin’s
+centre.</p>
+<p>Inside a <code class="docutils literal notranslate"><span class="pre">~pfft</span></code> a frame is the <code class="docutils literal notranslate"><span class="pre">~pfft</span></code>’s spectral frame, bin by bin,
+however many passes it takes. Anywhere else every block counts as a frame,
+so sample k of a block is compared with sample k of the block before. The
+first frame, and the first after <code class="docutils literal notranslate"><span class="pre">clear</span></code>, comes out as it goes in. A frame
+of another size than the one before (another <code class="docutils literal notranslate"><span class="pre">~pfft</span></code> size) starts again
+from 0 as well. A value that is not a finite number counts as 0.</p>
+<p>The argument is the largest frame it keeps, in bins: 4096 by default, which
+serves a <code class="docutils literal notranslate"><span class="pre">~pfft</span></code> up to an FFT size of 8192 (half spectrum). Bins past it
+put out 0, so give a larger <code class="docutils literal notranslate"><span class="pre">~pfft</span></code> a larger argument. <code class="docutils literal notranslate"><span class="pre">clear</span></code> sets the
+stored frame to 0 from the start of the next frame; it is not saved.</p>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>in</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>—</p></td>
+<td><p>The frames, one value per bin: inside a ~pfft its spectral frames, elsewhere every block counts as a frame. A signal; unconnected, the last number sent here (0). ‘clear’ sets the stored frame to 0.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>out</p></td>
+<td><p>BUFFER</p></td>
+<td><p>—</p></td>
+<td><p>Each value minus the same bin of the frame before; the first frame, and the first after a clear, as it comes in. 0 for bins past the bins parameter.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>bins</p></td>
+<td><p>4096</p></td>
+<td><p>1-65536</p></td>
+<td><p>The largest frame kept, in bins: half the FFT size of the ~pfft it runs in, or the FFT size with the full spectrum. Bins past it put out 0. Changing it rebuilds the object.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="framesmooth">
+<h2><a class="toc-backref" href="#id10" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~framesmooth</span></code></a><a class="headerlink" href="#framesmooth" title="Link to this heading">#</a></h2>
+<p>A running average along every frame that never reaches into the next: each value’s mean with its neighbours in the same frame. On a ~pfft’s magnitudes, a spectrum smoothed across frequency.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dFramesmooth</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Puts out a running average along every frame: each value’s mean with its
+neighbours in the same frame. Fed the magnitudes of a spectrum, that is a
+smoothing across frequency, which turns the peaks of single partials into a
+broad spectral envelope. The average never reaches across the edges of a
+frame: near them it takes in only the values the frame has.</p>
+<p>The first argument is the smoothness, how many values are averaged with the
+current one included: 3 by default, up to 1024.</p>
+<p>Inside a <code class="docutils literal notranslate"><span class="pre">~pfft</span></code> the window is centred on each bin: smoothness / 2 bins
+below it and the rest above, so with an odd smoothness a peak stays on its
+bin and spreads evenly to both sides. To do that <code class="docutils literal notranslate"><span class="pre">~framesmooth</span></code> takes in a
+whole frame before it puts out any of it, so the objects after it run in a
+later stage of the frame (see <a class="extlink-yse-cpp reference external" href="https://yvanvds.github.io/yse-soundengine/patcher/subpatchers.html">Subpatchers</a>). The second argument is
+the largest frame it keeps, in bins: 4096 by default, enough for a
+<code class="docutils literal notranslate"><span class="pre">~pfft</span></code> of size 8192; bins past it put out 0. Every frame is smoothed on
+its own, so <code class="docutils literal notranslate"><span class="pre">clear</span></code> has nothing to do there.</p>
+<p>Outside a <code class="docutils literal notranslate"><span class="pre">~pfft</span></code> its input is a stream of frames, a sample at a time, and
+the window trails the value (the value and the ones before it, never the
+ones after, which have not arrived yet): the first value of each frame comes
+out as it went in, the second as the mean of the first two, and so on until
+the window is full, and a peak moves up by (smoothness - 1) / 2 bins. The
+third argument is the frame size there, as for <code class="docutils literal notranslate"><span class="pre">~frameaverage</span></code> (0, every
+block a frame). <code class="docutils literal notranslate"><span class="pre">clear</span></code> forgets the values before, so the next value starts
+a new window. Non-finite values count as 0.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>inside [~pfft envelope 1024 4]:
+[~fftin 0] real, imaginary -&gt; [~cartopol]
+[~cartopol] magnitude -&gt; [~framesmooth 9] -&gt; left inlet of [~poltocar]
+[~cartopol] phase -&gt; right inlet of [~poltocar]
+[~poltocar] real, imaginary -&gt; [~fftout 0]
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>in</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>—</p></td>
+<td><p>The frames, one value per bin: inside a ~pfft its spectral frames, elsewhere frames of framesize samples, or every block with framesize 0. A signal; unconnected, the last number sent here (0). ‘clear’ forgets the values before, so the next starts a new window (outside a ~pfft; inside, every frame is smoothed on its own).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>out</p></td>
+<td><p>BUFFER</p></td>
+<td><p>—</p></td>
+<td><p>Inside a ~pfft, each bin’s mean with the smoothness / 2 bins below it and the rest above, as many as the frame has at its ends: a centred window, so a peak stays on its bin. Elsewhere, each value’s mean with the smoothness - 1 values before it in its frame, the first coming out as it goes in.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>smoothness</p></td>
+<td><p>3</p></td>
+<td><p>1-1024</p></td>
+<td><p>How many values are averaged, the current one included. Inside a ~pfft the window is centred on the bin; outside, where the frames stream in, it trails the value, so a peak moves up by (smoothness - 1) / 2 bins. Changing it rebuilds the object.</p></td>
+</tr>
+<tr class="row-odd"><td><p>bins</p></td>
+<td><p>4096</p></td>
+<td><p>1-65536</p></td>
+<td><p>Inside a ~pfft, the largest frame kept, in bins: half the FFT size of the ~pfft, or the FFT size with the full spectrum. Bins past it put out 0. Changing it rebuilds the object.</p></td>
+</tr>
+<tr class="row-even"><td><p>framesize</p></td>
+<td><p>0</p></td>
+<td><p>0-65536</p></td>
+<td><p>Outside a ~pfft, the frame length in samples: sample k of a frame is bin k, the frames running on across blocks (as a ~fft puts out its frames). 0 makes every block a frame. Inside a ~pfft the frames are the ~pfft’s and this is not used. Changing it rebuilds the object.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="framesnap">
+<h2><a class="toc-backref" href="#id11" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~framesnap</span></code></a><a class="headerlink" href="#framesnap" title="Link to this heading">#</a></h2>
+<p>Reports a frame as lists of numbers: a ~pfft’s spectral frame bin by bin, or a block elsewhere, on a bang or every interval while reporting is on.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dFramesnap</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Reports a frame as lists of numbers: inside a <code class="docutils literal notranslate"><span class="pre">~pfft</span></code> its spectral frame,
+bin by bin, anywhere else a block. A bang reports the last whole frame at the
+end of the next block (inside a <code class="docutils literal notranslate"><span class="pre">~pfft</span></code>, once the next frame is whole);
+with an interval set, a report goes out every interval while reporting is
+on.</p>
+<p>The first argument, or the right inlet, is the interval in milliseconds, 0 by
+default, which reports only on a bang. Inside a <code class="docutils literal notranslate"><span class="pre">~pfft</span></code> the interval counts
+the time the frames stand for, a hop per frame. Reports due within one block
+are one, and an interval shorter than a block reports every block. A number
+that is not 0 in the left inlet starts reporting and 0 stops it, as do
+<code class="docutils literal notranslate"><span class="pre">start</span></code> and <code class="docutils literal notranslate"><span class="pre">stop</span></code> (<code class="docutils literal notranslate"><span class="pre">start</span></code> with no interval is a bang); <code class="docutils literal notranslate"><span class="pre">active</span></code> 0
+or 1 does the same. <code class="docutils literal notranslate"><span class="pre">interval</span></code> sets the interval in milliseconds and
+<code class="docutils literal notranslate"><span class="pre">sampleinterval</span></code> in samples.</p>
+<p>A report goes out as lists of at most 256 values, which any list object
+holds; its right outlet sends the bin each list starts at just before it, 0
+for the first. A frame of more than 4096 values goes out over several
+blocks. The second argument is the largest frame kept, in bins, 4096 by
+default; bins past it are not reported.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>inside [~pfft freeze 1024 4]:
+[~fftin 0] real -&gt; [~framesnap]
+[.r freeze] -&gt; [~framesnap]
+[~framesnap] values -&gt; left inlet of [~frame]
+[~framesnap] offset -&gt; right inlet of [~frame]
+[~frame] -&gt; left inlet of [~fftout 0]
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>in</p></td>
+<td><p>BUFFER, FLOAT, INT, BANG</p></td>
+<td><p>signal, bang, number, messages</p></td>
+<td><p>The frames, a signal: inside a ~pfft its spectral frames, elsewhere every block. A bang reports the last whole frame; a non-zero number starts interval reporting and 0 stops it. Also takes ‘start’ (a bang when there is no interval), ‘stop’, ‘active &lt;0|1&gt;’, ‘interval &lt;ms&gt;’ and ‘sampleinterval &lt;samples&gt;’.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>interval</p></td>
+<td><p>FLOAT, INT</p></td>
+<td><p>0 or more ms</p></td>
+<td><p>Reporting interval in milliseconds. 0 stops interval reporting.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>values</p></td>
+<td><p>LIST</p></td>
+<td><p>list</p></td>
+<td><p>A report: the frame’s values from bin 0 on, as lists of at most 256 values. A frame of more than 4096 bins goes out over several blocks.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>offset</p></td>
+<td><p>INT</p></td>
+<td><p>0 or more</p></td>
+<td><p>Before each list, the bin it starts at: 0 for the first. Into the right inlet of a ~frame, it puts a large frame back together.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>interval</p></td>
+<td><p>0</p></td>
+<td><p>0 or more ms</p></td>
+<td><p>Reporting interval in milliseconds, counted in the time the frames stand for (the hop inside a ~pfft). 0 reports only on a bang. Reports due within one block are one.</p></td>
+</tr>
+<tr class="row-odd"><td><p>bins</p></td>
+<td><p>4096</p></td>
+<td><p>1-65536</p></td>
+<td><p>The largest frame kept, in bins; a report holds no more. Half the FFT size of the ~pfft it runs in, or the FFT size with the full spectrum. Changing it rebuilds the object.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="gizmo">
+<h2><a class="toc-backref" href="#id12" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~gizmo</span></code></a><a class="headerlink" href="#gizmo" title="Link to this heading">#</a></h2>
+<p>A pitch shifter for a ~pfft’s spectral frames: every peak of the spectrum, with the bins around it, moved to its transposed frequency, its phase turned so the partial stays continuous from frame to frame.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dGizmo</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Shifts the pitch of a <code class="docutils literal notranslate"><span class="pre">~pfft</span></code>’s spectral frames. It finds the peaks of
+each frame’s spectrum and moves every peak, together with the bins around
+it, to the bin nearest its frequency times the pitch ratio. It then turns the
+peak’s phase so the moved partial keeps going smoothly from one frame to the
+next. The spectral envelope moves with the partials, as it does when a sound
+is played faster.</p>
+<p>Wire the real and imaginary outlets of a <code class="docutils literal notranslate"><span class="pre">~fftin</span></code> into the left and middle
+inlets, and the two outlets into a <code class="docutils literal notranslate"><span class="pre">~fftout</span></code>. The right inlet is the pitch
+ratio: 2 is an octave up, 0.5 an octave down and 1 leaves the sound alone.
+It takes a number, or a signal that is read at the first bin of each frame.
+The first argument is the ratio until something reaches that inlet, 1 by
+default, from 0 to 16. Each peak’s frequency is measured from how its phase
+moved since the frame before, so a partial between two bins still lands on
+the right one. Use an overlap of 4 or more: at 2 the frames disagree audibly
+where they overlap.</p>
+<p><code class="docutils literal notranslate"><span class="pre">freqshift</span></code> followed by a number of Hz, of either sign, adds a fixed
+frequency shift to every moved peak, as a frequency shifter does, which
+makes harmonic sounds inharmonic. A peak moved below 0 Hz or above Nyquist
+(half the sample rate) folds back, as it would alias in a time-domain
+transposer. After <code class="docutils literal notranslate"><span class="pre">clip</span> <span class="pre">1</span></code> it is dropped instead, and <code class="docutils literal notranslate"><span class="pre">clip</span> <span class="pre">0</span></code> (the
+default) folds again. Neither message is saved with the patch.</p>
+<p><code class="docutils literal notranslate"><span class="pre">~gizmo</span></code> takes in a whole frame before it puts out any of it, since a peak
+moved down needs bins above the ones it lands on, so the objects after it
+run in a later stage of the frame (see <a class="extlink-yse-cpp reference external" href="https://yvanvds.github.io/yse-soundengine/patcher/subpatchers.html">Subpatchers</a>). The second
+argument is the largest frame it keeps, in bins: 4096 by default, enough
+for a <code class="docutils literal notranslate"><span class="pre">~pfft</span></code> of size 8192; bins past it put out 0. Non-finite values
+count as 0. Outside a <code class="docutils literal notranslate"><span class="pre">~pfft</span></code> there are no spectral frames to shift, and
+the real and imaginary inputs pass through unchanged.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>inside [~pfft fifth 2048 4]:
+[~fftin 0] real, imaginary -&gt; left, middle inlets of [~gizmo 1.5]
+[~gizmo] real, imaginary -&gt; [~fftout 0]
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>real</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>clip, freqshift</p></td>
+<td><p>The real parts of the frames, from ~fftin’s outlet 0. A signal; unconnected, the last number sent here (0). ‘clip 1’ drops the bins moved below 0 Hz or above Nyquist, ‘clip 0’ (the default) folds them back as they would alias. ‘freqshift &lt;Hz&gt;’ adds a frequency shift, either sign, to every transposed peak (0). Neither is saved.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>imaginary</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>—</p></td>
+<td><p>The imaginary parts of the frames, from ~fftin’s outlet 1. A signal; unconnected, the last number sent here (0).</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>ratio</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>0-16</p></td>
+<td><p>The pitch ratio: 2 an octave up, 0.5 an octave down, 1 unchanged. A signal, read at the first bin of each frame, or a number while unconnected (the ratio argument).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>real</p></td>
+<td><p>BUFFER</p></td>
+<td><p>—</p></td>
+<td><p>The real parts of the shifted frames, for ~fftout. Outside a ~pfft, the real input unchanged.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>imaginary</p></td>
+<td><p>BUFFER</p></td>
+<td><p>—</p></td>
+<td><p>The imaginary parts of the shifted frames, for ~fftout. Outside a ~pfft, the imaginary input unchanged.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>ratio</p></td>
+<td><p>1</p></td>
+<td><p>0-16</p></td>
+<td><p>The pitch ratio until a number or a signal reaches the ratio inlet: 2 an octave up, 0.5 an octave down, 1 unchanged.</p></td>
+</tr>
+<tr class="row-odd"><td><p>bins</p></td>
+<td><p>4096</p></td>
+<td><p>1-65536</p></td>
+<td><p>The largest frame kept, in bins: half the FFT size of the ~pfft it runs in, or the FFT size with the full spectrum. Bins past it put out 0. Changing it rebuilds the object.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="ifft">
+<h2><a class="toc-backref" href="#id13" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~ifft</span></code></a><a class="headerlink" href="#ifft" title="Link to this heading">#</a></h2>
+<p>An inverse Fourier transform of a stream of bins, frame by frame: every interval samples, a frame of size bins (bin k at sample k) is transformed back and put out over the next size samples, as real and imaginary signals. Resynthesises what ~fft takes apart.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dIfft</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Turns a stream of bins back into a signal, one frame at a time: the inverse
+of <code class="docutils literal notranslate"><span class="pre">~fft</span></code>, with the same arguments, messages and outlets. Every
+<em>interval</em> samples, a frame of <em>size</em> bins (bin k on sample k, the real part
+on the left inlet and the imaginary part on the right one) is transformed
+back, and its samples come out over the next <em>size</em> samples. The right
+outlet counts the samples of each output period, 0 to size - 1.</p>
+<p>The output is not divided by the size. Directly after a <code class="docutils literal notranslate"><span class="pre">~fft</span></code> with the
+same size and interval, the frames line up when the interval equals the
+size; with a larger interval, give the <code class="docutils literal notranslate"><span class="pre">~ifft</span></code> an offset <em>size</em> samples
+later than the <code class="docutils literal notranslate"><span class="pre">~fft</span></code>’s. The signal then comes back <em>size</em> times louder,
+two frames (2 * size samples) later. Change the bins in between, through
+<code class="docutils literal notranslate"><span class="pre">~*</span></code> or <code class="docutils literal notranslate"><span class="pre">~index</span></code>, to filter or resynthesise in the frequency domain.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~fft 512] -&gt; left and middle outlets -&gt; [~ifft 512] -&gt; [~* 0.001953125]
+the input again, 1024 samples later
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>real</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>—</p></td>
+<td><p>The real part of the bins, bin k at sample k of a frame. A signal; unconnected, the last number sent here (0). Also takes ‘phase &lt;n&gt;’ or ‘offset &lt;n&gt;’: a new offset in samples, taken modulo the interval, from the next block on (not saved).</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>imaginary</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>—</p></td>
+<td><p>The imaginary part of the bins. A signal; unconnected, the last number sent here (0).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>real</p></td>
+<td><p>BUFFER</p></td>
+<td><p>—</p></td>
+<td><p>The real part of the result, sample k at sample k of each output period, which starts the sample after a frame’s last bin. Not divided by the size: after a ~fft with the same arguments it is the input size times larger, 2 * size samples later. 0 outside an output period.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>imaginary</p></td>
+<td><p>BUFFER</p></td>
+<td><p>—</p></td>
+<td><p>The imaginary part of the result, timed as the real part: 0 for the bins of a real signal.</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>sync</p></td>
+<td><p>BUFFER</p></td>
+<td><p>0 to size - 1</p></td>
+<td><p>The index of the sample put out, 0 to size - 1; 0 outside an output period.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>size</p></td>
+<td><p>512</p></td>
+<td><p>16-65536</p></td>
+<td><p>The frame size in bins, rounded up to a power of two. Changing it rebuilds the object.</p></td>
+</tr>
+<tr class="row-odd"><td><p>interval</p></td>
+<td><p>0</p></td>
+<td><p>0, size-16777216</p></td>
+<td><p>Samples from the start of one frame to the next, rounded up to a power of two at or above the size; 0 means the size. After a ~fft with a larger interval, use an offset size samples later than the ~fft’s. Changing it rebuilds the object.</p></td>
+</tr>
+<tr class="row-even"><td><p>offset</p></td>
+<td><p>0</p></td>
+<td><p>0 to interval - 1</p></td>
+<td><p>Samples into the stream that the first frame starts, taken modulo the interval. Changing it rebuilds the object.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="pfft">
+<h2><a class="toc-backref" href="#id14" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~pfft</span></code></a><a class="headerlink" href="#pfft" title="Link to this heading">#</a></h2>
+<p>A subpatch run once per spectral frame: each signal inlet is cut into overlapping windowed frames and transformed, the objects inside process the bins (~fftin to ~fftout), and the result is transformed back and overlap-added to the outlets.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dPfft</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Runs the objects placed inside it once per spectral frame. Each signal inlet
+is cut into frames of <em>size</em> samples, one every <em>size</em> / <em>overlap</em> samples,
+windowed and transformed; the objects inside work on the bins, from
+<code class="docutils literal notranslate"><span class="pre">~fftin</span></code> to <code class="docutils literal notranslate"><span class="pre">~fftout</span></code>; and the result is transformed back, windowed and
+overlap-added to the outlets. Put objects inside with <code class="docutils literal notranslate"><span class="pre">Patcher.setContainer</span></code>, as
+for a <code class="docutils literal notranslate"><span class="pre">patcher</span></code>. <a class="extlink-yse-cpp reference external" href="https://yvanvds.github.io/yse-soundengine/patcher/subpatchers.html">Subpatchers</a> explains the model in full.</p>
+<p>The arguments are a name (free text for a host to show; the engine does not
+read it), the FFT size (a power of two from 16 to 65536, 512 by default;
+other values are rounded up), the overlap (a power of two, 2 by default; 4
+suits most processing), an offset (how many samples into the stream the
+first frame starts, modulo the hop), the full-spectrum flag, and how many
+signal inlets (1 to 16, 1 by default) and outlets (0 to 16, 1 by default)
+it has. The pins come from these arguments, not from the objects inside.</p>
+<p>The objects inside see a frame of <em>size</em> / 2 bins, DC up to the bin below
+Nyquist, or <em>size</em> bins with the full-spectrum flag. The upper half of a
+real signal’s spectrum is filled in as the mirror of the lower half; the
+Nyquist bin of a half spectrum is resynthesised as 0. A frame of more than
+128 bins is rendered in passes of 128 bins, in bin order, at the sample the
+frame completes, so every object inside works on ordinary 128-sample blocks;
+<code class="docutils literal notranslate"><span class="pre">~fftin</span></code>’s bin-index outlet says which bin each sample is.</p>
+<p>Frames are handled at the exact sample they complete, so the output is the
+same whatever the block size, and the <code class="docutils literal notranslate"><span class="pre">~pfft</span></code> delays its input by exactly
+<em>size</em> samples. With an unchanged spectrum the output is the input, <em>size</em>
+samples later (without its Nyquist-frequency part in a half spectrum): the
+overlap-add is divided, sample by sample, by the sum of the overlapping
+analysis and synthesis windows, which holds for any window pair at an
+overlap of 2 or more. With an overlap of 1 the average of that sum is used.</p>
+<p>Inlet 0 also takes <code class="docutils literal notranslate"><span class="pre">clear</span></code>, which empties every frame and the output, and
+<code class="docutils literal notranslate"><span class="pre">mute</span> <span class="pre">1</span></code> / <code class="docutils literal notranslate"><span class="pre">mute</span> <span class="pre">0</span></code>, which stop and restart the objects inside: the
+frames already being overlap-added play out, then the outlets are silent.
+Neither is saved. A number sent to an unconnected inlet is used as a
+constant signal. A signal cord cannot cross the <code class="docutils literal notranslate"><span class="pre">~pfft</span></code>’s boundary; use
+its inlets and outlets. Inside, <code class="docutils literal notranslate"><span class="pre">~dac</span></code>, <code class="docutils literal notranslate"><span class="pre">~adc</span></code> and <code class="docutils literal notranslate"><span class="pre">~send</span></code> /
+<code class="docutils literal notranslate"><span class="pre">~receive</span></code> timing do not apply.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~adc] -&gt; [~pfft fx 1024 4] -&gt; [~dac]
+inside:  [~fftin 0] real, imaginary -&gt; [~* 0.5] -&gt; [~fftout 0]
+the input at half its level, 1024 samples later
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>in 0</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>—</p></td>
+<td><p>A signal, analysed frame by frame for the ~fftin objects with this index inside; unconnected, the last number sent here (0). Also ‘clear’ (clears every frame) and ‘mute 1’ / ‘mute 0’ (stops and restarts the subpatch); not saved.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>out</p></td>
+<td><p>BUFFER</p></td>
+<td><p>—</p></td>
+<td><p>What the ~fftout objects with this index inside resynthesise, overlap-added: the subpatch’s output, size samples after its input.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>name</p></td>
+<td><p>—</p></td>
+<td><p>—</p></td>
+<td><p>A name for the subpatch, for a host to show. The engine does not read it; the contents are placed inside with SetContainer.</p></td>
+</tr>
+<tr class="row-odd"><td><p>size</p></td>
+<td><p>512</p></td>
+<td><p>16-65536</p></td>
+<td><p>The FFT size in samples, rounded up to a power of two. The subpatch sees frames of size / 2 bins (size with full). Changing it rebuilds the object.</p></td>
+</tr>
+<tr class="row-even"><td><p>overlap</p></td>
+<td><p>2</p></td>
+<td><p>1 to size</p></td>
+<td><p>How many frames overlap: a frame every size / overlap samples (the hop), rounded up to a power of two. 4 is a good choice for most processing.</p></td>
+</tr>
+<tr class="row-odd"><td><p>offset</p></td>
+<td><p>0</p></td>
+<td><p>0 to hop - 1</p></td>
+<td><p>Samples into the stream that the first frame starts, taken modulo the hop.</p></td>
+</tr>
+<tr class="row-even"><td><p>full</p></td>
+<td><p>0</p></td>
+<td><p>0 or 1</p></td>
+<td><p>0: the subpatch processes bins 0 to size / 2 - 1 and the rest is mirrored; 1: the whole spectrum, size bins.</p></td>
+</tr>
+<tr class="row-odd"><td><p>inlets</p></td>
+<td><p>1</p></td>
+<td><p>1-16</p></td>
+<td><p>How many signal inlets, read inside by ~fftin 0, ~fftin 1 …</p></td>
+</tr>
+<tr class="row-even"><td><p>outlets</p></td>
+<td><p>1</p></td>
+<td><p>0-16</p></td>
+<td><p>How many signal outlets, written inside by ~fftout 0, ~fftout 1 …</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="vectral">
+<h2><a class="toc-backref" href="#id15" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~vectral</span></code></a><a class="headerlink" href="#vectral" title="Link to this heading">#</a></h2>
+<p>Smooths a stream of frames, such as spectra, index by index: each value against the value at the same index in the frames before it, with a linear ramp (rampsmooth), a logarithmic slide or a limited change per frame (deltaclip).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dVectral</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Smooths a stream of frames index by index. A frame is a run of values, one
+per sample, such as the bins of a spectrum; <code class="docutils literal notranslate"><span class="pre">~vectral</span></code> keeps one smoothed
+value per index and smooths each new value against the value at the same
+index in the frames before it, never against its neighbours in the same
+frame. That steadies a spectrum display, or follows a spectral envelope.</p>
+<p>Three signals drive it. The right inlet carries the values. The middle inlet
+says, sample by sample, at which index each value is smoothed and stored; the
+left inlet says which stored value comes out. Usually both carry the same
+index, a ramp from 0 to size - 1 that restarts with every frame, and every
+value comes out smoothed in the frame it arrives in. An input index ahead of
+the output index by d shifts the frame by d places. An index is used as its
+whole part; one below 0 or at or past the size stores nothing, or reads 0.</p>
+<p>The smoothing is chosen by message, and each mode keeps its own settings:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">rampsmooth</span> <span class="pre">&lt;up&gt;</span> <span class="pre">[down]</span></code>: a new value starts a straight ramp from the
+stored value, over <code class="docutils literal notranslate"><span class="pre">up</span></code> frames when it is higher and <code class="docutils literal notranslate"><span class="pre">down</span></code> frames when
+it is lower, as <code class="docutils literal notranslate"><span class="pre">~rampsmooth</span></code> does over samples. Whole frames; below 1
+counts as 1. This is the starting mode, at 1 and 1, which passes the
+frames through unchanged.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">slide</span> <span class="pre">&lt;up&gt;</span> <span class="pre">[down]</span></code>: each frame moves the stored value 1/<code class="docutils literal notranslate"><span class="pre">up</span></code> of the
+way towards a higher value and 1/<code class="docutils literal notranslate"><span class="pre">down</span></code> of the way towards a lower one,
+as <code class="docutils literal notranslate"><span class="pre">~slide</span></code> does over samples. Below 1 counts as 1.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">deltaclip</span> <span class="pre">&lt;lowest&gt;</span> <span class="pre">&lt;highest&gt;</span></code>: the change from one frame to the next is
+clipped between the two limits, as <code class="docutils literal notranslate"><span class="pre">~deltaclip</span></code> does over samples. The
+lowest limit is the steepest fall and normally negative.</p></li>
+</ul>
+<p>With one number, <code class="docutils literal notranslate"><span class="pre">rampsmooth</span></code> and <code class="docutils literal notranslate"><span class="pre">slide</span></code> use it for both directions.
+Switching modes keeps the stored values, so the smoothing carries on from
+where it is. <code class="docutils literal notranslate"><span class="pre">clear</span></code> sets every stored value to 0. <code class="docutils literal notranslate"><span class="pre">size</span> <span class="pre">&lt;n&gt;</span></code> sets the
+frame size, up to the creation argument, and clears the frame. The creation
+argument is the frame size, 512 by default; it also sets the largest size
+the message can choose. Messages are not saved with the patch.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~count 0 512 1] -&gt; left and middle inlets of [~vectral 512]
+[spectrum magnitudes] -&gt; right inlet
+then "slide 1 20": peaks rise at once and fall away over about 20 frames
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>outIndex</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>0 to size - 1</p></td>
+<td><p>The output index: which stored value each output sample reads, usually a frame’s bin index. A signal; unconnected, the last number sent here (0). Also takes ‘rampsmooth &lt;up&gt; [down]’, ‘slide &lt;up&gt; [down]’, ‘deltaclip &lt;lowest&gt; &lt;highest&gt;’, ‘size &lt;n&gt;’ and ‘clear’.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>inIndex</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>0 to size - 1</p></td>
+<td><p>The input index: where each input sample is smoothed and stored. Equal to the output index, frames come out smoothed in the frame they arrive in; ahead of it by d, shifted by d places. A signal; unconnected, the last number sent here (0). Takes the same words as the left inlet.</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>in</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>—</p></td>
+<td><p>The frame values to smooth, one per sample. A signal; unconnected, the last number sent here (0). Takes the same words as the left inlet.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>out</p></td>
+<td><p>BUFFER</p></td>
+<td><p>—</p></td>
+<td><p>The stored value at the output index, after this sample’s input was smoothed in; 0 when the index is outside the frame.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>size</p></td>
+<td><p>512</p></td>
+<td><p>1-65536</p></td>
+<td><p>The frame size: indexes 0 to size - 1 are used. Also the largest size the ‘size’ message can set. Changing it rebuilds the object.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="sampling.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Sampling</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="analysis.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Analysis</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fbinshift"><code class="docutils literal notranslate"><span class="pre">~fbinshift</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fft"><code class="docutils literal notranslate"><span class="pre">~fft</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fftin"><code class="docutils literal notranslate"><span class="pre">~fftin</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fftinfo"><code class="docutils literal notranslate"><span class="pre">~fftinfo</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fftout"><code class="docutils literal notranslate"><span class="pre">~fftout</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#frame"><code class="docutils literal notranslate"><span class="pre">~frame</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#frameaccum"><code class="docutils literal notranslate"><span class="pre">~frameaccum</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#frameaverage"><code class="docutils literal notranslate"><span class="pre">~frameaverage</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#framedelta"><code class="docutils literal notranslate"><span class="pre">~framedelta</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#framesmooth"><code class="docutils literal notranslate"><span class="pre">~framesmooth</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#framesnap"><code class="docutils literal notranslate"><span class="pre">~framesnap</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gizmo"><code class="docutils literal notranslate"><span class="pre">~gizmo</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ifft"><code class="docutils literal notranslate"><span class="pre">~ifft</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pfft"><code class="docutils literal notranslate"><span class="pre">~pfft</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#vectral"><code class="docutils literal notranslate"><span class="pre">~vectral</span></code></a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Yvan Vander Sanden
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2025-2026, Yvan Vander Sanden.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

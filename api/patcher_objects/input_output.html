@@ -282,6 +282,11 @@
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="index.html">Patcher object reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="filters.html">Filters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="delay.html">Delay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dynamics.html">Dynamics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sampling.html">Sampling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="spectral.html">Spectral</a></li>
+<li class="toctree-l3"><a class="reference internal" href="analysis.html">Analysis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="math.html">Math</a></li>
 <li class="toctree-l3"><a class="reference internal" href="random.html">Random</a></li>
 <li class="toctree-l3"><a class="reference internal" href="routing.html">Routing</a></li>
@@ -540,6 +545,11 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#value"><code class="docutils literal notranslate"><span class="pre">.value</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#adc"><code class="docutils literal notranslate"><span class="pre">~adc</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dac"><code class="docutils literal notranslate"><span class="pre">~dac</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dspstate"><code class="docutils literal notranslate"><span class="pre">~dspstate</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dspstress"><code class="docutils literal notranslate"><span class="pre">~dspstress</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dsptime"><code class="docutils literal notranslate"><span class="pre">~dsptime</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ezadc"><code class="docutils literal notranslate"><span class="pre">~ezadc</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ezdac"><code class="docutils literal notranslate"><span class="pre">~ezdac</span></code></a></li>
 </ul>
             </nav>
         </div>
@@ -554,7 +564,7 @@
   <section id="input-and-output">
 <h1>Input and output<a class="headerlink" href="#input-and-output" title="Link to this heading">#</a></h1>
 <p>Audio in and out of the graph, named send/receive, and host-facing I/O.</p>
-<p>7 objects. Every entry is
+<p>12 objects. Every entry is
 pulled directly from the engine registry, which reads the <code class="docutils literal notranslate"><span class="pre">ADD_DESCRIPTION</span></code>
 / <code class="docutils literal notranslate"><span class="pre">INLET_DOC</span></code> / <code class="docutils literal notranslate"><span class="pre">OUTLET_DOC</span></code> / <code class="docutils literal notranslate"><span class="pre">PARAM_DOC</span></code> macros in the libYSE
 source; the longer notes under each summary are ported from the libYSE
@@ -571,6 +581,11 @@ files, …) lead to the libYSE documentation, which also has this
 <li><p><a class="reference internal" href="#value" id="id5"><code class="docutils literal notranslate"><span class="pre">.value</span></code></a></p></li>
 <li><p><a class="reference internal" href="#adc" id="id6"><code class="docutils literal notranslate"><span class="pre">~adc</span></code></a></p></li>
 <li><p><a class="reference internal" href="#dac" id="id7"><code class="docutils literal notranslate"><span class="pre">~dac</span></code></a></p></li>
+<li><p><a class="reference internal" href="#dspstate" id="id8"><code class="docutils literal notranslate"><span class="pre">~dspstate</span></code></a></p></li>
+<li><p><a class="reference internal" href="#dspstress" id="id9"><code class="docutils literal notranslate"><span class="pre">~dspstress</span></code></a></p></li>
+<li><p><a class="reference internal" href="#dsptime" id="id10"><code class="docutils literal notranslate"><span class="pre">~dsptime</span></code></a></p></li>
+<li><p><a class="reference internal" href="#ezadc" id="id11"><code class="docutils literal notranslate"><span class="pre">~ezadc</span></code></a></p></li>
+<li><p><a class="reference internal" href="#ezdac" id="id12"><code class="docutils literal notranslate"><span class="pre">~ezdac</span></code></a></p></li>
 </ul>
 </nav>
 <section id="forward">
@@ -1038,7 +1053,7 @@ host.</p>
 </section>
 <section id="adc">
 <h2><a class="toc-backref" href="#id6" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~adc</span></code></a><a class="headerlink" href="#adc" title="Link to this heading">#</a></h2>
-<p>The patch’s audio input. When the patcher runs as an insert effect, each outlet carries one channel of the audio it processes.</p>
+<p>The patch’s audio input. When the patcher runs as an insert effect, each outlet carries one channel of the audio it processes. Also turns the patcher’s audio on and off.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Dart<span class="colon">:</span></dt>
 <dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dAdc</span></code></p>
@@ -1047,11 +1062,55 @@ host.</p>
 <dd class="field-even"><p>DSP (audio-rate)</p>
 </dd>
 </dl>
-<p>There is one outlet per channel of the patcher, as set by
-<code class="docutils literal notranslate"><span class="pre">Patcher(mainOutputs:</span> <span class="pre">...)</span></code>. The outlets only carry audio when the patcher runs as an
-insert effect. When it is a sound source there is no incoming audio and they
-stay silent; outlets beyond the host’s channel count also stay silent. See
-<a class="extlink-yse-cpp reference external" href="https://yvanvds.github.io/yse-soundengine/patcher/index.html">Patcher</a>.</p>
+<p>Each outlet carries one channel of the host’s incoming audio. Without
+arguments there is one outlet per channel of the patcher, as set by
+<code class="docutils literal notranslate"><span class="pre">Patcher(mainOutputs:</span> <span class="pre">...)</span></code>, outlet 1 on channel 1 and so on. Arguments pick the
+channels, counted from 1:</p>
+<ul class="simple">
+<li><p>several numbers are one outlet each: <code class="docutils literal notranslate"><span class="pre">~adc</span> <span class="pre">3</span> <span class="pre">4</span></code> has two outlets carrying
+channels 3 and 4;</p></li>
+<li><p>one number N alone is N outlets on channels 1 to N: <code class="docutils literal notranslate"><span class="pre">~adc</span> <span class="pre">4</span></code> has four.</p></li>
+</ul>
+<p>The outlets only carry audio when the patcher runs as an insert effect. When
+it is a sound source there is no incoming audio and they stay silent. An
+outlet whose channel the host buffer does not have, or that is set to
+channel 0, sends nothing. See <a class="extlink-yse-cpp reference external" href="https://yvanvds.github.io/yse-soundengine/patcher/index.html">Patcher</a>.</p>
+<p>The inlet takes messages only:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">&lt;outlet&gt;</span> <span class="pre">&lt;channel&gt;</span></code> routes one outlet, both counted from 1.
+<code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">2</span> <span class="pre">1</span></code> makes the second outlet carry channel 1.</p></li>
+<li><p>A list of numbers routes the outlets from the first: <code class="docutils literal notranslate"><span class="pre">3</span> <span class="pre">4</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">start</span></code> or any number but 0 turns the patcher’s audio on; <code class="docutils literal notranslate"><span class="pre">stop</span></code> or 0
+turns it off (see <code class="docutils literal notranslate"><span class="pre">~dac</span></code>). <code class="docutils literal notranslate"><span class="pre">startwindow</span></code> is the same as <code class="docutils literal notranslate"><span class="pre">start</span></code>.</p></li>
+</ul>
+<p>The arguments are saved with the patch; <code class="docutils literal notranslate"><span class="pre">set</span></code> and lists are not.</p>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>control</p></td>
+<td><p>FLOAT, INT, LIST</p></td>
+<td><p>0 or 1, or a message</p></td>
+<td><p>A number turns the patcher’s audio off (0) or on; also ‘start’ and ‘stop’. ‘set &lt;outlet&gt; &lt;channel&gt;’ routes one outlet, a list of channels the outlets from the first.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 <p><strong>Outlets</strong></p>
 <div class="pst-scrollable-table-container"><table class="table">
 <colgroup>
@@ -1085,10 +1144,34 @@ stay silent; outlets beyond the host’s channel count also stay silent. See
 </tbody>
 </table>
 </div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>channels</p></td>
+<td><p>—</p></td>
+<td><p>1 to 1024, one or more</p></td>
+<td><p>The input channel of each outlet, from 1, one outlet per number; one number N alone is channels 1 to N. Without them, one outlet per patcher channel.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 </section>
 <section id="dac">
 <h2><a class="toc-backref" href="#id7" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~dac</span></code></a><a class="headerlink" href="#dac" title="Link to this heading">#</a></h2>
-<p>The patch’s audio output. Each inlet is one output channel, passed on to the sound or insert that hosts the patcher. A patch is silent until a signal reaches this object.</p>
+<p>The patch’s audio output. Each inlet goes to one output channel, passed on to the sound or insert that hosts the patcher. Also turns the patcher’s audio on and off.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Dart<span class="colon">:</span></dt>
 <dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dDac</span></code></p>
@@ -1097,10 +1180,37 @@ stay silent; outlets beyond the host’s channel count also stay silent. See
 <dd class="field-even"><p>DSP (audio-rate)</p>
 </dd>
 </dl>
-<p>There is one inlet per channel of the patcher, as set by <code class="docutils literal notranslate"><span class="pre">Patcher(mainOutputs:</span> <span class="pre">...)</span></code>.
-A patch can hold several <code class="docutils literal notranslate"><span class="pre">~dac</span></code> objects. Their channels are added together
-without scaling, so keep the combined level in range. See
-<a class="extlink-yse-cpp reference external" href="https://yvanvds.github.io/yse-soundengine/patcher/index.html">Patcher</a> for running a patch as a sound or as an insert.</p>
+<p>Each inlet sends its signal to one output channel. Without arguments there
+is one inlet per channel of the patcher, as set by <code class="docutils literal notranslate"><span class="pre">Patcher(mainOutputs:</span> <span class="pre">...)</span></code>,
+inlet 1 on channel 1 and so on. Arguments pick the channels, counted from 1,
+one inlet per number: <code class="docutils literal notranslate"><span class="pre">~dac</span> <span class="pre">3</span> <span class="pre">4</span></code> has two inlets that go to channels 3 and
+4. A channel the patcher does not have is silent, and so is channel 0.</p>
+<p>A patch can hold several <code class="docutils literal notranslate"><span class="pre">~dac</span></code> objects, and two inlets can go to the same
+channel. All of them are added together without scaling, so keep the
+combined level in range. See <a class="extlink-yse-cpp reference external" href="https://yvanvds.github.io/yse-soundengine/patcher/index.html">Patcher</a> for running a patch as a
+sound or as an insert.</p>
+<p>Every inlet also takes messages:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">&lt;channel&gt;</span></code> routes the inlet it arrives on. More numbers route the
+inlets after it: <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">1</span> <span class="pre">2</span></code> on the first inlet.</p></li>
+<li><p>A list of numbers routes the inlets from the first: <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">1</span></code> swaps a
+stereo pair.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">start</span></code> or any number but 0 turns the patcher’s audio on; <code class="docutils literal notranslate"><span class="pre">stop</span></code> or 0
+turns it off. <code class="docutils literal notranslate"><span class="pre">startwindow</span></code> is the same as <code class="docutils literal notranslate"><span class="pre">start</span></code>.</p></li>
+</ul>
+<p>The switch belongs to the patcher, subpatchers included: every <code class="docutils literal notranslate"><span class="pre">~dac</span></code>,
+<code class="docutils literal notranslate"><span class="pre">~adc</span></code>, <code class="docutils literal notranslate"><span class="pre">~ezdac</span></code> and <code class="docutils literal notranslate"><span class="pre">~ezadc</span></code> in it turns the same audio on and off.
+While it is off, messages, timers and incoming MIDI are still handled, but no
+signal object computes, so oscillators and delays keep their state and go
+on from there when the audio comes back on. The patcher outputs silence, and
+so does an insert running it. A patcher starts with its audio on, and
+<code class="docutils literal notranslate"><span class="pre">Clear()</span></code> turns it back on; the switch is not saved with the patch.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~cycle 440] -&gt; [~dac 1 2] both inlets: a tone on channels 1 and 2
+[.m stop]    -&gt; [~dac 1 2] any inlet: the patcher falls silent
+[.m start]   -&gt; [~dac 1 2] any inlet: the tone goes on
+</pre></div>
+</div>
+<p>The arguments are saved with the patch; <code class="docutils literal notranslate"><span class="pre">set</span></code> and lists are not.</p>
 <p><strong>Inlets</strong></p>
 <div class="pst-scrollable-table-container"><table class="table">
 <colgroup>
@@ -1121,15 +1231,486 @@ without scaling, so keep the combined level in range. See
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>in</p></td>
-<td><p>BUFFER</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>-1.0 to 1.0</p></td>
-<td><p>One channel of the patch’s audio output.</p></td>
+<td><p>One channel of the patch’s audio output. A number turns the patcher’s audio off (0) or on; also ‘start’, ‘stop’, ‘set &lt;channel&gt;’ for this inlet, or a list of channels for the inlets from the first.</p></td>
 </tr>
 <tr class="row-odd"><td><p>1</p></td>
 <td><p>in</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
+<td><p>-1.0 to 1.0</p></td>
+<td><p>One channel of the patch’s audio output. A number turns the patcher’s audio off (0) or on; also ‘start’, ‘stop’, ‘set &lt;channel&gt;’ for this inlet, or a list of channels for the inlets from the first.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>channels</p></td>
+<td><p>—</p></td>
+<td><p>1 to 1024, one or more</p></td>
+<td><p>The output channel of each inlet, from 1, one inlet per number. Without them, one inlet per patcher channel. A channel the patcher does not have is silent.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="dspstate">
+<h2><a class="toc-backref" href="#id8" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~dspstate</span></code></a><a class="headerlink" href="#dspstate" title="Link to this heading">#</a></h2>
+<p>Reports whether the patcher’s DSP is on, the sample rate and the block size: on a bang, and by itself whenever the DSP is turned on or off.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dDspstate</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>Control-rate</p>
+</dd>
+</dl>
+<p>A <code class="docutils literal notranslate"><span class="pre">bang</span></code> sends four numbers, right to left: the I/O block size, the signal
+block size, the sample rate in Hz and the patcher’s audio switch (1 on, 0
+off). Both block sizes are the 128 samples a patcher renders and exchanges
+per block, whatever buffer size the audio device uses.</p>
+<p>The same report goes out by itself at the top of the first block after the
+audio switch changes, so <code class="docutils literal notranslate"><span class="pre">~dspstate</span></code> shows a <code class="docutils literal notranslate"><span class="pre">stop</span></code> or <code class="docutils literal notranslate"><span class="pre">start</span></code> sent to
+any <code class="docutils literal notranslate"><span class="pre">~dac</span></code> or <code class="docutils literal notranslate"><span class="pre">~adc</span></code> in the patcher. Joining a patcher reports nothing:
+send a bang, for instance from a <code class="docutils literal notranslate"><span class="pre">.loadbang</span></code>, for the first report.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[.loadbang] -&gt; [~dspstate] outlet 1: the sample rate, to scale a frequency
+[.m stop]   -&gt; [~dac]      [~dspstate] outlet 0 sends 0 on the next block
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>bang</p></td>
+<td><p>BANG</p></td>
+<td><p>—</p></td>
+<td><p>Reports the DSP state, sample rate and block size.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>DSP on/off</p></td>
+<td><p>INT</p></td>
+<td><p>0 or 1</p></td>
+<td><p>1 when the patcher’s DSP is on, 0 when it is off. Sent last, after the other outlets.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>sample rate</p></td>
+<td><p>FLOAT</p></td>
+<td><p>Hz</p></td>
+<td><p>The sample rate.</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>signal block size</p></td>
+<td><p>INT</p></td>
+<td><p>samples</p></td>
+<td><p>The number of samples the patcher renders per block.</p></td>
+</tr>
+<tr class="row-odd"><td><p>3</p></td>
+<td><p>I/O block size</p></td>
+<td><p>INT</p></td>
+<td><p>samples</p></td>
+<td><p>The number of samples the patcher takes in and hands out per block.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="dspstress">
+<h2><a class="toc-backref" href="#id9" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~dspstress</span></code></a><a class="headerlink" href="#dspstress" title="Link to this heading">#</a></h2>
+<p>Reports how much of the available time the patcher takes to process its audio, in percent, at a regular interval and only when it changes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dDspstress</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>Control-rate</p>
+</dd>
+</dl>
+<p>Reports how much of the available time the patcher takes to process its
+audio, in percent: the time a block takes (its messages, timers, signal
+objects and output mix) over the duration of the audio in it. 100 means the
+patch takes as long as the audio lasts; above 100 it cannot keep up. Patches
+that hold no <code class="docutils literal notranslate"><span class="pre">~dspstress</span></code> are not timed.</p>
+<p>The report is the mean over an interval, 250 ms by default or the argument,
+and goes out only when it differs from the one before. A number sets the
+interval; 0 stops the reports. The interval counts processed audio, like
+<code class="docutils literal notranslate"><span class="pre">~dsptime</span></code>, and the reports go on while the audio switch is off, showing
+the cost of the messages and timers alone. The value differs from run to
+run and from machine to machine. For the load of the whole engine, the host
+can read <code class="docutils literal notranslate"><span class="pre">System.instance.cpuLoad</span></code>.</p>
+<p>The argument is saved with the patch; a number sent to the inlet is not.</p>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>interval</p></td>
+<td><p>FLOAT, INT</p></td>
+<td><p>ms</p></td>
+<td><p>Sets the reporting interval in ms; 0 stops reporting.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>load</p></td>
+<td><p>FLOAT</p></td>
+<td><p>percent</p></td>
+<td><p>The mean processing time over the interval, as a percentage of the audio’s duration. Above 100 the patch cannot keep up.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>interval</p></td>
+<td><p>250</p></td>
+<td><p>ms</p></td>
+<td><p>The reporting interval in ms; 0 stops reporting.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="dsptime">
+<h2><a class="toc-backref" href="#id10" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~dsptime</span></code></a><a class="headerlink" href="#dsptime" title="Link to this heading">#</a></h2>
+<p>Reports the milliseconds of audio the patcher has processed since its DSP was last turned on. Counts processed samples, not the wall clock.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dDsptime</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>Control-rate</p>
+</dd>
+</dl>
+<p>A <code class="docutils literal notranslate"><span class="pre">bang</span></code> sends how many milliseconds of audio the patcher has processed
+since its audio was last turned on (or since it was built). The count
+follows the samples processed, not the wall clock, so it keeps time in
+offline rendering too, and every block adds its own length at the sample
+rate it was rendered at. It stands still while the audio switch is off and
+starts again from 0 when the audio comes back on.</p>
+<p>The milliseconds are a float, so after a few hours the value is no longer
+exact to the millisecond.</p>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>bang</p></td>
+<td><p>BANG</p></td>
+<td><p>—</p></td>
+<td><p>Reports the time processed.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>time</p></td>
+<td><p>FLOAT</p></td>
+<td><p>ms</p></td>
+<td><p>Milliseconds of audio processed since the patcher’s DSP was last turned on.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="ezadc">
+<h2><a class="toc-backref" href="#id11" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~ezadc</span></code></a><a class="headerlink" href="#ezadc" title="Link to this heading">#</a></h2>
+<p>The patch’s audio input as an on/off button: ~adc, plus a GUI value that shows whether the patcher’s audio is on.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dEzadc</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p><code class="docutils literal notranslate"><span class="pre">~adc</span></code> as an on/off button: the same outlets, arguments and messages (see
+<code class="docutils literal notranslate"><span class="pre">~adc</span></code>). Its GUI value is <code class="docutils literal notranslate"><span class="pre">on</span></code> or <code class="docutils literal notranslate"><span class="pre">off</span></code>, the patcher’s audio switch,
+as on <code class="docutils literal notranslate"><span class="pre">~ezdac</span></code>.</p>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>control</p></td>
+<td><p>FLOAT, INT, LIST</p></td>
+<td><p>0 or 1, or a message</p></td>
+<td><p>A number turns the patcher’s audio off (0) or on; also ‘start’ and ‘stop’. ‘set &lt;outlet&gt; &lt;channel&gt;’ routes one outlet, a list of channels the outlets from the first.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>out</p></td>
 <td><p>BUFFER</p></td>
 <td><p>-1.0 to 1.0</p></td>
-<td><p>One channel of the patch’s audio output.</p></td>
+<td><p>One channel of the host’s incoming audio.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>out</p></td>
+<td><p>BUFFER</p></td>
+<td><p>-1.0 to 1.0</p></td>
+<td><p>One channel of the host’s incoming audio.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>channels</p></td>
+<td><p>—</p></td>
+<td><p>1 to 1024, one or more</p></td>
+<td><p>The input channel of each outlet, from 1, one outlet per number; one number N alone is channels 1 to N. Without them, one outlet per patcher channel.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="ezdac">
+<h2><a class="toc-backref" href="#id12" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~ezdac</span></code></a><a class="headerlink" href="#ezdac" title="Link to this heading">#</a></h2>
+<p>The patch’s audio output as an on/off button: ~dac, plus a GUI value that shows whether the patcher’s audio is on.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dEzdac</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p><code class="docutils literal notranslate"><span class="pre">~dac</span></code> as an on/off button: the same inlets, arguments and messages (see
+<code class="docutils literal notranslate"><span class="pre">~dac</span></code>). Its GUI value is <code class="docutils literal notranslate"><span class="pre">on</span></code> or <code class="docutils literal notranslate"><span class="pre">off</span></code>, the patcher’s audio switch,
+so it also shows a <code class="docutils literal notranslate"><span class="pre">stop</span></code> sent to any other <code class="docutils literal notranslate"><span class="pre">~dac</span></code> or <code class="docutils literal notranslate"><span class="pre">~adc</span></code>. The GUI
+value is read-only: to make a click work, send the opposite as a number
+(<code class="docutils literal notranslate"><span class="pre">0</span></code> when it shows <code class="docutils literal notranslate"><span class="pre">on</span></code>, <code class="docutils literal notranslate"><span class="pre">1</span></code> when it shows <code class="docutils literal notranslate"><span class="pre">off</span></code>). Colours and style
+are left to the host that draws it.</p>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>in</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
+<td><p>-1.0 to 1.0</p></td>
+<td><p>One channel of the patch’s audio output. A number turns the patcher’s audio off (0) or on; also ‘start’, ‘stop’, ‘set &lt;channel&gt;’ for this inlet, or a list of channels for the inlets from the first.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>in</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
+<td><p>-1.0 to 1.0</p></td>
+<td><p>One channel of the patch’s audio output. A number turns the patcher’s audio off (0) or on; also ‘start’, ‘stop’, ‘set &lt;channel&gt;’ for this inlet, or a list of channels for the inlets from the first.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>channels</p></td>
+<td><p>—</p></td>
+<td><p>1 to 1024, one or more</p></td>
+<td><p>The output channel of each inlet, from 1, one inlet per number. Without them, one inlet per patcher channel. A channel the patcher does not have is silent.</p></td>
 </tr>
 </tbody>
 </table>
@@ -1191,6 +1772,11 @@ without scaling, so keep the combined level in range. See
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#value"><code class="docutils literal notranslate"><span class="pre">.value</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#adc"><code class="docutils literal notranslate"><span class="pre">~adc</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dac"><code class="docutils literal notranslate"><span class="pre">~dac</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dspstate"><code class="docutils literal notranslate"><span class="pre">~dspstate</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dspstress"><code class="docutils literal notranslate"><span class="pre">~dspstress</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dsptime"><code class="docutils literal notranslate"><span class="pre">~dsptime</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ezadc"><code class="docutils literal notranslate"><span class="pre">~ezadc</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ezdac"><code class="docutils literal notranslate"><span class="pre">~ezdac</span></code></a></li>
 </ul>
   </nav></div>
 

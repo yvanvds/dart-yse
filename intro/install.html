@@ -282,6 +282,11 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="../api/patcher_objects/index.html">Patcher object reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/filters.html">Filters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/delay.html">Delay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/dynamics.html">Dynamics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/sampling.html">Sampling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/spectral.html">Spectral</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/analysis.html">Analysis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/math.html">Math</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/random.html">Random</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/routing.html">Routing</a></li>
@@ -563,7 +568,7 @@ x86_64) the package brings that library with it:</p>
 </pre></div>
 </div>
 <p>The package’s native-assets build hook downloads the prebuilt libYSE
-release its bindings were generated from (<strong>v3.1.0</strong>), checks it against
+release its bindings were generated from (<strong>v3.2.1</strong>), checks it against
 the sha256 digest embedded in the package and bundles it into your app,
 together with the engine’s runtime DLLs on Windows. <code class="docutils literal notranslate"><span class="pre">dart</span> <span class="pre">run</span></code>,
 <code class="docutils literal notranslate"><span class="pre">dart</span> <span class="pre">test</span></code>, <code class="docutils literal notranslate"><span class="pre">dart</span> <span class="pre">build</span> <span class="pre">cli</span></code>, <code class="docutils literal notranslate"><span class="pre">flutter</span> <span class="pre">run</span></code> and <code class="docutils literal notranslate"><span class="pre">flutter</span> <span class="pre">build</span></code>
@@ -602,7 +607,7 @@ again.</p>
 <span class="nb">cd </span><span class="n">dart-yse</span>
 <span class="n">dart</span> <span class="n">pub</span> <span class="n">get</span>
 <span class="n">dart</span> <span class="n">run</span> <span class="n">tool</span><span class="p">/</span><span class="n">fetch_engine</span><span class="p">.</span><span class="n">dart</span>
-<span class="nv">$env:YSE_DLL_PATH</span> <span class="p">=</span> <span class="s2">"$PWD\.engine\v3.1.0\libyse-v3.1.0-windows-x64\bin"</span>
+<span class="nv">$env:YSE_DLL_PATH</span> <span class="p">=</span> <span class="s2">"$PWD\.engine\v3.2.1\libyse-v3.2.1-windows-x64\bin"</span>
 <span class="n">dart</span> <span class="n">run</span> <span class="n">example</span><span class="p">/</span><span class="n">hello_sound</span><span class="p">.</span><span class="n">dart</span>
 </pre></div>
 </div>
@@ -613,7 +618,7 @@ git<span class="w"> </span>clone<span class="w"> </span>--recurse-submodules<spa
 <span class="nb">cd</span><span class="w"> </span>dart-yse
 dart<span class="w"> </span>pub<span class="w"> </span>get
 dart<span class="w"> </span>run<span class="w"> </span>tool/fetch_engine.dart
-<span class="nb">export</span><span class="w"> </span><span class="nv">YSE_DLL_PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/.engine/v3.1.0/libyse-v3.1.0-linux-x64/lib"</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">YSE_DLL_PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/.engine/v3.2.1/libyse-v3.2.1-linux-x64/lib"</span>
 dart<span class="w"> </span>run<span class="w"> </span>example/hello_sound.dart
 </pre></div>
 </div>
@@ -679,7 +684,7 @@ dart<span class="w"> </span>run<span class="w"> </span>example/hello_sound.dart
 <section id="engine-version-and-build-options">
 <h2>Engine version and build options<a class="headerlink" href="#engine-version-and-build-options" title="Link to this heading">#</a></h2>
 <p>The submodule is pinned to the libYSE release this package binds
-(<strong>v3.1.0</strong> for <code class="docutils literal notranslate"><span class="pre">package:yse</span></code> 0.2.0); <code class="xref py py-attr docutils literal notranslate"><span class="pre">System.version</span></code> reports
+(<strong>v3.2.1</strong>; <code class="docutils literal notranslate"><span class="pre">package:yse</span></code> 0.2.0 bound v3.1.0); <code class="xref py py-attr docutils literal notranslate"><span class="pre">System.version</span></code> reports
 the library you actually loaded. The bindings follow that pin, so fetch
 or build the submodule’s tag rather than another engine version. In a
 clone made without <code class="docutils literal notranslate"><span class="pre">--recurse-submodules</span></code>, run

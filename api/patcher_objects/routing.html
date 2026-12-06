@@ -282,6 +282,11 @@
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="index.html">Patcher object reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="filters.html">Filters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="delay.html">Delay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dynamics.html">Dynamics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sampling.html">Sampling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="spectral.html">Spectral</a></li>
+<li class="toctree-l3"><a class="reference internal" href="analysis.html">Analysis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="math.html">Math</a></li>
 <li class="toctree-l3"><a class="reference internal" href="random.html">Random</a></li>
 <li class="toctree-l3 current active"><a class="current reference internal" href="#">Routing</a></li>
@@ -546,6 +551,12 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#split"><code class="docutils literal notranslate"><span class="pre">.split</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#spray"><code class="docutils literal notranslate"><span class="pre">.spray</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#switch"><code class="docutils literal notranslate"><span class="pre">.switch</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1"><code class="docutils literal notranslate"><span class="pre">~gate</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2"><code class="docutils literal notranslate"><span class="pre">~matrix</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#receive"><code class="docutils literal notranslate"><span class="pre">~receive</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#selector"><code class="docutils literal notranslate"><span class="pre">~selector</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#send"><code class="docutils literal notranslate"><span class="pre">~send</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#typeroute"><code class="docutils literal notranslate"><span class="pre">~typeroute</span></code></a></li>
 </ul>
             </nav>
         </div>
@@ -560,7 +571,7 @@
   <section id="routing">
 <h1>Routing<a class="headerlink" href="#routing" title="Link to this heading">#</a></h1>
 <p>Steering messages between inlets and outlets.</p>
-<p>13 objects. Every entry is
+<p>19 objects. Every entry is
 pulled directly from the engine registry, which reads the <code class="docutils literal notranslate"><span class="pre">ADD_DESCRIPTION</span></code>
 / <code class="docutils literal notranslate"><span class="pre">INLET_DOC</span></code> / <code class="docutils literal notranslate"><span class="pre">OUTLET_DOC</span></code> / <code class="docutils literal notranslate"><span class="pre">PARAM_DOC</span></code> macros in the libYSE
 source; the longer notes under each summary are ported from the libYSE
@@ -570,23 +581,29 @@ files, …) lead to the libYSE documentation, which also has this
 <a class="extlink-yse-cpp reference external" href="https://yvanvds.github.io/yse-soundengine/patcher/objects/routing.html">category’s page</a>.</p>
 <nav class="contents local" id="contents">
 <ul class="simple">
-<li><p><a class="reference internal" href="#bucket" id="id1"><code class="docutils literal notranslate"><span class="pre">.bucket</span></code></a></p></li>
-<li><p><a class="reference internal" href="#cycle" id="id2"><code class="docutils literal notranslate"><span class="pre">.cycle</span></code></a></p></li>
-<li><p><a class="reference internal" href="#decode" id="id3"><code class="docutils literal notranslate"><span class="pre">.decode</span></code></a></p></li>
-<li><p><a class="reference internal" href="#funnel" id="id4"><code class="docutils literal notranslate"><span class="pre">.funnel</span></code></a></p></li>
-<li><p><a class="reference internal" href="#gate" id="id5"><code class="docutils literal notranslate"><span class="pre">.gate</span></code></a></p></li>
-<li><p><a class="reference internal" href="#matrix" id="id6"><code class="docutils literal notranslate"><span class="pre">.matrix</span></code></a></p></li>
-<li><p><a class="reference internal" href="#route" id="id7"><code class="docutils literal notranslate"><span class="pre">.route</span></code></a></p></li>
-<li><p><a class="reference internal" href="#routepass" id="id8"><code class="docutils literal notranslate"><span class="pre">.routepass</span></code></a></p></li>
-<li><p><a class="reference internal" href="#router" id="id9"><code class="docutils literal notranslate"><span class="pre">.router</span></code></a></p></li>
-<li><p><a class="reference internal" href="#sel" id="id10"><code class="docutils literal notranslate"><span class="pre">.sel</span></code></a></p></li>
-<li><p><a class="reference internal" href="#split" id="id11"><code class="docutils literal notranslate"><span class="pre">.split</span></code></a></p></li>
-<li><p><a class="reference internal" href="#spray" id="id12"><code class="docutils literal notranslate"><span class="pre">.spray</span></code></a></p></li>
-<li><p><a class="reference internal" href="#switch" id="id13"><code class="docutils literal notranslate"><span class="pre">.switch</span></code></a></p></li>
+<li><p><a class="reference internal" href="#bucket" id="id3"><code class="docutils literal notranslate"><span class="pre">.bucket</span></code></a></p></li>
+<li><p><a class="reference internal" href="#cycle" id="id4"><code class="docutils literal notranslate"><span class="pre">.cycle</span></code></a></p></li>
+<li><p><a class="reference internal" href="#decode" id="id5"><code class="docutils literal notranslate"><span class="pre">.decode</span></code></a></p></li>
+<li><p><a class="reference internal" href="#funnel" id="id6"><code class="docutils literal notranslate"><span class="pre">.funnel</span></code></a></p></li>
+<li><p><a class="reference internal" href="#gate" id="id7"><code class="docutils literal notranslate"><span class="pre">.gate</span></code></a></p></li>
+<li><p><a class="reference internal" href="#matrix" id="id8"><code class="docutils literal notranslate"><span class="pre">.matrix</span></code></a></p></li>
+<li><p><a class="reference internal" href="#route" id="id9"><code class="docutils literal notranslate"><span class="pre">.route</span></code></a></p></li>
+<li><p><a class="reference internal" href="#routepass" id="id10"><code class="docutils literal notranslate"><span class="pre">.routepass</span></code></a></p></li>
+<li><p><a class="reference internal" href="#router" id="id11"><code class="docutils literal notranslate"><span class="pre">.router</span></code></a></p></li>
+<li><p><a class="reference internal" href="#sel" id="id12"><code class="docutils literal notranslate"><span class="pre">.sel</span></code></a></p></li>
+<li><p><a class="reference internal" href="#split" id="id13"><code class="docutils literal notranslate"><span class="pre">.split</span></code></a></p></li>
+<li><p><a class="reference internal" href="#spray" id="id14"><code class="docutils literal notranslate"><span class="pre">.spray</span></code></a></p></li>
+<li><p><a class="reference internal" href="#switch" id="id15"><code class="docutils literal notranslate"><span class="pre">.switch</span></code></a></p></li>
+<li><p><a class="reference internal" href="#id1" id="id16"><code class="docutils literal notranslate"><span class="pre">~gate</span></code></a></p></li>
+<li><p><a class="reference internal" href="#id2" id="id17"><code class="docutils literal notranslate"><span class="pre">~matrix</span></code></a></p></li>
+<li><p><a class="reference internal" href="#receive" id="id18"><code class="docutils literal notranslate"><span class="pre">~receive</span></code></a></p></li>
+<li><p><a class="reference internal" href="#selector" id="id19"><code class="docutils literal notranslate"><span class="pre">~selector</span></code></a></p></li>
+<li><p><a class="reference internal" href="#send" id="id20"><code class="docutils literal notranslate"><span class="pre">~send</span></code></a></p></li>
+<li><p><a class="reference internal" href="#typeroute" id="id21"><code class="docutils literal notranslate"><span class="pre">~typeroute</span></code></a></p></li>
 </ul>
 </nav>
 <section id="bucket">
-<h2><a class="toc-backref" href="#id1" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.bucket</span></code></a><a class="headerlink" href="#bucket" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id3" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.bucket</span></code></a><a class="headerlink" href="#bucket" title="Link to this heading">#</a></h2>
 <p>A shift register for numbers. Each number pushes the stored values one outlet along and every outlet sends what it holds, each one a step older than the outlet to its left.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Dart<span class="colon">:</span></dt>
@@ -706,7 +723,7 @@ changing the arguments starts again from zeros.</p>
 </div>
 </section>
 <section id="cycle">
-<h2><a class="toc-backref" href="#id2" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.cycle</span></code></a><a class="headerlink" href="#cycle" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id4" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.cycle</span></code></a><a class="headerlink" href="#cycle" title="Link to this heading">#</a></h2>
 <p>Sends each message out the next outlet in turn, going back to outlet 0 after the last. Use it to deal notes across a bank of voices or to alternate between processing chains.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Dart<span class="colon">:</span></dt>
@@ -819,7 +836,7 @@ still busy; to give notes to free voices, use <code class="docutils literal notr
 </div>
 </section>
 <section id="decode">
-<h2><a class="toc-backref" href="#id3" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.decode</span></code></a><a class="headerlink" href="#decode" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id5" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.decode</span></code></a><a class="headerlink" href="#decode" title="Link to this heading">#</a></h2>
 <p>Sends 1 out the selected outlet and 0 out all the others, to switch a bank of which exactly one member is on. Two more inlets override the selection: one turns every outlet on, the other mutes them all.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Dart<span class="colon">:</span></dt>
@@ -939,7 +956,7 @@ inlet also takes a bang. Floats and lists are not accepted.</p>
 </div>
 </section>
 <section id="funnel">
-<h2><a class="toc-backref" href="#id4" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.funnel</span></code></a><a class="headerlink" href="#funnel" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id6" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.funnel</span></code></a><a class="headerlink" href="#funnel" title="Link to this heading">#</a></h2>
 <p>Merges several inlets onto one outlet, putting the inlet’s number in front of each message so the receiver knows where it came from. The inverse of .spray.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Dart<span class="colon">:</span></dt>
@@ -1060,7 +1077,7 @@ streams over one cord: what enters inlet i leaves outlet i. <code class="docutil
 </div>
 </section>
 <section id="gate">
-<h2><a class="toc-backref" href="#id5" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.gate</span></code></a><a class="headerlink" href="#gate" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id7" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.gate</span></code></a><a class="headerlink" href="#gate" title="Link to this heading">#</a></h2>
 <p>Passes messages from its right inlet out one of its outlets, chosen by a number in the left inlet. Outlets count from 1; 0 closes the gate.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Dart<span class="colon">:</span></dt>
@@ -1162,7 +1179,7 @@ streams over one cord: what enters inlet i leaves outlet i. <code class="docutil
 </div>
 </section>
 <section id="matrix">
-<h2><a class="toc-backref" href="#id6" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.matrix</span></code></a><a class="headerlink" href="#matrix" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id8" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.matrix</span></code></a><a class="headerlink" href="#matrix" title="Link to this heading">#</a></h2>
 <p>Routes messages from its data inlets to its outlets as set by connection messages, like .router, but each connection has a gain that scales the numbers passing through. At a gain of 1 messages pass unchanged.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Dart<span class="colon">:</span></dt>
@@ -1320,7 +1337,7 @@ removes them. Store the output of <code class="docutils literal notranslate"><sp
 </div>
 </section>
 <section id="route">
-<h2><a class="toc-backref" href="#id7" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.route</span></code></a><a class="headerlink" href="#route" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id9" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.route</span></code></a><a class="headerlink" href="#route" title="Link to this heading">#</a></h2>
 <p>Sends a message out the outlet whose selector matches its first item, with that item removed. A message that matches no selector leaves the rightmost outlet unchanged.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Dart<span class="colon">:</span></dt>
@@ -1421,7 +1438,7 @@ no-argument case and examples are under <em>Selector matching</em> in
 </div>
 </section>
 <section id="routepass">
-<h2><a class="toc-backref" href="#id8" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.routepass</span></code></a><a class="headerlink" href="#routepass" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id10" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.routepass</span></code></a><a class="headerlink" href="#routepass" title="Link to this heading">#</a></h2>
 <p>Sends a whole message out the outlet whose selector matches its first item, keeping that item on. A message that matches no selector leaves the rightmost outlet unchanged.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Dart<span class="colon">:</span></dt>
@@ -1517,7 +1534,7 @@ everything passes through.</p>
 </div>
 </section>
 <section id="router">
-<h2><a class="toc-backref" href="#id9" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.router</span></code></a><a class="headerlink" href="#router" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id11" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.router</span></code></a><a class="headerlink" href="#router" title="Link to this heading">#</a></h2>
 <p>Routes messages from its data inlets to its outlets, unchanged, as set by connection messages. Any inlet can reach any number of outlets, and the routing can change while the patch runs.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Dart<span class="colon">:</span></dt>
@@ -1656,7 +1673,7 @@ removes them. Store the output of <code class="docutils literal notranslate"><sp
 </div>
 </section>
 <section id="sel">
-<h2><a class="toc-backref" href="#id10" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.sel</span></code></a><a class="headerlink" href="#sel" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id12" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.sel</span></code></a><a class="headerlink" href="#sel" title="Link to this heading">#</a></h2>
 <p>Bangs the outlet whose selector matches the input. Anything that matches no selector leaves the rightmost outlet unchanged.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Dart<span class="colon">:</span></dt>
@@ -1766,7 +1783,7 @@ than one selector, the selectors cannot be changed after creation.</p>
 </div>
 </section>
 <section id="split">
-<h2><a class="toc-backref" href="#id11" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.split</span></code></a><a class="headerlink" href="#split" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id13" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.split</span></code></a><a class="headerlink" href="#split" title="Link to this heading">#</a></h2>
 <p>Sends a number out the left outlet when it lies between low and high, and out the right outlet when it does not. Both limits are inclusive, and the number is not changed.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Dart<span class="colon">:</span></dt>
@@ -1884,7 +1901,7 @@ goes out the right outlet.</p>
 </div>
 </section>
 <section id="spray">
-<h2><a class="toc-backref" href="#id12" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.spray</span></code></a><a class="headerlink" href="#spray" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id14" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.spray</span></code></a><a class="headerlink" href="#spray" title="Link to this heading">#</a></h2>
 <p>Takes a list whose first number is an outlet index and sends the values after it out that outlet and the ones to its right. The inverse of .funnel.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Dart<span class="colon">:</span></dt>
@@ -2003,7 +2020,7 @@ the one indicated outlet as a list. With <code class="docutils literal notransla
 </div>
 </section>
 <section id="switch">
-<h2><a class="toc-backref" href="#id13" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.switch</span></code></a><a class="headerlink" href="#switch" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id15" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.switch</span></code></a><a class="headerlink" href="#switch" title="Link to this heading">#</a></h2>
 <p>Passes messages from one of its right-hand inlets to the outlet, chosen by a number in the left inlet. Inlets count from 1; 0 closes the switch.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Dart<span class="colon">:</span></dt>
@@ -2104,6 +2121,678 @@ the one indicated outlet as a list. With <code class="docutils literal notransla
 </table>
 </div>
 </section>
+<section id="id1">
+<h2><a class="toc-backref" href="#id16" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~gate</span></code></a><a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<p>Sends a signal to one of several outlets, chosen by a number or a signal, or to none; the other outlets carry silence. Switches hard, or crossfades over a ramp time to avoid clicks.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dGate</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Sends the signal in the right inlet to one of its outlets and silence to all
+the others. The creation arguments are the number of outlets (1 to 128,
+default 1) and the outlet open at the start (default 0, every outlet
+closed). Outlets are numbered from 1, left to right.</p>
+<p>The left inlet chooses the outlet, by number or by signal:</p>
+<ul class="simple">
+<li><p>a number: opens that outlet. A fraction is truncated, so 2.7 opens
+outlet 2. 0 or less closes every outlet; a number above the count opens
+the last one.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">next</span></code> or bang: opens the next outlet, wrapping from the last to the
+first. When every outlet is closed, it opens outlet 1.</p></li>
+<li><p>a signal: chooses the outlet sample by sample, by the same rules. While a
+signal is connected, numbers, <code class="docutils literal notranslate"><span class="pre">next</span></code> and bang are remembered but have no
+effect; the last one applies once the cord is removed.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ramptime</span> <span class="pre">&lt;ms&gt;</span></code> (or <code class="docutils literal notranslate"><span class="pre">ramp</span> <span class="pre">&lt;ms&gt;</span></code>): crossfades each switch over that
+many milliseconds, so switching does not click. The outlet that opens
+fades in while the others fade out. 0, the default, switches at once.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">stepmode</span> <span class="pre">&lt;0|1&gt;</span></code>: with 1, the signal no longer names the outlet.
+Instead, each change of its whole-number part opens the next outlet, and
+a whole-number part of 0 or less closes them all.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">ramptime</span></code> and <code class="docutils literal notranslate"><span class="pre">stepmode</span></code> can also be given among the creation
+arguments, which are saved with the patch; later messages are not.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~cycle 220] -&gt; [~gate 2 1 ramptime 20] right inlet
+outlet 1 to the left speaker, outlet 2 to the right; send 2 to move the
+tone across in 20 ms
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>outlet</p></td>
+<td><p>BUFFER, FLOAT, INT, BANG</p></td>
+<td><p>0 or more</p></td>
+<td><p>The open outlet, from 1, as a number (truncated) or a signal read per sample; 0 or less closes every outlet, above the count opens the last. Unconnected, the last number sent here. ‘next’ or bang opens the next outlet, wrapping; ‘ramptime &lt;ms&gt;’ crossfades each switch over that time (0, the default, switches hard); ‘stepmode 1’ makes each whole-number change of the signal open the next outlet.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>in</p></td>
+<td><p>BUFFER</p></td>
+<td><p>—</p></td>
+<td><p>The signal to send to the open outlet (unconnected reads 0).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>outlet 1</p></td>
+<td><p>BUFFER</p></td>
+<td><p>—</p></td>
+<td><p>The input while outlet 1 is open, silence otherwise.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>arguments</p></td>
+<td><p>1 0</p></td>
+<td><p>a count, then an outlet, then the keywords</p></td>
+<td><p>The number of outlets (1-128) and the outlet open at the start (0 closes them all), with ‘ramptime &lt;ms&gt;’ and ‘stepmode &lt;0|1&gt;’ among them (‘~gate 4 1 ramptime 10’). Later messages do not change what is saved.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id2">
+<h2><a class="toc-backref" href="#id17" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~matrix</span></code></a><a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<p>Signal routing and mixing matrix: every input reaches every output at a gain of its own, set by messages, and each output is the sum of its connected inputs. Gain changes ramp, so switching does not click.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dMatrix</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>A grid of crosspoints: every input reaches every output at a gain of its
+own, and each output is the sum of the inputs connected to it, each times its
+gain. The creation arguments are the number of inputs and of outputs (1 to
+128 each, default 1) and the gain <code class="docutils literal notranslate"><span class="pre">connect</span></code> uses (default 1). Inputs and
+outputs are numbered from 0, and nothing is connected at the start. An input
+with nothing connected is silent.</p>
+<p>The left inlet is input 0 and also takes the connection messages:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;in&gt;</span> <span class="pre">&lt;out&gt;</span> <span class="pre">&lt;gain&gt;</span></code>: set that crosspoint’s gain. A gain of 0
+disconnects; any other gain, negative too, connects. A fourth number is
+the ramp time in milliseconds for this one change.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">connect</span> <span class="pre">&lt;in&gt;</span> <span class="pre">&lt;out&gt;</span> <span class="pre">[&lt;out&gt;</span> <span class="pre">...]</span> <span class="pre">[&lt;gain&gt;]</span></code>: connect the input to every
+output named. A float as the last item (<code class="docutils literal notranslate"><span class="pre">0.5</span></code>, or <code class="docutils literal notranslate"><span class="pre">1.</span></code> for 1) is the
+gain for all of them; without one the default gain is used.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">disconnect</span> <span class="pre">&lt;in&gt;</span> <span class="pre">&lt;out&gt;</span> <span class="pre">[&lt;out&gt;</span> <span class="pre">...]</span></code>: disconnect the input from every
+output named.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">clear</span></code>: disconnect everything.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ramp</span> <span class="pre">&lt;ms&gt;</span></code> (or <code class="docutils literal notranslate"><span class="pre">ramptime</span> <span class="pre">&lt;ms&gt;</span></code>): the ramp time for later changes,
+10 ms by default.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">exclusive</span> <span class="pre">&lt;n&gt;</span></code>: 1 lets an input reach only one output, 2 lets an output
+hear only one input, 3 both, 0 (the default) neither. A new connection
+wins: the connections it would share an input or an output with fade out
+while it fades in. Turning the mode on leaves the connections already made
+alone.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dump</span></code>: send the current gain of every crosspoint that is connected or
+still fading out. While a gain ramps, this differs from what it was set to.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dumptarget</span></code> and <code class="docutils literal notranslate"><span class="pre">dumpconnections</span></code>: send the gain every connected
+crosspoint was set to.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">print</span></code> and <code class="docutils literal notranslate"><span class="pre">dictionary</span> <span class="pre">&lt;name&gt;</span></code> are accepted and do nothing. Use
+<code class="docutils literal notranslate"><span class="pre">dumpconnections</span></code> to read the routing.</p></li>
+</ul>
+<p>A port number the matrix does not have, or a message in any other form, is
+ignored.</p>
+<p>Every change ramps: the crosspoint’s gain moves in a straight line from where
+it is to the new gain over the ramp time, so switching and mixing do not
+click. A change during a ramp starts a new ramp from where the gain has got
+to. A ramp time of 0 switches at once. Changes take effect at the start of
+the next audio block.</p>
+<p>The dumps leave by the rightmost outlet after the block, one
+<code class="docutils literal notranslate"><span class="pre">&lt;in&gt;</span> <span class="pre">&lt;out&gt;</span> <span class="pre">&lt;gain&gt;</span></code> list per crosspoint, by input and then by output, at
+most 256 lists per block (a larger dump carries on over the next blocks). A
+line has the form of the message that sets a crosspoint, so <code class="docutils literal notranslate"><span class="pre">clear</span></code>
+followed by the stored lines of <code class="docutils literal notranslate"><span class="pre">dumpconnections</span></code> restores a routing. A
+request during a dump waits for it to finish.</p>
+<p><code class="docutils literal notranslate"><span class="pre">ramp</span></code> and <code class="docutils literal notranslate"><span class="pre">exclusive</span></code> can also be given among the creation arguments,
+which are saved with the patch. The connections and later messages are not;
+store the output of <code class="docutils literal notranslate"><span class="pre">dumpconnections</span></code> to keep a routing.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~matrix 2 2 1 ramp 50]
+connect 0 0 1      =&gt;  input 0 to both outputs
+1 1 0.5            =&gt;  input 1 to output 1 at half gain
+disconnect 0 1     =&gt;  input 0 fades out of output 1 in 50 ms
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>in 0</p></td>
+<td><p>BUFFER, LIST</p></td>
+<td><p>—</p></td>
+<td><p>Input 0 (unconnected reads silence), and the connection messages, which number inputs and outputs from 0: ‘&lt;in&gt; &lt;out&gt; &lt;gain&gt; [&lt;ramp ms&gt;]’ sets a crosspoint (gain 0 disconnects); ‘connect &lt;in&gt; &lt;out&gt; [&lt;out&gt; …] [&lt;gain&gt;]’ connects at the gain, given as a float, or at the default gain; ‘disconnect &lt;in&gt; &lt;out&gt; [&lt;out&gt; …]’; ‘clear’; ‘ramp &lt;ms&gt;’ (alias ‘ramptime’) for later changes; ‘exclusive &lt;0-3&gt;’ (1: an input reaches one output, 2: an output hears one input, 3: both; the new connection wins); ‘dump’, ‘dumptarget’ and ‘dumpconnections’ send the crosspoints out the rightmost outlet.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>out 0</p></td>
+<td><p>BUFFER</p></td>
+<td><p>—</p></td>
+<td><p>Output 0: the sum of the inputs connected to it, each times its gain.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>dump</p></td>
+<td><p>LIST</p></td>
+<td><p>—</p></td>
+<td><p>One ‘&lt;in&gt; &lt;out&gt; &lt;gain&gt;’ list per crosspoint, by input and then by output, after ‘dump’ (the current gain of every crosspoint connected or still fading out) or ‘dumptarget’ / ‘dumpconnections’ (the gain every connection is heading for). Fed back in after ‘clear’, the lines restore the routing.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>arguments</p></td>
+<td><p>1 1 1</p></td>
+<td><p>inputs, outputs, gain, then the keywords</p></td>
+<td><p>The number of inputs and of outputs (1-128 each) and the gain ‘connect’ uses, with ‘ramp &lt;ms&gt;’ (default 10) and ‘exclusive &lt;0-3&gt;’ among them (‘~matrix 4 2 1 ramp 50’). Later messages and the connections are not saved.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="receive">
+<h2><a class="toc-backref" href="#id18" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~receive</span></code></a><a class="headerlink" href="#receive" title="Link to this heading">#</a></h2>
+<p>Outputs the sum of every ~send with the same name, without a cord. A ~send in this patcher is heard in the same block, or one block later when that closes a feedback loop; one in another patcher is heard one block later.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dReceive</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Outputs the sum of every <code class="docutils literal notranslate"><span class="pre">~send</span></code> with the same name, without a cord. With
+no sender of its name, or no name, it outputs silence.</p>
+<p>Names are scoped to the patcher name, as for <code class="docutils literal notranslate"><span class="pre">.s</span></code> and <code class="docutils literal notranslate"><span class="pre">.r</span></code>: a
+<code class="docutils literal notranslate"><span class="pre">~receive</span></code> hears the <code class="docutils literal notranslate"><span class="pre">~send</span></code> objects of its own patcher, subpatchers
+included, and those of other patchers with the same name. Patchers with an
+automatic name stay apart. Renaming a patcher moves its objects to the new
+scope.</p>
+<p><strong>When a block is heard</strong></p>
+<ul class="simple">
+<li><p>A <code class="docutils literal notranslate"><span class="pre">~send</span></code> in the same patcher is heard in the same block. The patcher
+runs every <code class="docutils literal notranslate"><span class="pre">~send</span></code> before the <code class="docutils literal notranslate"><span class="pre">~receive</span></code> objects of its name, wherever
+they are in the patch.</p></li>
+<li><p>When that order would close a signal loop (the <code class="docutils literal notranslate"><span class="pre">~receive</span></code> feeds, through
+cords, the <code class="docutils literal notranslate"><span class="pre">~send</span></code> it listens to), that pair is the exception: the
+<code class="docutils literal notranslate"><span class="pre">~receive</span></code> runs first and hears the previous block. This is how a
+feedback loop is built without a delay line, with one block of delay.
+Which pair gives way is decided when the patch changes, the same way each
+time, so the sound does not change between runs.</p></li>
+<li><p>A <code class="docutils literal notranslate"><span class="pre">~send</span></code> in another patcher is heard one block late, always, whichever
+of the two patchers the engine renders first.</p></li>
+</ul>
+<p><strong>Messages</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">&lt;name&gt;</span></code>: listen to another name, from a later block. <code class="docutils literal notranslate"><span class="pre">set</span></code> with
+no name listens to nothing. The change is not saved: the patch keeps the
+name it was created with.</p></li>
+</ul>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~receive fb] -&gt; [~* 0.5] -&gt; [~+ 1] -&gt; [~send fb]
+a loop with one block of delay: the [~+ 1] outputs 1, 1.5, 1.75, ...
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>set</p></td>
+<td><p>LIST</p></td>
+<td><p>—</p></td>
+<td><p>‘set &lt;name&gt;’ receives another name from a later block; no name receives silence.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>out</p></td>
+<td><p>BUFFER</p></td>
+<td><p>—</p></td>
+<td><p>The sum of every ~send of the name, or silence when there is none.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>name</p></td>
+<td><p>—</p></td>
+<td><p>any name, at most 63 characters</p></td>
+<td><p>The name to receive, at most 63 characters; a longer one is refused and logged. A ‘set’ message does not change what is saved.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="selector">
+<h2><a class="toc-backref" href="#id19" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~selector</span></code></a><a class="headerlink" href="#selector" title="Link to this heading">#</a></h2>
+<p>Passes one of several input signals to its outlet, chosen by a number or a signal, or none. Switches hard, or crossfades over a ramp time to avoid clicks.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dSelector</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Passes one of its input signals to the outlet, or silence. The creation
+arguments are the number of signal inputs (1 to 128, default 1) and the
+input open at the start (default 0, every input closed). The inputs are the
+inlets right of the first one, numbered from 1.</p>
+<p>The left inlet chooses the input exactly as <code class="docutils literal notranslate"><span class="pre">~gate</span></code>’s chooses an outlet:
+a number (truncated; 0 or less closes, above the count opens the last),
+<code class="docutils literal notranslate"><span class="pre">next</span></code> or bang for the next input, wrapping, or a signal sample by sample.
+A connected signal wins over the numbers, which apply again once the cord is
+removed. <code class="docutils literal notranslate"><span class="pre">ramptime</span> <span class="pre">&lt;ms&gt;</span></code> (or <code class="docutils literal notranslate"><span class="pre">ramp</span> <span class="pre">&lt;ms&gt;</span></code>) crossfades from one input to
+the next, and <code class="docutils literal notranslate"><span class="pre">stepmode</span> <span class="pre">1</span></code> makes each whole-number change of the signal
+open the next input. Both can be given among the creation arguments.</p>
+<p>An input with nothing connected is silent.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~saw 110]  -&gt; [~selector 3 1 ramptime 50] inlet 1
+[~rect 110] -&gt; inlet 2
+[~tri 110]  -&gt; inlet 3
+send 1, 2 or 3 to change the waveform with a 50 ms crossfade
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>input</p></td>
+<td><p>BUFFER, FLOAT, INT, BANG</p></td>
+<td><p>0 or more</p></td>
+<td><p>The open input, from 1, as a number (truncated) or a signal read per sample; 0 or less closes every input, above the count opens the last. Unconnected, the last number sent here. ‘next’ or bang opens the next input, wrapping; ‘ramptime &lt;ms&gt;’ crossfades each switch over that time (0, the default, switches hard); ‘stepmode 1’ makes each whole-number change of the signal open the next input.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>in 1</p></td>
+<td><p>BUFFER</p></td>
+<td><p>—</p></td>
+<td><p>Input 1, passed to the outlet while it is open (unconnected reads 0).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>out</p></td>
+<td><p>BUFFER</p></td>
+<td><p>—</p></td>
+<td><p>The open input, or silence while every input is closed.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>arguments</p></td>
+<td><p>1 0</p></td>
+<td><p>a count, then an input, then the keywords</p></td>
+<td><p>The number of signal inputs (1-128) and the input open at the start (0 closes them all), with ‘ramptime &lt;ms&gt;’ and ‘stepmode &lt;0|1&gt;’ among them (‘~selector 4 1 ramptime 10’). Later messages do not change what is saved.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="send">
+<h2><a class="toc-backref" href="#id20" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~send</span></code></a><a class="headerlink" href="#send" title="Link to this heading">#</a></h2>
+<p>Sends a signal to every ~receive with the same name, without a cord. Several ~send objects with one name are summed.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dSend</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Sends the signal in its inlet to every <code class="docutils literal notranslate"><span class="pre">~receive</span></code> with the same name,
+without a cord. Several <code class="docutils literal notranslate"><span class="pre">~send</span></code> objects with one name are summed, and so
+are several cords into one <code class="docutils literal notranslate"><span class="pre">~send</span></code>. With nothing connected, it sends the
+last number it was sent as a constant. Names are scoped as for
+<code class="docutils literal notranslate"><span class="pre">~receive</span></code>, which also says in which block the signal is heard.</p>
+<p><strong>Messages</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">&lt;name&gt;</span></code>: send to another name, from a later block. <code class="docutils literal notranslate"><span class="pre">set</span></code> with no
+name sends nowhere. The change is not saved.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">clear</span></code>: send silence for one block. In a feedback loop through the
+name, that empties the loop.</p></li>
+</ul>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>subpatcher A:  [~cycle 220] -&gt; [~send tone]
+subpatcher B:  [~receive tone] -&gt; [~dac]
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>in</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
+<td><p>any float</p></td>
+<td><p>The signal to send (several cords sum). Unconnected, the last number sent here is sent as a constant. ‘set &lt;name&gt;’ sends to another name from a later block (no name sends nowhere); ‘clear’ sends silence for one block, which empties a feedback loop.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>name</p></td>
+<td><p>—</p></td>
+<td><p>any name, at most 63 characters</p></td>
+<td><p>The name to send to, at most 63 characters; a longer one is refused and logged. A ‘set’ message does not change what is saved.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="typeroute">
+<h2><a class="toc-backref" href="#id21" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~typeroute</span></code></a><a class="headerlink" href="#typeroute" title="Link to this heading">#</a></h2>
+<p>Sorts what arrives at its one inlet by type: a signal goes out the left outlet, every message (bang, number, list or word message) out the right one. Lets one inlet of a subpatcher take either.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dTyperoute</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>One inlet, sorted by type. A signal goes out the left outlet unchanged, and
+every message goes out the right outlet the moment it arrives: a bang as a
+bang, an int as an int, a float as a float, and a list or a message that
+starts with a word as it was spelled. Nothing is converted, so a number sent
+to the inlet never becomes a signal, and the left outlet is silent while no
+signal is connected. Several signal cords into the inlet are summed.</p>
+<p>Put it behind an inlet of a subpatcher that should accept either kind of
+input, and wire each outlet to the part of the patch that handles it.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~cycle 220] -&gt; [~typeroute]
+[.r cmd] -&gt; same inlet
+left outlet: the tone; right outlet: whatever arrives through cmd
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>in</p></td>
+<td><p>BUFFER, FLOAT, INT, BANG, LIST</p></td>
+<td><p>—</p></td>
+<td><p>A signal, or any message: bang, int, float, a list, or a message that starts with a word. Several signal cords are summed.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>signal</p></td>
+<td><p>BUFFER</p></td>
+<td><p>—</p></td>
+<td><p>The signal that arrived, unchanged; silence when no signal is connected. A number never reaches this outlet.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>messages</p></td>
+<td><p>ANY</p></td>
+<td><p>—</p></td>
+<td><p>Every message that arrived, at once and with its type kept: a bang as a bang, an int as an int, a float as a float, a list or a word message as it was spelled.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
 </section>
 
 
@@ -2166,6 +2855,12 @@ the one indicated outlet as a list. With <code class="docutils literal notransla
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#split"><code class="docutils literal notranslate"><span class="pre">.split</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#spray"><code class="docutils literal notranslate"><span class="pre">.spray</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#switch"><code class="docutils literal notranslate"><span class="pre">.switch</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1"><code class="docutils literal notranslate"><span class="pre">~gate</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2"><code class="docutils literal notranslate"><span class="pre">~matrix</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#receive"><code class="docutils literal notranslate"><span class="pre">~receive</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#selector"><code class="docutils literal notranslate"><span class="pre">~selector</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#send"><code class="docutils literal notranslate"><span class="pre">~send</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#typeroute"><code class="docutils literal notranslate"><span class="pre">~typeroute</span></code></a></li>
 </ul>
   </nav></div>
 

@@ -278,6 +278,11 @@
 <li class="toctree-l2 current active has-children"><a class="current reference internal" href="#">Patcher object reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="filters.html">Filters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="delay.html">Delay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dynamics.html">Dynamics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sampling.html">Sampling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="spectral.html">Spectral</a></li>
+<li class="toctree-l3"><a class="reference internal" href="analysis.html">Analysis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="math.html">Math</a></li>
 <li class="toctree-l3"><a class="reference internal" href="random.html">Random</a></li>
 <li class="toctree-l3"><a class="reference internal" href="routing.html">Routing</a></li>
@@ -534,7 +539,7 @@
   <section id="patcher-object-reference">
 <h1>Patcher object reference<a class="headerlink" href="#patcher-object-reference" title="Link to this heading">#</a></h1>
 <p>Every patcher object that <code class="xref py py-meth docutils literal notranslate"><span class="pre">Patcher.createObject()</span></code> accepts —
-305 in all — grouped by category, one page per category. The
+508 in all — grouped by category, one page per category. The
 category is the one <code class="xref py py-class docutils literal notranslate"><span class="pre">PatcherRegistry</span></code> reports
 (<code class="docutils literal notranslate"><span class="pre">PatcherObjectType.category</span></code>, a <code class="docutils literal notranslate"><span class="pre">PCategory</span></code>), which a host editor can
 use to build its object palette.</p>
@@ -558,71 +563,91 @@ upstream libYSE docs add long-form notes for many objects:
 </thead>
 <tbody>
 <tr class="row-even"><td><p><a class="reference internal" href="signal_generators.html"><span class="doc">Signal generators</span></a></p></td>
-<td><p>4</p></td>
+<td><p>32</p></td>
 <td><p>Audio-rate sources: oscillators, noise and ramps.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="filters.html"><span class="doc">Filters</span></a></p></td>
-<td><p>4</p></td>
+<td><p>27</p></td>
 <td><p>Audio-rate filters.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="math.html"><span class="doc">Math</span></a></p></td>
-<td><p>69</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="delay.html"><span class="doc">Delay</span></a></p></td>
+<td><p>7</p></td>
+<td><p>Delay lines, taps and feedback structures.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="dynamics.html"><span class="doc">Dynamics</span></a></p></td>
+<td><p>6</p></td>
+<td><p>Compressors, limiters, gates and envelope followers.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="sampling.html"><span class="doc">Sampling</span></a></p></td>
+<td><p>24</p></td>
+<td><p>Recording audio into buffers and playing it back.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="spectral.html"><span class="doc">Spectral</span></a></p></td>
+<td><p>15</p></td>
+<td><p>FFT and frequency-domain processing.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="analysis.html"><span class="doc">Analysis</span></a></p></td>
+<td><p>23</p></td>
+<td><p>Measuring signals: levels, pitch, zero crossings and snapshots.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="math.html"><span class="doc">Math</span></a></p></td>
+<td><p>122</p></td>
 <td><p>Arithmetic, comparison, conversion, scaling and analysis of numbers.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="random.html"><span class="doc">Random</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="random.html"><span class="doc">Random</span></a></p></td>
 <td><p>5</p></td>
 <td><p>Random numbers, random walks and probabilistic choices.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="routing.html"><span class="doc">Routing</span></a></p></td>
-<td><p>13</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="routing.html"><span class="doc">Routing</span></a></p></td>
+<td><p>19</p></td>
 <td><p>Steering messages between inlets and outlets.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="control_flow.html"><span class="doc">Control flow</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="control_flow.html"><span class="doc">Control flow</span></a></p></td>
 <td><p>11</p></td>
 <td><p>Ordering, looping, conditions and load-time messages.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="lists.html"><span class="doc">Lists</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="lists.html"><span class="doc">Lists</span></a></p></td>
 <td><p>11</p></td>
 <td><p>Building lists, taking them apart and processing them.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="strings.html"><span class="doc">Strings and symbols</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="strings.html"><span class="doc">Strings and symbols</span></a></p></td>
 <td><p>10</p></td>
 <td><p>Text, symbols and character codes.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="collections.html"><span class="doc">Collections</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="collections.html"><span class="doc">Collections</span></a></p></td>
 <td><p>6</p></td>
 <td><p>Stores that hold numbers or messages for later recall.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="dictionaries.html"><span class="doc">Dictionaries</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="dictionaries.html"><span class="doc">Dictionaries</span></a></p></td>
 <td><p>13</p></td>
 <td><p>The <code class="docutils literal notranslate"><span class="pre">.dict</span></code> family: keyed, nested data.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="arrays.html"><span class="doc">Arrays</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="arrays.html"><span class="doc">Arrays</span></a></p></td>
 <td><p>57</p></td>
 <td><p>The <code class="docutils literal notranslate"><span class="pre">.array</span></code> family: ordered data and the operations on it.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="time.html"><span class="doc">Time</span></a></p></td>
-<td><p>17</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="time.html"><span class="doc">Time</span></a></p></td>
+<td><p>18</p></td>
 <td><p>Clocks, delays, ramps, rate limiting and tempo.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="sequencing.html"><span class="doc">Sequencing</span></a></p></td>
-<td><p>3</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="sequencing.html"><span class="doc">Sequencing</span></a></p></td>
+<td><p>5</p></td>
 <td><p>Recording messages and playing them back in time.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="midi.html"><span class="doc">MIDI</span></a></p></td>
-<td><p>45</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="midi.html"><span class="doc">MIDI</span></a></p></td>
+<td><p>46</p></td>
 <td><p>Formatting, parsing and note handling for MIDI, and MIDI device I/O.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="gui.html"><span class="doc">GUI controls</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="gui.html"><span class="doc">GUI controls</span></a></p></td>
 <td><p>25</p></td>
 <td><p>User-facing controls and message boxes, driven by the GUI value protocol.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="input_output.html"><span class="doc">Input and output</span></a></p></td>
-<td><p>7</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="input_output.html"><span class="doc">Input and output</span></a></p></td>
+<td><p>12</p></td>
 <td><p>Audio in and out of the graph, named send/receive, and host-facing I/O.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="subpatchers.html"><span class="doc">Subpatchers</span></a></p></td>
-<td><p>5</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="subpatchers.html"><span class="doc">Subpatchers</span></a></p></td>
+<td><p>14</p></td>
 <td><p>Subpatchers and the inlets and outlets that form their boundary.</p></td>
 </tr>
 </tbody>

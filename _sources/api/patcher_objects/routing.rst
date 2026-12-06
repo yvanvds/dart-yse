@@ -11,7 +11,7 @@ Routing
 
 Steering messages between inlets and outlets.
 
-13 objects. Every entry is
+19 objects. Every entry is
 pulled directly from the engine registry, which reads the ``ADD_DESCRIPTION``
 / ``INLET_DOC`` / ``OUTLET_DOC`` / ``PARAM_DOC`` macros in the libYSE
 source; the longer notes under each summary are ported from the libYSE
@@ -1169,5 +1169,533 @@ Passes messages from one of its right-hand inlets to the outlet, chosen by a num
      - 2
      - 2+
      - How many inlets to pass from. Fewer than 2 still builds 2.
+
+
+``~gate``
+---------
+
+Sends a signal to one of several outlets, chosen by a number or a signal, or to none; the other outlets carry silence. Switches hard, or crossfades over a ramp time to avoid clicks.
+
+:Dart: ``Obj.dGate``
+:Kind: DSP (audio-rate)
+
+Sends the signal in the right inlet to one of its outlets and silence to all
+the others. The creation arguments are the number of outlets (1 to 128,
+default 1) and the outlet open at the start (default 0, every outlet
+closed). Outlets are numbered from 1, left to right.
+
+The left inlet chooses the outlet, by number or by signal:
+
+- a number: opens that outlet. A fraction is truncated, so 2.7 opens
+  outlet 2. 0 or less closes every outlet; a number above the count opens
+  the last one.
+- ``next`` or bang: opens the next outlet, wrapping from the last to the
+  first. When every outlet is closed, it opens outlet 1.
+- a signal: chooses the outlet sample by sample, by the same rules. While a
+  signal is connected, numbers, ``next`` and bang are remembered but have no
+  effect; the last one applies once the cord is removed.
+- ``ramptime <ms>`` (or ``ramp <ms>``): crossfades each switch over that
+  many milliseconds, so switching does not click. The outlet that opens
+  fades in while the others fade out. 0, the default, switches at once.
+- ``stepmode <0|1>``: with 1, the signal no longer names the outlet.
+  Instead, each change of its whole-number part opens the next outlet, and
+  a whole-number part of 0 or less closes them all.
+
+``ramptime`` and ``stepmode`` can also be given among the creation
+arguments, which are saved with the patch; later messages are not.
+
+.. code-block:: text
+
+   [~cycle 220] -> [~gate 2 1 ramptime 20] right inlet
+   outlet 1 to the left speaker, outlet 2 to the right; send 2 to move the
+   tone across in 20 ms
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - outlet
+     - BUFFER, FLOAT, INT, BANG
+     - 0 or more
+     - The open outlet, from 1, as a number (truncated) or a signal read per sample; 0 or less closes every outlet, above the count opens the last. Unconnected, the last number sent here. 'next' or bang opens the next outlet, wrapping; 'ramptime <ms>' crossfades each switch over that time (0, the default, switches hard); 'stepmode 1' makes each whole-number change of the signal open the next outlet.
+   * - 1
+     - in
+     - BUFFER
+     - —
+     - The signal to send to the open outlet (unconnected reads 0).
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - outlet 1
+     - BUFFER
+     - —
+     - The input while outlet 1 is open, silence otherwise.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - arguments
+     - 1 0
+     - a count, then an outlet, then the keywords
+     - The number of outlets (1-128) and the outlet open at the start (0 closes them all), with 'ramptime <ms>' and 'stepmode <0\|1>' among them ('~gate 4 1 ramptime 10'). Later messages do not change what is saved.
+
+
+``~matrix``
+-----------
+
+Signal routing and mixing matrix: every input reaches every output at a gain of its own, set by messages, and each output is the sum of its connected inputs. Gain changes ramp, so switching does not click.
+
+:Dart: ``Obj.dMatrix``
+:Kind: DSP (audio-rate)
+
+A grid of crosspoints: every input reaches every output at a gain of its
+own, and each output is the sum of the inputs connected to it, each times its
+gain. The creation arguments are the number of inputs and of outputs (1 to
+128 each, default 1) and the gain ``connect`` uses (default 1). Inputs and
+outputs are numbered from 0, and nothing is connected at the start. An input
+with nothing connected is silent.
+
+The left inlet is input 0 and also takes the connection messages:
+
+- ``<in> <out> <gain>``: set that crosspoint's gain. A gain of 0
+  disconnects; any other gain, negative too, connects. A fourth number is
+  the ramp time in milliseconds for this one change.
+- ``connect <in> <out> [<out> ...] [<gain>]``: connect the input to every
+  output named. A float as the last item (``0.5``, or ``1.`` for 1) is the
+  gain for all of them; without one the default gain is used.
+- ``disconnect <in> <out> [<out> ...]``: disconnect the input from every
+  output named.
+- ``clear``: disconnect everything.
+- ``ramp <ms>`` (or ``ramptime <ms>``): the ramp time for later changes,
+  10 ms by default.
+- ``exclusive <n>``: 1 lets an input reach only one output, 2 lets an output
+  hear only one input, 3 both, 0 (the default) neither. A new connection
+  wins: the connections it would share an input or an output with fade out
+  while it fades in. Turning the mode on leaves the connections already made
+  alone.
+- ``dump``: send the current gain of every crosspoint that is connected or
+  still fading out. While a gain ramps, this differs from what it was set to.
+- ``dumptarget`` and ``dumpconnections``: send the gain every connected
+  crosspoint was set to.
+- ``print`` and ``dictionary <name>`` are accepted and do nothing. Use
+  ``dumpconnections`` to read the routing.
+
+A port number the matrix does not have, or a message in any other form, is
+ignored.
+
+Every change ramps: the crosspoint's gain moves in a straight line from where
+it is to the new gain over the ramp time, so switching and mixing do not
+click. A change during a ramp starts a new ramp from where the gain has got
+to. A ramp time of 0 switches at once. Changes take effect at the start of
+the next audio block.
+
+The dumps leave by the rightmost outlet after the block, one
+``<in> <out> <gain>`` list per crosspoint, by input and then by output, at
+most 256 lists per block (a larger dump carries on over the next blocks). A
+line has the form of the message that sets a crosspoint, so ``clear``
+followed by the stored lines of ``dumpconnections`` restores a routing. A
+request during a dump waits for it to finish.
+
+``ramp`` and ``exclusive`` can also be given among the creation arguments,
+which are saved with the patch. The connections and later messages are not;
+store the output of ``dumpconnections`` to keep a routing.
+
+.. code-block:: text
+
+   [~matrix 2 2 1 ramp 50]
+   connect 0 0 1      =>  input 0 to both outputs
+   1 1 0.5            =>  input 1 to output 1 at half gain
+   disconnect 0 1     =>  input 0 fades out of output 1 in 50 ms
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in 0
+     - BUFFER, LIST
+     - —
+     - Input 0 (unconnected reads silence), and the connection messages, which number inputs and outputs from 0: '<in> <out> <gain> [<ramp ms>]' sets a crosspoint (gain 0 disconnects); 'connect <in> <out> [<out> ...] [<gain>]' connects at the gain, given as a float, or at the default gain; 'disconnect <in> <out> [<out> ...]'; 'clear'; 'ramp <ms>' (alias 'ramptime') for later changes; 'exclusive <0-3>' (1: an input reaches one output, 2: an output hears one input, 3: both; the new connection wins); 'dump', 'dumptarget' and 'dumpconnections' send the crosspoints out the rightmost outlet.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out 0
+     - BUFFER
+     - —
+     - Output 0: the sum of the inputs connected to it, each times its gain.
+   * - 1
+     - dump
+     - LIST
+     - —
+     - One '<in> <out> <gain>' list per crosspoint, by input and then by output, after 'dump' (the current gain of every crosspoint connected or still fading out) or 'dumptarget' / 'dumpconnections' (the gain every connection is heading for). Fed back in after 'clear', the lines restore the routing.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - arguments
+     - 1 1 1
+     - inputs, outputs, gain, then the keywords
+     - The number of inputs and of outputs (1-128 each) and the gain 'connect' uses, with 'ramp <ms>' (default 10) and 'exclusive <0-3>' among them ('~matrix 4 2 1 ramp 50'). Later messages and the connections are not saved.
+
+
+``~receive``
+------------
+
+Outputs the sum of every ~send with the same name, without a cord. A ~send in this patcher is heard in the same block, or one block later when that closes a feedback loop; one in another patcher is heard one block later.
+
+:Dart: ``Obj.dReceive``
+:Kind: DSP (audio-rate)
+
+Outputs the sum of every ``~send`` with the same name, without a cord. With
+no sender of its name, or no name, it outputs silence.
+
+Names are scoped to the patcher name, as for ``.s`` and ``.r``: a
+``~receive`` hears the ``~send`` objects of its own patcher, subpatchers
+included, and those of other patchers with the same name. Patchers with an
+automatic name stay apart. Renaming a patcher moves its objects to the new
+scope.
+
+**When a block is heard**
+
+- A ``~send`` in the same patcher is heard in the same block. The patcher
+  runs every ``~send`` before the ``~receive`` objects of its name, wherever
+  they are in the patch.
+- When that order would close a signal loop (the ``~receive`` feeds, through
+  cords, the ``~send`` it listens to), that pair is the exception: the
+  ``~receive`` runs first and hears the previous block. This is how a
+  feedback loop is built without a delay line, with one block of delay.
+  Which pair gives way is decided when the patch changes, the same way each
+  time, so the sound does not change between runs.
+- A ``~send`` in another patcher is heard one block late, always, whichever
+  of the two patchers the engine renders first.
+
+**Messages**
+
+- ``set <name>``: listen to another name, from a later block. ``set`` with
+  no name listens to nothing. The change is not saved: the patch keeps the
+  name it was created with.
+
+.. code-block:: text
+
+   [~receive fb] -> [~* 0.5] -> [~+ 1] -> [~send fb]
+   a loop with one block of delay: the [~+ 1] outputs 1, 1.5, 1.75, ...
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - set
+     - LIST
+     - —
+     - 'set <name>' receives another name from a later block; no name receives silence.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - —
+     - The sum of every ~send of the name, or silence when there is none.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - name
+     - —
+     - any name, at most 63 characters
+     - The name to receive, at most 63 characters; a longer one is refused and logged. A 'set' message does not change what is saved.
+
+
+``~selector``
+-------------
+
+Passes one of several input signals to its outlet, chosen by a number or a signal, or none. Switches hard, or crossfades over a ramp time to avoid clicks.
+
+:Dart: ``Obj.dSelector``
+:Kind: DSP (audio-rate)
+
+Passes one of its input signals to the outlet, or silence. The creation
+arguments are the number of signal inputs (1 to 128, default 1) and the
+input open at the start (default 0, every input closed). The inputs are the
+inlets right of the first one, numbered from 1.
+
+The left inlet chooses the input exactly as ``~gate``'s chooses an outlet:
+a number (truncated; 0 or less closes, above the count opens the last),
+``next`` or bang for the next input, wrapping, or a signal sample by sample.
+A connected signal wins over the numbers, which apply again once the cord is
+removed. ``ramptime <ms>`` (or ``ramp <ms>``) crossfades from one input to
+the next, and ``stepmode 1`` makes each whole-number change of the signal
+open the next input. Both can be given among the creation arguments.
+
+An input with nothing connected is silent.
+
+.. code-block:: text
+
+   [~saw 110]  -> [~selector 3 1 ramptime 50] inlet 1
+   [~rect 110] -> inlet 2
+   [~tri 110]  -> inlet 3
+   send 1, 2 or 3 to change the waveform with a 50 ms crossfade
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - input
+     - BUFFER, FLOAT, INT, BANG
+     - 0 or more
+     - The open input, from 1, as a number (truncated) or a signal read per sample; 0 or less closes every input, above the count opens the last. Unconnected, the last number sent here. 'next' or bang opens the next input, wrapping; 'ramptime <ms>' crossfades each switch over that time (0, the default, switches hard); 'stepmode 1' makes each whole-number change of the signal open the next input.
+   * - 1
+     - in 1
+     - BUFFER
+     - —
+     - Input 1, passed to the outlet while it is open (unconnected reads 0).
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - out
+     - BUFFER
+     - —
+     - The open input, or silence while every input is closed.
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - arguments
+     - 1 0
+     - a count, then an input, then the keywords
+     - The number of signal inputs (1-128) and the input open at the start (0 closes them all), with 'ramptime <ms>' and 'stepmode <0\|1>' among them ('~selector 4 1 ramptime 10'). Later messages do not change what is saved.
+
+
+``~send``
+---------
+
+Sends a signal to every ~receive with the same name, without a cord. Several ~send objects with one name are summed.
+
+:Dart: ``Obj.dSend``
+:Kind: DSP (audio-rate)
+
+Sends the signal in its inlet to every ``~receive`` with the same name,
+without a cord. Several ``~send`` objects with one name are summed, and so
+are several cords into one ``~send``. With nothing connected, it sends the
+last number it was sent as a constant. Names are scoped as for
+``~receive``, which also says in which block the signal is heard.
+
+**Messages**
+
+- ``set <name>``: send to another name, from a later block. ``set`` with no
+  name sends nowhere. The change is not saved.
+- ``clear``: send silence for one block. In a feedback loop through the
+  name, that empties the loop.
+
+.. code-block:: text
+
+   subpatcher A:  [~cycle 220] -> [~send tone]
+   subpatcher B:  [~receive tone] -> [~dac]
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT, LIST
+     - any float
+     - The signal to send (several cords sum). Unconnected, the last number sent here is sent as a constant. 'set <name>' sends to another name from a later block (no name sends nowhere); 'clear' sends silence for one block, which empties a feedback loop.
+
+
+
+**Parameters**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 18 42
+
+   * - Name
+     - Default
+     - Range
+     - Description
+   * - name
+     - —
+     - any name, at most 63 characters
+     - The name to send to, at most 63 characters; a longer one is refused and logged. A 'set' message does not change what is saved.
+
+
+``~typeroute``
+--------------
+
+Sorts what arrives at its one inlet by type: a signal goes out the left outlet, every message (bang, number, list or word message) out the right one. Lets one inlet of a subpatcher take either.
+
+:Dart: ``Obj.dTyperoute``
+:Kind: DSP (audio-rate)
+
+One inlet, sorted by type. A signal goes out the left outlet unchanged, and
+every message goes out the right outlet the moment it arrives: a bang as a
+bang, an int as an int, a float as a float, and a list or a message that
+starts with a word as it was spelled. Nothing is converted, so a number sent
+to the inlet never becomes a signal, and the left outlet is silent while no
+signal is connected. Several signal cords into the inlet are summed.
+
+Put it behind an inlet of a subpatcher that should accept either kind of
+input, and wire each outlet to the part of the patch that handles it.
+
+.. code-block:: text
+
+   [~cycle 220] -> [~typeroute]
+   [.r cmd] -> same inlet
+   left outlet: the tone; right outlet: whatever arrives through cmd
+
+**Inlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Accepts
+     - Range
+     - Description
+   * - 0
+     - in
+     - BUFFER, FLOAT, INT, BANG, LIST
+     - —
+     - A signal, or any message: bang, int, float, a list, or a message that starts with a word. Several signal cords are summed.
+
+
+**Outlets**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 6 18 18 18 40
+
+   * - #
+     - Label
+     - Type
+     - Range
+     - Description
+   * - 0
+     - signal
+     - BUFFER
+     - —
+     - The signal that arrived, unchanged; silence when no signal is connected. A number never reaches this outlet.
+   * - 1
+     - messages
+     - ANY
+     - —
+     - Every message that arrived, at once and with its type kept: a bang as a bang, an int as an int, a float as a float, a list or a word message as it was spelled.
+
 
 

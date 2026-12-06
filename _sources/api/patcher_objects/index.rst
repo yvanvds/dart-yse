@@ -7,7 +7,7 @@ Patcher object reference
 ========================
 
 Every patcher object that :py:meth:`Patcher.createObject` accepts —
-305 in all — grouped by category, one page per category. The
+508 in all — grouped by category, one page per category. The
 category is the one :py:class:`PatcherRegistry` reports
 (``PatcherObjectType.category``, a ``PCategory``), which a host editor can
 use to build its object palette.
@@ -27,19 +27,34 @@ upstream libYSE docs add long-form notes for many objects:
      - Objects
      - Contents
    * - :doc:`signal_generators`
-     - 4
+     - 32
      - Audio-rate sources: oscillators, noise and ramps.
    * - :doc:`filters`
-     - 4
+     - 27
      - Audio-rate filters.
+   * - :doc:`delay`
+     - 7
+     - Delay lines, taps and feedback structures.
+   * - :doc:`dynamics`
+     - 6
+     - Compressors, limiters, gates and envelope followers.
+   * - :doc:`sampling`
+     - 24
+     - Recording audio into buffers and playing it back.
+   * - :doc:`spectral`
+     - 15
+     - FFT and frequency-domain processing.
+   * - :doc:`analysis`
+     - 23
+     - Measuring signals: levels, pitch, zero crossings and snapshots.
    * - :doc:`math`
-     - 69
+     - 122
      - Arithmetic, comparison, conversion, scaling and analysis of numbers.
    * - :doc:`random`
      - 5
      - Random numbers, random walks and probabilistic choices.
    * - :doc:`routing`
-     - 13
+     - 19
      - Steering messages between inlets and outlets.
    * - :doc:`control_flow`
      - 11
@@ -60,22 +75,22 @@ upstream libYSE docs add long-form notes for many objects:
      - 57
      - The ``.array`` family: ordered data and the operations on it.
    * - :doc:`time`
-     - 17
+     - 18
      - Clocks, delays, ramps, rate limiting and tempo.
    * - :doc:`sequencing`
-     - 3
+     - 5
      - Recording messages and playing them back in time.
    * - :doc:`midi`
-     - 45
+     - 46
      - Formatting, parsing and note handling for MIDI, and MIDI device I/O.
    * - :doc:`gui`
      - 25
      - User-facing controls and message boxes, driven by the GUI value protocol.
    * - :doc:`input_output`
-     - 7
+     - 12
      - Audio in and out of the graph, named send/receive, and host-facing I/O.
    * - :doc:`subpatchers`
-     - 5
+     - 14
      - Subpatchers and the inlets and outlets that form their boundary.
 
 .. toctree::
@@ -84,6 +99,11 @@ upstream libYSE docs add long-form notes for many objects:
 
    signal_generators
    filters
+   delay
+   dynamics
+   sampling
+   spectral
+   analysis
    math
    random
    routing

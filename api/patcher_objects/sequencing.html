@@ -282,6 +282,11 @@
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="index.html">Patcher object reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="filters.html">Filters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="delay.html">Delay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dynamics.html">Dynamics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sampling.html">Sampling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="spectral.html">Spectral</a></li>
+<li class="toctree-l3"><a class="reference internal" href="analysis.html">Analysis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="math.html">Math</a></li>
 <li class="toctree-l3"><a class="reference internal" href="random.html">Random</a></li>
 <li class="toctree-l3"><a class="reference internal" href="routing.html">Routing</a></li>
@@ -536,6 +541,8 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mtr"><code class="docutils literal notranslate"><span class="pre">.mtr</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#qlist"><code class="docutils literal notranslate"><span class="pre">.qlist</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#seq"><code class="docutils literal notranslate"><span class="pre">.seq</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1"><code class="docutils literal notranslate"><span class="pre">~seq</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#techno"><code class="docutils literal notranslate"><span class="pre">~techno</span></code></a></li>
 </ul>
             </nav>
         </div>
@@ -550,7 +557,7 @@
   <section id="sequencing">
 <h1>Sequencing<a class="headerlink" href="#sequencing" title="Link to this heading">#</a></h1>
 <p>Recording messages and playing them back in time.</p>
-<p>3 objects. Every entry is
+<p>5 objects. Every entry is
 pulled directly from the engine registry, which reads the <code class="docutils literal notranslate"><span class="pre">ADD_DESCRIPTION</span></code>
 / <code class="docutils literal notranslate"><span class="pre">INLET_DOC</span></code> / <code class="docutils literal notranslate"><span class="pre">OUTLET_DOC</span></code> / <code class="docutils literal notranslate"><span class="pre">PARAM_DOC</span></code> macros in the libYSE
 source; the longer notes under each summary are ported from the libYSE
@@ -560,13 +567,15 @@ files, …) lead to the libYSE documentation, which also has this
 <a class="extlink-yse-cpp reference external" href="https://yvanvds.github.io/yse-soundengine/patcher/objects/sequencing.html">category’s page</a>.</p>
 <nav class="contents local" id="contents">
 <ul class="simple">
-<li><p><a class="reference internal" href="#mtr" id="id1"><code class="docutils literal notranslate"><span class="pre">.mtr</span></code></a></p></li>
-<li><p><a class="reference internal" href="#qlist" id="id2"><code class="docutils literal notranslate"><span class="pre">.qlist</span></code></a></p></li>
-<li><p><a class="reference internal" href="#seq" id="id3"><code class="docutils literal notranslate"><span class="pre">.seq</span></code></a></p></li>
+<li><p><a class="reference internal" href="#mtr" id="id2"><code class="docutils literal notranslate"><span class="pre">.mtr</span></code></a></p></li>
+<li><p><a class="reference internal" href="#qlist" id="id3"><code class="docutils literal notranslate"><span class="pre">.qlist</span></code></a></p></li>
+<li><p><a class="reference internal" href="#seq" id="id4"><code class="docutils literal notranslate"><span class="pre">.seq</span></code></a></p></li>
+<li><p><a class="reference internal" href="#id1" id="id5"><code class="docutils literal notranslate"><span class="pre">~seq</span></code></a></p></li>
+<li><p><a class="reference internal" href="#techno" id="id6"><code class="docutils literal notranslate"><span class="pre">~techno</span></code></a></p></li>
 </ul>
 </nav>
 <section id="mtr">
-<h2><a class="toc-backref" href="#id1" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.mtr</span></code></a><a class="headerlink" href="#mtr" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id2" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.mtr</span></code></a><a class="headerlink" href="#mtr" title="Link to this heading">#</a></h2>
 <p>A multi-track recorder for messages: records what arrives on each track inlet with its timing, and plays it back out of the matching outlet in the same rhythm. Each track can be recorded, played, muted and stepped on its own.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Dart<span class="colon">:</span></dt>
@@ -722,7 +731,7 @@ no editing window.</p>
 </div>
 </section>
 <section id="qlist">
-<h2><a class="toc-backref" href="#id2" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.qlist</span></code></a><a class="headerlink" href="#qlist" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id3" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.qlist</span></code></a><a class="headerlink" href="#qlist" title="Link to this heading">#</a></h2>
 <p>A cue list: lines of numbers and messages played back in time. A line of numbers is sent out and its first number is the wait before the next line; a line starting with a word is sent to the receivers of that name.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Dart<span class="colon">:</span></dt>
@@ -858,7 +867,7 @@ accepted and do nothing: there is no editing window.</p>
 </div>
 </section>
 <section id="seq">
-<h2><a class="toc-backref" href="#id3" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.seq</span></code></a><a class="headerlink" href="#seq" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id4" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">.seq</span></code></a><a class="headerlink" href="#seq" title="Link to this heading">#</a></h2>
 <p>Records a stream of raw MIDI bytes with its timing and plays it back. Reads and writes standard MIDI files; playback can follow its own clock, incoming ticks or a YSE domain clock.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Dart<span class="colon">:</span></dt>
@@ -1032,6 +1041,283 @@ accepted and do nothing; there is no editing window.</p>
 </table>
 </div>
 </section>
+<section id="id1">
+<h2><a class="toc-backref" href="#id5" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~seq</span></code></a><a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<p>Event sequencer driven by a 0..1 ramp: messages stored at phase positions, added or recorded live, sent when the ramp crosses them.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dSeq</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>Stores messages at positions in a cycle and sends each one when a driving
+0 to 1 ramp, normally a <code class="docutils literal notranslate"><span class="pre">~phasor</span></code>, crosses its position. The timing comes
+from the ramp, so speeding the <code class="docutils literal notranslate"><span class="pre">~phasor</span></code> up plays the sequence faster, and
+an event is crossed on the exact sample where the ramp passes it. Not to be
+confused with <code class="docutils literal notranslate"><span class="pre">.seq</span></code>, which plays MIDI files.</p>
+<p><strong>Sequences</strong></p>
+<p>Events are kept in numbered sequences, up to 1024 events in all. One
+sequence at a time is current: <code class="docutils literal notranslate"><span class="pre">seq</span> <span class="pre">&lt;n&gt;</span></code> (or <code class="docutils literal notranslate"><span class="pre">seqnum</span></code>) picks it, and it
+is the one played and recorded into. Sequence 0 is current to start with.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">add</span> <span class="pre">&lt;seq&gt;</span> <span class="pre">&lt;phase&gt;</span> <span class="pre">&lt;message&gt;</span></code> stores a message at a phase (0 to 1) in
+any sequence: <code class="docutils literal notranslate"><span class="pre">add</span> <span class="pre">2</span> <span class="pre">0.5</span> <span class="pre">honk</span></code>. Events at the same phase go out in the
+order they were added.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">delete</span> <span class="pre">&lt;seq&gt;</span> <span class="pre">&lt;phase&gt;</span></code> removes the events at that phase;
+<code class="docutils literal notranslate"><span class="pre">delete</span> <span class="pre">&lt;seq&gt;</span> <span class="pre">&lt;from&gt;</span> <span class="pre">&lt;to&gt;</span></code> those in a range; and a message after the
+range only the events that are that message: <code class="docutils literal notranslate"><span class="pre">delete</span> <span class="pre">2</span> <span class="pre">0</span> <span class="pre">1</span> <span class="pre">honk</span></code>
+removes every <code class="docutils literal notranslate"><span class="pre">honk</span></code> in sequence 2.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">clear</span> <span class="pre">&lt;seq&gt;</span></code> (or <code class="docutils literal notranslate"><span class="pre">erase</span></code>) empties a sequence, <code class="docutils literal notranslate"><span class="pre">clear</span></code> alone the
+current one, and <code class="docutils literal notranslate"><span class="pre">clear</span> <span class="pre">all</span></code> every one.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">offset</span> <span class="pre">&lt;n&gt;</span></code> is added to every sequence number a message names from
+then on.</p></li>
+</ul>
+<p><strong>Playing and recording</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">play</span> <span class="pre">1</span></code> plays the current sequence from where the ramp is; <code class="docutils literal notranslate"><span class="pre">play</span> <span class="pre">0</span></code>
+stops. Each event goes out of the left outlet as the message it was
+stored as: a number, a list or a word message. When the ramp jumps back
+by more than half a cycle, as a <code class="docutils literal notranslate"><span class="pre">~phasor</span></code> does when it wraps, the events
+up to the end of the cycle go out and play continues from the start. A
+smaller step back sends nothing.</p></li>
+<li><p>While <code class="docutils literal notranslate"><span class="pre">overdub</span> <span class="pre">1</span></code> is on, any number, list or message sent to the inlet
+that is not one of the commands here is stored in the current sequence at
+the ramp’s position. <code class="docutils literal notranslate"><span class="pre">record</span> <span class="pre">1</span></code> does the same after emptying the
+sequence first. A recorded event plays the next time the ramp comes
+round. Both stop with 0.</p></li>
+<li><p>All of these take effect at the start of the next audio block, and the
+messages go out at the end of the block they were crossed in. Within a
+block they keep their order.</p></li>
+</ul>
+<p><strong>Reports and files</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">dump</span></code> sends one <code class="docutils literal notranslate"><span class="pre">sequence</span> <span class="pre">phase</span> <span class="pre">message</span></code> list per event out of the
+middle outlet, <code class="docutils literal notranslate"><span class="pre">dump</span> <span class="pre">&lt;seq&gt;</span></code> only that sequence’s.</p></li>
+<li><p>A bang sends <code class="docutils literal notranslate"><span class="pre">sequence</span> <span class="pre">play</span> <span class="pre">record</span> <span class="pre">overdub</span> <span class="pre">events-in-sequence</span>
+<span class="pre">events-in-all</span></code> out of the right outlet.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">write</span> <span class="pre">&lt;file&gt;</span></code> saves every sequence as text, one <code class="docutils literal notranslate"><span class="pre">sequence</span> <span class="pre">phase</span>
+<span class="pre">message</span></code> line per event, and <code class="docutils literal notranslate"><span class="pre">read</span> <span class="pre">&lt;file&gt;</span></code> replaces every sequence with
+a saved file’s. A malformed file changes nothing. Sequences are not saved
+with the patch.</p></li>
+</ul>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[.m add 0 0 60] [.m add 0 0.5 67] [.m play 1]
+           \          |          /
+[~phasor 1] -&gt; [~seq] -&gt; [.mtof] -&gt; [~cycle]
+               two notes a second, one at each half of the cycle
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>phase</p></td>
+<td><p>BUFFER, FLOAT, INT, BANG, LIST</p></td>
+<td><p>0 to 1</p></td>
+<td><p>The driving phase, a signal running 0 to 1 such as a ~phasor (unconnected reads 0). A number, a list or a message that is not a command is an event, recorded at the current phase while ‘record’ or ‘overdub’ is on. Commands: ‘add’, ‘clear’, ‘erase’, ‘delete’, ‘dump’, ‘offset’, ‘overdub’, ‘play’, ‘record’, ‘read’, ‘write’, ‘seq’ and ‘seqnum’. A bang reports the state.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>events</p></td>
+<td><p>ANY</p></td>
+<td><p>any</p></td>
+<td><p>Each event as it is crossed, the message it was stored as.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>dump</p></td>
+<td><p>LIST</p></td>
+<td><p>list</p></td>
+<td><p>On ‘dump’, one ‘sequence phase message’ list per event.</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>state</p></td>
+<td><p>LIST</p></td>
+<td><p>list</p></td>
+<td><p>On a bang: ‘sequence play record overdub events-in-sequence events-in-all’.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="techno">
+<h2><a class="toc-backref" href="#id6" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~techno</span></code></a><a class="headerlink" href="#techno" title="Link to this heading">#</a></h2>
+<p>A step sequencer read by a 0-1 phase signal: per step a pitch, an amplitude, a pitch slide and attack and decay shapes, out as pitch and envelope signals. For drum patterns and acid lines at sample accuracy.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Dart<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dTechno</span></code></p>
+</dd>
+<dt class="field-even">Kind<span class="colon">:</span></dt>
+<dd class="field-even"><p>DSP (audio-rate)</p>
+</dd>
+</dl>
+<p>A step sequencer that runs at signal rate: a phase from 0 to 1 (usually a
+<code class="docutils literal notranslate"><span class="pre">~phasor</span></code>) goes in, and a pitch signal, an amplitude envelope and the
+position in the sequence come out. Multiply an oscillator at the pitch by the
+envelope for drum patterns or an acid line, timed to the sample.</p>
+<p>The argument is how many steps the sequencer has room for (16 by default, up
+to 1024). It starts with one step; <code class="docutils literal notranslate"><span class="pre">length</span> <span class="pre">&lt;n&gt;</span></code> uses the first <code class="docutils literal notranslate"><span class="pre">n</span></code>.</p>
+<p><strong>Messages</strong></p>
+<p>Each takes a step number (from 0) and a value. A step number past the room
+the argument made is ignored.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">pitch</span> <span class="pre">&lt;step&gt;</span> <span class="pre">&lt;Hz&gt;</span></code>: the step’s pitch. 440 to start with.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">amplitude</span> <span class="pre">&lt;step&gt;</span> <span class="pre">&lt;a&gt;</span></code>: the envelope’s value where the step starts. 1
+to start with.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">curve</span> <span class="pre">&lt;step&gt;</span> <span class="pre">&lt;e&gt;</span></code>: how the pitch slides from the previous step’s over
+the step: 1 is a straight slide, 0.5 a square-root curve, 2 a parabolic
+one. 0 (the start) jumps with no slide.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">decay</span> <span class="pre">&lt;step&gt;</span> <span class="pre">&lt;e&gt;</span></code>: how the step’s note dies away to 0 by the next step.
+1 (the start) is a straight line, larger is quicker, 0 never decays.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">attack</span> <span class="pre">&lt;step&gt;</span> <span class="pre">&lt;e&gt;</span></code>: how the step’s note rises from 0 over the step
+before it. 1 (the start) is a straight line, larger rises later and
+sharper.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pos</span> <span class="pre">&lt;step&gt;</span> <span class="pre">&lt;start&gt;</span></code>: where the step starts, as a fraction of the whole
+sequence. A step cannot move before the previous step or past the next.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">length</span> <span class="pre">&lt;n&gt;</span></code>: how many steps the sequence has. Changing it spaces the
+steps evenly again, so send <code class="docutils literal notranslate"><span class="pre">pos</span></code> and <code class="docutils literal notranslate"><span class="pre">repeatpos</span></code> after it.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">repeatpos</span> <span class="pre">&lt;v&gt;</span> <span class="pre">...</span></code>: start positions repeated over the sequence, for
+swing and other uneven spacing. With <code class="docutils literal notranslate"><span class="pre">n</span></code> values the sequence is cut into
+segments of <code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">+</span> <span class="pre">1</span></code> steps, which must divide the length; the values,
+increasing and between 0 and 1, are where steps 1 to <code class="docutils literal notranslate"><span class="pre">n</span></code> of each
+segment start within it. <code class="docutils literal notranslate"><span class="pre">repeatpos</span> <span class="pre">0.66</span></code> swings every pair of steps.</p></li>
+</ul>
+<p>A number in the inlet is a constant phase while no signal is connected.
+Outside 0 to 1 the phase is clamped.</p>
+<p><strong>Outputs</strong></p>
+<p>The envelope is the current step’s note decaying plus the next step’s note
+rising, so with gentle shapes on both the two notes overlap. The position
+counts steps: 2.5 is halfway through step 2.</p>
+<p>Messages are not saved with the patch; the argument is.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~phasor 2] -&gt; [~techno 8] -&gt; pitch -&gt; [~saw] -&gt; [~*] &lt;- envelope
+</pre></div>
+</div>
+<p><strong>Inlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Accepts</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>phase</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>0-1</p></td>
+<td><p>The phase over the whole sequence, clamped to 0-1 (a ~phasor); a number while no signal is connected. Also takes ‘pitch’, ‘amplitude’, ‘curve’, ‘attack’, ‘decay’ and ‘pos’, each ‘&lt;step&gt; &lt;value&gt;’, ‘length &lt;n&gt;’ and ‘repeatpos &lt;v&gt; …’.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Outlets</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Label</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>pitch</p></td>
+<td><p>BUFFER</p></td>
+<td><p>any float</p></td>
+<td><p>The current step’s pitch in Hz, sliding from the previous one’s.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>amplitude</p></td>
+<td><p>BUFFER</p></td>
+<td><p>any float</p></td>
+<td><p>The amplitude envelope: the step’s note decaying and the next one’s rising.</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>position</p></td>
+<td><p>BUFFER</p></td>
+<td><p>0 to length</p></td>
+<td><p>Where the sequence is, in steps: the step plus how far through it.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Parameters</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>steps</p></td>
+<td><p>16</p></td>
+<td><p>1-1024</p></td>
+<td><p>How many steps the sequencer has room for; ‘length’ uses fewer. Changing it rebuilds the object.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
 </section>
 
 
@@ -1084,6 +1370,8 @@ accepted and do nothing; there is no editing window.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mtr"><code class="docutils literal notranslate"><span class="pre">.mtr</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#qlist"><code class="docutils literal notranslate"><span class="pre">.qlist</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#seq"><code class="docutils literal notranslate"><span class="pre">.seq</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1"><code class="docutils literal notranslate"><span class="pre">~seq</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#techno"><code class="docutils literal notranslate"><span class="pre">~techno</span></code></a></li>
 </ul>
   </nav></div>
 

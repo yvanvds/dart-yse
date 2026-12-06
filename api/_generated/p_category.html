@@ -282,6 +282,11 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="../patcher_objects/index.html">Patcher object reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/filters.html">Filters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../patcher_objects/delay.html">Delay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../patcher_objects/dynamics.html">Dynamics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../patcher_objects/sampling.html">Sampling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../patcher_objects/spectral.html">Spectral</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../patcher_objects/analysis.html">Analysis</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/math.html">Math</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/random.html">Random</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/routing.html">Routing</a></li>
@@ -635,6 +640,26 @@ match <cite>YSE::PATCHER::pCategory</cite> (mirrored by the C enum
 <p id="p-category-sequence"><code class="docutils literal notranslate"><span class="pre">sequence</span></code></p>
 <blockquote>
 <div><p>Timed recorders / players (<cite>.seq</cite>, <cite>.mtr</cite>, <cite>.qlist</cite>).</p>
+</div></blockquote>
+<p id="p-category-analysis"><code class="docutils literal notranslate"><span class="pre">analysis</span></code></p>
+<blockquote>
+<div><p>Signal analysis and metering (<cite>~snapshot</cite>, <cite>~peakamp</cite>, <cite>~zerox</cite>, …).</p>
+</div></blockquote>
+<p id="p-category-dynamics"><code class="docutils literal notranslate"><span class="pre">dynamics</span></code></p>
+<blockquote>
+<div><p>Dynamics processing (<cite>~comp</cite>, <cite>~limi</cite>, <cite>~peaklim</cite>, <cite>~multiband</cite>, …).</p>
+</div></blockquote>
+<p id="p-category-sampling"><code class="docutils literal notranslate"><span class="pre">sampling</span></code></p>
+<blockquote>
+<div><p>Recording into and playing from buffers (<cite>~play</cite>, <cite>~groove</cite>, …).</p>
+</div></blockquote>
+<p id="p-category-spectral"><code class="docutils literal notranslate"><span class="pre">spectral</span></code></p>
+<blockquote>
+<div><p>FFT and frequency-domain processing (<cite>~fft</cite>, <cite>~pfft</cite>, …).</p>
+</div></blockquote>
+<p id="p-category-delay"><code class="docutils literal notranslate"><span class="pre">delay</span></code></p>
+<blockquote>
+<div><p>Delay lines and feedback structures (<cite>~tapin</cite>, <cite>~tapout</cite>, <cite>~comb</cite>, …).</p>
 </div></blockquote>
 </section>
 <section id="constructors">

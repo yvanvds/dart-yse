@@ -56,13 +56,18 @@ device support.
 Pre-release status
 ------------------
 
-``dart-yse`` is at ``v0.x``; 0.2.0 binds **libYSE v3.1.0**. Moving from
-0.1.0 (libYSE 2.4) is a breaking upgrade: see :doc:`upgrading`. The full
-C++ API is wrapped except for one upstream-deferred area:
+``dart-yse`` is at ``v0.x``; 0.3.0 binds **libYSE v3.2.1**. Moving from
+0.2.0 (libYSE 3.1) changes behaviour but no signature: see
+:doc:`upgrading_0_3`. Moving from 0.1.0 (libYSE 2.4) is a breaking upgrade:
+see :doc:`upgrading`. The full C++ API is wrapped except for a few areas:
 
 - Custom DSP-source subclassing and the callback-based ``YSE::io`` VFS
   are deferred to a later release. :class:`BufferIO` covers the common
   asset-pack use case in the meantime.
+- Two libYSE 3.2 host features are not wrapped yet: the patcher's file
+  path resolver (`#107 <https://github.com/yvanvds/dart-yse/issues/107>`_)
+  and host-owned clocks
+  (`#108 <https://github.com/yvanvds/dart-yse/issues/108>`_).
 
 Where next
 ----------
@@ -72,4 +77,5 @@ Where next
 - :doc:`hello_sound` — a 25-line program that plays a sound.
 - :doc:`sessions_and_devices` — sample rates, offline sessions, choosing
   and reconnecting audio devices.
+- :doc:`upgrading_0_3` — what changed from 0.2.0 / libYSE 3.1.
 - :doc:`upgrading` — what changed from 0.1.0 / libYSE 2.4.

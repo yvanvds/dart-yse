@@ -1,5 +1,208 @@
 # Changelog
 
+## 0.3.0
+
+Binds libYSE 3.2.1.
+
+**Engine bumped to libYSE v3.2.1** (from v3.1.0). The submodule went to
+v3.2.0 in #112 and on to v3.2.1 in #133: the v3.2.0 Linux release could
+not load on Ubuntu 24.04 (it needed glibc 2.43 and `librtmidi.so.7`), and
+v3.2.1 also fixes the sound, synth, reverb and GUI-value bugs found while
+wrapping 3.2 (upstream #1336 to #1344). The C ABI only gained functions
+(635 to 2791); no Dart signature from 0.2.0 changed. The engine did
+change behaviour, mostly in the patcher, so re-check patches and the
+items below. The new docs page *Upgrading to package:yse 0.3.0*
+(`docs/source/intro/upgrading_0_3.rst`, published at
+https://yvanvds.github.io/dart-yse/intro/upgrading_0_3.html) gives the
+old and new code for each change (#126).
+
+### Behaviour changes
+
+Documented on the wrapper's API pages and dartdoc in #116, and on the
+upgrade page:
+
+- **Patcher objects.** `~line`'s first argument is the value it starts
+  at (it used to ramp to it); `~saw` is band-limited and starts at 0;
+  `~/` by 0 outputs 0; several signal cords into one inlet are summed (the
+  second used to be refused) and an unconnected signal inlet reads the
+  object's last number; a signal cord that would close a loop is refused,
+  by `Patcher.connect` and on `parseJson`, with a log line; `~dac` /
+  `~adc` take channel numbers and a number, `start` or `stop` switches
+  the patcher's audio on and off; `.s` reaches every `.r` of its name;
+  `.random`'s bang sends from the inlet.
+- **Patch file writes are confined to the working directory.** An
+  absolute or `..` name in `.coll`, `.textfile`, `~sfrecord`, `~buffer`
+  or `~polybuffer` writes is refused with a warning. Reads are unchanged.
+  The engine's path resolver, which lifts this, is not wrapped yet (#107).
+- **Relative paths on Windows** resolve against the working directory, as
+  on Linux (3.1 looked next to the executable).
+- **`System.openDevice` opens only the outputs the layout uses**:
+  `ChannelType.auto` opens two on a device whose output count has no
+  layout of its own (a PipeWire `default` device advertises 128), and
+  `custom` still opens them all.
+  `DeviceSetup.outputChannels` is every output the device advertises.
+- **An offline session with no `requestedSampleRate` runs at 48 kHz**,
+  not at the previous session's rate (upstream #1033).
+- **Log messages are one line of valid UTF-8**: control characters,
+  invalid bytes and bidirectional controls arrive as visible escapes in
+  `Log.messages` and the log file.
+- **`basicDelay` taps are at most 2 s**: `DspObject.setDelayTap` clamps
+  `timeMs` to 0..2000.
+- **Dispose the sound, then its source at once** (#130, #134). libYSE
+  3.2.1 stops reading a sound's buffer, multi-buffer or effect insert
+  before `Sound.dispose` returns (upstream #1337, #1340); on 3.1 a source
+  freed right after its sound could still be read. #130 added a
+  wrapper-side delay for this on v3.2.0 and #134 removed it again on
+  v3.2.1, so no new API ships: `sound.dispose(); buffer.dispose();` is
+  simply safe.
+- **The reverb sits on no channel by default.** The 0.2.0 docs said it
+  sat on the master channel; it never did. Call
+  `Channel.master.attachReverb()` to hear it. Disposing the channel that
+  holds it now detaches it (upstream #1341, #1343).
+- **Synth voice groups throw from the attach on** (#114).
+  `add*Voices` and `setPositionHandler` throw `StateError` as soon as the
+  synth is attached with `Sound.fromSynth`, not only once the pool is
+  built; new `Synth.isAttached`. The engine rejects them too now
+  (upstream #1177, #1336).
+- **A destructive GUI poll is reported once** (#106).
+  `PHandle.guiValue` / `guiValueAt` read in one engine call; before, the
+  size query took a pending `.b` press (or a momentary `.led` /
+  `.textbutton` `1`) and the caller read the idle state (upstream #1338).
+- **`.preset` has a cell per slot** (#119): cell 0 is the active slot (all
+  `guiValue` returns), cell `1 + n` is 1 when slot `n` holds a snapshot.
+- **`PCategory` gains `analysis`, `dynamics`, `sampling`, `spectral` and
+  `delay`**, so an exhaustive `switch` over it needs the new cases (#112).
+
+### Workarounds dropped (#114)
+
+libYSE 3.2 fixes the engine bugs listed under *Known upstream issues* in
+0.2.0 (upstream #1033, #1175, #1176, #1177, #1181), and the wrapper no
+longer works around them: offline renders need no `requestedSampleRate`,
+a never-attached VA / FM synth can be disposed, `MidiIn` tears its
+callbacks down without racing a dispatch, voice groups are never lost to
+an early build, and a synth may be disposed straight after its `Player`.
+
+### DSP processors: `package:yse/dsp.dart`
+
+The engine's `YSE::DSP` class library, the processors behind the
+patcher's `~` objects, as standalone objects your code runs one block at
+a time on its own samples. A second library, imported as a namespace:
+`import 'package:yse/dsp.dart' as dsp;` (#113). Processors keep their C++
+names (`dsp.Lores`, `dsp.Scale`); `package:yse/yse.dart` does not
+re-export them.
+
+- **Core** (#113): `DspProcessor` (idempotent `dispose`, a native
+  finalizer) and `DspBlock`, a native float array with a `Float32List`
+  view that you allocate once and pass from processor to processor, with
+  no copy on the Dart side. `process`, `processSignal` (settings read per
+  sample from more blocks) and `processSample` per class. A processor
+  needs no engine session and **may be used on any isolate**, including
+  one that never called `System.init()`: the one exception to the
+  isolate rule. It stays on the isolate that made it.
+- **Filters and filter design** (#113): `OnePole`, `Lores`, `Reson`,
+  `StateVariableFilter`, `Allpass`, `PhaseShift`, `BiquadCascade`,
+  `Crossover`, `FilterBank`, `FilterCoefficients`, `Slide`, `RampSmooth`,
+  `SlewLimiter`; `FilterDesign`, `FilterResponse`, `FilterBands`, `ZPlane`.
+- **Oscillators, envelopes and the phasor toolkit** (#120): `Phasor`,
+  `Cycle`, the band-limited `BlSaw` / `BlRect` / `BlTri`, noise, `Adsr`,
+  segment envelopes, sequencers, the `Phasor*` toolkit and clock
+  followers.
+- **Operators and analysis** (#121): the signal operators, detectors,
+  trackers, `LoudnessMeter`, `PitchTracker`, and the meters `LevelMeter`,
+  `ScopeCapture`, `SpectrumAnalyzer` and `PlotData`, whose readers reuse
+  the display value classes of #115.
+- **Delay, dynamics and routing** (#122): `Comb`, `DelayLine` /
+  `DelayTap`, `PitchShifter`, `Retune`, `FrequencyShifter`; `Limiter`,
+  `MultibandCompressor`, `GainFader`, `Normalize`; `SignalSelector`,
+  `MixMatrix`, `VoiceAllocator`. Multi-channel calls take lists of blocks
+  and allocate nothing per call.
+- **Shared sample buffers and sampling** (#123): `dsp.SampleBuffer` is
+  the memory behind a patch's `~buffer`. `SampleBuffer.named` reaches the
+  same namespace as `~buffer`, `~play`, `~groove` and `~record`, so the
+  host can load a file a patch plays or read back what a patch recorded.
+  A handle is a share of a reference-counted buffer, so disposing the
+  host's handle never silences a patch. `SampleSet` (`~polybuffer`),
+  `SampleReader`, `SampleWriter`, and the sampling processors
+  (`BufferPlayer`, `GroovePlayer`, `BufferRecorder`, lookups, `FirFilter`,
+  `Stutter`, `TimeStretch`, `WaveformView`).
+- **Streaming** (#124): `FileStreamPlayer` with shared `FileStreamCues`,
+  `FilePlaylist`, `FileRecorder` and `SfzSampler`. Each file task
+  (`open`, `preload`, `load`, ...) runs on the engine's background file
+  thread and returns a `Future`; the wrapper polls on a short timer while
+  a task is outstanding.
+- **Spectral** (#125): `StreamingFft`, `StreamingInverseFft`, and `Stft`
+  with a per-frame Dart callback that edits the bins in place (a
+  `NativeCallable.isolateLocal`, run synchronously inside `process`, no
+  allocation per frame), `StftAnalysis` / `StftSynthesis` / `FrameClock`
+  for a frame loop of your own, and the frame processors and spectral
+  shifters.
+- `tool/gen_dsp_processors.dart` generates the mechanical members (about
+  1200 of the 2126 functions) from the pinned headers; `--check` and
+  `test/gen_dsp_processors_test.dart` fail on drift, and a coverage test
+  fails until every function of a wrapped header is wrapped or listed as
+  deliberately unwrapped. All 14 category headers are wrapped.
+
+### Patcher
+
+- **508 objects** (#112): `Obj` has a constant for every registry type
+  (was 305), each naming the `YSE::DSP` classes it runs; no existing
+  constant was renamed or removed. The docs' object reference has the
+  five new category pages and the ported upstream notes for every object.
+- **`PatcherObjectType.dspClasses`** (#119): the `YSE::DSP` classes an
+  object runs, main one first.
+- **Display-object readers** (#115): `PHandle.readMeter`,
+  `readLevelMeter`, `readGridMeter`, `readSignalNumber`, `readScope`,
+  `readSpectrum`, `readPlot` and `readWaveform` decode the GUI value of
+  `~meter`, `~levelmeter`, `~gridmeter`, `~number`, `~scope`,
+  `~spectroscope`, `~plot` and `~waveform` into typed values
+  (`MeterState`, `ScopeTrace`, `SpectrumFrame`, `PlotFrame`,
+  `WaveformViewState`, ...) in one engine call, with `Float32List` point
+  arrays and frame numbers to skip redraws.
+- `.nodes` saves its layout, and `.m` / `.l` keep their whole creation
+  text through a save and load (upstream #1228, #1194, #1225; tested in
+  #119).
+
+### MIDI and DSP objects
+
+- **`MidiIn.inject(port, bytes)`** (#117) hands one MIDI message to the
+  patcher's MIDI input objects (`.notein`, `.ctlin`, `.midiin`, ...) on
+  port 0..7 as if a device had sent it: drive or test a patch's MIDI
+  input with no hardware or loopback port.
+- **Compressor controls** (#118): `Compressor({maxLookahead,
+  maxChannels})`, `range`, `freeze`, `progressiveRelease`,
+  `gainSmoothing`, `gate` / `gateThreshold`, `lookahead` / `latency`,
+  `sidechainFilter` / `sidechainFrequency` and `linked`.
+
+### Docs and examples (#126)
+
+- New *Upgrading to package:yse 0.3.0* page; the 0.2.0 page links on to
+  it. The intro, README status and wrap table name what 0.3.0 binds and
+  what is not wrapped yet.
+- The *DSP processors* page (built across #113 and #120–#125) gains an
+  on-page index, a minimal render loop and a threading summary; the DSP
+  page covers the compressor controls, the patcher page `dspClasses`.
+- **Examples**: `example/demo21_dsp_processors.dart` renders a
+  band-limited sawtooth through a swept resonant lowpass and an ADSR,
+  block by block with no engine session, and writes it to a WAV file;
+  `example/demo22_shared_buffer.dart` fills a named sample buffer from
+  Dart, has a patch play it and record the result into a second buffer,
+  and reads the recording back. Both run without an audio device.
+
+### Not yet wrapped
+
+- The patcher's file **path resolver** (#107), which maps the file names
+  a patch reads and writes and lifts the write confinement.
+- **Host-owned clocks** (#108), which refuse tempo changes from a patch.
+
+### Known upstream issues
+
+Open in yvanvds/yse-soundengine:
+
+- #1349: once the last sound is disposed nothing renders, and the
+  channel peak meters keep the last block's level instead of falling to
+  0. Keep one (possibly stopped) sound alive when a meter must fall to
+  silence.
+
 ## 0.2.0
 
 Binds libYSE 3.1.0. First release published to pub.dev.

@@ -30,6 +30,17 @@ Upstream: :yse-cpp:`DSP classes <api/dsp_classes.html>` and the
 :yse-cpp:`C API <api/c_api.html>` (``yse_dsp_processor.h`` and the category
 headers).
 
+Two runnable programs show the page in use, neither needing an audio
+device: ``example/demo21_dsp_processors.dart`` renders a filtered,
+enveloped oscillator block by block and writes it to a WAV file, and
+``example/demo22_shared_buffer.dart`` fills a `sample buffer
+<Sample buffers_>`_ from Dart that a patch plays, and reads back what the
+patch recorded.
+
+.. contents:: On this page
+   :local:
+   :depth: 1
+
 Core
 ----
 
@@ -46,6 +57,42 @@ Most filters have three ways to run: ``process`` (a block at the current
 settings), ``processSignal`` (a block whose settings are read per sample
 from more blocks, which also update the getters) and ``processSample``
 (one sample, for a per-sample loop).
+
+A minimal render loop, a band-limited sawtooth through a resonant lowpass
+into a ``Float32List``:
+
+.. code-block:: dart
+
+   final saw = dsp.BlSaw();
+   final filter = dsp.Lores()..cutoff = 1200;
+   final block = dsp.DspBlock(128); // allocate once, reuse every call
+   final out = Float32List(48000);
+   for (var start = 0; start < out.length; start += 128) {
+     saw.process(block, frequency: 110);
+     filter.process(block, block); // in place
+     out.setAll(start, block.samples);
+   }
+
+**Threading.** A processor is not part of the engine's audio graph, so the
+``System.init()`` isolate rule does not apply to it:
+
+- It needs no engine session, and may be created and used on any isolate,
+  including a worker isolate that never called ``System.init()``. Long
+  offline work (a ``TimeStretch`` render, the analysis of a whole file)
+  belongs on one.
+- It stays on the isolate that made it: a processor is ``Finalizable`` and
+  cannot be sent to another isolate. Two isolates
+  wanting the same samples share a named :class:`dsp.SampleBuffer` instead.
+- Its calls run synchronously on the calling thread and return when the
+  block is done; none waits for the audio thread. The exceptions are the
+  streaming file tasks, which run on the engine's background file thread
+  and complete a ``Future`` (see `Streaming`_), and the
+  :class:`dsp.Stft` frame callback, which runs inside ``process``, on the
+  calling isolate (see `Spectral`_).
+- It runs at the engine's live sample rate: 48000 Hz until a session opens,
+  the session's rate while one is open.
+
+Design decision 6 at the end of this page has the reasoning.
 
 .. include:: _generated/dsp/dsp_processor.rst
 

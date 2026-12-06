@@ -1,7 +1,8 @@
 // Integration tests for the generated `Obj` constants and the registry
 // metadata they come from (#64): every constant is a real type, every
 // registry type has a constant, the categories map onto `PCategory`, and
-// `PatcherObjectType.requiresMidiDevice` reads the metadata JSON flag.
+// `PatcherObjectType.requiresMidiDevice` and `dspClasses` (#119) read the
+// metadata JSON.
 //
 // These drive the real `libyse.dll` / `libyse.so`; set `YSE_DLL_PATH` to the
 // directory holding it (see README / CLAUDE.md).
@@ -97,6 +98,39 @@ void main() {
       expect(PatcherRegistry.type(Obj.dSine)!.requiresMidiDevice, isFalse);
       // A MIDI-category object without a port (pure message formatting).
       expect(PatcherRegistry.type(Obj.mNoteOn)!.requiresMidiDevice, isFalse);
+    });
+
+    test('dspClasses names the YSE::DSP classes, main one first (3.2)', () {
+      expect(PatcherRegistry.type(Obj.dComb)!.dspClasses, ['YSE::DSP::comb']);
+      expect(PatcherRegistry.type(Obj.dOnepole)!.dspClasses, [
+        'YSE::DSP::onePole',
+      ]);
+      // A control object can run one too.
+      expect(PatcherRegistry.type(Obj.gFilterdesign)!.dspClasses, [
+        'YSE::DSP::filterDesign',
+      ]);
+      expect(PatcherRegistry.type(Obj.dPfft)!.dspClasses, [
+        'YSE::DSP::stftAnalysis',
+        'YSE::DSP::stftSynthesis',
+      ]);
+      // Objects that run none.
+      expect(PatcherRegistry.type(Obj.dDac)!.dspClasses, isEmpty);
+      expect(PatcherRegistry.type(Obj.dInlet)!.dspClasses, isEmpty);
+      expect(PatcherRegistry.type(Obj.gAdd)!.dspClasses, isEmpty);
+    });
+
+    test('dspClasses mirrors the metadata JSON for every type', () {
+      final meta =
+          jsonDecode(PatcherRegistry.metadataJson()) as Map<String, dynamic>;
+      for (final t in PatcherRegistry.types()) {
+        final json = (meta[t.name] as Map<String, dynamic>)['dsp_classes'];
+        expect(t.dspClasses, json, reason: t.name);
+        expect(t.dspClasses, everyElement(startsWith('YSE::DSP::')));
+      }
+      expect(
+        () => PatcherRegistry.type(Obj.dComb)!.dspClasses.add('x'),
+        throwsUnsupportedError,
+      );
     });
 
     test('descriptions are tooltip-length (3.0.1)', () {

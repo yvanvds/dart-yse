@@ -43,10 +43,12 @@ void main() {
       String category,
       String desc, {
       bool midi = false,
+      List<String> dsp = const [],
     }) => {
       'category': category,
       'description': desc,
       'requires_midi_device': midi,
+      'dsp_classes': dsp,
     };
 
     test('groups by category, escapes markup and notes MIDI ports', () {
@@ -67,6 +69,30 @@ void main() {
       expect(src, contains(r'Sends \<bytes\> \[1,2\] \*now\*.'));
       expect(src, contains('Holds a MIDI port'));
       expect(src, contains('static const List<String> all = ['));
+    });
+
+    test('names the YSE::DSP classes an object runs (3.2)', () {
+      final src = renderObjConstants(
+        metadata: {
+          '~comb': meta('FILTER', 'Comb.', dsp: ['YSE::DSP::comb']),
+          '~pfft': meta(
+            'SPECTRAL',
+            'FFT.',
+            dsp: ['YSE::DSP::stftAnalysis', 'YSE::DSP::stftSynthesis'],
+          ),
+          '~dac': meta('ROUTING', 'Out.'),
+        },
+        cppNames: {'~comb': 'D_COMB', '~pfft': 'D_PFFT', '~dac': 'D_DAC'},
+      );
+      expect(src, contains('/// Runs ``YSE::DSP::comb``.'));
+      expect(
+        src,
+        contains(
+          '/// Runs ``YSE::DSP::stftAnalysis``, ``YSE::DSP::stftSynthesis``.',
+        ),
+      );
+      // ~dac runs none: no line.
+      expect('Runs'.allMatches(src), hasLength(2));
     });
 
     test('refuses a registry / header mismatch', () {

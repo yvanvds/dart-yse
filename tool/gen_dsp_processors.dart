@@ -36,6 +36,9 @@ Future<void> main(List<String> args) async {
   final check = args.contains('--check');
   final report = args.contains('--report');
   var stale = false;
+  final enumValues = enumValueRefs(
+    File('lib/src/enums.dart').readAsStringSync(),
+  );
   for (final category in dspCategories) {
     final header = File('$_headerDir/${category.header}');
     if (!header.existsSync()) {
@@ -46,7 +49,7 @@ Future<void> main(List<String> args) async {
     final functions = parseHeader(header.readAsStringSync());
     final GeneratedCategory gen;
     try {
-      gen = generateCategory(category, functions);
+      gen = generateCategory(category, functions, enumValues: enumValues);
     } on FormatException catch (e) {
       stderr.writeln('${category.header}: ${e.message}');
       exitCode = 1;
@@ -198,9 +201,27 @@ String? _docText(String? raw) {
   return text.isEmpty ? null : text;
 }
 
+/// C enum value (`YSE_DSP_ADSR_IDLE`) → the doc reference to its Dart value
+/// (`[AdsrStage.idle]`), read from the enums of lib/src/enums.dart that
+/// [dspEnums] maps, so a header doc naming a C value reads as Dart.
+Map<String, String> enumValueRefs(String enumsSource) => {
+  for (final m in RegExp(
+    r'(\w+)\(raw\.(\w+)\.(YSE_\w+)\)',
+  ).allMatches(enumsSource))
+    if (dspEnums[m.group(2)!] case final dartEnum?)
+      m.group(3)!: '[$dartEnum.${m.group(1)}]',
+};
+
 // ─── classification ─────────────────────────────────────────────────────
 
-const _scalarTypes = {'float', 'double', 'unsigned int', 'int'};
+const _scalarTypes = {
+  'float',
+  'double',
+  'unsigned int',
+  'int',
+  'long long',
+  'unsigned long long',
+};
 
 bool _isEnum(String type) => dspEnums.containsKey(type);
 
@@ -229,14 +250,18 @@ final class GeneratedCategory {
 /// with no constructor, a member without docs, two members with one name.
 GeneratedCategory generateCategory(
   DspCategory category,
-  List<CFunction> functions,
-) {
+  List<CFunction> functions, {
+  Map<String, String> enumValues = const {},
+}) {
   final byName = {for (final f in functions) f.name: f};
   for (final name in [
     ...category.handWritten,
     ...category.docs.keys,
     ...category.names.keys,
     ...category.optionalOutputs.keys,
+    ...category.optionalInputs.keys,
+    ...category.droppedResults,
+    ...category.bools,
   ]) {
     if (!byName.containsKey(name)) {
       throw FormatException('spec names $name, which the header lacks');
@@ -281,7 +306,7 @@ GeneratedCategory generateCategory(
     ..writeln();
   for (final MapEntry(key: token, value: fns) in members.entries) {
     final dartClass = category.classes[token]!;
-    final cls = _ClassGen(category, token, dartClass, fns);
+    final cls = _ClassGen(category, token, dartClass, fns, enumValues);
     cls.run();
     problems.addAll(cls.problems);
     generated.addAll(cls.generated);
@@ -298,12 +323,19 @@ GeneratedCategory generateCategory(
 }
 
 final class _ClassGen {
-  _ClassGen(this.category, this.token, this.dartClass, this.functions);
+  _ClassGen(
+    this.category,
+    this.token,
+    this.dartClass,
+    this.functions,
+    this.enumValues,
+  );
 
   final DspCategory category;
   final String token;
   final String dartClass;
   final List<CFunction> functions;
+  final Map<String, String> enumValues;
 
   final generated = <String>[];
   final handWritten = <String>[];
@@ -321,7 +353,9 @@ final class _ClassGen {
       if (consumed.contains(f.name)) continue;
       // A setter declared before its getter: generate the pair now.
       if (_suffix(f).startsWith('set_')) {
-        final getter = _byName[f.name.replaceFirst('_set_', '_get_')];
+        final getter =
+            _byName[f.name.replaceFirst('_set_', '_get_')] ??
+            _byName[f.name.replaceFirst('_set_', '_is_')];
         if (getter != null && _setterFor(getter) == f) {
           consumed.add(getter.name);
           f = getter;
@@ -332,14 +366,19 @@ final class _ClassGen {
   }
 
   /// The setter [getter] forms a property (or indexed pair) with: same
-  /// leading parameters plus the value, of the getter's type.
+  /// leading parameters plus the value, of the getter's type. The setter of
+  /// a `get_X` is `set_X`, and of an `is_X` flag `set_X` too.
   CFunction? _setterFor(CFunction getter) {
     if (category.handWritten.contains(getter.name)) return null;
     if (getter.params.isEmpty || !_isHandle(getter.params.first)) return null;
     if (!getter.params.skip(1).every((p) => _isScalar(p.type))) return null;
     if (!_isScalar(getter.returnType)) return null;
-    final setter = _byName[getter.name.replaceFirst('_get_', '_set_')];
+    final suffix = _suffix(getter);
+    final setter = suffix.startsWith('is_')
+        ? _byName['yse_dsp_${token}_set_${suffix.substring(3)}']
+        : _byName[getter.name.replaceFirst('_get_', '_set_')];
     if (setter == null ||
+        setter == getter ||
         category.handWritten.contains(setter.name) ||
         setter.returnType != 'void' ||
         setter.params.length != getter.params.length + 1 ||
@@ -361,8 +400,13 @@ final class _ClassGen {
     final suffix = _suffix(f);
     final allScalar = rest.every((p) => _isScalar(p.type));
 
-    // get_X (+ set_X): a property, an indexed pair or a read-only getter.
-    if (suffix.startsWith('get_') && allScalar && _isScalar(f.returnType)) {
+    // get_X (+ set_X): a property, an indexed pair or a read-only getter;
+    // is_X: a flag.
+    final isFlag =
+        suffix.startsWith('is_') && rest.isEmpty && f.returnType == 'int';
+    if ((suffix.startsWith('get_') || isFlag) &&
+        allScalar &&
+        _isScalar(f.returnType)) {
       final setter = _setterFor(f);
       if (setter != null) {
         consumed.add(setter.name);
@@ -374,27 +418,34 @@ final class _ClassGen {
       }
       return true;
     }
-    // set_X without a getter, or any other void call: a method.
-    if (f.returnType == 'void' && allScalar) {
+    // set_X without a getter, or any other call on scalars: a method.
+    if (!suffix.startsWith('process') &&
+        allScalar &&
+        (f.returnType == 'void' || _isScalar(f.returnType))) {
       _action(f);
       generated.add(f.name);
       return true;
     }
-    if (suffix == 'process_sample' &&
-        f.returnType == 'float' &&
-        rest.length == 1 &&
-        rest.single.type == 'float') {
+    if (suffix.startsWith('process_sample') &&
+        const {'float', 'int', 'void'}.contains(f.returnType) &&
+        rest.isNotEmpty &&
+        rest.every((p) => p.type == 'float')) {
       _processSample(f);
       generated.add(f.name);
       return true;
     }
-    if (suffix.startsWith('process') && _isBlockProcess(f)) {
+    if (_isBlockProcess(f)) {
       _processBlock(f);
       generated.add(f.name);
       return true;
     }
     if (suffix.startsWith('get_') && _isListGetter(f)) {
       _listGetter(f);
+      generated.add(f.name);
+      return true;
+    }
+    if (_isListSetter(f)) {
+      _listSetter(f);
       generated.add(f.name);
       return true;
     }
@@ -427,12 +478,15 @@ final class _ClassGen {
       category.names[f.name] ?? fallback;
 
   bool _isBool(CFunction f, CParam? p) {
+    final type = p == null ? f.returnType : p.type;
+    if (type != 'int') return false;
     if (category.bools.contains(f.name)) return true;
-    if (p != null && p.type == 'int' && p.name == 'on') return true;
-    // An int query documented as "Whether ..." is a flag.
+    if (p != null && p.name == 'on') return true;
+    // An int query called is_X, or documented as "Whether ..." or "1 when /
+    // while ...", is a flag.
     if (p == null &&
-        f.returnType == 'int' &&
-        (f.doc ?? '').startsWith('Whether')) {
+        (_suffix(f).startsWith('is_') ||
+            RegExp(r'^(Whether|1 when|1 while) ').hasMatch(f.doc ?? ''))) {
       return true;
     }
     return false;
@@ -443,7 +497,7 @@ final class _ClassGen {
     if (_isEnum(cType)) return dspEnums[cType]!;
     return switch (cType) {
       'float' || 'double' => 'double',
-      'unsigned int' || 'int' => 'int',
+      'unsigned int' || 'int' || 'long long' || 'unsigned long long' => 'int',
       _ => throw FormatException('no Dart type for $cType'),
     };
   }
@@ -465,7 +519,7 @@ final class _ClassGen {
 
   // ─── docs ──────────────────────────────────────────────────────────────
 
-  String _doc(List<CFunction> sources, {String? lead}) {
+  String _doc(List<CFunction> sources, {String? lead, bool asBool = false}) {
     String? text;
     for (final f in sources) {
       final override = category.docs[f.name];
@@ -477,15 +531,17 @@ final class _ClassGen {
     if (text == null) {
       final parts = <String>[];
       for (final f in sources) {
-        final clean = _cleanDoc(f.doc);
+        final clean = _dartDoc(_cleanDoc(f.doc), asBool: asBool);
         if (clean != null && !parts.contains(clean)) parts.add(clean);
       }
       text = parts.isEmpty
           ? dspCommonDocs[_suffix(sources.first)]
           : parts.join(' ');
+      // C names left: a function, a constant, a snake_case parameter.
       if (text != null &&
           RegExp(
-            r'NULL|yse_|YSE_|list getter|this header|\b[A-Z][A-Z_]{3,}\b',
+            r'NULL|yse_|YSE_|list getter|this header|\b[A-Z][A-Z_]{3,}\b|'
+            r'\b[a-z]+_[a-z_]+\b',
           ).hasMatch(text)) {
         problems.add(
           '${sources.first.name}: the header doc reads as C ("$text"); '
@@ -501,6 +557,28 @@ final class _ClassGen {
       );
     }
     return wrapDoc(full, indent: '  ');
+  }
+
+  /// A cleaned header [doc] in Dart terms: C enum values become references
+  /// to the Dart values, a flag's "(0 / 1)" goes, a bare default at the end
+  /// ("Off.", "0.5.", "[ZigzagLoop.off].") reads "... by default.", and a
+  /// flag's "1 when ..." reads "Whether ...".
+  String? _dartDoc(String? doc, {bool asBool = false}) {
+    if (doc == null) return null;
+    var text = doc
+        .replaceAllMapped(
+          RegExp(r'\bYSE_DSP_\w+\b'),
+          (m) => enumValues[m[0]!] ?? m[0]!,
+        )
+        .replaceAll(' (0 / 1)', '');
+    text = text.replaceFirstMapped(
+      RegExp(r'(^|\. )(On|Off|-?\d+(?:\.\d+)?(?: ms)?|\[\w+\.\w+\])\.$'),
+      (m) => '${m[1]}${m[2]} by default.',
+    );
+    if (asBool) {
+      text = text.replaceFirst(RegExp(r'^1 (when|while) '), 'Whether ');
+    }
+    return text;
   }
 
   // ─── member shapes ─────────────────────────────────────────────────────
@@ -524,7 +602,7 @@ final class _ClassGen {
     if (keys.isEmpty) {
       final name = _claim(_memberName(getter, _base(_suffix(getter))), getter);
       body
-        ..write(_doc([setter, getter]))
+        ..write(_doc([setter, getter], asBool: asBool))
         ..writeln(
           '  $type get $name => '
           '${_fromNative(getter.returnType, '$call(handle)', asBool: asBool)};',
@@ -542,14 +620,14 @@ final class _ClassGen {
       setter,
     );
     final keyParams = [
-      for (final k in keys) '${_dartType(k.type)} ${camelCase(k.name)}',
+      for (final k in keys) '${_dartType(k.type)} ${_paramName(k.name)}',
     ].join(', ');
     final keyArgs = [
-      for (final k in keys) _toNative(k, camelCase(k.name)),
+      for (final k in keys) _toNative(k, _paramName(k.name)),
     ].join(', ');
-    final valueName = camelCase(value.name);
+    final valueName = _paramName(value.name);
     body
-      ..write(_doc([setter, getter]))
+      ..write(_doc([setter, getter], asBool: asBool))
       ..writeln(
         '  $type $name($keyParams) => '
         '${_fromNative(getter.returnType, '$call(handle, $keyArgs)', asBool: asBool)};',
@@ -558,7 +636,7 @@ final class _ClassGen {
       ..write(
         wrapDoc(
           'Sets what [$name] reads for '
-          '${keys.map((k) => '`${camelCase(k.name)}`').join(', ')} to '
+          '${keys.map((k) => '`${_paramName(k.name)}`').join(', ')} to '
           '`$valueName`.',
           indent: '  ',
         ),
@@ -579,7 +657,7 @@ final class _ClassGen {
     final call = 'bindings.${f.bindingName}';
     if (keys.isEmpty) {
       body
-        ..write(_doc([f]))
+        ..write(_doc([f], asBool: asBool))
         ..writeln(
           '  $type get $name => '
           '${_fromNative(f.returnType, '$call(handle)', asBool: asBool)};',
@@ -589,7 +667,7 @@ final class _ClassGen {
     }
     final (params, args) = _scalarParams(f, keys);
     body
-      ..write(_doc([f]))
+      ..write(_doc([f], asBool: asBool))
       ..writeln(
         '  $type $name($params) => '
         '${_fromNative(f.returnType, '$call(handle, $args)', asBool: asBool)};',
@@ -601,19 +679,42 @@ final class _ClassGen {
     final params = f.params.sublist(1);
     final name = _claim(_memberName(f, camelCase(_suffix(f))), f);
     final (decl, args) = _scalarParams(f, params);
+    final call =
+        'bindings.${f.bindingName}(handle${args.isEmpty ? '' : ', $args'})';
+    final asBool = _isBool(f, null);
+    final type = f.returnType == 'void'
+        ? 'void'
+        : _dartType(f.returnType, asBool: asBool);
     body
       ..write(_doc([f]))
       ..writeln(
-        '  void $name($decl) => '
-        'bindings.${f.bindingName}(handle${args.isEmpty ? '' : ', $args'});',
+        '  $type $name($decl) => '
+        '${f.returnType == 'void' ? call : _fromNative(f.returnType, call, asBool: asBool)};',
       )
       ..writeln();
   }
 
+  /// The Dart name of C parameter [name]: camelCase, and not a keyword.
+  static String _paramName(String name) => switch (name) {
+    'in' => 'input',
+    'out' => 'output',
+    'd' => 'dimension',
+    _ => camelCase(name),
+  };
+
   /// The Dart parameter list and native argument list of scalar [params]:
   /// positional for up to two (after any leading index), named otherwise.
   (String, String) _scalarParams(CFunction f, List<CParam> params) {
-    const indexNames = {'band', 'index', 'section', 'filter'};
+    const indexNames = {
+      'band',
+      'index',
+      'section',
+      'filter',
+      'step',
+      'd',
+      'plot',
+      'channel',
+    };
     var lead = 0;
     while (lead < params.length &&
         params[lead].type == 'unsigned int' &&
@@ -627,7 +728,7 @@ final class _ClassGen {
     for (var i = 0; i < params.length; i++) {
       final p = params[i];
       final asBool = _isBool(f, p);
-      final dartName = camelCase(p.name);
+      final dartName = _paramName(p.name);
       final decl = '${_dartType(p.type, asBool: asBool)} $dartName';
       if (named && i >= lead) {
         namedDecl.add('required $decl');
@@ -643,19 +744,39 @@ final class _ClassGen {
     return (decl, args.join(', '));
   }
 
+  /// A per-sample call: a sample out, or (an analyser) a flag, a code or
+  /// nothing, documented by the spec or the header.
   void _processSample(CFunction f) {
-    final name = _claim(_memberName(f, 'processSample'), f);
+    final name = _claim(_memberName(f, camelCase(_suffix(f))), f);
+    final params = f.params.sublist(1);
+    final (decl, args) = _scalarParams(f, params);
+    final names = [for (final p in params) _paramName(p.name)];
+    final single = names.length == 1 && names.single == 'input';
+    final call = 'bindings.${f.bindingName}(handle, $args)';
+    if (f.returnType == 'float') {
+      final lead = single
+          ? 'Runs one sample, [input], through the processor and returns the '
+                'output.'
+          : 'Runs one sample with the given ${_list(names)} and returns the '
+                'output.';
+      body
+        ..write(_doc([f], lead: lead))
+        ..writeln('  double $name($decl) => $call;')
+        ..writeln();
+      return;
+    }
+    final lead = single
+        ? 'Takes one sample, [input].'
+        : 'Takes one sample with the given ${_list(names)}.';
+    final asBool = _isBool(f, null);
+    final type = f.returnType == 'void'
+        ? 'void'
+        : _dartType(f.returnType, asBool: asBool);
     body
-      ..write(
-        _doc(
-          [f],
-          lead:
-              'Runs one sample, [input], through the processor and returns the output.',
-        ),
-      )
+      ..write(_doc([f], lead: lead, asBool: asBool))
       ..writeln(
-        '  double $name(double input) => '
-        'bindings.${f.bindingName}(handle, input);',
+        '  $type $name($decl) => '
+        '${f.returnType == 'void' ? call : _fromNative(f.returnType, call, asBool: asBool)};',
       )
       ..writeln();
   }
@@ -668,55 +789,76 @@ final class _ClassGen {
         rest.last.name != 'length') {
       return false;
     }
-    final arrays = rest.sublist(0, rest.length - 1);
-    if (arrays.isEmpty) return false;
-    // Inputs (const float*) first, then outputs (float*).
+    final params = rest.sublist(0, rest.length - 1);
+    // Inputs (const float*) first, then outputs (float*); settings taken as
+    // numbers may sit among them. An analyser takes inputs only.
+    var seenInput = false;
     var seenOutput = false;
-    for (final a in arrays) {
+    for (final a in params) {
       if (a.type == 'const float*') {
         if (seenOutput) return false;
+        seenInput = true;
       } else if (a.type == 'float*') {
         seenOutput = true;
-      } else {
+      } else if (!_isScalar(a.type)) {
         return false;
       }
     }
-    return seenOutput;
+    return seenOutput || seenInput;
   }
 
   void _processBlock(CFunction f) {
-    final arrays = f.params.sublist(1, f.params.length - 1);
-    final optional = category.optionalOutputs[f.name] ?? const <String>{};
+    final params = f.params.sublist(1, f.params.length - 1);
+    final arrays = params.where((a) => !_isScalar(a.type)).toList();
+    final scalars = params.where((a) => _isScalar(a.type)).toList();
     final inputs = arrays.where((a) => a.type == 'const float*').toList();
     final outputs = arrays.where((a) => a.type == 'float*').toList();
-    for (final o in optional) {
+    final optionalOut = category.optionalOutputs[f.name] ?? const <String>{};
+    final optionalIn = category.optionalInputs[f.name] ?? const <String>{};
+    for (final o in optionalOut) {
       if (!outputs.any((a) => a.name == o)) {
         throw FormatException('${f.name} has no output $o');
       }
     }
-    String dartName(CParam a) => switch (a.name) {
-      'in' => 'input',
-      'out' => 'output',
-      _ => camelCase(a.name),
-    };
+    for (final o in optionalIn) {
+      if (!inputs.any((a) => a.name == o)) {
+        throw FormatException('${f.name} has no input $o');
+      }
+    }
+    bool isOptional(CParam a) =>
+        optionalOut.contains(a.name) || optionalIn.contains(a.name);
+    String dartName(CParam a) => _paramName(a.name);
+    // The main input and output go first, positionally.
     final positional = <CParam>[
-      ...inputs.where((a) => a.name == 'in'),
-      if (outputs.length == 1 && outputs.single.name == 'out') outputs.single,
+      ...inputs.where(
+        (a) => (a.name == 'in' || a.name == 'input') && !isOptional(a),
+      ),
+      ...outputs.where((a) => a.name == 'out'),
     ];
     final named = [
-      for (final a in arrays)
+      for (final a in params)
         if (!positional.contains(a)) a,
     ];
     final required = [
       for (final a in arrays)
-        if (!optional.contains(a.name)) a,
+        if (!isOptional(a)) a,
     ];
     final first = required.isEmpty ? null : required.first;
     final name = _claim(_memberName(f, camelCase(_suffix(f))), f);
 
+    String namedDecl(CParam a) {
+      if (_isScalar(a.type)) {
+        return 'required ${_dartType(a.type, asBool: _isBool(f, a))} '
+            '${dartName(a)}';
+      }
+      return isOptional(a)
+          ? 'DspBlock? ${dartName(a)}'
+          : 'required DspBlock ${dartName(a)}';
+    }
+
     final decl = [
       for (final a in positional) 'DspBlock ${dartName(a)}',
-      '{${[for (final a in named) optional.contains(a.name) ? 'DspBlock? ${dartName(a)}' : 'required DspBlock ${dartName(a)}', first == null ? 'required int length' : 'int? length'].join(', ')}}',
+      '{${[for (final a in named) namedDecl(a), first == null ? 'required int length' : 'int? length'].join(', ')}}',
     ].join(', ');
 
     final lines = <String>[];
@@ -730,14 +872,17 @@ final class _ClassGen {
       lines.add("    DspBlock.check(n, ${dartName(a)}, '${dartName(a)}');");
     }
     final args = [
-      for (final a in arrays)
-        optional.contains(a.name)
-            ? "DspBlock.optional(n, ${dartName(a)}, '${dartName(a)}')"
-            : '${dartName(a)}.pointer',
+      for (final a in params)
+        if (_isScalar(a.type))
+          _toNative(a, dartName(a), asBool: _isBool(f, a))
+        else if (isOptional(a))
+          "DspBlock.optional(n, ${dartName(a)}, '${dartName(a)}')"
+        else
+          '${dartName(a)}.pointer',
     ].join(', ');
     final nullable = [
       for (final a in arrays)
-        if (optional.contains(a.name)) dartName(a),
+        if (isOptional(a)) dartName(a),
     ];
     if (nullable.isEmpty) {
       lines.add('    return bindings.${f.bindingName}(handle, $args, n);');
@@ -752,22 +897,58 @@ final class _ClassGen {
         ..add('    return written;');
     }
 
-    final signals = inputs.where((a) => a.name != 'in').map(dartName).toList();
+    final hasIn = positional.any((a) => a.type == 'const float*');
+    final signals = inputs.where((a) => !positional.contains(a)).toList();
     final outs = outputs.map(dartName).toList();
-    final hasIn = inputs.any((a) => a.name == 'in');
     final lead = StringBuffer();
+    if (outs.isEmpty) {
+      // An analyser: it takes samples in and writes none.
+      lead.write(
+        hasIn
+            ? 'Takes [length] samples of [input] (by default all of it)'
+            : 'Takes [length] samples of ${_list(signals.map(dartName).toList())} '
+                  '(by default as many as [${dartName(first!)}] holds)',
+      );
+      if (scalars.isNotEmpty) {
+        lead.write(
+          ', with ${_list(scalars.map(dartName).toList())} fixed for the call',
+        );
+      }
+      lead.write(
+        '. Every block must hold at least [length] samples. Returns the '
+        'number of samples taken.',
+      );
+      body
+        ..write(_doc([f], lead: lead.toString()))
+        ..writeln('  int $name($decl) {')
+        ..writeln(lines.join('\n'))
+        ..writeln('  }')
+        ..writeln();
+      return;
+    }
     if (hasIn) {
       lead.write(
         'Runs [length] samples of [input] (by default all of it) through the '
         'processor',
       );
+    } else if (first != null) {
+      lead.write(
+        'Produces [length] samples (by default as many as '
+        '[${dartName(first)}] holds)',
+      );
     } else {
       lead.write('Produces [length] samples');
     }
     if (signals.isNotEmpty) {
+      final settings = category.signalsAreSettings;
       lead.write(
-        ', reading ${_list(signals)} per sample (one value per sample, '
-        'which also updates the matching ${signals.length == 1 ? 'setting' : 'settings'})',
+        ', reading ${_list(signals.map(dartName).toList())} per sample (one '
+        'value per sample${settings ? ', which also updates the matching ${signals.length == 1 ? 'setting' : 'settings'}' : ''})',
+      );
+    }
+    if (scalars.isNotEmpty) {
+      lead.write(
+        ', with ${_list(scalars.map(dartName).toList())} fixed for the call',
       );
     }
     if (outs.length == 1) {
@@ -776,11 +957,29 @@ final class _ClassGen {
       lead.write(', into ${_list(outs)}');
     }
     lead.write('.');
-    if (optional.isNotEmpty) {
+    if (optionalOut.isNotEmpty) {
+      if (optionalOut.length == outs.length) {
+        lead.write(' Every output is optional: pass only the ones you read.');
+      } else {
+        final names = [
+          for (final o in outputs)
+            if (optionalOut.contains(o.name)) dartName(o),
+        ];
+        lead.write(
+          names.length == 1
+              ? ' [${names.single}] is optional: pass it only to read it.'
+              : ' ${_list(names)} are optional: pass only the ones you read.',
+        );
+      }
+    }
+    if (optionalIn.isNotEmpty) {
+      final names = [
+        for (final i in inputs)
+          if (optionalIn.contains(i.name)) dartName(i),
+      ];
       lead.write(
-        ' ${optional.length == outs.length ? 'Every output' : _list([for (final o in outputs)
-                if (optional.contains(o.name)) dartName(o)])} '
-        'is optional: pass only the ones you read.',
+        ' ${_list(names)} ${names.length == 1 ? 'is' : 'are'} optional: '
+        'leave ${names.length == 1 ? 'it' : 'them'} out for none.',
       );
     }
     lead.write(
@@ -792,6 +991,38 @@ final class _ClassGen {
       ..writeln('  int $name($decl) {')
       ..writeln(lines.join('\n'))
       ..writeln('  }')
+      ..writeln();
+  }
+
+  /// `(const float* values, unsigned int count)`: a list the processor
+  /// copies, returning nothing, a flag or a count.
+  bool _isListSetter(CFunction f) {
+    final rest = f.params.sublist(1);
+    return rest.length == 2 &&
+        rest.first.type == 'const float*' &&
+        rest.last.type == 'unsigned int' &&
+        rest.last.name == 'count' &&
+        const {'void', 'int', 'unsigned int'}.contains(f.returnType);
+  }
+
+  void _listSetter(CFunction f) {
+    final values = _paramName(f.params[1].name);
+    final name = _claim(_memberName(f, camelCase(_suffix(f))), f);
+    final call =
+        'withFloats($values, (p) => bindings.${f.bindingName}(handle, p, '
+        '$values.length))';
+    final dropped =
+        f.returnType == 'void' || category.droppedResults.contains(f.name);
+    final asBool = !dropped && f.returnType == 'int';
+    final type = dropped ? 'void' : _dartType(f.returnType, asBool: asBool);
+    body
+      ..write(_doc([f]))
+      ..writeln(
+        dropped
+            ? '  void $name(List<double> $values) {\n    $call;\n  }'
+            : '  $type $name(List<double> $values) => '
+                  '${_fromNative(f.returnType, call, asBool: asBool)};',
+      )
       ..writeln();
   }
 

@@ -176,6 +176,67 @@ final class DspBlock implements Finalizable {
   }
 }
 
+/// Internal: a native array of [DspBlock] addresses, for the calls that take
+/// several channels as planar host arrays (`const float* const*`): N inputs
+/// to M outputs.
+///
+/// A processor allocates one per array it passes, once, and refills it on
+/// every call, so a call allocates nothing. The array grows (allocates)
+/// only when a call passes more blocks than any call before it. The memory
+/// is freed with the table (a [NativeFinalizer]); the table holds raw
+/// addresses, so a caller keeps its blocks reachable until the native call
+/// returns ([keepAlive]).
+final class DspBlockTable implements Finalizable {
+  /// A table with room for [capacity] blocks to start with.
+  DspBlockTable([int capacity = 1]) : _capacity = capacity < 1 ? 1 : capacity {
+    _pointer = calloc<Pointer<Float>>(_capacity);
+    _finalizer.attach(this, _pointer.cast(), detach: this);
+  }
+
+  static final _finalizer = NativeFinalizer(calloc.nativeFree);
+
+  int _capacity;
+  late Pointer<Pointer<Float>> _pointer;
+
+  /// Writes the address of each of [blocks] (null for a null entry) into
+  /// the table, then null up to [count] entries (by default none), and
+  /// returns it. Each block must hold at least [length] samples; [name]
+  /// names the list in the [RangeError] otherwise.
+  Pointer<Pointer<Float>> fill(
+    List<DspBlock?> blocks,
+    int length,
+    String name, {
+    int? count,
+  }) {
+    final size = count == null || count < blocks.length ? blocks.length : count;
+    if (size > _capacity) {
+      _finalizer.detach(this);
+      calloc.free(_pointer);
+      _capacity = size;
+      _pointer = calloc<Pointer<Float>>(_capacity);
+      _finalizer.attach(this, _pointer.cast(), detach: this);
+    }
+    final table = _pointer;
+    for (var i = 0; i < blocks.length; i++) {
+      table[i] = DspBlock.optional(length, blocks[i], '$name[$i]');
+    }
+    for (var i = blocks.length; i < size; i++) {
+      table[i] = nullptr;
+    }
+    return table;
+  }
+
+  /// The shortest of the non-null [blocks], or [fallback] when there is
+  /// none: the length a call over all of them can process.
+  static int shortest(Iterable<DspBlock?> blocks, int fallback) {
+    int? n;
+    for (final b in blocks) {
+      if (b != null && (n == null || b.length < n)) n = b.length;
+    }
+    return n ?? fallback;
+  }
+}
+
 /// Internal: copies a list the engine reports snprintf-style (pass a null
 /// array to learn the size, then fill an array of that size) into a new
 /// [Float32List].

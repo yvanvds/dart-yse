@@ -2,7 +2,8 @@
 // from the patcher registry of the libyse this package binds (#64).
 //
 // The registry (508 objects in libYSE 3.2) is the source of truth for which
-// object types exist, their category and their description. Upstream's
+// object types exist, their category, their description and the `YSE::DSP`
+// classes each runs (`dsp_classes`). Upstream's
 // `patcher/pObjectList.hpp` is the source of truth for the canonical C++
 // constant name of each type (`DEFOBJ(D_SINE, "~sine")`); the Dart name
 // mirrors it (`D_SINE` → `dSine`), with a small override table for the
@@ -222,6 +223,14 @@ String renderObjConstants({
           ..writeln('  ///')
           ..writeln('  /// Holds a MIDI port: only in builds with MIDI device')
           ..writeln('  /// support (not macOS / Android).');
+      }
+      final dspClasses = [...?meta['dsp_classes'] as List?];
+      if (dspClasses.isNotEmpty) {
+        buf.writeln('  ///');
+        final runs = 'Runs ${dspClasses.map((c) => '``$c``').join(', ')}.';
+        for (final line in _wrap(runs, 72)) {
+          buf.writeln('  /// $line');
+        }
       }
       buf.writeln("  static const String ${names[type]} = '$type';");
       buf.writeln();

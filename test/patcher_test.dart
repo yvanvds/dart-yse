@@ -463,6 +463,41 @@ void main() {
       expect(() => b.setGuiValueAt(0, 'on'), throwsStateError);
     });
 
+    test('.preset: cell 0 the active slot, then one cell per slot (#119)', () {
+      // Upstream #1229: cells 1..slots say which slots hold a snapshot.
+      final p = newPatcher();
+      final preset = p.createObject(Obj.gPreset, args: '4');
+      final slider = p.createObject(Obj.gSlider);
+      List<String> cells() => [
+        for (var i = 0; i < preset.guiValueCount; i++) preset.guiValueAt(i),
+      ];
+
+      expect(preset.guiValueIsSettable, isFalse);
+      expect(preset.guiValueCount, 5);
+      expect(preset.guiValue, '-1');
+      expect(cells(), ['-1', '0', '0', '0', '0']);
+      expect(preset.guiValueAt(5), '');
+
+      slider.sendFloat(0, 0.5);
+      preset.sendList(0, 'store 2');
+      slider.sendFloat(0, 0.1);
+      preset.sendList(0, 'store 0');
+      expect(cells(), ['0', '1', '0', '1', '0']);
+
+      preset.sendInt(0, 2);
+      expect(double.parse(slider.guiValue), closeTo(0.5, 1e-6));
+      // The whole state stays the active slot alone, not every cell joined.
+      expect(preset.guiValue, '2');
+
+      // Clearing a slot that is not the active one shows only in its cell.
+      preset.sendList(0, 'clear 0');
+      expect(preset.guiValue, '2');
+      expect(cells(), ['2', '0', '0', '1', '0']);
+
+      preset.sendList(0, 'clearall');
+      expect(cells(), ['-1', '0', '0', '0', '0']);
+    });
+
     // A consume-on-read press is reported once, to the poll that takes it
     // (#106). Reading it twice per poll used to hand the press to the size
     // query and the idle state to the caller.
@@ -509,6 +544,54 @@ void main() {
         expect(cells, hasLength(200));
         expect(cells.map(double.parse), everyElement(0.5));
       });
+    });
+  });
+
+  group('libYSE 3.2 patch round trips (#119)', () {
+    /// Dumps [p], clears it and loads the dump back.
+    void reload(Patcher p) {
+      final json = p.dumpJson();
+      p.clear();
+      p.parseJson(json);
+    }
+
+    /// The reloaded object of [type]; there is exactly one.
+    PHandle only(Patcher p, String type) => [
+      for (var i = 0; i < p.objects; i++)
+        if (p.getHandleAt(i).type == type) p.getHandleAt(i),
+    ].single;
+
+    test('.nodes keeps its node layout', () {
+      // Upstream #1228: the field reloads with the count a field list set,
+      // not the creation count.
+      final p = newPatcher();
+      final nodes = p.createObject(Obj.gNodes, args: '2');
+      const field = '0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9';
+      nodes.sendList(0, field);
+      expect(nodes.guiValueCount, 3);
+
+      reload(p);
+      final back = only(p, Obj.gNodes);
+      expect(back.params, '2');
+      expect(back.guiValueCount, 3);
+      expect(back.guiValue.split(' ').map(double.parse), [
+        for (final v in field.split(' ')) closeTo(double.parse(v), 1e-6),
+      ]);
+    });
+
+    test('.m and .l keep their whole creation text', () {
+      // Upstream #1194 / #1225: the parameter used to keep the first word.
+      final p = newPatcher();
+      p.createObject(Obj.gMessage, args: 'hello big world 3');
+      p.createObject(Obj.gList, args: '1 2 3 four');
+
+      reload(p);
+      final m = only(p, Obj.gMessage);
+      final l = only(p, Obj.gList);
+      expect(m.params, 'hello big world 3');
+      expect(m.guiValue, 'hello big world 3');
+      expect(l.params, '1 2 3 four');
+      expect(l.guiValue, '1 2 3 four');
     });
   });
 

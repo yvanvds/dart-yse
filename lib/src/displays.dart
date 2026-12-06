@@ -129,7 +129,8 @@ final class SignalNumberState {
 /// Before the first trace finishes, [traceNumber] is 0 and the trace has
 /// no points ([isEmpty]).
 ///
-/// Read from a patcher with [PHandle.readScope].
+/// Read from a patcher with [PHandle.readScope], or from a standalone
+/// `dsp.ScopeCapture` (`package:yse/dsp.dart`).
 final class ScopeTrace {
   /// A trace of `first.length` points.
   ScopeTrace({
@@ -182,7 +183,8 @@ final class ScopeTrace {
 /// [binFrequency]`(j)` Hz. Before the first frame finishes, [frameNumber]
 /// is 0 and there are no bins ([isEmpty]).
 ///
-/// Read from a patcher with [PHandle.readSpectrum].
+/// Read from a patcher with [PHandle.readSpectrum], or from a standalone
+/// `dsp.SpectrumAnalyzer` (`package:yse/dsp.dart`).
 final class SpectrumFrame {
   /// A frame of `bins.length` bins.
   SpectrumFrame({
@@ -289,7 +291,8 @@ final class PlotSubplot {
 
 /// One frame of a 2-D plot (`~plot`): every subplot's axes and values.
 ///
-/// Read from a patcher with [PHandle.readPlot].
+/// Read from a patcher with [PHandle.readPlot], or from a standalone
+/// `dsp.PlotData` (`package:yse/dsp.dart`).
 final class PlotFrame {
   /// A frame of [subplots], each [points] values long.
   PlotFrame({

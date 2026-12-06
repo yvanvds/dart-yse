@@ -596,6 +596,10 @@ class PHandle {
   /// (`.multislider`, `.rslider`, `.matrixctrl`, ...) it is every cell,
   /// space separated, in index order. Empty for an object with no GUI state.
   ///
+  /// One read-only exception: a `.preset`'s whole state is its active slot
+  /// alone (`-1` when none), not every cell joined; its other cells say
+  /// which slots hold a snapshot (see [guiValueAt]).
+  ///
   /// This is the *coherent* read: one engine call, one snapshot. The
   /// per-cell reads ([guiValueCount], [guiValueAt]) are sampled one call at
   /// a time and may mix cells from before and after an edit.
@@ -631,6 +635,12 @@ class PHandle {
 
   /// One cell of the GUI state, or `''` for an [index] at or past
   /// [guiValueCount]. Cell 0 of a scalar control equals [guiValue].
+  ///
+  /// A `.preset` (libYSE 3.2) has `1 + slots` cells: cell 0 is the active
+  /// slot, as in [guiValue] (`-1` when none), and cell `1 + n` reads `1`
+  /// when slot `n` holds a snapshot and `0` when it is empty. A host draws
+  /// stored and empty slots apart from those, and windows the reads to the
+  /// slots it draws.
   ///
   /// The targeted read for repainting one cell without re-parsing the whole
   /// state. Reads of several cells are **not atomic** across cells; use
@@ -935,8 +945,9 @@ class PatcherRegistry {
   ///
   /// The result is one JSON object keyed by type name; each entry holds
   /// `name`, `category` (e.g. `OSC`, the `YSE_PCAT_` suffix), `is_dsp`,
-  /// `requires_midi_device`, `description`, `inlets`, `outlets` and
-  /// `params`.
+  /// `requires_midi_device`, `dsp_classes` (since libYSE 3.2, see
+  /// [PatcherObjectType.dspClasses]), `description`, `inlets`, `outlets`
+  /// and `params`.
   ///
   /// The engine allocates the buffer per call; this getter releases it
   /// through `yse_free_string` before returning, so no native memory
@@ -1014,6 +1025,19 @@ class PatcherObjectType {
   /// (`requires_midi_device`); the engine has no dedicated getter.
   bool get requiresMidiDevice =>
       PatcherRegistry._metadata()[name]?['requires_midi_device'] == true;
+
+  /// The C++ `YSE::DSP` classes this object runs, fully qualified
+  /// (`YSE::DSP::comb` for `~comb`), the main one first. Empty for an
+  /// object that runs none, such as `~dac` or `~inlet`, and for most
+  /// control objects.
+  ///
+  /// Where `package:yse/dsp.dart` wraps a class as a standalone processor
+  /// it keeps the C++ name, capitalised: `YSE::DSP::onePole` (run by
+  /// `~onepole`) is `dsp.OnePole`. Read from the registry's metadata JSON
+  /// (`dsp_classes`, libYSE 3.2); the engine has no dedicated getter.
+  List<String> get dspClasses => List.unmodifiable(
+    PatcherRegistry._metadata()[name]?['dsp_classes'] as List? ?? const [],
+  );
 
   /// Number of inlets on this object type.
   int get inletCount => using((arena) {

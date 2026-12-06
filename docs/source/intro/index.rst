@@ -64,10 +64,6 @@ see :doc:`upgrading`. The full C++ API is wrapped except for a few areas:
 - Custom DSP-source subclassing and the callback-based ``YSE::io`` VFS
   are deferred to a later release. :class:`BufferIO` covers the common
   asset-pack use case in the meantime.
-- Two libYSE 3.2 host features are not wrapped yet: the patcher's file
-  path resolver (`#107 <https://github.com/yvanvds/dart-yse/issues/107>`_)
-  and host-owned clocks
-  (`#108 <https://github.com/yvanvds/dart-yse/issues/108>`_).
 
 Where next
 ----------

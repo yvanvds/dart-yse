@@ -89,11 +89,14 @@ export 'src/patcher.dart'
         Obj,
         PHandle,
         Patcher,
+        PatcherFileAccess,
+        PatcherFileRequest,
         PatcherInlet,
         PatcherMessage,
         PatcherObjectType,
         PatcherOutlet,
         PatcherParam,
+        PatcherPathResolver,
         PatcherRegistry;
 export 'src/pos.dart' show Pos;
 export 'src/reverb.dart' show Reverb, ReverbPresetValues;

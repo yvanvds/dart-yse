@@ -914,8 +914,7 @@ final class FilePlaylist extends DspProcessor
 /// return a Future that fails with a [YseException] when the task fails. The path
 /// is taken as given, relative to the working directory: it is not routed
 /// through the patcher's path resolver, and the patch-side write
-/// confinement of libYSE 3.2 (dart-yse #107) does not apply to a host's
-/// recorder.
+/// confinement of libYSE 3.2 does not apply to a host's recorder.
 ///
 /// Mirrors the engine's `YSE::DSP::fileRecorder`.
 final class FileRecorder extends DspProcessor

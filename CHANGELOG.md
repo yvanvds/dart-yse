@@ -33,7 +33,7 @@ upgrade page:
 - **Patch file writes are confined to the working directory.** An
   absolute or `..` name in `.coll`, `.textfile`, `~sfrecord`, `~buffer`
   or `~polybuffer` writes is refused with a warning. Reads are unchanged.
-  The engine's path resolver, which lifts this, is not wrapped yet (#107).
+  A host lifts this with `Patcher.pathResolver` (#107).
 - **Relative paths on Windows** resolve against the working directory, as
   on Linux (3.1 looked next to the executable).
 - **`System.openDevice` opens only the outputs the layout uses**:
@@ -161,6 +161,12 @@ re-export them.
 - `.nodes` saves its layout, and `.m` / `.l` keep their whole creation
   text through a save and load (upstream #1228, #1194, #1225; tested in
   #119).
+- **Reading binary MIDI no longer throws** (#109). The older MIDI
+  builders (`.noteon`, `.controlchange`, the `.x*out` family, ...) send
+  a list whose characters are the raw message bytes. `PHandle.guiValue`
+  on a `.l` holding one threw `FormatException`, and so did a
+  `Patcher.messages` or `Bus.tap` delivery of one from a `.s`. Strings
+  read from the engine now decode bytes that are not UTF-8 to U+FFFD.
 
 ### MIDI and DSP objects
 
@@ -188,16 +194,49 @@ re-export them.
   Dart, has a patch play it and record the result into a second buffer,
   and reads the recording back. Both run without an audio device.
 
-### Not yet wrapped
+### Host-owned clocks (#108)
 
-- The patcher's file **path resolver** (#107), which maps the file names
-  a patch reads and writes and lifts the write confinement.
-- **Host-owned clocks** (#108), which refuse tempo changes from a patch.
+- `DomainClock.hostOwned` (get / set) and a `hostOwned` parameter on the
+  `DomainClock` constructor wrap `yse_system_set_clock_host_owned` /
+  `yse_system_clock_host_owned`. A host-owned clock is read-only to
+  patches: `.transport`, `.setclock` and `.tempo` cannot change its tempo
+  (each logs one warning naming the clock), while patches still bind to
+  it, read it and count on it, and `DomainClock.setTempo` keeps working.
+  Setting the flag on a clock that no longer exists throws
+  `YseException`.
+
+### Channel writes outside a session (#105)
+
+- `Channel.volume`, `virtual`, `dsp`, `attachReverb()` and `moveTo()` are
+  no-ops when the channel has no live implementation: the pre-built
+  channels (`Channel.master`, `fx`, …) before `System.init*()` or after
+  `System.close()`, and a created channel that outlived its session.
+  `moveTo()` also does nothing under such a parent. Each of these used to
+  segfault the process. A refused `dsp` assignment holds no reference.
+
+### Patcher path resolver (#107)
+
+- `Patcher.pathResolver` wraps `yse_patcher_set_path_resolver` /
+  `yse_patcher_resolve_reply`: a `PatcherPathResolver` gets a
+  `PatcherFileRequest` (the name as the patch gave it, a
+  `PatcherFileAccess` of `read` or `write`, the requesting object's type
+  and ID) for every file the patch reads or writes, and answers with the
+  absolute path to open, or `null` to refuse. It may be asynchronous: the
+  engine parks the file job, and the wrapper posts each request to the
+  isolate through a `NativeCallable.listener`. With a resolver installed
+  the write confinement is lifted and the host decides every path.
+  `Patcher.pathResolverTimeout` (5 s by default) fails an unanswered
+  request. A resolver that throws, or answers with a path of 512 bytes or
+  more, refuses the request and logs it. `dispose()` and `System.close()`
+  remove the resolver; requests still queued to the isolate are refused,
+  and every native request block is freed once.
 
 ### Known upstream issues
 
 Open in yvanvds/yse-soundengine:
 
+- #1352: the engine's channel writers dereference a null
+  implementation outside a session; the wrapper guards them (#105).
 - #1349: once the last sound is disposed nothing renders, and the
   channel peak meters keep the last block's level instead of falling to
   0. Keep one (possibly stopped) sound alive when a meter must fall to

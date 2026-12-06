@@ -103,6 +103,29 @@ void main() {
     ]);
   });
 
+  test(
+    'a binary MIDI message on a .s arrives without throwing (#109)',
+    () async {
+      final p = newPatcher();
+      final noteOn = p.createObject(Obj.mNoteOn, args: '0');
+      final send = p.createObject(Obj.gSend, args: 'midi');
+      p.connect(noteOn, outlet: 0, to: send, inlet: 0);
+
+      final got = <PatcherMessage>[];
+      final sub = p.messages.listen(got.add);
+      addTearDown(sub.cancel);
+
+      noteOn.sendInt(1, 100);
+      noteOn.sendInt(0, 60);
+      await flush();
+      expect(got, hasLength(1));
+      expect(got.single.address, 'midi');
+      final value = got.single.value;
+      expect(value, isA<BusString>());
+      expect((value as BusString).value, contains('\u{FFFD}'));
+    },
+  );
+
   test('pass* to a name nothing receives: true while listened', () async {
     final p = newPatcher();
     expect(p.passFloat(0.5, 'nobody'), isFalse, reason: 'no callback yet');

@@ -529,7 +529,7 @@ allocating nothing.
 process's working directory: standalone buffer files are not routed
 through the patcher's path resolver, so the host resolves a path itself.
 Since libYSE 3.2 a patch's own ``~buffer`` writes are confined to its
-working directory; reaching further needs the host path resolver (dart-yse #107).
+working directory unless the host installs a :py:attr:`Patcher.pathResolver`.
 
 :class:`DspBuffer` (with ``Sound.fromBuffer``) is a different engine
 buffer: single-channel, what a sound plays. The two share no memory and
@@ -666,8 +666,8 @@ engine session too, but not while the engine is shut down: between
 
 Paths are taken as given, relative to the working directory, as for a
 :class:`dsp.SampleBuffer`: they are not routed through the patcher's path
-resolver, and the patch-side write confinement of libYSE 3.2 (dart-yse
-#107) does not apply to a host's :class:`dsp.FileRecorder`.
+resolver, and the patch-side write confinement of libYSE 3.2 does not
+apply to a host's :class:`dsp.FileRecorder`.
 
 .. include:: _generated/dsp/file_stream_player.rst
 

@@ -231,7 +231,8 @@ class System {
   /// Also removes the [occlusion] callback, releases every `Bus`
   /// subscription and tap, closing their streams (re-subscribe after the
   /// next init), clears the send callback of every `Patcher` with a
-  /// `Patcher.messages` listener (closing that stream), forgets every
+  /// `Patcher.messages` listener (closing that stream), removes every
+  /// `Patcher.pathResolver` (install it again after the next init), forgets every
   /// `Channel.busName` (the engine drops the channel's bus subscription with
   /// the session), and drops the Dart references that kept `Channel.dsp`
   /// inserts alive.
@@ -760,9 +761,16 @@ class DomainClock {
 
   /// Create a named clock starting at [tempo] BPM.
   ///
+  /// With [hostOwned] the clock is marked host-owned right after it is
+  /// created, so no patch ever gets to change its tempo (see [hostOwned]).
+  ///
   /// Throws [YseException] if a live clock already owns [name] (first
   /// registration wins).
-  factory DomainClock(String name, {double tempo = 120.0}) {
+  factory DomainClock(
+    String name, {
+    double tempo = 120.0,
+    bool hostOwned = false,
+  }) {
     final b = bindings;
     final sys = b.system_get();
     final status = using((arena) {
@@ -770,7 +778,16 @@ class DomainClock {
       return b.system_create_clock(sys, cname.cast(), tempo);
     });
     checkStatus(status, b);
-    return DomainClock._(b, sys, name);
+    final clock = DomainClock._(b, sys, name);
+    if (hostOwned) {
+      try {
+        clock.hostOwned = true;
+      } catch (_) {
+        clock.dispose();
+        rethrow;
+      }
+    }
+    return clock;
   }
 
   /// Whether a live clock with this [name] currently exists in the engine.
@@ -793,6 +810,33 @@ class DomainClock {
           ramp.inMilliseconds / 1000.0,
         );
       });
+
+  /// Whether this clock's tempo belongs to the host alone.
+  ///
+  /// Patch objects can still bind to a host-owned clock, read it and count
+  /// on it (`.when`, `.timepoint`, `.translate`, and `.metro` / `.delay` /
+  /// `.clocker` after `clock <name>`), but `.transport`, `.setclock` and
+  /// `.tempo` can no longer change its tempo: their writes are ignored and
+  /// each object logs one warning naming the clock. [setTempo] from the host
+  /// keeps working. Set it to `false` to share the tempo again.
+  ///
+  /// The flag belongs to the clock instance in the engine: a clock that is
+  /// destroyed and created again starts shared.
+  ///
+  /// Reads `false` for a disposed or otherwise unknown clock. Setting it
+  /// throws [YseException] when no live clock has [name].
+  bool get hostOwned => using((arena) {
+    final cname = name.toNativeUtf8(allocator: arena);
+    return _b.system_clock_host_owned(_sys, cname.cast()) != 0;
+  });
+
+  set hostOwned(bool value) {
+    final status = using((arena) {
+      final cname = name.toNativeUtf8(allocator: arena);
+      return _b.system_set_clock_host_owned(_sys, cname.cast(), value ? 1 : 0);
+    });
+    checkStatus(status, _b);
+  }
 
   /// Current beat position — the running integral of tempo. Returns 0 for a
   /// disposed or otherwise unknown clock.

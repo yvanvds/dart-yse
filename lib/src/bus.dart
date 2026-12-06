@@ -5,6 +5,7 @@ import 'package:ffi/ffi.dart';
 
 import 'bindings/yse_bindings.g.dart';
 import 'exception.dart';
+import 'ffi_helpers.dart' show decodeCString;
 import 'library.dart';
 
 /// Host access to the engine's global named bus: publish a value to an
@@ -208,9 +209,7 @@ abstract final class Bus {
       // Copy out of engine-owned memory before the call returns; `address`,
       // `str` and `list` all dangle the moment this closure does.
       controller.add((
-        address: address.address == 0
-            ? ''
-            : address.cast<Utf8>().toDartString(),
+        address: decodeCString(address),
         value: _decode(kind, i, f, str, list, listLen),
       ));
     });
@@ -249,9 +248,7 @@ abstract final class Bus {
       case YseBusValueKind.YSE_BUS_FLOAT:
         return BusFloat(f);
       case YseBusValueKind.YSE_BUS_STRING:
-        return BusString(
-          str.address == 0 ? '' : str.cast<Utf8>().toDartString(),
-        );
+        return BusString(decodeCString(str));
       case YseBusValueKind.YSE_BUS_LIST:
         // `list` may be NULL when list_len is 0. asTypedList is a view over
         // engine memory — .toList() copies it into the Dart heap.

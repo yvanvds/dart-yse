@@ -565,6 +565,79 @@ what each call changed; the host draws.
 
 .. include:: _generated/dsp/waveform_event.rst
 
+Streaming
+---------
+
+The processors that stream sound files from disk, record to disk and play
+an SFZ instrument: the engines of a patch's ``~sfplay``, ``~sflist``,
+``~playlist``, ``~sfrecord`` and ``~sfizz``. A
+:class:`dsp.FileStreamPlayer` plays an open file (cue 1) and the numbered
+cues of a :class:`dsp.FileStreamCues` table, which a named table shares
+with the host and other players; a :class:`dsp.FilePlaylist` plays a list
+of clips one at a time; a :class:`dsp.FileRecorder` writes its inputs to a
+file through a ring a background thread drains; a :class:`dsp.SfzSampler`
+plays an ``.sfz`` file or an :class:`dsp.SfzInstrument`.
+
+**Two sides.** Each class has a control side, which opens files and
+allocates, and an audio side, which plays and never waits: the transport,
+the settings, ``process`` and the getters of what the last call did. The
+engine lets the two run on two threads at once; a Dart processor stays on
+its isolate, so both run there, on one thread, which is allowed. The
+class pages say which member is which side. Getters documented as taking
+the control lock may wait while a task of the same processor runs.
+
+**File tasks.** The control calls that open a file (``open``, ``preload``,
+``sync``, ``append``, ``load``, ...) do not run on the calling thread:
+each takes one of the processor's four task slots and the engine's
+background file thread makes the call, one task at a time in the order
+they were submitted. In Dart each returns a ``Future`` that completes when
+the task is done (with its result, such as a clip number) and fails with a
+:class:`YseException` when it fails. A call the engine refuses outright,
+because every slot is taken, throws at once (``droppedTasks`` counts
+those):
+
+.. code-block:: dart
+
+   final player = dsp.FileStreamPlayer(channels: 2);
+   await player.open('loop.wav'); // cue 1 exists once this completes
+   await player.preload(2, file: 'hit.wav', endMs: 250);
+   player.play(1);
+   player.process([left, right]); // block after block
+
+Order is the host's to keep: a transport call that needs what a task opens
+waits for its ``Future``. A finished task holds its slot until it is
+polled once, so the wrapper polls a processor's outstanding tasks on a
+short periodic timer while there are any, drains every slot and stops the
+timer when the last one reports; the timer also keeps the processor
+reachable meanwhile. ``detach: true`` submits a task nobody waits for: the
+``Future`` completes once the task is submitted, its slot frees itself and
+only ``failedTasks`` counts a failure. ``dispose`` waits for the task that
+runs and fails the ones that wait; a ``Future`` that had not reported
+fails with a :class:`YseException`. The background thread runs without an
+engine session too, but not while the engine is shut down: between
+``System.close`` and the next ``System.init`` a task fails at once.
+
+Paths are taken as given, relative to the working directory, as for a
+:class:`dsp.SampleBuffer`: they are not routed through the patcher's path
+resolver, and the patch-side write confinement of libYSE 3.2 (dart-yse
+#107) does not apply to a host's :class:`dsp.FileRecorder`.
+
+.. include:: _generated/dsp/file_stream_player.rst
+
+.. include:: _generated/dsp/file_stream_cues.rst
+
+.. include:: _generated/dsp/stream_cue.rst
+
+.. include:: _generated/dsp/file_playlist.rst
+
+.. include:: _generated/dsp/playlist_clip.rst
+
+.. include:: _generated/dsp/file_recorder.rst
+
+.. include:: _generated/dsp/sfz_sampler.rst
+
+.. include:: _generated/dsp/sfz_instrument.rst
+
 Enums
 -----
 
@@ -691,6 +764,16 @@ Enums
 .. include:: _generated/dsp/waveform_unit.rst
 
 .. include:: _generated/dsp/waveform_mouse.rst
+
+.. include:: _generated/dsp/playlist_setting.rst
+
+.. include:: _generated/dsp/recorder_file_type.rst
+
+.. include:: _generated/dsp/recorder_sample_type.rst
+
+.. include:: _generated/dsp/recorder_dither.rst
+
+.. include:: _generated/dsp/recorder_quantize.rst
 
 Design decisions
 ----------------
@@ -851,6 +934,14 @@ buffers and sampling, #124 streaming, #125 spectral).
    and the time stretch's markers and renders with their progress
    callback.
 
+   The streaming processors (#124) added no shape: the generator covers
+   122 of 180 streaming functions. The rest are the cue table handle
+   (:class:`dsp.FileStreamCues`, a share like a sample buffer), the
+   constructors, the file tasks and their four counters, the calls over
+   several channels, the list getters of structs and the Scala helpers.
+   A file task takes an ``unsigned int*`` for its id, so none fits a
+   generated shape, and each returns a ``Future`` (decision 6).
+
    A :class:`dsp.SampleBuffer` is a ``Finalizable`` share, not an owner:
    ``dispose`` and the ``NativeFinalizer`` on
    ``yse_dsp_sample_buffer_destroy`` each drop exactly the one share the
@@ -892,3 +983,13 @@ buffers and sampling, #124 streaming, #125 spectral).
    disturb the analysis, so a UI isolate can analyse and draw one processor
    between frames. The engine's lock-free hand-over between threads is not
    used across isolates.
+
+   The streaming processors (#124) have a control side and an audio side
+   that the engine lets run on two threads at once; in Dart both run on
+   the processor's isolate. Their file tasks run on the engine's background
+   file thread and report through a lock-free poll. A task call returns a
+   ``Future`` and the processor polls its outstanding tasks from a
+   ``Timer.periodic`` (2 ms) on its own isolate while it has any, never in
+   a busy loop, so every slot is drained; the engine's update tick was not
+   used, as a processor needs no session and may run on an isolate that
+   never calls ``System.update``.

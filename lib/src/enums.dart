@@ -1459,7 +1459,8 @@ enum ScopeTrigger {
       values.firstWhere((e) => e.native == native);
 }
 
-/// The algorithm of a [PitchShifter] or a [Retune].
+/// The algorithm of a [PitchShifter], a [Retune], or the pitch shifter of a
+/// [FileStreamPlayer] or a [FilePlaylist].
 ///
 /// Values match `YSE::DSP::pitchShifter::QUALITY`.
 enum PitchQuality {
@@ -1868,5 +1869,132 @@ enum WaveformMouse {
 
   /// Maps a raw C-side value to its Dart enum.
   static WaveformMouse fromNative(raw.YseDspWaveformMouse native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// A setting a [FilePlaylist] clip may have of its own
+/// ([FilePlaylist.setSetting]) rather than follow the playlist's.
+///
+/// Values match `YSE::DSP::filePlaylist::SETTING`.
+enum PlaylistSetting {
+  /// Whether the clip loops: 0 or not 0.
+  loop(raw.YseDspPlaylistSetting.YSE_DSP_PLAYLIST_LOOP),
+
+  /// The playback speed: 1 normal, below 0 backward.
+  speed(raw.YseDspPlaylistSetting.YSE_DSP_PLAYLIST_SPEED),
+
+  /// The pitch shift as a ratio, above 0.
+  pitchShift(raw.YseDspPlaylistSetting.YSE_DSP_PLAYLIST_PITCHSHIFT),
+
+  /// The pitch shift in cents, on top of [pitchShift].
+  pitchShiftCents(raw.YseDspPlaylistSetting.YSE_DSP_PLAYLIST_PITCHSHIFTCENT),
+
+  /// Whether the speed changes only the tempo: 0 or not 0.
+  timeStretch(raw.YseDspPlaylistSetting.YSE_DSP_PLAYLIST_TIMESTRETCH),
+
+  /// The pitch shifter's algorithm, a [PitchQuality] index (0 to 3).
+  quality(raw.YseDspPlaylistSetting.YSE_DSP_PLAYLIST_QUALITY);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspPlaylistSetting native;
+  const PlaylistSetting(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static PlaylistSetting fromNative(raw.YseDspPlaylistSetting native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// The kind of file a [FileRecorder] makes ([FileRecorder.open]).
+///
+/// Values match `YSE::DSP::fileRecorder::FILE_TYPE`.
+enum RecorderFileType {
+  /// From the path's extension; AIFF for an extension it does not know.
+  auto(raw.YseDspRecorderFileType.YSE_DSP_RECORDER_FILE_AUTO),
+  aiff(raw.YseDspRecorderFileType.YSE_DSP_RECORDER_FILE_AIFF),
+  wav(raw.YseDspRecorderFileType.YSE_DSP_RECORDER_FILE_WAV),
+
+  /// 8, 16 or 24-bit integers; 24-bit for any other sample type.
+  flac(raw.YseDspRecorderFileType.YSE_DSP_RECORDER_FILE_FLAC),
+
+  /// Ogg Vorbis; it takes no sample type.
+  ogg(raw.YseDspRecorderFileType.YSE_DSP_RECORDER_FILE_OGG),
+  au(raw.YseDspRecorderFileType.YSE_DSP_RECORDER_FILE_AU),
+  caf(raw.YseDspRecorderFileType.YSE_DSP_RECORDER_FILE_CAF),
+  w64(raw.YseDspRecorderFileType.YSE_DSP_RECORDER_FILE_W64),
+
+  /// Raw samples without a header.
+  headerless(raw.YseDspRecorderFileType.YSE_DSP_RECORDER_FILE_RAW);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspRecorderFileType native;
+  const RecorderFileType(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static RecorderFileType fromNative(raw.YseDspRecorderFileType native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// How a [FileRecorder] stores each sample of the next file.
+///
+/// Values match `YSE::DSP::fileRecorder::SAMPLE_TYPE`.
+enum RecorderSampleType {
+  int8(raw.YseDspRecorderSampleType.YSE_DSP_RECORDER_INT8),
+
+  /// The default.
+  int16(raw.YseDspRecorderSampleType.YSE_DSP_RECORDER_INT16),
+  int24(raw.YseDspRecorderSampleType.YSE_DSP_RECORDER_INT24),
+  int32(raw.YseDspRecorderSampleType.YSE_DSP_RECORDER_INT32),
+  float32(raw.YseDspRecorderSampleType.YSE_DSP_RECORDER_FLOAT32),
+  float64(raw.YseDspRecorderSampleType.YSE_DSP_RECORDER_FLOAT64),
+  mulaw(raw.YseDspRecorderSampleType.YSE_DSP_RECORDER_MULAW),
+  alaw(raw.YseDspRecorderSampleType.YSE_DSP_RECORDER_ALAW);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspRecorderSampleType native;
+  const RecorderSampleType(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static RecorderSampleType fromNative(raw.YseDspRecorderSampleType native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// What a [FileRecorder] adds before it quantizes integer samples.
+///
+/// Values match `YSE::DSP::fileRecorder::DITHER`.
+enum RecorderDither {
+  /// Nothing (the default).
+  off(raw.YseDspRecorderDither.YSE_DSP_RECORDER_DITHER_OFF),
+
+  /// Triangular noise of one step either way.
+  triangular(raw.YseDspRecorderDither.YSE_DSP_RECORDER_DITHER_TRIANGULAR),
+
+  /// Triangular noise with first-order error feedback.
+  noiseShaped(raw.YseDspRecorderDither.YSE_DSP_RECORDER_DITHER_NOISE_SHAPED);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspRecorderDither native;
+  const RecorderDither(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static RecorderDither fromNative(raw.YseDspRecorderDither native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// How a [FileRecorder] quantizes integer samples.
+///
+/// Values match `YSE::DSP::fileRecorder::QUANTIZE`.
+enum RecorderQuantize {
+  /// To the nearest step (the default).
+  round(raw.YseDspRecorderQuantize.YSE_DSP_RECORDER_ROUND),
+
+  /// To the step below.
+  floor(raw.YseDspRecorderQuantize.YSE_DSP_RECORDER_FLOOR);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspRecorderQuantize native;
+  const RecorderQuantize(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static RecorderQuantize fromNative(raw.YseDspRecorderQuantize native) =>
       values.firstWhere((e) => e.native == native);
 }

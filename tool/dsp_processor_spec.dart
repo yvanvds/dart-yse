@@ -74,6 +74,11 @@ const dspEnums = <String, String>{
   'YseDspWaveformMode': 'WaveformMode',
   'YseDspWaveformOutput': 'WaveformOutput',
   'YseDspWaveformSnap': 'WaveformSnap',
+  'YseDspPlaylistSetting': 'PlaylistSetting',
+  'YseDspRecorderFileType': 'RecorderFileType',
+  'YseDspRecorderSampleType': 'RecorderSampleType',
+  'YseDspRecorderDither': 'RecorderDither',
+  'YseDspRecorderQuantize': 'RecorderQuantize',
 };
 
 /// Member suffix → the doc of a member with that suffix and no doc of its
@@ -161,9 +166,11 @@ final class DspCategory {
   final bool signalsAreSettings;
 
   /// C class token → Dart class name, for the handle types of the header
-  /// that are not processors (`sample_buffer`, `sample_set`): their
-  /// functions take no `YseDspProcessor*`, so every one is hand-written and
-  /// no mixin is generated for them.
+  /// that are not processors (`sample_buffer`, `sample_set`,
+  /// `file_stream_cues`) and the function groups that belong to no one
+  /// processor class (`file_task`, the file tasks every streaming processor
+  /// has; `sfz_scala`, static helpers): every one of their functions is
+  /// hand-written and no mixin is generated for them.
   final Map<String, String> handles;
 }
 
@@ -181,6 +188,7 @@ const dspCategories = <DspCategory>[
   routing,
   sampleBuffer,
   sampling,
+  streaming,
 ];
 
 /// yse_dsp_filters.h.
@@ -2347,5 +2355,147 @@ const sampling = DspCategory(
         'down rather than up; off by default.',
     'yse_dsp_waveform_view_set_channel':
         'The channel shown and drawn, from 0; 0 by default.',
+  },
+);
+
+/// yse_dsp_streaming.h.
+const streaming = DspCategory(
+  header: 'yse_dsp_streaming.h',
+  library: 'dsp_streaming.dart',
+  classes: {
+    'file_stream_player': 'FileStreamPlayer',
+    'file_playlist': 'FilePlaylist',
+    'file_recorder': 'FileRecorder',
+    'sfz_sampler': 'SfzSampler',
+  },
+  handles: {
+    'file_stream_cues': 'FileStreamCues',
+    'file_task': 'FileTasks',
+    'sfz_scala': 'SfzSampler',
+  },
+  bools: {
+    'yse_dsp_file_stream_player_get_playing',
+    'yse_dsp_file_stream_player_get_paused',
+    'yse_dsp_file_playlist_get_paused',
+    'yse_dsp_file_recorder_get_open',
+    'yse_dsp_file_recorder_get_pending',
+    'yse_dsp_file_recorder_get_recording',
+    'yse_dsp_sfz_sampler_get_loaded',
+    'yse_dsp_sfz_sampler_get_sustain',
+  },
+  names: {
+    // `open` is the task that opens a file.
+    'yse_dsp_file_recorder_get_open': 'isOpen',
+    'yse_dsp_file_recorder_get_pending': 'writePending',
+    // A playlist reports clip numbers, not flags.
+    'yse_dsp_file_playlist_get_started': 'startedClip',
+    'yse_dsp_file_playlist_get_done': 'doneClip',
+    'yse_dsp_file_playlist_get_looped': 'loopedClip',
+    'yse_dsp_file_playlist_get_playing': 'playingClip',
+    'yse_dsp_file_stream_player_get_cue': 'playingCue',
+  },
+  droppedResults: {'yse_dsp_sfz_sampler_set_scale'},
+  docs: {
+    'yse_dsp_file_stream_player_seek':
+        'Plays the open file from [startMs] to [endMs] (0 or below: its '
+        'end).',
+    'yse_dsp_file_stream_player_stop': 'Stops playback.',
+    'yse_dsp_file_stream_player_pause': 'Pauses playback where it is.',
+    'yse_dsp_file_stream_player_resume':
+        'Resumes playback paused with [pause].',
+    'yse_dsp_file_stream_player_set_loop':
+        'Whether every cue loops; off by default.',
+    'yse_dsp_file_stream_player_set_loop_one':
+        'The one cue that loops, 0 for none; 0 by default.',
+    'yse_dsp_file_stream_player_set_modout':
+        'Whether the outputs past the file\'s channels repeat them (rather '
+        'than stay silent); off by default.',
+    'yse_dsp_file_stream_player_set_time_stretch':
+        'Whether the speed changes only the tempo, not the pitch; off by '
+        'default.',
+    'yse_dsp_file_stream_player_has_cue':
+        'Whether the player has a stream for cue [number] (1: an open '
+        'file), as of the last process call.',
+    'yse_dsp_file_stream_player_get_playing':
+        'Whether a cue plays (paused or not).',
+    'yse_dsp_file_stream_player_get_paused': 'Whether playback is paused.',
+    'yse_dsp_file_playlist_get_count':
+        'The number of clips in the list. Never waits on the disk.',
+    'yse_dsp_file_playlist_stop': 'Stops playback.',
+    'yse_dsp_file_playlist_pause': 'Pauses playback where it is.',
+    'yse_dsp_file_playlist_resume': 'Resumes playback paused with [pause].',
+    'yse_dsp_file_playlist_set_loop':
+        'Whether a clip loops, unless it says otherwise; off by default.',
+    'yse_dsp_file_playlist_set_speed':
+        'The speed, unless a clip says otherwise: 1 normal, below 0 '
+        'backward; not a finite number is ignored. 1 by default.',
+    'yse_dsp_file_playlist_get_paused':
+        'Whether playback is paused. Any thread.',
+    'yse_dsp_file_playlist_set_pitch_shift':
+        'The playlist\'s pitch shift as a ratio, which a clip\'s own '
+        'overrides; not a finite number above 0 is ignored. 1 by default.',
+    'yse_dsp_file_playlist_set_pitch_shift_cents':
+        'The playlist\'s pitch shift in cents, on top of [pitchShift], which '
+        'a clip\'s own overrides; not finite is ignored. 0 by default.',
+    'yse_dsp_file_playlist_set_time_stretch':
+        'Whether the speed changes only the tempo, unless a clip says '
+        'otherwise; off by default.',
+    'yse_dsp_file_playlist_set_quality':
+        'The pitch shifter\'s algorithm, unless a clip says otherwise.',
+    'yse_dsp_file_playlist_set_report_progress':
+        'Whether a progress report ([progressDue]) falls due every 50 ms of '
+        'play.',
+    'yse_dsp_file_recorder_get_inputs': 'The number of inputs.',
+    'yse_dsp_file_recorder_set_sample_type':
+        'How the next file stores samples; [RecorderSampleType.int16] by '
+        'default. Any thread.',
+    'yse_dsp_file_recorder_set_byte_swap':
+        'Whether a [RecorderFileType.headerless] file has the byte order '
+        'opposite to this machine\'s; off by default.',
+    'yse_dsp_file_recorder_set_dither':
+        'The dither of integer samples, from the next write; '
+        '[RecorderDither.off] by default.',
+    'yse_dsp_file_recorder_set_sort_loop':
+        'Whether a [loop] recording is put in order, oldest frame first, '
+        'when its file is finished.',
+    'yse_dsp_file_recorder_record':
+        'Starts recording into the open file until stopped, or stops (and '
+        'closes the open file when nothing records). Each open records '
+        'once.',
+    'yse_dsp_file_recorder_record_for':
+        'Records for [ms] milliseconds, then stops; 0 or less records until '
+        'stopped.',
+    'yse_dsp_file_recorder_get_ring_frames':
+        'The length of the ring the audio side records into, in frames.',
+    'yse_dsp_file_recorder_set_quantization':
+        'How integer samples are quantized, from the next write; '
+        '[RecorderQuantize.round] by default.',
+    'yse_dsp_file_recorder_loop':
+        'Records until stopped, keeping the last [ms] milliseconds (not into '
+        'a FLAC or Ogg file).',
+    'yse_dsp_sfz_sampler_get_loaded':
+        'Whether an instrument was handed over. Any thread.',
+    'yse_dsp_sfz_sampler_set_sustain':
+        'Whether the sustain pedal is down; letting it up releases the notes '
+        'it held.',
+    'yse_dsp_sfz_sampler_note_on':
+        'Starts key [note] (0 .. 127) at [velocity] (0 to 1; 0 is a note '
+        'off).',
+    'yse_dsp_sfz_sampler_note_off':
+        'Releases key [note] (held while the pedal is down).',
+    'yse_dsp_sfz_sampler_set_base':
+        'The frequency of the [reference] key, in Hz; 0 or less, or not '
+        'finite, is ignored. 440 by default.',
+    'yse_dsp_sfz_sampler_pitch':
+        'The frequency key [note] sounds at under the tuning, in Hz.',
+    'yse_dsp_sfz_sampler_process':
+        'Renders into [left] and [right], both required.',
+    'yse_dsp_sfz_sampler_midi':
+        'Plays one raw MIDI channel message (any channel): a note on or off, '
+        'controllers 64 (sustain), 120, 121 and 123, or the pitch wheel.',
+    'yse_dsp_sfz_sampler_set_scale':
+        'Sets the scale: [cents] holds the degrees above the [middle] key in '
+        'cents, the last one the period (at most 128); an empty list is '
+        'equal temperament.',
   },
 );

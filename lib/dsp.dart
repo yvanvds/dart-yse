@@ -1,8 +1,9 @@
 /// Standalone DSP processors: the engine's `YSE::DSP` class library
 /// (filters, oscillators, envelopes, the phasor toolkit, operators,
-/// analysis, delays, dynamics, routing, sampling, ...) as objects your code
-/// runs one block at a time on its own samples, and the shared sample
-/// buffers ([SampleBuffer]) they and every patch's `~buffer` read.
+/// analysis, delays, dynamics, routing, sampling, streaming from disk, ...)
+/// as objects your code runs one block at a time on its own samples, and
+/// the shared sample buffers ([SampleBuffer]) they and every patch's
+/// `~buffer` read.
 ///
 /// A processor is not attached to a sound or channel and the engine never
 /// runs it, so it needs no session and works on any isolate: offline
@@ -32,8 +33,9 @@
 ///
 /// The readers of the display analysers ([ScopeCapture], [SpectrumAnalyzer],
 /// [PlotData]) return the value classes a patcher's display objects read
-/// into ([ScopeTrace], [SpectrumFrame], [PlotFrame]). Both libraries export
-/// the same declarations, so those names never clash.
+/// into ([ScopeTrace], [SpectrumFrame], [PlotFrame]), and an [SfzSampler]
+/// plays the [SfzInstrument] a synth's sampler voices play. Both libraries
+/// export the same declarations, so those names never clash.
 library;
 
 export 'src/displays.dart'
@@ -188,6 +190,15 @@ export 'src/dsp_sampling.dart'
         WaveReader,
         WaveformEvent,
         WaveformView;
+export 'src/dsp_streaming.dart'
+    show
+        FilePlaylist,
+        FileRecorder,
+        FileStreamCues,
+        FileStreamPlayer,
+        PlaylistClip,
+        SfzSampler,
+        StreamCue;
 export 'src/enums.dart'
     show
         AdsrStage,
@@ -214,8 +225,13 @@ export 'src/enums.dart'
         PhasorWhatMode,
         PitchQuality,
         PlotFilter,
+        PlaylistSetting,
         PlotScale,
         RampDurationMode,
+        RecorderDither,
+        RecorderFileType,
+        RecorderQuantize,
+        RecorderSampleType,
         RateSync,
         SampleFile,
         SampleWindow,
@@ -252,3 +268,4 @@ export 'src/enums.dart'
         WaveformUnit,
         ZigzagLoop,
         ZigzagMode;
+export 'src/synth.dart' show SfzInstrument;

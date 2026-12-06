@@ -95,6 +95,110 @@ section, ``a0 a1 a2 b1 b2``, the feedback coefficients subtracted.
 
 .. include:: _generated/dsp/z_plane.rst
 
+Oscillators and noise
+---------------------
+
+Generators have no audio input: ``process`` takes the output block first and
+the settings a call reads as numbers (``phasor.process(block, frequency:
+440)``); ``processSignal`` and the like read those settings per sample from
+more blocks. The phase shapers (:class:`dsp.Kink`, :class:`dsp.TriangleShape`,
+:class:`dsp.TrapezoidShape`) read a 0 .. 1 ``phase`` block, a
+:class:`dsp.Phasor`'s output, and have a per-sample formula as a static
+``value``. The noise generators start from a fixed seed, so a render
+repeats; ``seed`` restarts them.
+
+.. include:: _generated/dsp/phasor.rst
+
+.. include:: _generated/dsp/cycle.rst
+
+.. include:: _generated/dsp/bl_saw.rst
+
+.. include:: _generated/dsp/bl_rect.rst
+
+.. include:: _generated/dsp/bl_tri.rst
+
+.. include:: _generated/dsp/pink_noise.rst
+
+.. include:: _generated/dsp/band_limited_random.rst
+
+.. include:: _generated/dsp/click.rst
+
+.. include:: _generated/dsp/pulse_train.rst
+
+.. include:: _generated/dsp/kink.rst
+
+.. include:: _generated/dsp/oscillator_bank.rst
+
+.. include:: _generated/dsp/triangle_shape.rst
+
+.. include:: _generated/dsp/trapezoid_shape.rst
+
+.. include:: _generated/dsp/sample_counter.rst
+
+Envelopes and sequencers
+------------------------
+
+Several of these report what the last ``process`` call did (an envelope that
+started or finished, a zigzag that reached its end, the events a sequencer
+fired): poll them after the call; they cover every sample it wrote. Side
+outputs (an ADSR's gate, a line's activity, a zigzag's index) are optional
+blocks: pass only the ones you read. Lists cross as Dart lists, copied.
+
+.. include:: _generated/dsp/adsr.rst
+
+.. include:: _generated/dsp/curve_segments.rst
+
+.. include:: _generated/dsp/line_segments.rst
+
+.. include:: _generated/dsp/zigzag.rst
+
+.. include:: _generated/dsp/techno.rst
+
+.. include:: _generated/dsp/event_sequencer.rst
+
+.. include:: _generated/dsp/updown.rst
+
+.. include:: _generated/dsp/shape_envelope.rst
+
+.. include:: _generated/dsp/triggered_ramp.rst
+
+Phasor toolkit and clock followers
+----------------------------------
+
+Most of these read a 0 .. 1 ramp, a :class:`dsp.Phasor`'s output, and derive
+rhythm from it: faster or slower ramps, subdivisions, swing, triggers at
+given phases, step sequences. A :class:`dsp.BeatSpan` turns the one beat a
+clock gives per block into a beat for every sample, for
+:meth:`dsp.ClockFollower.processSpan` and :meth:`dsp.Phasor.processSpan`.
+
+.. include:: _generated/dsp/phasor_rate.rst
+
+.. include:: _generated/dsp/phasor_subdiv.rst
+
+.. include:: _generated/dsp/phasor_step_div.rst
+
+.. include:: _generated/dsp/phasor_swing.rst
+
+.. include:: _generated/dsp/phasor_twist.rst
+
+.. include:: _generated/dsp/phasor_where.rst
+
+.. include:: _generated/dsp/phasor_what.rst
+
+.. include:: _generated/dsp/step_counter.rst
+
+.. include:: _generated/dsp/step_function.rst
+
+.. include:: _generated/dsp/sample_hold_memory.rst
+
+.. include:: _generated/dsp/signal_stash.rst
+
+.. include:: _generated/dsp/snowfall.rst
+
+.. include:: _generated/dsp/beat_span.rst
+
+.. include:: _generated/dsp/clock_follower.rst
+
 Enums
 -----
 
@@ -109,6 +213,48 @@ Enums
 .. include:: _generated/dsp/design_units.rst
 
 .. include:: _generated/dsp/band_mode.rst
+
+.. include:: _generated/dsp/adsr_stage.rst
+
+.. include:: _generated/dsp/curve_shape.rst
+
+.. include:: _generated/dsp/zigzag_loop.rst
+
+.. include:: _generated/dsp/zigzag_mode.rst
+
+.. include:: _generated/dsp/ramp_duration_mode.rst
+
+.. include:: _generated/dsp/rate_sync.rst
+
+.. include:: _generated/dsp/subdiv_silent.rst
+
+.. include:: _generated/dsp/subdiv_update.rst
+
+.. include:: _generated/dsp/phasor_what_mode.rst
+
+.. include:: _generated/dsp/step_counter_direction.rst
+
+.. include:: _generated/dsp/step_counter_sync.rst
+
+.. include:: _generated/dsp/step_function_sync.rst
+
+.. include:: _generated/dsp/memory_direction.rst
+
+.. include:: _generated/dsp/sash_mode.rst
+
+.. include:: _generated/dsp/stash_trigger.rst
+
+.. include:: _generated/dsp/stash_mode.rst
+
+.. include:: _generated/dsp/stash_range.rst
+
+.. include:: _generated/dsp/stash_interpolation.rst
+
+.. include:: _generated/dsp/snowfall_boundary.rst
+
+.. include:: _generated/dsp/snowfall_end.rst
+
+.. include:: _generated/dsp/snowfall_start.rst
 
 Design decisions
 ----------------
@@ -213,6 +359,21 @@ buffers and sampling, #124 streaming, #125 spectral).
    ``test/gen_dsp_processors_test.dart`` fail when the generated files drift
    from the pinned headers, and a coverage test fails until every function
    of a wrapped header is wrapped or listed as deliberately unwrapped.
+
+   The generator categories (#120: oscillators, envelopes, the phasor
+   toolkit) added the shapes generators need: block calls that take some
+   settings as numbers (``process(output, frequency: 440)``, the output
+   block positional and first when there is no ``in`` input), optional
+   per-sample inputs, list setters (``setPattern(List<double>)``, copied),
+   ``is_X`` flags, 64-bit counts, scalar calls with a result, and
+   ``processSample`` calls with several inputs. Header docs are read in Dart
+   terms: a C enum value becomes a reference to its Dart value, a flag's
+   "(0 / 1)" goes, and a bare trailing default ("Off.", "0.5.") reads
+   "... by default". The generator covers 120 of 141 oscillator functions,
+   166 of 192 envelope functions and 175 of 203 toolkit functions; the rest
+   are constructors, records for multi-output samples, multi-list setters,
+   text events and clock bytes. ``YseDspSampleBuffer`` is not wrapped yet,
+   so ``yse_dsp_cycle_set_buffer`` waits for the sample buffers (#123).
 
 6. Threading: processors are exempt from the ``System.init()`` isolate rule
    A processor touches none of the engine's per-isolate command queues:

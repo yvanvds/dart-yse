@@ -650,13 +650,14 @@ base mixin _FilterCoefficientsGenerated on DspProcessor {
     return written;
   }
 
-  /// Produces [length] samples, reading [frequency], [gain] and [q] per sample
-  /// (one value per sample, which also updates the matching settings), into
-  /// [a0], [a1], [a2], [b1] and [b2]. Every output is optional: pass only the
-  /// ones you read. Every block must hold at least [length] samples, and an
-  /// output may be an input block (in place). Returns the number of samples
-  /// written. The frequency, gain and Q read per sample from three arrays of
-  /// `length` samples; all three are required.
+  /// Produces [length] samples (by default as many as [frequency] holds),
+  /// reading [frequency], [gain] and [q] per sample (one value per sample,
+  /// which also updates the matching settings), into [a0], [a1], [a2], [b1] and
+  /// [b2]. Every output is optional: pass only the ones you read. Every block
+  /// must hold at least [length] samples, and an output may be an input block
+  /// (in place). Returns the number of samples written. The frequency, gain and
+  /// Q read per sample from three arrays of `length` samples; all three are
+  /// required.
   int processSignal({
     required DspBlock frequency,
     required DspBlock gain,

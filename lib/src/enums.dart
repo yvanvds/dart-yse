@@ -647,3 +647,494 @@ enum BandMode {
   static BandMode fromNative(raw.YseDspBandMode native) =>
       values.firstWhere((e) => e.native == native);
 }
+
+/// The segment an [Adsr] envelope is in ([Adsr.stage]).
+///
+/// Values match `YSE::DSP::adsr::STAGE`.
+enum AdsrStage {
+  /// At rest, output 0.
+  idle(raw.YseDspAdsrStage.YSE_DSP_ADSR_IDLE),
+  attack(raw.YseDspAdsrStage.YSE_DSP_ADSR_ATTACK),
+  decay(raw.YseDspAdsrStage.YSE_DSP_ADSR_DECAY),
+  sustain(raw.YseDspAdsrStage.YSE_DSP_ADSR_SUSTAIN),
+  release(raw.YseDspAdsrStage.YSE_DSP_ADSR_RELEASE),
+
+  /// The ramp down to 0 before a restart.
+  retrigger(raw.YseDspAdsrStage.YSE_DSP_ADSR_RETRIGGER);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspAdsrStage native;
+  const AdsrStage(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static AdsrStage fromNative(raw.YseDspAdsrStage native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// The curve formula of a [CurveSegments] segment ([CurveSegments.shape]).
+///
+/// Values match `YSE::DSP::curveSegments::SHAPE`.
+enum CurveShape {
+  /// `f^((1 + c) / (1 - c))` for a curve `c`, the `.function` curve.
+  power(raw.YseDspCurveShape.YSE_DSP_CURVE_POWER),
+
+  /// A true exponential.
+  exponential(raw.YseDspCurveShape.YSE_DSP_CURVE_EXPONENTIAL);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspCurveShape native;
+  const CurveShape(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static CurveShape fromNative(raw.YseDspCurveShape native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// What a [Zigzag] does at the end of its range ([Zigzag.loopMode]).
+///
+/// Values match `YSE::DSP::zigzag::LOOP`.
+enum ZigzagLoop {
+  /// Stop.
+  off(raw.YseDspZigzagLoop.YSE_DSP_ZIGZAG_LOOP_OFF),
+
+  /// Start again from the other end.
+  on(raw.YseDspZigzagLoop.YSE_DSP_ZIGZAG_LOOP_ON),
+
+  /// Turn round.
+  pendulum(raw.YseDspZigzagLoop.YSE_DSP_ZIGZAG_LOOP_PENDULUM);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspZigzagLoop native;
+  const ZigzagLoop(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static ZigzagLoop fromNative(raw.YseDspZigzagLoop native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// What a [Zigzag.bang] and a [Zigzag] input signal do ([Zigzag.mode]).
+///
+/// Values match `YSE::DSP::zigzag::MODE`.
+enum ZigzagMode {
+  /// A bang jumps to the start; the input is an index.
+  start(raw.YseDspZigzagMode.YSE_DSP_ZIGZAG_START),
+
+  /// A bang jumps to the start; a falling input is a bang.
+  trigger(raw.YseDspZigzagMode.YSE_DSP_ZIGZAG_TRIGGER),
+
+  /// A bang steps to the next point; a falling input is a bang.
+  step(raw.YseDspZigzagMode.YSE_DSP_ZIGZAG_STEP);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspZigzagMode native;
+  const ZigzagMode(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static ZigzagMode fromNative(raw.YseDspZigzagMode native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// When a [TriggeredRamp] reads its duration ([TriggeredRamp.mode]).
+///
+/// Values match `YSE::DSP::triggeredRamp::durationMode`.
+enum RampDurationMode {
+  /// At the trigger, fixed for the ramp.
+  atStart(raw.YseDspRampDurationMode.YSE_DSP_RAMP_DURATION_AT_START),
+
+  /// At every sample, rescaling what is left.
+  continuous(raw.YseDspRampDurationMode.YSE_DSP_RAMP_DURATION_CONTINUOUS);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspRampDurationMode native;
+  const RampDurationMode(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static RampDurationMode fromNative(raw.YseDspRampDurationMode native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// When a [PhasorRate] ramp is brought back in phase ([PhasorRate.sync]).
+///
+/// Values match `YSE::DSP::phasorRate::syncMode`.
+enum RateSync {
+  /// At every input wrap.
+  cycle(raw.YseDspRateSync.YSE_DSP_RATE_SYNC_CYCLE),
+
+  /// Whenever the multiplier changes.
+  lock(raw.YseDspRateSync.YSE_DSP_RATE_SYNC_LOCK),
+
+  /// Never.
+  off(raw.YseDspRateSync.YSE_DSP_RATE_SYNC_OFF);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspRateSync native;
+  const RateSync(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static RateSync fromNative(raw.YseDspRateSync native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// The index a [PhasorSubdiv] reports for a sub-ramp that does not play
+/// ([PhasorSubdiv.silentMode]).
+///
+/// Values match `YSE::DSP::phasorSubdiv::silent`.
+enum SubdivSilent {
+  /// The index of the last step that played.
+  hold(raw.YseDspSubdivSilent.YSE_DSP_SUBDIV_SILENT_HOLD),
+
+  /// -1.
+  minusOne(raw.YseDspSubdivSilent.YSE_DSP_SUBDIV_SILENT_MINUS_ONE);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspSubdivSilent native;
+  const SubdivSilent(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static SubdivSilent fromNative(raw.YseDspSubdivSilent native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// When a new [PhasorSubdiv] subdivision or duration pattern lands
+/// ([PhasorSubdiv.syncUpdate]).
+///
+/// Values match `YSE::DSP::phasorSubdiv::update`.
+enum SubdivUpdate {
+  /// On the next sample.
+  now(raw.YseDspSubdivUpdate.YSE_DSP_SUBDIV_UPDATE_NOW),
+
+  /// When the next output step starts.
+  output(raw.YseDspSubdivUpdate.YSE_DSP_SUBDIV_UPDATE_OUTPUT),
+
+  /// When the input next wraps.
+  input(raw.YseDspSubdivUpdate.YSE_DSP_SUBDIV_UPDATE_INPUT);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspSubdivUpdate native;
+  const SubdivUpdate(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static SubdivUpdate fromNative(raw.YseDspSubdivUpdate native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// How a [PhasorWhat] matches a ramp against its phase values
+/// ([PhasorWhat.setTriggerMode]).
+///
+/// Values match `YSE::DSP::phasorWhat::TRIGGER_MODE`.
+enum PhasorWhatMode {
+  /// The previous sample at or below the value, the current one above it.
+  ascending(raw.YseDspPhasorWhatMode.YSE_DSP_PHASOR_WHAT_ASCENDING),
+
+  /// The previous sample at or above the value, the current one below it.
+  descending(raw.YseDspPhasorWhatMode.YSE_DSP_PHASOR_WHAT_DESCENDING),
+
+  /// Either way, so a rising and a falling ramp trigger alike.
+  both(raw.YseDspPhasorWhatMode.YSE_DSP_PHASOR_WHAT_BOTH),
+
+  /// Every sample exactly equal to the value: for stepped inputs rather
+  /// than ramps.
+  equals(raw.YseDspPhasorWhatMode.YSE_DSP_PHASOR_WHAT_EQUALS);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspPhasorWhatMode native;
+  const PhasorWhatMode(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static PhasorWhatMode fromNative(raw.YseDspPhasorWhatMode native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// Which jumps of the input a [StepCounter] counts
+/// ([StepCounter.setDirection]).
+///
+/// Values match `YSE::DSP::stepCounter::DIRECTION`.
+enum StepCounterDirection {
+  /// Rises and falls.
+  both(raw.YseDspStepCounterDirection.YSE_DSP_STEP_COUNTER_BOTH),
+
+  /// Rises only.
+  up(raw.YseDspStepCounterDirection.YSE_DSP_STEP_COUNTER_UP),
+
+  /// Falls only.
+  down(raw.YseDspStepCounterDirection.YSE_DSP_STEP_COUNTER_DOWN);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspStepCounterDirection native;
+  const StepCounterDirection(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static StepCounterDirection fromNative(
+    raw.YseDspStepCounterDirection native,
+  ) => values.firstWhere((e) => e.native == native);
+}
+
+/// When a new [StepCounter] count sequence takes effect
+/// ([StepCounter.setSyncUpdate]).
+///
+/// Values match `YSE::DSP::stepCounter::SYNC`.
+enum StepCounterSync {
+  /// At once.
+  immediate(raw.YseDspStepCounterSync.YSE_DSP_STEP_COUNTER_IMMEDIATE),
+
+  /// At the end of the step playing.
+  afterStep(raw.YseDspStepCounterSync.YSE_DSP_STEP_COUNTER_AFTER_STEP),
+
+  /// At the end of the last step.
+  afterSequence(raw.YseDspStepCounterSync.YSE_DSP_STEP_COUNTER_AFTER_SEQUENCE);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspStepCounterSync native;
+  const StepCounterSync(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static StepCounterSync fromNative(raw.YseDspStepCounterSync native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// When a new [StepFunction] breakpoint pattern takes effect
+/// ([StepFunction.setSyncUpdate]).
+///
+/// Values match `YSE::DSP::stepFunction::SYNC`.
+enum StepFunctionSync {
+  /// On the next sample.
+  immediate(raw.YseDspStepFunctionSync.YSE_DSP_STEP_FUNCTION_IMMEDIATE),
+
+  /// When the input next wraps.
+  inputReset(raw.YseDspStepFunctionSync.YSE_DSP_STEP_FUNCTION_INPUT_RESET),
+
+  /// When the sequence completes.
+  sequenceEnd(raw.YseDspStepFunctionSync.YSE_DSP_STEP_FUNCTION_SEQUENCE_END);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspStepFunctionSync native;
+  const StepFunctionSync(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static StepFunctionSync fromNative(raw.YseDspStepFunctionSync native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// How the read position of a [SampleHoldMemory] or [SignalStash] moves on
+/// an advance.
+///
+/// Values match `YSE::DSP::sampleHoldMemory::DIRECTION` and
+/// `YSE::DSP::signalStash::DIRECTION`.
+enum MemoryDirection {
+  /// One place on.
+  forward(raw.YseDspMemoryDirection.YSE_DSP_MEMORY_FORWARD),
+
+  /// One place back.
+  reverse(raw.YseDspMemoryDirection.YSE_DSP_MEMORY_REVERSE),
+
+  /// Any place, with replacement.
+  random(raw.YseDspMemoryDirection.YSE_DSP_MEMORY_RANDOM),
+
+  /// Each place once per round, in random order.
+  urn(raw.YseDspMemoryDirection.YSE_DSP_MEMORY_URN);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspMemoryDirection native;
+  const MemoryDirection(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static MemoryDirection fromNative(raw.YseDspMemoryDirection native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// How a [SampleHoldMemory] reads its advance trigger
+/// ([SampleHoldMemory.setMode]).
+///
+/// Values match `YSE::DSP::sampleHoldMemory::MODE`.
+enum SashMode {
+  /// A rise past the level advances.
+  level(raw.YseDspSashMode.YSE_DSP_SASH_LEVEL),
+
+  /// The trigger is the read position. (`INDEX` in C++; `index` is taken by
+  /// every Dart enum.)
+  indexed(raw.YseDspSashMode.YSE_DSP_SASH_INDEX),
+
+  /// The trigger is a phase across the memory.
+  subdivision(raw.YseDspSashMode.YSE_DSP_SASH_SUBDIVISION);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspSashMode native;
+  const SashMode(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static SashMode fromNative(raw.YseDspSashMode native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// When a [SignalStash] trigger fires.
+///
+/// Values match `YSE::DSP::signalStash::TRIGGER_MODE`.
+enum StashTrigger {
+  /// From at or below the level to above it.
+  ascending(raw.YseDspStashTrigger.YSE_DSP_STASH_TRIGGER_ASCENDING),
+
+  /// From at or above the level to below it.
+  descending(raw.YseDspStashTrigger.YSE_DSP_STASH_TRIGGER_DESCENDING),
+
+  /// [ascending] or [descending].
+  both(raw.YseDspStashTrigger.YSE_DSP_STASH_TRIGGER_BOTH),
+
+  /// Every sample equal to the level.
+  equals(raw.YseDspStashTrigger.YSE_DSP_STASH_TRIGGER_EQUALS),
+
+  /// From 0 to any other value; the level is ignored.
+  zeroToNonzero(raw.YseDspStashTrigger.YSE_DSP_STASH_TRIGGER_ZERO_TO_NONZERO),
+
+  /// From any other value to 0; the level is ignored.
+  nonzeroToZero(raw.YseDspStashTrigger.YSE_DSP_STASH_TRIGGER_NONZERO_TO_ZERO),
+
+  /// Passing the level as a 0 .. 1 phase in either direction, so level 0
+  /// fires at each reset of a phasor of either sign.
+  phase(raw.YseDspStashTrigger.YSE_DSP_STASH_TRIGGER_PHASE);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspStashTrigger native;
+  const StashTrigger(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static StashTrigger fromNative(raw.YseDspStashTrigger native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// Where a [SignalStash] recording goes, or what its output reads.
+///
+/// Values match `YSE::DSP::signalStash::MODE`.
+enum StashMode {
+  /// The write or read position.
+  next(raw.YseDspStashMode.YSE_DSP_STASH_NEXT),
+
+  /// The place an index names. (`INDEX` in C++; `index` is taken by every
+  /// Dart enum.)
+  indexed(raw.YseDspStashMode.YSE_DSP_STASH_INDEX),
+
+  /// An index as a 0 .. 1 share of the size.
+  normalized(raw.YseDspStashMode.YSE_DSP_STASH_NORMALIZED);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspStashMode native;
+  const StashMode(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static StashMode fromNative(raw.YseDspStashMode native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// How a [SignalStash] reads an index outside its memory
+/// ([SignalStash.setRange]).
+///
+/// Values match `YSE::DSP::signalStash::RANGE`.
+enum StashRange {
+  /// Reads 0; a write is dropped.
+  zero(raw.YseDspStashRange.YSE_DSP_STASH_RANGE_ZERO),
+
+  /// Reads the first or the last place.
+  extend(raw.YseDspStashRange.YSE_DSP_STASH_RANGE_EXTEND),
+
+  /// Wraps into the size: with size 128, 130 is place 2.
+  wrap(raw.YseDspStashRange.YSE_DSP_STASH_RANGE_WRAP),
+
+  /// Changes nothing: the output keeps its value and a write is dropped.
+  keep(raw.YseDspStashRange.YSE_DSP_STASH_RANGE_KEEP);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspStashRange native;
+  const StashRange(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static StashRange fromNative(raw.YseDspStashRange native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// How a [SignalStash] reads an index between places
+/// ([SignalStash.setInterpolation]).
+///
+/// Values match `YSE::DSP::signalStash::INTERPOLATION`.
+enum StashInterpolation {
+  /// Rounds down.
+  truncate(raw.YseDspStashInterpolation.YSE_DSP_STASH_TRUNCATE),
+
+  /// Mixes the place below and the one above (playback only; a write
+  /// rounds down).
+  linear(raw.YseDspStashInterpolation.YSE_DSP_STASH_LINEAR),
+
+  /// Rounds to the nearest place.
+  round(raw.YseDspStashInterpolation.YSE_DSP_STASH_ROUND);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspStashInterpolation native;
+  const StashInterpolation(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static StashInterpolation fromNative(raw.YseDspStashInterpolation native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// What a [Snowfall] particle's dimension does at a boundary
+/// ([Snowfall.setBoundaryMode]).
+///
+/// Values match `YSE::DSP::snowfall::BOUNDARY_MODE`.
+enum SnowfallBoundary {
+  /// Reflect.
+  bounce(raw.YseDspSnowfallBoundary.YSE_DSP_SNOWFALL_BOUNCE),
+
+  /// End the particle.
+  end(raw.YseDspSnowfallBoundary.YSE_DSP_SNOWFALL_END),
+
+  /// Continue from the other boundary.
+  wrap(raw.YseDspSnowfallBoundary.YSE_DSP_SNOWFALL_WRAP),
+
+  /// Stay at the boundary.
+  clip(raw.YseDspSnowfallBoundary.YSE_DSP_SNOWFALL_CLIP);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspSnowfallBoundary native;
+  const SnowfallBoundary(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static SnowfallBoundary fromNative(raw.YseDspSnowfallBoundary native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// What a [Snowfall] outputs once its particle ends
+/// ([Snowfall.setEndMode]).
+///
+/// Values match `YSE::DSP::snowfall::END_MODE`.
+enum SnowfallEnd {
+  /// The end value ([Snowfall.setEndValue]).
+  endValue(raw.YseDspSnowfallEnd.YSE_DSP_SNOWFALL_END_VALUE),
+
+  /// Hold the last output.
+  currentValue(raw.YseDspSnowfallEnd.YSE_DSP_SNOWFALL_CURRENT_VALUE);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspSnowfallEnd native;
+  const SnowfallEnd(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static SnowfallEnd fromNative(raw.YseDspSnowfallEnd native) =>
+      values.firstWhere((e) => e.native == native);
+}
+
+/// Where a [Snowfall] particle starts ([Snowfall.setStartMode]).
+///
+/// Values match `YSE::DSP::snowfall::START_MODE`.
+enum SnowfallStart {
+  /// Around the initial value.
+  initial(raw.YseDspSnowfallStart.YSE_DSP_SNOWFALL_START_INITIAL),
+
+  /// Where the last particle left.
+  current(raw.YseDspSnowfallStart.YSE_DSP_SNOWFALL_START_CURRENT);
+
+  /// The raw FFI enum value used by the C ABI.
+  final raw.YseDspSnowfallStart native;
+  const SnowfallStart(this.native);
+
+  /// Maps a raw C-side value to its Dart enum.
+  static SnowfallStart fromNative(raw.YseDspSnowfallStart native) =>
+      values.firstWhere((e) => e.native == native);
+}

@@ -1,5 +1,5 @@
 /// Standalone DSP processors: the engine's `YSE::DSP` class library (filters,
-/// oscillators, envelopes, analysis, ...) as objects your code runs one
+/// oscillators, envelopes, the phasor toolkit, analysis, ...) as objects your code runs one
 /// block at a time on its own samples.
 ///
 /// A processor is not attached to a sound or channel and the engine never
@@ -46,12 +46,76 @@ export 'src/dsp_filters.dart'
         SlewLimiter,
         Slide,
         StateVariableFilter;
+export 'src/dsp_envelopes.dart'
+    show
+        Adsr,
+        CurveSegments,
+        EventSequencer,
+        LineSegments,
+        ShapeEnvelope,
+        Techno,
+        TriggeredRamp,
+        Updown,
+        Zigzag;
+export 'src/dsp_oscillators.dart'
+    show
+        BandLimitedRandom,
+        BlRect,
+        BlSaw,
+        BlTri,
+        Click,
+        Cycle,
+        Kink,
+        OscillatorBank,
+        Phasor,
+        PinkNoise,
+        PulseTrain,
+        SampleCounter,
+        TrapezoidShape,
+        TriangleShape;
+export 'src/dsp_phasor_toolkit.dart'
+    show
+        BeatSpan,
+        ClockFollower,
+        PhasorRate,
+        PhasorStepDiv,
+        PhasorSubdiv,
+        PhasorSwing,
+        PhasorTwist,
+        PhasorWhat,
+        PhasorWhere,
+        SampleHoldMemory,
+        SignalStash,
+        Snowfall,
+        StepCounter,
+        StepFunction;
 export 'src/dsp_processor.dart' show DspBlock, DspProcessor;
 export 'src/enums.dart'
     show
+        AdsrStage,
         BandMode,
+        CurveShape,
         DesignResponse,
         DesignTopology,
         DesignUnits,
         FilterType,
-        FrequencyMode;
+        FrequencyMode,
+        MemoryDirection,
+        PhasorWhatMode,
+        RampDurationMode,
+        RateSync,
+        SashMode,
+        SnowfallBoundary,
+        SnowfallEnd,
+        SnowfallStart,
+        StashInterpolation,
+        StashMode,
+        StashRange,
+        StashTrigger,
+        StepCounterDirection,
+        StepCounterSync,
+        StepFunctionSync,
+        SubdivSilent,
+        SubdivUpdate,
+        ZigzagLoop,
+        ZigzagMode;

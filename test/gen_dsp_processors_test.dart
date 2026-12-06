@@ -127,6 +127,121 @@ void main() {
     });
   });
 
+  group('generateCategory, generator shapes (#120)', () {
+    const header = '''
+YSE_C_API YseDspProcessor* yse_dsp_osc_create(void);
+/** Hold a new value until the ramp wraps (0 / 1). Off. */
+YSE_C_API void yse_dsp_osc_set_sync(YseDspProcessor* p, int on);
+YSE_C_API int yse_dsp_osc_get_sync(YseDspProcessor* p);
+/** What happens at the end. YSE_DSP_FREQUENCY_LINEAR. */
+YSE_C_API void yse_dsp_osc_set_mode(YseDspProcessor* p, YseDspFrequencyMode mode);
+YSE_C_API YseDspFrequencyMode yse_dsp_osc_get_mode(YseDspProcessor* p);
+/** 1 while a ramp runs. */
+YSE_C_API int yse_dsp_osc_is_running(YseDspProcessor* p);
+/** The samples so far. */
+YSE_C_API long long yse_dsp_osc_get_total(YseDspProcessor* p);
+/** Remove point `index`. 0 past the end. */
+YSE_C_API int yse_dsp_osc_remove(YseDspProcessor* p, unsigned int index);
+/** Copies the waveform. */
+YSE_C_API void yse_dsp_osc_set_table(YseDspProcessor* p, const float* values, unsigned int count);
+/** Sets the pattern. */
+YSE_C_API int yse_dsp_osc_set_pattern(YseDspProcessor* p, const float* steps, unsigned int count);
+/** Repeats the pattern. */
+YSE_C_API int yse_dsp_osc_repeat(YseDspProcessor* p, const float* starts, unsigned int count);
+YSE_C_API unsigned int yse_dsp_osc_process(YseDspProcessor* p, float frequency, float* out,
+                                           float* gate_out, unsigned int length);
+YSE_C_API unsigned int yse_dsp_osc_process_signal(YseDspProcessor* p, const float* input,
+                                                  const float* speed, float* out,
+                                                  unsigned int length);
+YSE_C_API float yse_dsp_osc_process_sample_signal(YseDspProcessor* p, float phase,
+                                                  float multiplier);
+''';
+    late GeneratedCategory gen;
+    setUp(
+      () => gen = generateCategory(
+        const DspCategory(
+          header: 'osc.h',
+          library: 'osc.dart',
+          classes: {'osc': 'Osc'},
+          optionalOutputs: {
+            'yse_dsp_osc_process': {'gate_out'},
+          },
+          optionalInputs: {
+            'yse_dsp_osc_process_signal': {'speed'},
+          },
+          droppedResults: {'yse_dsp_osc_set_pattern'},
+          bools: {'yse_dsp_osc_remove'},
+        ),
+        parseHeader(header),
+        enumValues: enumValueRefs(
+          File('lib/src/enums.dart').readAsStringSync(),
+        ),
+      ),
+    );
+
+    test('reads the header docs in Dart terms', () {
+      final src = _joined(gen.source);
+      // "(0 / 1)" goes, a bare default reads "... by default".
+      expect(
+        src,
+        contains(' Hold a new value until the ramp wraps. Off by default.'),
+      );
+      // A C enum value becomes a reference to the Dart value.
+      expect(src, contains('[FrequencyMode.linear] by default.'));
+      // A flag's "1 while" reads "Whether".
+      expect(src, contains(' Whether a ramp runs.'));
+    });
+
+    test('generates flags, 64-bit counts and calls with a result', () {
+      final src = gen.source;
+      expect(src, contains('bool get isRunning =>'));
+      expect(src, contains('int get total =>'));
+      expect(src, contains('bool remove(int index) =>'));
+    });
+
+    test('generates list setters', () {
+      final src = gen.source;
+      expect(src, contains('void setTable(List<double> values) {'));
+      // A dropped result is void; a kept int result is a flag.
+      expect(src, contains('void setPattern(List<double> steps) {'));
+      expect(src, contains('bool repeat(List<double> starts) =>'));
+      expect(src, contains('withFloats(values, (p) =>'));
+    });
+
+    test('generates block calls with settings, main blocks first', () {
+      final src = gen.source;
+      expect(
+        src,
+        contains(
+          'int process(DspBlock output, {required double frequency, '
+          'DspBlock? gateOut, int? length})',
+        ),
+      );
+      final docs = _joined(src);
+      expect(docs, contains('[gateOut] is optional: pass it only to read it.'));
+      expect(
+        src,
+        contains(
+          'int processSignal(DspBlock input, DspBlock output, '
+          '{DspBlock? speed, int? length})',
+        ),
+      );
+      expect(src, contains("DspBlock.optional(n, speed, 'speed')"));
+      expect(docs, contains('[speed] is optional: leave it out for none.'));
+      // Not a filter: a per-sample input is not claimed to be a setting.
+      expect(docs, isNot(contains('updates the matching')));
+    });
+
+    test('generates per-sample calls with several inputs', () {
+      expect(
+        gen.source,
+        contains(
+          'double processSampleSignal(double phase, double multiplier) =>',
+        ),
+      );
+    });
+  });
+
   group('generateCategory refuses', () {
     test('a member without docs', () {
       const header = '''
@@ -223,6 +338,10 @@ YSE_C_API YseDspProcessor* yse_dsp_other_create(void);
     }, timeout: const Timeout(Duration(minutes: 3)));
   });
 }
+
+/// [source] with its doc comments joined into running text, so a phrase
+/// the generator wrapped across lines matches.
+String _joined(String source) => source.replaceAll(RegExp(r'\n\s*/// '), ' ');
 
 DspCategory _specFor(String header) => const DspCategory(
   header: 'thing.h',

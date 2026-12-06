@@ -1592,6 +1592,14 @@ class YseBindings {
         void Function(ffi.Pointer<YseChannel>, ffi.Pointer<YseChannel>)
       >();
 
+  /// Move the engine's single reverb (the global reverb blended with any
+  /// positioned reverb zones) onto this channel. By default it is attached to no
+  /// channel, so it is computed but not heard until a host calls this; pass
+  /// yse_channel_master() to reverb the whole mix. It processes the channel's
+  /// summed bus (own sounds and every subchannel) after the insert DSP and before
+  /// the channel volume. Only one channel holds it at a time: calling this on
+  /// another channel moves it there, and yse_channel_destroy on the holding
+  /// channel detaches it, back to no channel. Null-safe no-op.
   void channel_attach_reverb(ffi.Pointer<YseChannel> ch) {
     return _channel_attach_reverb(ch);
   }
@@ -1881,8 +1889,12 @@ class YseBindings {
       >();
 
   /// Initialize a sound from an in-memory DSP buffer. The buffer must outlive
-  /// the sound — the engine keeps a reference to it for as long as the sound
-  /// is live. Same lifetime contract as the C++ overload.
+  /// the sound — the engine reads it in place for as long as the sound is live.
+  /// Destroying the sound is enough: once yse_sound_destroy() returns, the engine
+  /// no longer reads the buffer, so yse_dsp_buffer_destroy() may follow at once
+  /// (issue #1337). A sound destroyed while it plays fades out over the next
+  /// block without reading the buffer again. Same lifetime contract as the C++
+  /// overload.
   YseStatus sound_load_buffer(
     ffi.Pointer<YseSound> s,
     ffi.Pointer<YseDspBuffer> buf,
@@ -1921,7 +1933,8 @@ class YseBindings {
   /// feeds the sound's channel i, so a two-channel buffer plays as a stereo
   /// source. Build `mb` with yse_dsp_multi_buffer_create() (see yse_dsp.h). The
   /// engine reads `mb` for as long as the sound plays, so it must outlive the
-  /// sound — the same lifetime contract as yse_sound_load_buffer().
+  /// sound — the same lifetime contract as yse_sound_load_buffer(): once
+  /// yse_sound_destroy() returns, `mb` may be destroyed.
   YseStatus sound_load_multi_buffer(
     ffi.Pointer<YseSound> s,
     ffi.Pointer<YseDspMultiBuffer> mb,
@@ -2425,8 +2438,11 @@ class YseBindings {
         void Function(ffi.Pointer<YseSound>, ffi.Pointer<YseChannel>)
       >();
 
-  /// DSP effect chain. The dspObject pointer is borrowed; the engine reads it
-  /// on the audio thread. Must outlive the sound. Pass NULL to clear.
+  /// DSP effect chain. The dspObject pointer is borrowed; the engine runs it
+  /// on the audio thread, so it must outlive its attachment. Pass NULL to clear.
+  /// Destroying the sound is enough: once yse_sound_destroy() returns, the engine
+  /// no longer runs or touches the effect, so yse_dsp_object_destroy() may follow
+  /// at once (issue #1340).
   void sound_set_dsp(ffi.Pointer<YseSound> s, ffi.Pointer<YseDspObject> dsp) {
     return _sound_set_dsp(s, dsp);
   }
@@ -48295,8 +48311,9 @@ class YseBindings {
   /// by an ADSR envelope) responding to note numbers in
   /// [lowest_note, highest_note] on `channel` (0 = omni). May be called several
   /// times to build layered or split keyboards. attack / decay / release are in
-  /// seconds; sustain is a level in [0, 1]. Must be called before the synth is
-  /// played; adding voices after the pool is built is rejected (a non-goal, see
+  /// seconds; sustain is a level in [0, 1]. Must be called before
+  /// yse_synth_attach_to_sound(); once the synth is attached the call returns
+  /// YSE_ERR_GENERIC (growing the pool at runtime is a non-goal, see
   /// docs/design/synth_core.md §1). Returns YseStatus; on failure yse_last_error()
   /// is set and no group is added.
   YseStatus synth_add_voices_sine(
@@ -49242,7 +49259,8 @@ class YseBindings {
   /// Render this synth behind `sound`, which supplies the single 3D position,
   /// channel routing and master play/stop intent (mirrors the C++
   /// YSE::sound::create(synth&, channel*, volume)). Build the synth's voices
-  /// with yse_synth_add_voices_* before calling this. `channel` may be NULL for
+  /// with yse_synth_add_voices_* (and pick a position handler) before calling
+  /// this: the attach seals both. `channel` may be NULL for
   /// the master channel. volume is a linear gain.
   ///
   /// Lifetime: the synth must outlive the sound — destroy the sound before the
@@ -49286,11 +49304,10 @@ class YseBindings {
   /// it (NULL = engine defaults for that kind). The handle keeps the prototype
   /// alive; the engine clones it once per voice slot on the setup pool.
   ///
-  /// Must be called BEFORE the synth is attached/played — like add-voices, the
-  /// engine rejects a handler swap after the voice pool is built (it logs a
-  /// warning and keeps the existing handler; the call still returns YSE_OK).
-  /// Returns YSE_ERR_INVALID_ARGUMENT for an unknown `kind`; yse_last_error() is
-  /// set on failure.
+  /// Must be called BEFORE yse_synth_attach_to_sound() — like add-voices, a
+  /// handler swap on an attached synth returns YSE_ERR_GENERIC and keeps the
+  /// existing handler (issue #1336). Returns YSE_ERR_INVALID_ARGUMENT for an
+  /// unknown `kind`; yse_last_error() is set on failure.
   ///
   /// Custom C-side handlers (subclassing YSE::SYNTH::positionHandler from C) are
   /// DEFERRED — the hooks run on the AUDIO THREAD, the same callback-plumbing gap

@@ -51,7 +51,7 @@ flutter run
 
 Flutter 3.38 or later runs `package:yse`'s build hook (`hook/build.dart`),
 which downloads the engine release named in `lib/src/engine_release.dart`
-(the submodule's pinned tag; ~56 MiB, once per project into
+(the submodule's pinned tag; ~8 MB, once per project into
 `.dart_tool/hooks_runner/shared/yse/`), checks its sha256 and hands Flutter
 `lib/<abi>/libyse.so` for `arm64-v8a` and `x86_64`. The app shows the
 loaded `System.version`, which should be the pinned tag without its `v`.

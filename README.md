@@ -123,12 +123,16 @@ target ABI to the engine's prebuilt Android release,
 `libyse-<tag>-android.tar.gz`, downloads it once per project, checks
 its sha256 and reports `lib/<abi>/libyse.so` as the code asset
 `package:yse/libyse`. Flutter packages it into the APK / AAB under
-`lib/<abi>/` and the app's Android build strips its debug symbols
-(about 6 MiB per ABI in a release APK). The library links Oboe,
+`lib/<abi>/`. The release libraries come without debug symbols and take
+about 11 MiB per ABI in a release APK. The library links Oboe,
 libsndfile and the C++ runtime statically and needs only system
 libraries (`libc`, `libm`, `libdl`, `liblog`, `libOpenSLES`), so no
 `libc++_shared.so` or other library is bundled with it. No NDK or CMake
 build of the engine is involved.
+
+The log file's default path is relative, and an Android app can't write
+there, so no file appears. Set `Log.instance.logfile` to an absolute path
+in the app's own storage, or listen to `Log.instance.messages`.
 
 The separate `yse_flutter_libs` plugin that used to package the engine
 (#91) is deprecated and will not be published: an app that still lists

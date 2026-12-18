@@ -1046,7 +1046,8 @@ the callback takes effect at init.</p>
 emitted the message — the control thread for a <cite>pass*</cite> or a
 [PHandle] <cite>send*</cite> that drives a <cite>.s</cite>, but an <strong>engine worker thread</strong>
 for a timer-driven one (a millisecond <cite>.metro</cite> feeding a <cite>.s</cite>). Never
-the audio thread. Because it can run off the control thread, the
+the audio thread: a <cite>.s</cite> fired while the patch renders is queued
+instead (see below). Because it can run off the control thread, the
 bridge is a <cite>NativeCallable.listener</cite>: each call is posted to this
 isolate and delivered from its event loop, so listeners never run
 inside an engine callback and may call back into the patcher freely.
@@ -1054,6 +1055,17 @@ Even a message from a <cite>pass*</cite> on this isolate is therefore delivered
 <strong>asynchronously</strong>, after the call returns. Each message’s native
 strings are copied and released exactly once, including messages
 still in flight when the stream is torn down.</p>
+<p>## Messages sent while the patch renders</p>
+<p>Some messages start on the audio thread: the file outlet of a <cite>.coll</cite>
+whose <cite>read</cite> has finished, or a <cite>.s</cite> driven by a signal object. The
+engine queues these and calls the callback from its background thread
+shortly after the block, in the order they were sent.</p>
+<p>The queue holds 256 messages per patcher. A message that does not fit
+is dropped, as is a list of 256 bytes or longer and a message to a
+name of 64 bytes or longer (a <cite>.s</cite> already refuses such a name when it
+is set). The engine logs how many were lost (see <cite>Log.messages</cite>).</p>
+<p>The bus carries less: from a rendering patch, a <cite>.s</cite> publishes only
+int and float values there, so listen here for bangs and lists.</p>
 <p>## Lifecycle</p>
 <p>[dispose] and <cite>System.close()</cite> clear the callback and close the stream
 (listeners get <cite>onDone</cite>). After <cite>System.close()</cite>, read [messages]
@@ -1084,15 +1096,31 @@ missing file does; a throw, an error and an over-long path are also
 written to the engine log (see <cite>Log.messages</cite>). A request not
 answered within [pathResolverTimeout] fails the same way; the timeout
 is checked while the patcher renders.</p>
+<p>## Order and limits</p>
+<p>The resolver may be asked about several requests at once and answer
+them in any order: the engine does their work, and delivers their
+results, in the order the patch sent them. Two writes to one file
+leave the contents of the second. A slow answer therefore holds up the
+patcher’s later requests.</p>
+<p>With or without a resolver, a patcher has room for four file requests
+at a time, and a finished one keeps its place until the patcher
+renders. When all four are taken, messages to <cite>~buffer</cite>,
+<cite>~polybuffer</cite>, <cite>~waveform</cite>, <cite>~sfplay</cite>, <cite>~sflist</cite> and <cite>~playlist</cite> wait
+their turn, up to 64 per object. Requests from any other object are
+dropped, as are messages past those 64; the engine logs the loss and
+counts it in [fileRequestsDropped].</p>
 <p>With a resolver installed the engine applies <strong>no rules of its own</strong>:
 the write confinement to the working directory is lifted, and the
 resolver is the host’s policy for reads and writes alike. A patch is
 data that may come from anywhere, so map its names into a folder of
 your choosing rather than passing them through unchecked.</p>
 <p>Setting <cite>null</cite> removes the resolver: relative names resolve against
-the working directory again and writes are confined to it. Replacing
-one resolver with another needs no engine call; requests already
-handed to the old one are still answered by it.</p>
+the working directory again and writes are confined to it. That holds
+for new requests only: one made while a resolver was installed is never
+answered by the engine’s own rules, so if the resolver goes before it
+was asked, the request fails. Replacing one resolver with another needs
+no engine call. Either way, a request already handed to the old
+resolver is still answered by it.</p>
 <p>## Threading</p>
 <p>The engine asks on its background file thread and parks the file job
 rather than blocking it. The wrapper posts each request to this
@@ -1104,7 +1132,8 @@ the resolver is removed: those are refused.</p>
 <p>## Lifecycle</p>
 <p>The resolver can be installed before the engine is initialised; it
 takes effect at init. [dispose] and <cite>System.close()</cite> remove it, so
-install it again after the next init. An answer that arrives after
+install it again after the next init. Both lose the requests still
+waiting for an answer; [close] lets them finish first. An answer that arrives after
 the request timed out, or after the patcher was disposed, is
 harmlessly refused by the engine. Throws [StateError] on a disposed
 patcher and [YseException] if the engine could not install it (the
@@ -1120,6 +1149,39 @@ before it fails it. Defaults to [defaultPathResolverTimeout].</p>
 <p>Whole milliseconds, at least one. Setting it while a resolver is
 installed re-installs it with the new timeout. Throws [ArgumentError]
 for a timeout under 1 ms or over 2^32 - 1 ms.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">fileRequestsInFlight</span>
+</pre></div>
+</div>
+<p>How many of this patcher’s file requests are not finished yet: queued
+for the engine’s file thread, running on it, waiting for
+[pathResolver] to answer, or waiting for an earlier request.</p>
+<p>[close] waits for this to reach 0 before it disposes the patcher. A
+host that waits by itself keeps the [pathResolver] installed and the
+isolate’s event loop running meanwhile, and bounds the wait: an
+unanswered request counts until its timeout, which is only checked
+while the patcher renders.</p>
+<p><strong>0 does not mean there is room for another request.</strong> A finished
+request is no longer counted, but keeps its place among the patcher’s
+four until a render delivers its result. Messages waiting inside a
+<cite>~buffer</cite> or another sampling object for a free place (see
+[pathResolver]) are not counted either. To find out whether a request
+was lost, compare [fileRequestsDropped] before and after.</p>
+<p>Also 0 before the engine is initialised, for a patch without objects
+that use files, and after [dispose].</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">fileRequestsDropped</span>
+</pre></div>
+</div>
+<p>How many of this patcher’s file requests were lost since it was
+created.</p>
+<p>A request is lost when the patcher’s four places are taken and its
+object does not wait for one, when an object that does wait already
+holds 64 messages, when its path is empty or too long, or when its
+data is too large. Each loss is also written to the engine log (see
+<cite>Log.messages</cite>). A request that ran and failed, such as a read of a
+missing file or one [pathResolver] refused, is not counted.</p>
+<p>The count only grows, so compare it with an earlier reading to notice
+a new loss. 0 before the engine is initialised, for a patch without
+objects that use files, and after [dispose].</p>
 </section>
 <section id="methods">
 <h2>Methods<a class="headerlink" href="#methods" title="Link to this heading">#</a></h2>
@@ -1232,12 +1294,41 @@ takes it. The same holds for [passInt], [passFloat] and [passString].</p>
 </pre></div>
 </div>
 <p>Send a string to a named receiver. See [passBang] for the result.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">Future</span><span class="o">&lt;</span><span class="kt">void</span><span class="o">&gt;</span><span class="w"> </span><span class="n">close</span><span class="p">({</span><span class="n">Duration</span><span class="w"> </span><span class="n">timeout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">Duration</span><span class="p">(</span><span class="nl">seconds:</span><span class="w"> </span><span class="m">5</span><span class="p">)})</span>
+</pre></div>
+</div>
+<p>Let the patch’s file requests finish, then [dispose] the patcher.</p>
+<p>Use it instead of [dispose] when the patch may just have been told to
+write a file: a <cite>write</cite> sent right before <cite>await patcher.close()</cite> lands
+where the [pathResolver] puts it, also when the resolver is
+asynchronous. The patcher stays fully alive while this waits for
+[fileRequestsInFlight] to reach 0, and the resolver keeps answering on
+the isolate’s event loop. It need not be playing: a [Sound] made from
+it can be disposed first. With nothing in flight, the patcher is
+disposed before this returns.</p>
+<p>The wait lasts at most [timeout], which is separate from
+[pathResolverTimeout]. Requests still unfinished then are handled as
+[dispose] describes, and the engine log says how many there were (see
+<cite>Log.messages</cite>).</p>
+<p>Messages waiting inside a <cite>~buffer</cite> or another sampling object for a
+free place (see [pathResolver]) are not waited for, and are lost.</p>
+<p>Calling it again returns the same future and keeps the first
+[timeout]. [dispose] ends the wait early; on a disposed patcher this
+does nothing. To close several patchers, or all of them before
+<cite>System.close()</cite>, wait for them together:</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">await</span><span class="w"> </span><span class="n">Future</span><span class="p">.</span><span class="n">wait</span><span class="p">([</span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">final</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">patchers</span><span class="p">)</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">close</span><span class="p">()]);</span>
+</pre></div>
+</div>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="n">dispose</span><span class="p">()</span>
 </pre></div>
 </div>
 <p>Destroy the underlying native patcher and detach the finalizer.</p>
 <p>Also clears the send callback, closes [messages] and removes the
 [pathResolver].</p>
+<p><strong>File requests still waiting for the [pathResolver] are refused</strong>,
+whether it was not asked yet or has not answered yet: a <cite>write</cite> sent
+just before this is never written, and nothing reports it. Use [close]
+to let them finish.</p>
 </section>
 <section id="phandle">
 <h2>PHandle<a class="headerlink" href="#phandle" title="Link to this heading">#</a></h2>
@@ -1497,6 +1588,10 @@ when there is no such edge (the engine’s <cite>YSE_PATCHER_INLET_NONE</cite>).
 </pre></div>
 </div>
 <p>Reconfigure the object with a new argument string.</p>
+<p>While the patcher renders, the change lands at the start of its next
+block. On a patcher that renders no block (not mounted on a sound, or
+its sound stopped, paused or virtual) it takes effect at once, so a
+message sent right after it meets the new arguments.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">String</span><span class="w"> </span><span class="n">getGuiProperty</span><span class="p">(</span><span class="kt">String</span><span class="w"> </span><span class="n">key</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -2150,6 +2245,19 @@ delivered asynchronously from its event loop, so listeners may call back
 into the patcher. Every native message block is freed exactly once,
 including messages still in flight when <code class="xref py py-meth docutils literal notranslate"><span class="pre">Patcher.dispose()</span></code> or
 <code class="docutils literal notranslate"><span class="pre">System.close()</span></code> tears the stream down.</p>
+<p>A <code class="docutils literal notranslate"><span class="pre">.s</span></code> fired <strong>while the patch renders</strong> arrives too (since libYSE 3.3):
+the file outlet of a <code class="docutils literal notranslate"><span class="pre">.coll</span></code> whose <code class="docutils literal notranslate"><span class="pre">read</span></code> has finished, for example, or
+a <code class="docutils literal notranslate"><span class="pre">.s</span></code> driven by a signal object. The engine queues these and calls back
+from its background thread shortly after the block, in the order they were
+sent. Two limits apply to them:</p>
+<ul class="simple">
+<li><p>The queue holds 256 messages per patcher. A message that does not fit is
+dropped, as is a list of 256 bytes or longer and a message to a name of
+64 bytes or longer (a <code class="docutils literal notranslate"><span class="pre">.s</span></code> already refuses such a name when it is set).
+The engine logs how many were lost (see <code class="xref py py-attr docutils literal notranslate"><span class="pre">Log.messages</span></code>).</p></li>
+<li><p>The bus carries only their int and float values. Listen to
+<code class="xref py py-attr docutils literal notranslate"><span class="pre">Patcher.messages</span></code> for bangs and lists.</p></li>
+</ul>
 </section>
 </section>
 <section id="patchermessage">
@@ -2211,6 +2319,26 @@ writes of <code class="docutils literal notranslate"><span class="pre">~sfrecord
 data a user may have downloaded, and a write truncates whatever it
 names.</p></li>
 </ul>
+<p>A patcher has room for <strong>four file requests at a time</strong>, and a finished one
+keeps its place until the patcher renders. When all four are taken, messages
+to <code class="docutils literal notranslate"><span class="pre">~buffer</span></code>, <code class="docutils literal notranslate"><span class="pre">~polybuffer</span></code>, <code class="docutils literal notranslate"><span class="pre">~waveform</span></code>, <code class="docutils literal notranslate"><span class="pre">~sfplay</span></code>, <code class="docutils literal notranslate"><span class="pre">~sflist</span></code> and
+<code class="docutils literal notranslate"><span class="pre">~playlist</span></code> wait their turn, up to 64 per object. Requests from other
+objects, such as a <code class="docutils literal notranslate"><span class="pre">.coll</span></code>’s <code class="docutils literal notranslate"><span class="pre">write</span></code>, are dropped and the engine logs the
+loss.</p>
+<ul class="simple">
+<li><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">Patcher.close()</span></code> waits, up to a time limit, for the requests to
+finish and then disposes the patcher. Await it instead of calling
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">Patcher.dispose()</span></code> when a file the patch was just told to write
+should land; <code class="docutils literal notranslate"><span class="pre">dispose()</span></code> and <code class="docutils literal notranslate"><span class="pre">System.close()</span></code> refuse every request
+still waiting for the path resolver.</p></li>
+<li><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">Patcher.fileRequestsInFlight</span></code> counts the requests that are not
+finished yet. <strong>0 does not mean there is room</strong> for
+another request: a finished one keeps its place until a render delivers
+it, and messages waiting in a <code class="docutils literal notranslate"><span class="pre">~buffer</span></code> are not counted.</p></li>
+<li><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">Patcher.fileRequestsDropped</span></code> counts the requests that were lost.
+It only grows; compare it with an earlier reading to tell the user about a
+new loss.</p></li>
+</ul>
 <p>A host lifts the confinement, and takes over every file decision, with a
 <strong>path resolver</strong> (<code class="xref py py-attr docutils literal notranslate"><span class="pre">Patcher.pathResolver</span></code>). Upstream:
 <a class="extlink-yse-cpp reference external" href="https://yvanvds.github.io/yse-soundengine/patcher/files.html">File input and output</a>.</p>
@@ -2241,6 +2369,10 @@ choosing.</p></li>
 thread and parks the file job; the wrapper posts each request to the
 isolate through a <code class="docutils literal notranslate"><span class="pre">NativeCallable.listener</span></code>, and the resolver’s
 <code class="docutils literal notranslate"><span class="pre">FutureOr&lt;String?&gt;</span></code> is the answer.</p></li>
+<li><p><strong>Requests keep their order.</strong> The resolver can be asked about several
+requests at once and answer them in any order; the engine does their work
+in the order the patch sent them, so two writes to one file leave the
+contents of the second.</p></li>
 <li><p><strong>Failures fail the request</strong> the way a missing file does: a <code class="docutils literal notranslate"><span class="pre">null</span></code>
 answer, an empty path, a path of 512 UTF-8 bytes or more, a resolver
 that throws (or whose future completes with an error), and a request
@@ -2249,9 +2381,12 @@ default, checked while the patcher renders). A throw and an over-long
 path are also written to the engine log.</p></li>
 <li><p><strong>Removing it</strong> (<code class="docutils literal notranslate"><span class="pre">pathResolver</span> <span class="pre">=</span> <span class="pre">null</span></code>) restores the working-directory
 rules. <code class="xref py py-meth docutils literal notranslate"><span class="pre">Patcher.dispose()</span></code> and <code class="docutils literal notranslate"><span class="pre">System.close()</span></code> remove it too;
-install it again after the next init. Requests still queued to the
+install it again after the next init. A request made while a resolver was
+installed is never answered by the engine’s own rules: one the resolver
+was not asked about yet fails, requests still queued to the
 isolate at that point are refused, and an answer that arrives after its
-request timed out or its patcher was disposed is harmlessly ignored.</p></li>
+request timed out or its patcher was disposed is harmlessly ignored.
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">Patcher.close()</span></code> keeps the resolver until the requests are done.</p></li>
 </ul>
 </section>
 </section>
@@ -2562,6 +2697,8 @@ it keeps the C++ name, capitalised: <cite>YSE::DSP::onePole</cite> (run by
 </pre></div>
 </div>
 <p>The set of message kinds this inlet accepts.</p>
+<p>A host that only offers cords this set allows should treat
+[InletAccepts.list] as “takes lists or word messages”.</p>
 </section>
 <section id="id47">
 <h2>Methods<a class="headerlink" href="#id47" title="Link to this heading">#</a></h2>

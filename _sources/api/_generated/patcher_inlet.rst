@@ -34,6 +34,9 @@ Documented value range (free-form text, may be empty).
 
 The set of message kinds this inlet accepts.
 
+A host that only offers cords this set allows should treat
+[InletAccepts.list] as "takes lists or word messages".
+
 Methods
 -------
 

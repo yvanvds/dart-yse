@@ -962,7 +962,9 @@ would call.</p></li>
 <li><p><strong>Reconfigure an object after the fact.</strong>
 <code class="xref py py-meth docutils literal notranslate"><span class="pre">PHandle.setParams()</span></code> re-runs the object’s creation parser
 on a new argument string — equivalent to deleting and recreating it
-but with the connections preserved.</p></li>
+but with the connections preserved. On a patcher that renders no block
+(not mounted, or its sound stopped, paused or virtual) it takes effect
+at once, otherwise at the start of the next block.</p></li>
 <li><p><strong>Bridge a GUI.</strong> <code class="xref py py-attr docutils literal notranslate"><span class="pre">PHandle.guiValue</span></code> (see the “GUI controls”
 section of <a class="reference internal" href="../api/patcher.html"><span class="doc">Patcher</span></a>),
 <code class="xref py py-meth docutils literal notranslate"><span class="pre">PHandle.getGuiProperty()</span></code>, and

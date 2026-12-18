@@ -837,8 +837,14 @@ of the subscription.</p></li>
 </ol>
 </dd>
 </dl>
-<p>Logging is only active between <cite>System().init()</cite> and
-<cite>System().close()</cite>.</p>
+<p>The log file is opened by the first message written to it, never while
+[messages] is subscribed, and <cite>System.instance.close()</cite> closes it (since
+libYSE 3.3). A message bound for the file after that opens it again,
+appending. To never write a file, subscribe to [messages] before
+<cite>System.instance.init()</cite> and stay subscribed, or set [logfile] to the
+empty string.</p>
+<p>The engine itself logs between <cite>System.instance.init()</cite> and
+<cite>System.instance.close()</cite>.</p>
 <section id="static-accessors">
 <h2>Static accessors<a class="headerlink" href="#static-accessors" title="Link to this heading">#</a></h2>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">static</span><span class="w"> </span><span class="n">Log</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">instance</span>
@@ -861,9 +867,17 @@ of the subscription.</p></li>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">set</span><span class="w"> </span><span class="n">logfile</span><span class="p">(</span><span class="kt">String</span><span class="w"> </span><span class="n">path</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Path of the default log file (defaults to <cite>YSElog.txt</cite> in the
-process working directory). Has no effect after [messages] has
-been subscribed.</p>
+<p>Path of the default log file. Defaults to <cite>YSElog.txt</cite>, relative to
+the process working directory; an application should set an absolute
+path, or the file lands wherever it was launched from.</p>
+<p>Setting it closes the current file if it is open. The new file is
+opened, in append mode, by the first message written to it, so a path
+that is set but never logged to creates no file. The empty string
+switches the file sink off: messages then reach only [messages].</p>
+<p>While [messages] is subscribed the file is neither opened nor written;
+a path set meanwhile applies once the last subscription is cancelled.
+<cite>System.instance.close()</cite> closes the file, so its folder can be deleted
+afterwards, also on Windows.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">Stream</span><span class="o">&lt;</span><span class="kt">String</span><span class="o">&gt;</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">messages</span>
 </pre></div>
 </div>

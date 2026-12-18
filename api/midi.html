@@ -827,6 +827,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">Constructors</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">Properties</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#channel-numbering">Channel numbering</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#virtual-ports">Virtual ports</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#driving-a-patch-s-midi-input">Driving a patch’s MIDI input</a></li>
 </ul>
 </li>
@@ -907,7 +908,8 @@ that was never connected.</p>
 </div>
 <p>MIDI output port (Windows / Linux only; backed by RtMidi upstream).</p>
 <p>Enumerate device counts with [System.midiOutDeviceCount] and names
-with [System.midiOutDeviceName], then open one with [MidiOut.open].</p>
+with [System.midiOutDeviceName], then open one with [MidiOut.open], or
+create a port of your own with [MidiOut.openVirtual].</p>
 <p>Channels here are <strong>wire-level, 0-based</strong> (<cite>0..15</cite>) — the low nibble of
 the status byte. The musical layer ([Synth], [ClipEvent], <cite>Note</cite>) counts
 <cite>1..16</cite> instead, so MIDI channel 1 is <cite>0</cite> here and <cite>1</cite> there. A channel
@@ -926,6 +928,26 @@ other complete message — use [raw].</p>
 reports the RtMidi error through [Log] and the port stays unopened:
 every send on it is then a silent no-op. Check [port] against
 [System.midiOutDeviceCount] first.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">factory</span><span class="w"> </span><span class="n">MidiOut</span><span class="p">.</span><span class="n">openVirtual</span><span class="p">(</span><span class="kt">String</span><span class="w"> </span><span class="n">name</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Open a virtual output port of this process’s own, called [name],
+instead of a device (libYSE 3.3, upstream #1411).</p>
+<p>Other applications, and this process’s own [MidiIn]s, see it in their
+list of MIDI <strong>input</strong> devices ([System.midiInDeviceCount] /
+[System.midiInDeviceName]) and can open it by index; what is sent here
+reaches whoever has. The listed name contains [name] but is not equal
+to it (on ALSA it is <cite>&lt;name&gt;:&lt;name&gt; &lt;client&gt;:&lt;port&gt;</cite>), so look it up
+with <cite>contains</cite>. Every call opens a new port, even for a [name] already
+in use. [dispose] removes it.</p>
+<p>Throws [YseException] when no port was opened, with status:</p>
+<ul class="simple">
+<li><p><cite>YSE_ERR_UNSUPPORTED</cite> where the MIDI backend has no virtual ports
+(Windows) or the build has no MIDI device support (macOS, Android);</p></li>
+<li><p><cite>YSE_ERR_MIDI</cite> when the backend refused the port, for one on a Linux
+host without an ALSA sequencer. [Log] says why;</p></li>
+<li><p><cite>YSE_ERR_INVALID_ARGUMENT</cite> for an empty [name].</p></li>
+</ul>
 </section>
 <section id="properties">
 <h2>Properties<a class="headerlink" href="#properties" title="Link to this heading">#</a></h2>
@@ -1028,6 +1050,12 @@ boundary.</p>
 </pre></div>
 </div>
 <p>Destroy the underlying native port and detach the finalizer.</p>
+<p>Every [MidiOut] and <cite>.midiout</cite> patcher object on the same device shares
+one native output port, and a [ClipTransport] connected to it holds it
+too. When the last of them lets go, the engine sends what is still
+queued and then closes the port, which frees the device for other
+applications (since libYSE 3.3; before, it stayed open until the process
+exited). The close happens in the background, shortly after this returns.</p>
 </section>
 </section>
 <section id="midiin">
@@ -1037,7 +1065,8 @@ boundary.</p>
 </div>
 <p>MIDI input port (Windows / Linux only; backed by RtMidi upstream).</p>
 <p>Enumerate device counts with [System.midiInDeviceCount] and names
-with [System.midiInDeviceName], then open one with [MidiIn.open].</p>
+with [System.midiInDeviceName], then open one with [MidiIn.open], or
+create a port of your own with [MidiIn.openVirtual].</p>
 <dl class="simple">
 <dt>Two modes of consumption — subscribe to either or both:</dt><dd><ul class="simple">
 <li><p>[rawMessages] — full message bytes as a [Uint8List].</p></li>
@@ -1060,6 +1089,36 @@ serialised in the isolate’s event queue.</p>
 </pre></div>
 </div>
 <p>Open the MIDI input device at [port].</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">factory</span><span class="w"> </span><span class="n">MidiIn</span><span class="p">.</span><span class="n">openVirtual</span><span class="p">(</span><span class="kt">String</span><span class="w"> </span><span class="n">name</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Open a virtual input port of this process’s own, called [name], instead
+of a device (libYSE 3.3, upstream #1411).</p>
+<p>Other applications, and this process’s own [MidiOut]s and <cite>.midiout</cite>
+patcher objects, see it in their list of MIDI <strong>output</strong> devices
+([System.midiOutDeviceCount] / [System.midiOutDeviceName]) and can open
+it by index. What they send arrives on [rawMessages], [parsedMessages]
+and connected synths, as from a device. Under a name of its own it is a
+private MIDI wire, unlike a loopback port the whole machine shares:</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">wire</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MidiIn</span><span class="p">.</span><span class="n">openVirtual</span><span class="p">(</span><span class="s1">'my-app-</span><span class="si">$</span><span class="n">pid</span><span class="s1">'</span><span class="p">);</span>
+<span class="n">wire</span><span class="p">.</span><span class="n">rawMessages</span><span class="p">.</span><span class="n">listen</span><span class="p">((</span><span class="n">m</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">print</span><span class="p">(</span><span class="n">m</span><span class="p">.</span><span class="n">bytes</span><span class="p">));</span>
+
+<span class="kd">final</span><span class="w"> </span><span class="n">sys</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">System</span><span class="p">.</span><span class="n">instance</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">var</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">midiOutDeviceCount</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">sys</span><span class="p">.</span><span class="n">midiOutDeviceName</span><span class="p">(</span><span class="n">i</span><span class="p">).</span><span class="n">contains</span><span class="p">(</span><span class="s1">'my-app-</span><span class="si">$</span><span class="n">pid</span><span class="s1">'</span><span class="p">))</span><span class="w"> </span><span class="k">continue</span><span class="p">;</span>
+<span class="w">  </span><span class="n">MidiOut</span><span class="p">.</span><span class="n">open</span><span class="p">(</span><span class="n">i</span><span class="p">).</span><span class="n">raw</span><span class="p">([</span><span class="mh">0xC0</span><span class="p">,</span><span class="w"> </span><span class="m">5</span><span class="p">]);</span><span class="w"> </span><span class="c1">// prints [192, 5]</span>
+<span class="w">  </span><span class="k">break</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>The listed name contains [name] but is not equal to it (on ALSA it is
+<cite>&lt;name&gt;:&lt;name&gt; &lt;client&gt;:&lt;port&gt;</cite>). Every call opens a new port, even for
+a [name] already in use. [close] or [dispose] removes it.</p>
+<p>Throws [YseException] when no port was opened, with the same statuses
+as [MidiOut.openVirtual]: <cite>YSE_ERR_UNSUPPORTED</cite> where there are no
+virtual ports (Windows, or a build without MIDI device support),
+<cite>YSE_ERR_MIDI</cite> when the backend refused the port, and
+<cite>YSE_ERR_INVALID_ARGUMENT</cite> for an empty [name].</p>
 </section>
 <section id="static-accessors">
 <h2>Static accessors<a class="headerlink" href="#static-accessors" title="Link to this heading">#</a></h2>
@@ -1276,6 +1335,35 @@ A <code class="xref py py-class docutils literal notranslate"><span class="pre">
 (<code class="docutils literal notranslate"><span class="pre">channel</span> <span class="pre">-</span> <span class="pre">1</span></code> on the wire); add one yourself when feeding a parsed
 <code class="xref py py-class docutils literal notranslate"><span class="pre">MidiIn</span></code> message into a synth by hand.</p>
 </section>
+<section id="virtual-ports">
+<h2>Virtual ports<a class="headerlink" href="#virtual-ports" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">MidiIn.openVirtual(name)</span></code> and <code class="docutils literal notranslate"><span class="pre">MidiOut.openVirtual(name)</span></code> create a port
+that belongs to this process, instead of opening a device. Other applications
+and this process itself can open it by index, so a name of its own makes it a
+private MIDI wire. This one captures what is sent to it:</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'my-app-</span><span class="si">$</span><span class="n">pid</span><span class="s1">'</span><span class="p">;</span><span class="w"> </span><span class="c1">// pid from dart:io</span>
+<span class="kd">final</span><span class="w"> </span><span class="n">wire</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MidiIn</span><span class="p">.</span><span class="n">openVirtual</span><span class="p">(</span><span class="n">name</span><span class="p">);</span>
+<span class="n">wire</span><span class="p">.</span><span class="n">rawMessages</span><span class="p">.</span><span class="n">listen</span><span class="p">((</span><span class="n">m</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">print</span><span class="p">(</span><span class="n">m</span><span class="p">.</span><span class="n">bytes</span><span class="p">));</span>
+
+<span class="kd">final</span><span class="w"> </span><span class="n">sys</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">System</span><span class="p">.</span><span class="n">instance</span><span class="p">;</span>
+<span class="kd">final</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">var</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">midiOutDeviceCount</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">midiOutDeviceName</span><span class="p">(</span><span class="n">i</span><span class="p">),</span>
+<span class="p">].</span><span class="n">indexWhere</span><span class="p">((</span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">n</span><span class="p">.</span><span class="n">contains</span><span class="p">(</span><span class="n">name</span><span class="p">));</span>
+<span class="kd">final</span><span class="w"> </span><span class="n">out</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MidiOut</span><span class="p">.</span><span class="n">open</span><span class="p">(</span><span class="n">index</span><span class="p">)..</span><span class="n">raw</span><span class="p">([</span><span class="mh">0xC0</span><span class="p">,</span><span class="w"> </span><span class="m">5</span><span class="p">]);</span><span class="w"> </span><span class="c1">// prints [192, 5]</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>A virtual <em>input</em> is listed among the <em>output</em> devices, where senders (a
+<code class="xref py py-class docutils literal notranslate"><span class="pre">MidiOut</span></code> or a patch’s <code class="docutils literal notranslate"><span class="pre">.midiout</span></code>) look for it. A virtual <em>output</em>
+is listed among the <em>input</em> devices.</p></li>
+<li><p>The listed name contains the name you gave but is longer (on ALSA
+<code class="docutils literal notranslate"><span class="pre">&lt;name&gt;:&lt;name&gt;</span> <span class="pre">&lt;client&gt;:&lt;port&gt;</span></code>), so search with <code class="docutils literal notranslate"><span class="pre">contains</span></code>.</p></li>
+<li><p>Where no port could be opened, both throw a <code class="xref py py-class docutils literal notranslate"><span class="pre">YseException</span></code>. Its
+status is <code class="docutils literal notranslate"><span class="pre">YSE_ERR_UNSUPPORTED</span></code> on Windows and in builds without MIDI
+device support (macOS, Android), and <code class="docutils literal notranslate"><span class="pre">YSE_ERR_MIDI</span></code> when the backend
+refused, for one on a Linux host without an ALSA sequencer.</p></li>
+</ul>
+</section>
 <section id="driving-a-patch-s-midi-input">
 <h2>Driving a patch’s MIDI input<a class="headerlink" href="#driving-a-patch-s-midi-input" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">MidiIn.inject(port,</span> <span class="pre">bytes)</span></code> hands one message to the patcher objects that
@@ -1385,6 +1473,7 @@ objects and refuse every injection with <code class="docutils literal notranslat
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">Constructors</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">Properties</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#channel-numbering">Channel numbering</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#virtual-ports">Virtual ports</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#driving-a-patch-s-midi-input">Driving a patch’s MIDI input</a></li>
 </ul>
 </li>

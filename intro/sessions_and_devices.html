@@ -1156,6 +1156,12 @@ backend is down. A non-empty name always means a real port.</p></li>
 <code class="xref py py-meth docutils literal notranslate"><span class="pre">MidiIn.open()</span></code>.
 <code class="docutils literal notranslate"><span class="pre">MidiIn</span></code> callbacks arrive on RtMidi’s input thread and are bridged to
 your isolate as streams.</p></li>
+<li><p>An output port closes, and is free for other applications, once no
+<code class="xref py py-class docutils literal notranslate"><span class="pre">MidiOut</span></code>, connected <code class="xref py py-class docutils literal notranslate"><span class="pre">ClipTransport</span></code> or <code class="docutils literal notranslate"><span class="pre">.midiout</span></code> object
+holds it. Dispose a <code class="docutils literal notranslate"><span class="pre">MidiOut</span></code> you no longer need.</p></li>
+<li><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">MidiIn.openVirtual()</span></code> and <code class="xref py py-meth docutils literal notranslate"><span class="pre">MidiOut.openVirtual()</span></code> create a
+port of your own instead of opening a device, on Linux only; see
+<a class="reference internal" href="../api/midi.html"><span class="doc">MIDI</span></a>.</p></li>
 </ul>
 </section>
 <section id="where-to-go-next">

@@ -41,9 +41,9 @@ by [collect], [collectAll] or a session's `System.update`, once no reader
 holds it. Every call that changes the buffer, reads or writes a file,
 copies samples or computes peaks may allocate, lock or touch the disk:
 keep it off a real-time loop. The shape getters ([channels], [frames],
-[sampleRate], [lengthMs], [version], [id], [name]) never wait; read one
-by one they can disagree for a moment during a change, which a
-[SampleReader.shape] never does.
+[sampleRate], [lengthMs], [version], [id], [name]) and [writes] never
+wait; read one by one they can disagree for a moment during a change,
+which a [SampleReader.shape] never does.
 
 **Files.** [read], [replace] and [write] take the path as given, relative
 to the process's working directory: they are not routed through the
@@ -190,7 +190,22 @@ The length in milliseconds at [sampleRate].
    int get version
 
 How many times the buffer has changed; 0 before the first change. A
-[SampleWriter]'s writes do not count.
+[SampleWriter]'s writes do not count: those move [writes].
+
+.. code-block:: dart
+
+   int get writes
+
+How many times the samples were written in place, by a [SampleWriter]
+or a processor that writes a buffer ([BufferRecorder], ...), or by a
+patch's `~record`, `~poke`, `~peek` or `~waveform`; 0 before the first
+such write. Each call or block that writes at least one sample counts
+once. Such a write does not move [version], and a change of the buffer
+does not count here.
+
+A host that draws the buffer ([peaksMs]) redraws when [version] or
+[writes] differs from what it last drew. Read both before taking the
+peaks, so a write made meanwhile shows as a difference next time.
 
 .. code-block:: dart
 

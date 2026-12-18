@@ -13,8 +13,15 @@ Two ways to consume log output:
      from any Dart code. Replaces the file sink for the duration
      of the subscription.
 
-Logging is only active between `System().init()` and
-`System().close()`.
+The log file is opened by the first message written to it, never while
+[messages] is subscribed, and `System.instance.close()` closes it (since
+libYSE 3.3). A message bound for the file after that opens it again,
+appending. To never write a file, subscribe to [messages] before
+`System.instance.init()` and stay subscribed, or set [logfile] to the
+empty string.
+
+The engine itself logs between `System.instance.init()` and
+`System.instance.close()`.
 
 Static accessors
 ----------------
@@ -46,9 +53,19 @@ Current log-level filter. Messages above the chosen level are dropped.
 
    set logfile(String path)
 
-Path of the default log file (defaults to `YSElog.txt` in the
-process working directory). Has no effect after [messages] has
-been subscribed.
+Path of the default log file. Defaults to `YSElog.txt`, relative to
+the process working directory; an application should set an absolute
+path, or the file lands wherever it was launched from.
+
+Setting it closes the current file if it is open. The new file is
+opened, in append mode, by the first message written to it, so a path
+that is set but never logged to creates no file. The empty string
+switches the file sink off: messages then reach only [messages].
+
+While [messages] is subscribed the file is neither opened nor written;
+a path set meanwhile applies once the last subscription is cancelled.
+`System.instance.close()` closes the file, so its folder can be deleted
+afterwards, also on Windows.
 
 .. code-block:: dart
 

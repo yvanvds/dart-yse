@@ -8,7 +8,8 @@ MidiOut
 MIDI output port (Windows / Linux only; backed by RtMidi upstream).
 
 Enumerate device counts with [System.midiOutDeviceCount] and names
-with [System.midiOutDeviceName], then open one with [MidiOut.open].
+with [System.midiOutDeviceName], then open one with [MidiOut.open], or
+create a port of your own with [MidiOut.openVirtual].
 
 Channels here are **wire-level, 0-based** (`0..15`) — the low nibble of
 the status byte. The musical layer ([Synth], [ClipEvent], `Note`) counts
@@ -33,6 +34,29 @@ When [port] does not exist or the MIDI backend cannot start, the engine
 reports the RtMidi error through [Log] and the port stays unopened:
 every send on it is then a silent no-op. Check [port] against
 [System.midiOutDeviceCount] first.
+
+.. code-block:: dart
+
+   factory MidiOut.openVirtual(String name)
+
+Open a virtual output port of this process's own, called [name],
+instead of a device (libYSE 3.3, upstream #1411).
+
+Other applications, and this process's own [MidiIn]s, see it in their
+list of MIDI **input** devices ([System.midiInDeviceCount] /
+[System.midiInDeviceName]) and can open it by index; what is sent here
+reaches whoever has. The listed name contains [name] but is not equal
+to it (on ALSA it is `<name>:<name> <client>:<port>`), so look it up
+with `contains`. Every call opens a new port, even for a [name] already
+in use. [dispose] removes it.
+
+Throws [YseException] when no port was opened, with status:
+
+* `YSE_ERR_UNSUPPORTED` where the MIDI backend has no virtual ports
+  (Windows) or the build has no MIDI device support (macOS, Android);
+* `YSE_ERR_MIDI` when the backend refused the port, for one on a Linux
+  host without an ALSA sequencer. [Log] says why;
+* `YSE_ERR_INVALID_ARGUMENT` for an empty [name].
 
 Properties
 ----------
@@ -172,4 +196,11 @@ boundary.
    void dispose()
 
 Destroy the underlying native port and detach the finalizer.
+
+Every [MidiOut] and `.midiout` patcher object on the same device shares
+one native output port, and a [ClipTransport] connected to it holds it
+too. When the last of them lets go, the engine sends what is still
+queued and then closes the port, which frees the device for other
+applications (since libYSE 3.3; before, it stayed open until the process
+exited). The close happens in the background, shortly after this returns.
 

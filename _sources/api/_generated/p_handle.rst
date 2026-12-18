@@ -346,6 +346,11 @@ Send a string/list to [inlet].
 
 Reconfigure the object with a new argument string.
 
+While the patcher renders, the change lands at the start of its next
+block. On a patcher that renders no block (not mounted on a sound, or
+its sound stopped, paused or virtual) it takes effect at once, so a
+message sent right after it meets the new arguments.
+
 .. code-block:: dart
 
    String getGuiProperty(String key)

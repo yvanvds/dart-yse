@@ -8,7 +8,8 @@ MidiIn
 MIDI input port (Windows / Linux only; backed by RtMidi upstream).
 
 Enumerate device counts with [System.midiInDeviceCount] and names
-with [System.midiInDeviceName], then open one with [MidiIn.open].
+with [System.midiInDeviceName], then open one with [MidiIn.open], or
+create a port of your own with [MidiIn.openVirtual].
 
 Two modes of consumption — subscribe to either or both:
   * [rawMessages] — full message bytes as a [Uint8List].
@@ -33,6 +34,43 @@ Constructors
    factory MidiIn.open(int port)
 
 Open the MIDI input device at [port].
+
+.. code-block:: dart
+
+   factory MidiIn.openVirtual(String name)
+
+Open a virtual input port of this process's own, called [name], instead
+of a device (libYSE 3.3, upstream #1411).
+
+Other applications, and this process's own [MidiOut]s and `.midiout`
+patcher objects, see it in their list of MIDI **output** devices
+([System.midiOutDeviceCount] / [System.midiOutDeviceName]) and can open
+it by index. What they send arrives on [rawMessages], [parsedMessages]
+and connected synths, as from a device. Under a name of its own it is a
+private MIDI wire, unlike a loopback port the whole machine shares:
+
+.. code-block:: dart
+
+   final wire = MidiIn.openVirtual('my-app-$pid');
+   wire.rawMessages.listen((m) => print(m.bytes));
+
+   final sys = System.instance;
+   for (var i = 0; i < sys.midiOutDeviceCount; i++) {
+     if (!sys.midiOutDeviceName(i).contains('my-app-$pid')) continue;
+     MidiOut.open(i).raw([0xC0, 5]); // prints [192, 5]
+     break;
+   }
+
+
+The listed name contains [name] but is not equal to it (on ALSA it is
+`<name>:<name> <client>:<port>`). Every call opens a new port, even for
+a [name] already in use. [close] or [dispose] removes it.
+
+Throws [YseException] when no port was opened, with the same statuses
+as [MidiOut.openVirtual]: `YSE_ERR_UNSUPPORTED` where there are no
+virtual ports (Windows, or a build without MIDI device support),
+`YSE_ERR_MIDI` when the backend refused the port, and
+`YSE_ERR_INVALID_ARGUMENT` for an empty [name].
 
 Static accessors
 ----------------

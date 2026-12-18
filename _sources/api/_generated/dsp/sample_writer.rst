@@ -9,8 +9,8 @@ One claim to write a [SampleBuffer] in place on a processing loop:
 every call takes the buffer's current storage, writes into it and lets
 it go, allocating nothing and taking no lock. Every reader sees a write
 at once. A write keeps the buffer's shape (what falls outside it is
-dropped) and does not change its [SampleBuffer.version]; a change of the
-buffer made meanwhile wins.
+dropped) and does not change its [SampleBuffer.version], but counts in
+[SampleBuffer.writes]; a change of the buffer made meanwhile wins.
 
 The writer holds a share of the buffer it writes ([setBuffer]). It also
 reads, and is what [SampleAccess], [Stutter.copyTo] and [WaveformView]

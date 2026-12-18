@@ -818,7 +818,8 @@
 </div>
 <p>MIDI output port (Windows / Linux only; backed by RtMidi upstream).</p>
 <p>Enumerate device counts with [System.midiOutDeviceCount] and names
-with [System.midiOutDeviceName], then open one with [MidiOut.open].</p>
+with [System.midiOutDeviceName], then open one with [MidiOut.open], or
+create a port of your own with [MidiOut.openVirtual].</p>
 <p>Channels here are <strong>wire-level, 0-based</strong> (<cite>0..15</cite>) — the low nibble of
 the status byte. The musical layer ([Synth], [ClipEvent], <cite>Note</cite>) counts
 <cite>1..16</cite> instead, so MIDI channel 1 is <cite>0</cite> here and <cite>1</cite> there. A channel
@@ -837,6 +838,26 @@ other complete message — use [raw].</p>
 reports the RtMidi error through [Log] and the port stays unopened:
 every send on it is then a silent no-op. Check [port] against
 [System.midiOutDeviceCount] first.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">factory</span><span class="w"> </span><span class="n">MidiOut</span><span class="p">.</span><span class="n">openVirtual</span><span class="p">(</span><span class="kt">String</span><span class="w"> </span><span class="n">name</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Open a virtual output port of this process’s own, called [name],
+instead of a device (libYSE 3.3, upstream #1411).</p>
+<p>Other applications, and this process’s own [MidiIn]s, see it in their
+list of MIDI <strong>input</strong> devices ([System.midiInDeviceCount] /
+[System.midiInDeviceName]) and can open it by index; what is sent here
+reaches whoever has. The listed name contains [name] but is not equal
+to it (on ALSA it is <cite>&lt;name&gt;:&lt;name&gt; &lt;client&gt;:&lt;port&gt;</cite>), so look it up
+with <cite>contains</cite>. Every call opens a new port, even for a [name] already
+in use. [dispose] removes it.</p>
+<p>Throws [YseException] when no port was opened, with status:</p>
+<ul class="simple">
+<li><p><cite>YSE_ERR_UNSUPPORTED</cite> where the MIDI backend has no virtual ports
+(Windows) or the build has no MIDI device support (macOS, Android);</p></li>
+<li><p><cite>YSE_ERR_MIDI</cite> when the backend refused the port, for one on a Linux
+host without an ALSA sequencer. [Log] says why;</p></li>
+<li><p><cite>YSE_ERR_INVALID_ARGUMENT</cite> for an empty [name].</p></li>
+</ul>
 </section>
 <section id="properties">
 <h2>Properties<a class="headerlink" href="#properties" title="Link to this heading">#</a></h2>
@@ -939,6 +960,12 @@ boundary.</p>
 </pre></div>
 </div>
 <p>Destroy the underlying native port and detach the finalizer.</p>
+<p>Every [MidiOut] and <cite>.midiout</cite> patcher object on the same device shares
+one native output port, and a [ClipTransport] connected to it holds it
+too. When the last of them lets go, the engine sends what is still
+queued and then closes the port, which frees the device for other
+applications (since libYSE 3.3; before, it stayed open until the process
+exited). The close happens in the background, shortly after this returns.</p>
 </section>
 </section>
 

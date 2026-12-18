@@ -195,6 +195,19 @@ into the patcher. Every native message block is freed exactly once,
 including messages still in flight when :py:meth:`Patcher.dispose` or
 ``System.close()`` tears the stream down.
 
+A ``.s`` fired **while the patch renders** arrives too (since libYSE 3.3):
+the file outlet of a ``.coll`` whose ``read`` has finished, for example, or
+a ``.s`` driven by a signal object. The engine queues these and calls back
+from its background thread shortly after the block, in the order they were
+sent. Two limits apply to them:
+
+- The queue holds 256 messages per patcher. A message that does not fit is
+  dropped, as is a list of 256 bytes or longer and a message to a name of
+  64 bytes or longer (a ``.s`` already refuses such a name when it is set).
+  The engine logs how many were lost (see :py:attr:`Log.messages`).
+- The bus carries only their int and float values. Listen to
+  :py:attr:`Patcher.messages` for bangs and lists.
+
 .. include:: _generated/patcher_message.rst
 
 Files a patch reads and writes
@@ -215,6 +228,26 @@ the process working directory, on every platform (on Windows since libYSE
   writes of ``~sfrecord``, ``~buffer`` and ``~polybuffer``. A patch is
   data a user may have downloaded, and a write truncates whatever it
   names.
+
+A patcher has room for **four file requests at a time**, and a finished one
+keeps its place until the patcher renders. When all four are taken, messages
+to ``~buffer``, ``~polybuffer``, ``~waveform``, ``~sfplay``, ``~sflist`` and
+``~playlist`` wait their turn, up to 64 per object. Requests from other
+objects, such as a ``.coll``'s ``write``, are dropped and the engine logs the
+loss.
+
+- :py:meth:`Patcher.close` waits, up to a time limit, for the requests to
+  finish and then disposes the patcher. Await it instead of calling
+  :py:meth:`Patcher.dispose` when a file the patch was just told to write
+  should land; ``dispose()`` and ``System.close()`` refuse every request
+  still waiting for the path resolver.
+- :py:attr:`Patcher.fileRequestsInFlight` counts the requests that are not
+  finished yet. **0 does not mean there is room** for
+  another request: a finished one keeps its place until a render delivers
+  it, and messages waiting in a ``~buffer`` are not counted.
+- :py:attr:`Patcher.fileRequestsDropped` counts the requests that were lost.
+  It only grows; compare it with an earlier reading to tell the user about a
+  new loss.
 
 A host lifts the confinement, and takes over every file decision, with a
 **path resolver** (:py:attr:`Patcher.pathResolver`). Upstream:
@@ -249,6 +282,10 @@ resolver answers with the absolute path to open, or ``null`` to refuse:
   thread and parks the file job; the wrapper posts each request to the
   isolate through a ``NativeCallable.listener``, and the resolver's
   ``FutureOr<String?>`` is the answer.
+- **Requests keep their order.** The resolver can be asked about several
+  requests at once and answer them in any order; the engine does their work
+  in the order the patch sent them, so two writes to one file leave the
+  contents of the second.
 - **Failures fail the request** the way a missing file does: a ``null``
   answer, an empty path, a path of 512 UTF-8 bytes or more, a resolver
   that throws (or whose future completes with an error), and a request
@@ -257,9 +294,12 @@ resolver answers with the absolute path to open, or ``null`` to refuse:
   path are also written to the engine log.
 - **Removing it** (``pathResolver = null``) restores the working-directory
   rules. :py:meth:`Patcher.dispose` and ``System.close()`` remove it too;
-  install it again after the next init. Requests still queued to the
+  install it again after the next init. A request made while a resolver was
+  installed is never answered by the engine's own rules: one the resolver
+  was not asked about yet fails, requests still queued to the
   isolate at that point are refused, and an answer that arrives after its
   request timed out or its patcher was disposed is harmlessly ignored.
+  :py:meth:`Patcher.close` keeps the resolver until the requests are done.
 
 .. include:: _generated/patcher_path_resolver.rst
 

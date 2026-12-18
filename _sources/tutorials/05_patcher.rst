@@ -160,7 +160,9 @@ this to:
 - **Reconfigure an object after the fact.**
   :py:meth:`PHandle.setParams` re-runs the object's creation parser
   on a new argument string — equivalent to deleting and recreating it
-  but with the connections preserved.
+  but with the connections preserved. On a patcher that renders no block
+  (not mounted, or its sound stopped, paused or virtual) it takes effect
+  at once, otherwise at the start of the next block.
 - **Bridge a GUI.** :py:attr:`PHandle.guiValue` (see the "GUI controls"
   section of :doc:`/api/patcher`),
   :py:meth:`PHandle.getGuiProperty`, and

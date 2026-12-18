@@ -43,6 +43,10 @@ Values
 ``list``
 
    Accepts a list.
+   
+   This includes an inlet that takes its object's word messages (`clear`,
+   `size 8`, `reset`), which travel as lists. Since libYSE 3.3 many more
+   inlets report it; what they do with a message has not changed.
 
 Constructors
 ------------

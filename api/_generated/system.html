@@ -1169,6 +1169,9 @@ next init), clears the send callback of every <cite>Patcher</cite> with a
 <cite>Channel.busName</cite> (the engine drops the channel’s bus subscription with
 the session), and drops the Dart references that kept <cite>Channel.dsp</cite>
 inserts alive.</p>
+<p><strong>File requests still waiting for a `Patcher.pathResolver` are
+refused</strong>, so a <cite>write</cite> a patch was just sent is never written. To let
+them finish, await <cite>Patcher.close</cite> on every patcher first.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="n">pause</span><span class="p">()</span>
 </pre></div>
 </div>

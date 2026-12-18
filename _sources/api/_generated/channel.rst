@@ -142,10 +142,8 @@ Whether this channel has a live implementation.
 The pre-built channels ([master], [fx], …) are engine-owned objects that
 outlive a session, and a created channel survives `System.close()`, but
 the implementation behind either only exists between `System.init*()`
-and `System.close()`. The engine's writers dereference it unguarded
-(upstream yvanvds/yse-soundengine#1352), so [volume], [virtual], [dsp],
-[attachReverb] and [moveTo] check this first and are silent no-ops
-without it (#105).
+and `System.close()`. Without it, writes such as [volume], [virtual],
+[dsp], [attachReverb], [moveTo] and [send] are silent no-ops.
 
 .. code-block:: dart
 
@@ -278,6 +276,11 @@ A no-op outside a session.
 Peak amplitude (linear `[0.0, 1.0+]`) measured at the end of dsp(),
 before the channel volume is applied. Useful for input-level meters.
 
+The peak is the largest **magnitude** in the last rendered block, so a
+signal that stays below 0 reads as loud as its mirror image. A channel
+that renders nothing, such as one whose last sound is gone, reads 0
+(since libYSE 3.3; before, it held its last block's level).
+
 Pass an [output] index in `[0, numOutputs)` for a per-speaker reading;
 out-of-range indices return 0.
 
@@ -286,7 +289,9 @@ out-of-range indices return 0.
    double peakLinearPost({int? output})
 
 Peak amplitude (linear `[0.0, 1.0+]`) measured immediately after
-the channel volume is applied — what listeners hear.
+the channel volume is applied — what listeners hear. Measured like
+[peakLinearPre]: the block's largest magnitude, 0 when the channel
+renders nothing.
 
 .. code-block:: dart
 

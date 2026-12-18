@@ -876,7 +876,8 @@ according to the thread the engine calls it on:</p>
 </tr>
 <tr class="row-even"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">Patcher.messages</span></code></p></td>
 <td><p>whichever engine thread emitted the message (the control thread for
-<code class="docutils literal notranslate"><span class="pre">pass*</span></code>, a worker for a timer-driven <code class="docutils literal notranslate"><span class="pre">.metro</span></code>)</p></td>
+<code class="docutils literal notranslate"><span class="pre">pass*</span></code>, a worker for a timer-driven <code class="docutils literal notranslate"><span class="pre">.metro</span></code>, the background
+thread for a <code class="docutils literal notranslate"><span class="pre">.s</span></code> fired while the patch renders)</p></td>
 <td><p>asynchronously, through the isolate’s event loop</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">Log.messages</span></code>, <code class="xref py py-attr docutils literal notranslate"><span class="pre">MidiIn.rawMessages</span></code> /

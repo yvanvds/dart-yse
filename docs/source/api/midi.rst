@@ -46,6 +46,36 @@ A :class:`ClipTransport` routed to a :class:`MidiOut` converts for you
 (``channel - 1`` on the wire); add one yourself when feeding a parsed
 :class:`MidiIn` message into a synth by hand.
 
+Virtual ports
+-------------
+
+``MidiIn.openVirtual(name)`` and ``MidiOut.openVirtual(name)`` create a port
+that belongs to this process, instead of opening a device. Other applications
+and this process itself can open it by index, so a name of its own makes it a
+private MIDI wire. This one captures what is sent to it:
+
+.. code-block:: dart
+
+   final name = 'my-app-$pid'; // pid from dart:io
+   final wire = MidiIn.openVirtual(name);
+   wire.rawMessages.listen((m) => print(m.bytes));
+
+   final sys = System.instance;
+   final index = [
+     for (var i = 0; i < sys.midiOutDeviceCount; i++) sys.midiOutDeviceName(i),
+   ].indexWhere((n) => n.contains(name));
+   final out = MidiOut.open(index)..raw([0xC0, 5]); // prints [192, 5]
+
+- A virtual *input* is listed among the *output* devices, where senders (a
+  :class:`MidiOut` or a patch's ``.midiout``) look for it. A virtual *output*
+  is listed among the *input* devices.
+- The listed name contains the name you gave but is longer (on ALSA
+  ``<name>:<name> <client>:<port>``), so search with ``contains``.
+- Where no port could be opened, both throw a :class:`YseException`. Its
+  status is ``YSE_ERR_UNSUPPORTED`` on Windows and in builds without MIDI
+  device support (macOS, Android), and ``YSE_ERR_MIDI`` when the backend
+  refused, for one on a Linux host without an ALSA sequencer.
+
 Driving a patch's MIDI input
 ----------------------------
 

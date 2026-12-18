@@ -94,7 +94,8 @@ class MidiFile implements Finalizable {
 /// MIDI output port (Windows / Linux only; backed by RtMidi upstream).
 ///
 /// Enumerate device counts with [System.midiOutDeviceCount] and names
-/// with [System.midiOutDeviceName], then open one with [MidiOut.open].
+/// with [System.midiOutDeviceName], then open one with [MidiOut.open], or
+/// create a port of your own with [MidiOut.openVirtual].
 ///
 /// Channels here are **wire-level, 0-based** (`0..15`) — the low nibble of
 /// the status byte. The musical layer ([Synth], [ClipEvent], `Note`) counts
@@ -133,6 +134,41 @@ class MidiOut implements Finalizable {
     }
     b.midi_out_open(h, port);
     return MidiOut._(b, h);
+  }
+
+  /// Open a virtual output port of this process's own, called [name],
+  /// instead of a device (libYSE 3.3, upstream #1411).
+  ///
+  /// Other applications, and this process's own [MidiIn]s, see it in their
+  /// list of MIDI **input** devices ([System.midiInDeviceCount] /
+  /// [System.midiInDeviceName]) and can open it by index; what is sent here
+  /// reaches whoever has. The listed name contains [name] but is not equal
+  /// to it (on ALSA it is `<name>:<name> <client>:<port>`), so look it up
+  /// with `contains`. Every call opens a new port, even for a [name] already
+  /// in use. [dispose] removes it.
+  ///
+  /// Throws [YseException] when no port was opened, with status:
+  ///
+  /// * `YSE_ERR_UNSUPPORTED` where the MIDI backend has no virtual ports
+  ///   (Windows) or the build has no MIDI device support (macOS, Android);
+  /// * `YSE_ERR_MIDI` when the backend refused the port, for one on a Linux
+  ///   host without an ALSA sequencer. [Log] says why;
+  /// * `YSE_ERR_INVALID_ARGUMENT` for an empty [name].
+  factory MidiOut.openVirtual(String name) {
+    final b = bindings;
+    final h = b.midi_out_create();
+    if (h.address == 0) throw _noMidiDeviceSupport('yse_midi_out_create');
+    final out = MidiOut._(b, h);
+    try {
+      using((arena) {
+        final cstr = name.toNativeUtf8(allocator: arena);
+        checkStatus(b.midi_out_open_virtual(h, cstr.cast()), b);
+      });
+      return out;
+    } catch (_) {
+      out.dispose();
+      rethrow;
+    }
   }
 
   /// Send Note-On. [channel] is 0..15, [pitch] is 0..127.
@@ -269,6 +305,13 @@ class MidiOut implements Finalizable {
     _handle = nullptr;
   }
 }
+
+/// What the `openVirtual` factories throw when [create] returned null: the
+/// build has no MIDI device support, so it has no virtual ports either.
+YseException _noMidiDeviceSupport(String create) => YseException(
+  '$create returned null: this build has no MIDI device support',
+  YseStatus.YSE_ERR_UNSUPPORTED,
+);
 
 /// Check that [bytes] is one complete, well-formed MIDI message for
 /// [MidiOut.raw]; throws [ArgumentError] otherwise. [bytes] must not be
@@ -407,7 +450,8 @@ class MidiInParsedMessage {
 /// MIDI input port (Windows / Linux only; backed by RtMidi upstream).
 ///
 /// Enumerate device counts with [System.midiInDeviceCount] and names
-/// with [System.midiInDeviceName], then open one with [MidiIn.open].
+/// with [System.midiInDeviceName], then open one with [MidiIn.open], or
+/// create a port of your own with [MidiIn.openVirtual].
 ///
 /// Two modes of consumption — subscribe to either or both:
 ///   * [rawMessages] — full message bytes as a [Uint8List].
@@ -455,6 +499,54 @@ class MidiIn implements Finalizable {
     }
     b.midi_in_open(h, port);
     return MidiIn._(b, h);
+  }
+
+  /// Open a virtual input port of this process's own, called [name], instead
+  /// of a device (libYSE 3.3, upstream #1411).
+  ///
+  /// Other applications, and this process's own [MidiOut]s and `.midiout`
+  /// patcher objects, see it in their list of MIDI **output** devices
+  /// ([System.midiOutDeviceCount] / [System.midiOutDeviceName]) and can open
+  /// it by index. What they send arrives on [rawMessages], [parsedMessages]
+  /// and connected synths, as from a device. Under a name of its own it is a
+  /// private MIDI wire, unlike a loopback port the whole machine shares:
+  ///
+  /// ```dart
+  /// final wire = MidiIn.openVirtual('my-app-$pid');
+  /// wire.rawMessages.listen((m) => print(m.bytes));
+  ///
+  /// final sys = System.instance;
+  /// for (var i = 0; i < sys.midiOutDeviceCount; i++) {
+  ///   if (!sys.midiOutDeviceName(i).contains('my-app-$pid')) continue;
+  ///   MidiOut.open(i).raw([0xC0, 5]); // prints [192, 5]
+  ///   break;
+  /// }
+  /// ```
+  ///
+  /// The listed name contains [name] but is not equal to it (on ALSA it is
+  /// `<name>:<name> <client>:<port>`). Every call opens a new port, even for
+  /// a [name] already in use. [close] or [dispose] removes it.
+  ///
+  /// Throws [YseException] when no port was opened, with the same statuses
+  /// as [MidiOut.openVirtual]: `YSE_ERR_UNSUPPORTED` where there are no
+  /// virtual ports (Windows, or a build without MIDI device support),
+  /// `YSE_ERR_MIDI` when the backend refused the port, and
+  /// `YSE_ERR_INVALID_ARGUMENT` for an empty [name].
+  factory MidiIn.openVirtual(String name) {
+    final b = bindings;
+    final h = b.midi_in_create();
+    if (h.address == 0) throw _noMidiDeviceSupport('yse_midi_in_create');
+    final port = MidiIn._(b, h);
+    try {
+      using((arena) {
+        final cstr = name.toNativeUtf8(allocator: arena);
+        checkStatus(b.midi_in_open_virtual(h, cstr.cast()), b);
+      });
+      return port;
+    } catch (_) {
+      port.dispose();
+      rethrow;
+    }
   }
 
   /// The highest input port a patcher's MIDI input objects can listen on;

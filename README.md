@@ -210,8 +210,8 @@ bit-identical); the Android sample does this.
 | `Synth`      | Sine / virtual-analog / FM (DX7 banks from file or memory) / SFZ sampler voice pools, per-note 3D positions, `busName`, `isAttached` | full minus audio-thread hooks (note-rewrite callback, custom voices) |
 | `Bus`        | Host publish, exact-address subscribe, prefix tap | full |
 | `MidiFile`   | Load / play / pause / stop, synth sink | full |
-| `MidiOut`    | Note / pressure / control / program / `raw3` + `raw` (any length, SysEx) / reset / all-notes-off | full (Windows/Linux) |
-| `MidiIn`     | Raw and parsed message streams, synth sink; `inject` drives a patch's MIDI input objects without a device | full (Windows/Linux) |
+| `MidiOut`    | Note / pressure / control / program / `raw3` + `raw` (any length, SysEx) / reset / all-notes-off; `openVirtual` creates a port of your own (Linux) | full (Windows/Linux) |
+| `MidiIn`     | Raw and parsed message streams, synth sink; `inject` drives a patch's MIDI input objects without a device; `openVirtual` creates a port of your own (Linux) | full (Windows/Linux) |
 | `Note`/`PNote`/`Scale`/`Motif` | Pitch/volume/length/channel, position, has/nearest/clear, transpose, setFirstPitch | full |
 | `Player`     | Generative sequencer on a `Synth`: pitch / velocity / gap / length ranges, voices, scale (with cross-fade), weighted motifs | full |
 | `LiveCoding` | Submit scripts to the embedded Python interpreter, error stream | full (needs `YSE_ENABLE_PYTHON=ON`) |

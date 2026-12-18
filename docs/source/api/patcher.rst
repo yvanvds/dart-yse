@@ -19,6 +19,38 @@ Patcher
 
 .. include:: _generated/patcher.rst
 
+Refused cords and link cords
+----------------------------
+
+:py:meth:`Patcher.connect` answers with a :class:`PatcherConnectResult`:
+``ok``, or the reason the engine refused the cord. The same reason is in the
+engine log (:py:attr:`Log.messages`). :py:meth:`Patcher.parseJson` returns
+how many saved cords it had to drop.
+
+.. code-block:: dart
+
+   final result = patcher.connect(from, outlet: 0, to: to, inlet: 0);
+   if (result == PatcherConnectResult.signalLoop) {
+     // tell the user to go through ~tapin / ~tapout
+   }
+
+A ``~tapin``'s outlet is a **link outlet**. Its data type is
+``OutType.buffer``, but its cord carries no samples: it lets a ``~tapout``
+read the ``~tapin``'s delay line. An editor that checks a cord before it
+reaches the engine needs to know two things about it:
+
+- It goes only into an inlet that accepts a link, the left inlet of
+  ``~tapout``, which takes one.
+- It does not count when looking for a signal loop, so
+  ``~tapin → ~tapout → ~* → ~tapin`` is legal.
+
+Ask a live object with :py:meth:`PHandle.isLinkOutput` and
+:py:meth:`PHandle.acceptsLinkInput`, or an object type with
+:py:attr:`PatcherOutlet.isLink` and ``InletAccepts.link`` in
+:py:attr:`PatcherInlet.accepts`.
+
+.. include:: _generated/patcher_connect_result.rst
+
 PHandle
 -------
 
@@ -31,6 +63,35 @@ push messages straight to one of its inlets, and read or write its
 GUI metadata.
 
 .. include:: _generated/p_handle.rst
+
+Copying an object
+-----------------
+
+Type, arguments and GUI properties do not describe every object: a ``.coll``
+has entries, a ``.function`` points, a ``.preset`` slots.
+:py:meth:`PHandle.dumpState` reads those contents as JSON and
+:py:meth:`PHandle.restoreState` writes them onto another object, also while
+the patch plays:
+
+.. code-block:: dart
+
+   final copy = patcher.createObject(original.type, args: original.params);
+   copy.restoreState(original.dumpState());
+
+- An object with nothing to save has an empty state, and restoring that
+  changes nothing.
+- ``dumpState`` throws a :class:`YseException` when the contents stay busy;
+  try again later. ``restoreState`` throws one for JSON the object cannot
+  read, and leaves the object as it was.
+- **Contents shared by name are kept**, not overwritten: a named ``.coll``,
+  ``.dict`` or ``.array``, a ``~polybuffer`` set, an ``~sflist`` table. A copy
+  with the same name already shares them.
+- **A** ``.preset`` names the objects in its slots by :py:attr:`PHandle.id`
+  here, in the ``"object"`` fields. When the controlled objects are copied
+  too, replace each ID with the copy's before restoring; otherwise the copied
+  preset controls the originals. In :py:meth:`Patcher.dumpJson` the same
+  fields hold a position among the saved objects instead, so a state taken
+  from a dump does not fit ``restoreState`` for a ``.preset``.
 
 GUI controls
 ------------
@@ -328,6 +389,12 @@ runs, main one first (:py:attr:`PatcherObjectType.dspClasses`, empty for
 an object such as ``~dac`` that runs none). Each is a standalone
 :doc:`DSP processor <dsp_processors>` a Dart program can run on its own
 samples: ``~lores`` runs ``YSE::DSP::lores``, which is ``dsp.Lores``.
+
+A creation parameter whose :py:attr:`PatcherParam.variadic` is true takes
+every remaining argument: ``.pack 0 0 0`` gives all three words to
+``elements``. It is always the last one, so an editor that checks typed
+arguments allows any number of words from there on. Without one, words past
+the last parameter are ignored.
 
 .. include:: _generated/patcher_registry.rst
 

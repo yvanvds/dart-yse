@@ -192,21 +192,33 @@ class Patcher implements Finalizable {
   /// to 3.1 the second one was refused), and a signal inlet with no cord
   /// reads the object's last number or argument.
   ///
-  /// A refused cord is not an exception: the engine logs the reason (see
-  /// `Log.messages`) and leaves the graph unchanged, so check
-  /// [PHandle.connectionCount] when it matters. Among the refusals are a
-  /// duplicate cord, a cord that crosses a `~poly` or `~pfft` boundary,
-  /// and, since libYSE 3.2, a signal cord that would close a signal loop
-  /// (the log line names the objects in it). Such a loop would never
-  /// render; feed a signal back through `~tapin` / `~tapout` instead. A
-  /// saved patch with a signal loop loses the cord that closes it, with the
-  /// same log line, when [parseJson] loads it.
-  void connect(
+  /// Returns [PatcherConnectResult.ok] when the cord is drawn. A refused
+  /// cord is not an exception: the result says why, the engine logs the
+  /// reason (see `Log.messages`) and the graph is left unchanged. Among the
+  /// refusals are a duplicate cord, a cord that crosses a `~poly` or `~pfft`
+  /// boundary, a link outlet ([PHandle.isLinkOutput]) into an inlet that
+  /// takes no link, and, since libYSE 3.2, a signal cord that would close a
+  /// signal loop (the log line names the objects in it). Such a loop would
+  /// never render; feed a signal back through `~tapin` / `~tapout` instead.
+  /// [parseJson] drops a saved cord for the same reasons and counts it.
+  PatcherConnectResult connect(
     PHandle from, {
     required int outlet,
     required PHandle to,
     required int inlet,
-  }) => _b.patcher_connect(_handle, from._handle, outlet, to._handle, inlet);
+  }) {
+    final result = PatcherConnectResult.fromNative(
+      _b.patcher_connect_ex(_handle, from._handle, outlet, to._handle, inlet),
+    );
+    if (result == PatcherConnectResult.error) {
+      // The only refusal the engine keeps in its last-error slot instead of
+      // the log.
+      final detail = decodeCString(_b.last_error());
+      _b.clear_last_error();
+      _ResolverBridge._log('patcher: connect failed: $detail');
+    }
+    return result;
+  }
 
   /// Remove the connection from [from]'s [outlet] to [to]'s [inlet].
   ///
@@ -231,15 +243,21 @@ class Patcher implements Finalizable {
   /// are kept and the loaded ones are created next to them. Call [clear]
   /// first to replace the patch.
   ///
+  /// Returns how many saved cords did not come back, 0 when the patch
+  /// loaded whole. A cord is dropped when [connect] would refuse it (it
+  /// closes a signal loop, crosses a `~poly` or `~pfft` boundary, names a
+  /// pin the object no longer has, ...) or when the object at one end could
+  /// not be created. The load still succeeds without it. The engine logs why
+  /// (see `Log.messages`).
+  ///
   /// Throws [YseException] if [content] is malformed JSON or not a patch.
   /// A failed load is rolled back: the patcher is left exactly as it was.
-  void parseJson(String content) {
-    final status = using((arena) {
-      final cstr = content.toNativeUtf8(allocator: arena);
-      return _b.patcher_parse_json(_handle, cstr.cast());
-    });
-    checkStatus(status, _b);
-  }
+  int parseJson(String content) => using((arena) {
+    final cstr = content.toNativeUtf8(allocator: arena);
+    final dropped = arena<UnsignedInt>();
+    checkStatus(_b.patcher_parse_json_ex(_handle, cstr.cast(), dropped), _b);
+    return dropped.value;
+  });
 
   // ─── enumeration ───────────────────────────────────────────────────────
 
@@ -1294,11 +1312,31 @@ class PHandle {
   bool isDspInput(int inlet) =>
       bindings.phandle_is_dsp_input(_handle, inlet) != 0;
 
+  /// Whether [inlet] takes a link cord, the kind a link outlet
+  /// ([isLinkOutput]) makes: the left inlet of `~tapout`.
+  ///
+  /// A subpatcher's pin is resolved through its boundary, as for
+  /// [isDspInput]. `false` for an inlet that does not exist.
+  bool acceptsLinkInput(int inlet) =>
+      bindings.phandle_accepts_link_input(_handle, inlet) != 0;
+
   /// Data type produced by [pin].
+  ///
+  /// A link outlet reports [OutType.buffer] too; tell it apart with
+  /// [isLinkOutput].
   OutType outputDataType(int pin) => OutType.values.firstWhere(
     (e) => e.native == bindings.phandle_output_data_type(_handle, pin),
     orElse: () => OutType.invalid,
   );
+
+  /// Whether [pin] is a link outlet, such as `~tapin`'s.
+  ///
+  /// Its cord carries no samples: it shares a delay line with the object at
+  /// the other end. It connects only to an inlet for which
+  /// [acceptsLinkInput] is true, and a signal loop through it is legal.
+  /// `false` for an outlet that does not exist, and on a subpatcher.
+  bool isLinkOutput(int pin) =>
+      bindings.phandle_is_link_output(_handle, pin) != 0;
 
   /// Number of connections leaving [outlet].
   int connectionCount(int outlet) =>
@@ -1373,6 +1411,68 @@ class PHandle {
     final valPtr = value.toNativeUtf8(allocator: arena);
     bindings.phandle_set_gui_property(_handle, keyPtr.cast(), valPtr.cast());
   });
+
+  // ─── saved state (#111) ────────────────────────────────────────────────
+
+  /// What this object saves with the patch beyond its arguments, as JSON: a
+  /// `.coll`'s entries, a `.function`'s points, a `.preset`'s slots. It is
+  /// the `"state"` value of the object's [Patcher.dumpJson] record, or `''`
+  /// for an object with nothing to save.
+  ///
+  /// Together with [type], [params] and the GUI properties this is what a
+  /// host needs to copy one object; give it to the copy with
+  /// [restoreState].
+  ///
+  /// A `.preset` is the exception to "the same as the dump": here its slots
+  /// name the objects they captured by [id] (the `"object"` fields), while a
+  /// dump numbers them by their position among its records. A host that
+  /// copies a `.preset` together with the objects it controls replaces each
+  /// ID with the copy's before [restoreState]; unchanged, the new preset
+  /// controls the original objects. Do not mix the two forms.
+  ///
+  /// Throws [YseException] when the contents stayed busy (another thread
+  /// kept writing them) through all of the engine's retries. Nothing is
+  /// wrong with the object then; try again later.
+  String dumpState() {
+    final state = fetchStringOrNull(
+      (buf, cap) => bindings.phandle_get_state(_handle, buf, cap),
+      unreadable: YSE_PHANDLE_STATE_UNREADABLE,
+    );
+    return state ?? (throw _lastError());
+  }
+
+  /// Replace what this object saves with [json], in the format [dumpState]
+  /// returns.
+  ///
+  /// Safe while the patch plays. The engine rebuilds the object with its
+  /// arguments, GUI properties, cords, [id] and container, and this handle
+  /// stays valid. What the object does not save (a `.i`'s value, a filter's
+  /// memory, a playing file's position) starts over, as after a load.
+  ///
+  /// - `''` (an object with nothing to save) and `'null'` change nothing.
+  /// - A state this type of object does not save is ignored.
+  /// - Contents shared by name are **kept, not overwritten**: a named
+  ///   `.coll`, `.dict` or `.array`, a `~polybuffer` set, an `~sflist`
+  ///   table. They belong to the name; change them with messages.
+  /// - A `.preset`'s slots name objects by [id]; see [dumpState] for copying
+  ///   one.
+  ///
+  /// Throws [YseException], with the engine's reason, when [json] is
+  /// malformed or a state the object cannot read. The object is then left
+  /// as it was.
+  void restoreState(String json) => using((arena) {
+    final cstr = json.toNativeUtf8(allocator: arena);
+    if (bindings.phandle_set_state(_handle, cstr.cast()) == 0) {
+      throw _lastError();
+    }
+  });
+
+  /// The engine's last error, taken out of its slot.
+  static YseException _lastError() {
+    final detail = decodeCString(bindings.last_error());
+    bindings.clear_last_error();
+    return YseException(detail.isEmpty ? '<no detail>' : detail);
+  }
 }
 
 /// Reads an engine-owned `const char*` into a Dart string.
@@ -1594,6 +1694,7 @@ class PatcherObjectType {
       doc: _ownedString(doc.value),
       range: _ownedString(range.value),
       type: OutType.fromNative(YseOutType.fromValue(type.value)),
+      isLink: bindings.patcher_get_outlet_is_link(namePtr.cast(), idx) != 0,
     );
   });
 
@@ -1622,6 +1723,7 @@ class PatcherObjectType {
       doc: _ownedString(doc.value),
       defaultValue: _ownedString(defaultValue.value),
       range: _ownedString(range.value),
+      variadic: bindings.patcher_get_param_variadic(namePtr.cast(), idx) != 0,
     );
   });
 
@@ -1676,15 +1778,25 @@ class PatcherOutlet {
   /// The data type this outlet emits.
   final OutType type;
 
+  /// Whether this is a link outlet, such as `~tapin`'s.
+  ///
+  /// Its [type] is [OutType.buffer], but its cord carries no samples: it
+  /// shares a delay line. It connects only to an inlet whose
+  /// [PatcherInlet.accepts] has [InletAccepts.link], and a signal loop
+  /// through it is legal.
+  final bool isLink;
+
   PatcherOutlet._({
     required this.label,
     required this.doc,
     required this.range,
     required this.type,
+    required this.isLink,
   });
 
   @override
-  String toString() => 'PatcherOutlet($label, type: $type)';
+  String toString() =>
+      'PatcherOutlet($label, type: $type${isLink ? ', link' : ''})';
 }
 
 /// Documentation for one creation parameter of a [PatcherObjectType].
@@ -1701,13 +1813,25 @@ class PatcherParam {
   /// Documented value range (free-form text, may be empty).
   final String range;
 
+  /// Whether this parameter takes every remaining creation argument rather
+  /// than one: `.pack 0 0 0` gives all three words to `elements`.
+  ///
+  /// Only the last parameter of an object can be variadic. A host checking
+  /// typed arguments allows any number of words from there on. Without one,
+  /// words past the last parameter are ignored (`~sine 440 999` ignores
+  /// `999`).
+  final bool variadic;
+
   PatcherParam._({
     required this.name,
     required this.doc,
     required this.defaultValue,
     required this.range,
+    required this.variadic,
   });
 
   @override
-  String toString() => 'PatcherParam($name, default: $defaultValue)';
+  String toString() =>
+      'PatcherParam($name, default: $defaultValue'
+      '${variadic ? ', variadic' : ''})';
 }

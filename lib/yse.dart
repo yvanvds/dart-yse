@@ -66,6 +66,7 @@ export 'src/enums.dart'
         LogLevel,
         OutType,
         PCategory,
+        PatcherConnectResult,
         PlotFilter,
         PlotScale,
         ReconnectState,

@@ -9,6 +9,7 @@
 library;
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:test/test.dart';
@@ -52,7 +53,124 @@ void main() {
     });
   });
 
+  group('Patcher.connect result (#149)', () {
+    test('every engine result has a Dart value', () {
+      expect(
+        PatcherConnectResult.values.map((r) => r.native).toSet(),
+        hasLength(PatcherConnectResult.values.length),
+      );
+      for (final r in PatcherConnectResult.values) {
+        expect(PatcherConnectResult.fromNative(r.native), r);
+      }
+    });
+
+    test('link cords', () {
+      final p = newPatcher();
+      final tapin = p.createObject(Obj.dTapin, args: '1000');
+      final other = p.createObject(Obj.dTapin, args: '1000');
+      final tapout = p.createObject(Obj.dTapout, args: '10');
+      final mul = p.createObject(Obj.dMultiply, args: '0.5');
+
+      expect(tapin.outputDataType(0), OutType.buffer);
+      expect(tapin.isLinkOutput(0), isTrue);
+      expect(tapin.isLinkOutput(1), isFalse, reason: 'no such outlet');
+      expect(tapout.isLinkOutput(0), isFalse);
+      expect(tapout.acceptsLinkInput(0), isTrue);
+      expect(tapout.acceptsLinkInput(1), isFalse);
+      expect(mul.acceptsLinkInput(0), isFalse);
+
+      expect(
+        p.connect(tapin, outlet: 0, to: mul, inlet: 0),
+        PatcherConnectResult.linkTarget,
+      );
+      expect(tapin.connectionCount(0), 0);
+      expect(
+        p.connect(tapin, outlet: 0, to: tapout, inlet: 0),
+        PatcherConnectResult.ok,
+      );
+      expect(
+        p.connect(tapin, outlet: 0, to: tapout, inlet: 0),
+        PatcherConnectResult.duplicate,
+      );
+      expect(
+        p.connect(other, outlet: 0, to: tapout, inlet: 0),
+        PatcherConnectResult.linkOccupied,
+      );
+
+      // A loop through the link is the legal way to feed back.
+      expect(
+        p.connect(tapout, outlet: 0, to: mul, inlet: 0),
+        PatcherConnectResult.ok,
+      );
+      expect(
+        p.connect(mul, outlet: 0, to: tapin, inlet: 0),
+        PatcherConnectResult.ok,
+      );
+    });
+
+    test('signal loop, missing pin, foreign and dead ends', () {
+      final p = newPatcher();
+      final a = p.createObject(Obj.dMultiply, args: '1');
+      final b = p.createObject(Obj.dMultiply, args: '1');
+      expect(p.connect(a, outlet: 0, to: b, inlet: 0), PatcherConnectResult.ok);
+      expect(
+        p.connect(b, outlet: 0, to: a, inlet: 0),
+        PatcherConnectResult.signalLoop,
+      );
+      expect(
+        p.connect(a, outlet: 3, to: b, inlet: 0),
+        PatcherConnectResult.invalidPin,
+      );
+
+      final q = Patcher();
+      final foreign = q.createObject(Obj.dMultiply, args: '1');
+      expect(
+        p.connect(a, outlet: 0, to: foreign, inlet: 0),
+        PatcherConnectResult.foreignHandle,
+      );
+      q.dispose();
+
+      expect(
+        p.connect(a, outlet: 0, to: p.getHandleById(999), inlet: 0),
+        PatcherConnectResult.invalidHandle,
+      );
+    });
+
+    for (final (box, expected) in [
+      (Obj.dPoly, PatcherConnectResult.polyBoundary),
+      (Obj.dPfft, PatcherConnectResult.pfftBoundary),
+    ]) {
+      test('a signal cord into a $box is refused', () {
+        final p = newPatcher();
+        final outside = p.createObject(Obj.dSine, args: '440');
+        final container = p.createObject(box);
+        final inside = p.createObject(Obj.dMultiply, args: '1');
+        p.setContainer(inside, container);
+        expect(p.connect(outside, outlet: 0, to: inside, inlet: 0), expected);
+        expect(outside.connectionCount(0), 0);
+      });
+    }
+  });
+
   group('Patcher.parseJson', () {
+    test('returns how many saved cords it dropped (#149)', () {
+      final src = newPatcher();
+      final tapin = src.createObject(Obj.dTapin, args: '1000');
+      final tapout = src.createObject(Obj.dTapout, args: '10');
+      src.connect(tapin, outlet: 0, to: tapout, inlet: 0);
+      final clean = src.dumpJson();
+
+      final dst = newPatcher();
+      expect(dst.parseJson(clean), 0);
+      dst.clear();
+
+      // Aim the link at ~tapout's right inlet, which takes none.
+      final bad = clean.replaceFirst(RegExp(r'"Inlet":\s*0'), '"Inlet": 1');
+      expect(jsonDecode(bad), isNot(jsonDecode(clean)));
+      expect(dst.parseJson(bad), 1);
+      expect(dst.objects, 2, reason: 'the objects still load');
+    });
+
     test('malformed JSON throws and leaves the patch unchanged', () {
       final p = newPatcher();
       final a = p.createObject(Obj.gInt);
@@ -822,6 +940,148 @@ void main() {
       expect(slider.readWaveform, throwsStateError);
       // The right reader still works on the same handle.
       expect(meter.readMeter().clip, isFalse);
+    });
+  });
+
+  group('PHandle.dumpState / restoreState (#111)', () {
+    test('copies an unnamed .coll, keeping the copy\'s ID and cords', () {
+      final p = newPatcher();
+      final coll = p.createObject(Obj.gColl);
+      coll.sendList(0, '1 60 64 67');
+      coll.sendList(0, '2 72');
+      final copy = p.createObject(Obj.gColl);
+      final sink = p.createObject(Obj.gInt);
+      p.connect(copy, outlet: 0, to: sink, inlet: 0);
+      final id = copy.id;
+
+      final state = coll.dumpState();
+      expect(copy.dumpState(), isEmpty);
+      expect(sink.dumpState(), isEmpty, reason: 'a .i saves nothing');
+
+      copy.restoreState(state);
+      expect(copy.dumpState(), state);
+      expect(copy.id, id);
+      expect(copy.connectionTargetId(0, 0), sink.id);
+      copy.sendInt(0, 2);
+      expect(sink.guiValue, '72');
+      expect(coll.dumpState(), state);
+    });
+
+    test('is the state of the object\'s dump record', () {
+      final p = newPatcher();
+      final coll = p.createObject(Obj.gColl);
+      // Longer than the first read buffer, and not ASCII only.
+      for (var i = 0; i < 100; i++) {
+        coll.sendList(0, '$i é$i');
+      }
+      final state = coll.dumpState();
+      expect(state.length, greaterThan(256));
+      final dump = p.dumpJson();
+
+      Object? found;
+      void visit(Object? node) {
+        if (node is Map) {
+          found ??= node['state'];
+          node.values.forEach(visit);
+        } else if (node is List) {
+          node.forEach(visit);
+        }
+      }
+
+      visit(jsonDecode(dump));
+      expect(found, isNotNull);
+      expect(jsonDecode(state), found);
+    });
+
+    test('copies a .function\'s points', () {
+      final p = newPatcher();
+      final original = p.createObject(Obj.gFunction);
+      original.sendList(0, '0.25 0.75');
+      final copy = p.createObject(Obj.gFunction);
+      expect(original.guiValue, isNot(copy.guiValue));
+
+      copy.restoreState(original.dumpState());
+      expect(copy.dumpState(), original.dumpState());
+      expect(copy.guiValue, original.guiValue);
+    });
+
+    test('an empty state changes nothing', () {
+      final p = newPatcher();
+      final coll = p.createObject(Obj.gColl);
+      coll.sendList(0, '1 5');
+      final before = coll.dumpState();
+      coll.restoreState('');
+      coll.restoreState('null');
+      expect(coll.dumpState(), before);
+    });
+
+    test('a bad state throws and leaves the object as it was', () {
+      final p = newPatcher();
+      final coll = p.createObject(Obj.gColl);
+      coll.sendList(0, '1 5');
+      final before = coll.dumpState();
+      for (final bad in [
+        '{ not json',
+        // Well-formed, but a .coll cannot read it.
+        '{"entries": [{"key": 1, "value": "7"}]}',
+      ]) {
+        expect(
+          () => coll.restoreState(bad),
+          throwsA(
+            isA<YseException>().having(
+              (e) => e.message,
+              'message',
+              allOf(isNotEmpty, isNot('<no detail>')),
+            ),
+          ),
+        );
+        expect(coll.dumpState(), before);
+      }
+    });
+
+    test('a named .coll keeps the contents its name holds', () {
+      final p = newPatcher();
+      final named = p.createObject(Obj.gColl, args: 'shared111');
+      named.sendList(0, '1 11');
+      final other = p.createObject(Obj.gColl);
+      other.sendList(0, '1 99');
+      final before = named.dumpState();
+      named.restoreState(other.dumpState());
+      expect(named.dumpState(), before);
+    });
+
+    test('a .preset names objects by ID, which a copy remaps', () {
+      final p = newPatcher();
+      // Deleting an object leaves a hole, so the pad's ID is not its rank.
+      final gap = p.createObject(Obj.gInt);
+      final pad = p.createObject(Obj.gXyslider, args: '0 127 0 127');
+      p.deleteObject(gap);
+      final preset = p.createObject(Obj.gPreset, args: '4');
+      pad.sendList(0, '10 20');
+      preset.sendList(0, 'store 0');
+      final stored = pad.guiValue;
+      final padCopy = p.createObject(Obj.gXyslider, args: '0 127 0 127');
+      final presetCopy = p.createObject(Obj.gPreset, args: '4');
+
+      final ids = <Object?>[];
+      final remapped = jsonEncode(
+        jsonDecode(
+          preset.dumpState(),
+          reviver: (key, value) {
+            if (key != 'object') return value;
+            ids.add(value);
+            return value == pad.id ? padCopy.id : value;
+          },
+        ),
+      );
+      expect(ids, contains(pad.id));
+      presetCopy.restoreState(remapped);
+
+      pad.sendList(0, '1 2');
+      final moved = pad.guiValue;
+      presetCopy.sendInt(0, 0);
+      expect(padCopy.guiValue, stored);
+      expect(pad.guiValue, moved);
     });
   });
 

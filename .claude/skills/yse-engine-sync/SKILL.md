@@ -57,7 +57,7 @@ This mode exists to try an engine change before it is tagged. It changes the **r
    git -C D:/yse-soundengine rev-parse --short HEAD
    git -C D:/yse-soundengine status --short
    ```
-2. Build it (from an MSYS2 Clang64 environment; the engine links MSYS2's libsndfile / libportaudio / librtmidi). The `release` preset's binary dir is `D:\yse-soundengine\build`:
+2. Build it (from an MSYS2 Clang64 environment; the engine links MSYS2's libsndfile / libportaudio; CMake fetches RtMidi with git and links it statically). The `release` preset's binary dir is `D:\yse-soundengine\build`:
    ```bash
    [ -f D:/yse-soundengine/build/CMakeCache.txt ] || PATH="/c/msys64/clang64/bin:$PATH" cmake --preset release -S D:/yse-soundengine
    PATH="/c/msys64/clang64/bin:$PATH" cmake --build D:/yse-soundengine/build

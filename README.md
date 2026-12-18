@@ -44,8 +44,9 @@ if you prefer event-driven code.
 - **Dart ≥ 3.10** (Flutter ≥ 3.38): build hooks are stable from there on.
 - **Android:** set your app's `minSdk` to 26; see [Android](#android).
 - **Linux:** install the runtime libraries the engine links:
-  `sudo apt-get install -y libportaudio2 libsndfile1 librtmidi6`
-  (Ubuntu 24.04 package names).
+  `sudo apt-get install -y libportaudio2 libsndfile1 libasound2t64 libjack-jackd2-0`
+  (the package names on both Ubuntu 24.04 and 26.04). The engine needs
+  glibc 2.39 or newer, which is Ubuntu 24.04 and later.
 - **Windows, one program at a time:** while a program that uses `yse`
   is running, another `dart run` or `dart test` in the same project
   fails with `PathAccessException ... .dart_tool\lib\...dll`. The Dart
@@ -92,7 +93,7 @@ checks it against the sha256 digest embedded in the package, and
 bundles it into your app. `dart run`, `dart test`, `dart build cli` and
 `flutter run` / `flutter build windows|linux|apk|appbundle` all pick it
 up; on Windows the hook also bundles the engine's runtime DLLs (libc++,
-PortAudio, RtMidi, libsndfile and its codecs) next to `libyse.dll`.
+PortAudio, libsndfile and its codecs) next to `libyse.dll`.
 
 - **Network once:** the first build of a project downloads the engine
   (~11 MB on Windows, ~5 MB on Linux, ~8 MB for Android) into
@@ -339,7 +340,7 @@ dart test
 
 ```bash
 # Linux (x86_64). Runtime libraries only, no build toolchain:
-sudo apt-get install -y libportaudio2 libsndfile1 librtmidi6
+sudo apt-get install -y libportaudio2 libsndfile1 libasound2t64 libjack-jackd2-0
 
 git clone --recurse-submodules https://github.com/yvanvds/dart-yse
 cd dart-yse
@@ -406,12 +407,13 @@ dart run example/hello_sound.dart
 #### Linux
 
 Tested on Ubuntu 24.04. Requires CMake ≥ 3.20, Ninja, GCC or Clang,
-and the system development packages that YSE links against.
+and the system development packages that YSE links against. CMake fetches
+RtMidi with git on the first configure and links it statically.
 
 ```bash
 sudo apt-get install -y \
-  build-essential cmake ninja-build pkg-config \
-  portaudio19-dev libsndfile1-dev librtmidi-dev
+  build-essential cmake git ninja-build pkg-config \
+  portaudio19-dev libsndfile1-dev libasound2-dev libjack-jackd2-dev
 
 git clone --recurse-submodules https://github.com/yvanvds/dart-yse
 cd dart-yse

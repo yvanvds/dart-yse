@@ -19,6 +19,23 @@ Patcher
 
 .. include:: _generated/patcher.rst
 
+Disposing a patcher after its sound
+-----------------------------------
+
+Dispose the :class:`Sound` first, then the patcher. Doing both in a row is
+safe, although the engine lets go of the patcher a moment after
+:py:meth:`Sound.dispose` returns. :py:attr:`Patcher.isMounted` reads
+``true`` until then, and it decides where the patch is freed:
+
+- While it is ``true``, :py:meth:`Patcher.dispose` only detaches the patch,
+  and the engine frees it later on its background thread.
+- Once it is ``false``, :py:meth:`Patcher.dispose` frees the patch, with
+  everything its objects hold, before it returns.
+
+A host that wants the second polls ``isMounted`` after disposing the sound,
+with a time limit, while the engine keeps running and ``System.update()`` is
+called as usual.
+
 Refused cords and link cords
 ----------------------------
 

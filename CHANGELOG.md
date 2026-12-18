@@ -79,6 +79,10 @@ and new code for each change (#153).
 - **`Patcher.fileRequestsInFlight` and `Patcher.fileRequestsDropped`**
   (#146) count the file requests that are not finished and those that were
   lost.
+- **`Patcher.isMounted`** (#160) tells whether a sound still owns the
+  patcher, which lasts a moment beyond `Sound.dispose()`. Once it is false,
+  `Patcher.dispose()` frees the patch on the calling thread instead of later
+  on the engine's background thread. Disposing both in a row stays safe.
 - **`PatcherParam.variadic`** (#145) marks the creation parameter that takes
   every remaining argument, such as `.pack`'s.
 

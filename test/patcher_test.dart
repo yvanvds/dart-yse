@@ -53,6 +53,44 @@ void main() {
     });
   });
 
+  group('Patcher.isMounted (#160)', () {
+    test('is false for a patcher no sound ever played', () {
+      final p = newPatcher();
+      expect(p.isMounted, isFalse);
+      p.dispose();
+      expect(p.isMounted, isFalse);
+    });
+
+    test('is true while a sound owns the patcher, false once released', () {
+      final p = newPatcher();
+      final sound = Sound.fromPatcher(p)..play();
+      addTearDown(sound.dispose);
+      expect(p.isMounted, isTrue);
+      pumpUntilReady(sys, sound);
+      expect(p.isMounted, isTrue);
+
+      // The engine lets go of the patcher on its own pool, some time after
+      // dispose() returned.
+      sound.dispose();
+      final clock = Stopwatch()..start();
+      while (p.isMounted && clock.elapsed < const Duration(seconds: 5)) {
+        sys.update();
+        sys.renderOffline(1);
+        sleep(const Duration(milliseconds: 1));
+      }
+      expect(p.isMounted, isFalse, reason: 'the sound never let go');
+    });
+
+    test('is false after dispose while the sound still lives', () {
+      final p = newPatcher();
+      final sound = Sound.fromPatcher(p);
+      addTearDown(sound.dispose);
+      expect(p.isMounted, isTrue);
+      p.dispose();
+      expect(p.isMounted, isFalse);
+    });
+  });
+
   group('Patcher.connect result (#149)', () {
     test('every engine result has a Dart value', () {
       expect(

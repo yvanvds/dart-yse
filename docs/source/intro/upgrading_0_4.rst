@@ -328,6 +328,7 @@ Where to go next
 ----------------
 
 - :doc:`/api/patcher`: refused cords and link cords, copying an object with
-  ``dumpState`` / ``restoreState``, file requests, variadic parameters.
+  ``dumpState`` / ``restoreState``, file requests, variadic parameters,
+  whether a sound still owns a patcher (``isMounted``).
 - :doc:`/api/midi`: virtual ports.
 - :doc:`/api/dsp_processors` (*Sample buffers*): ``SampleBuffer.writes``.

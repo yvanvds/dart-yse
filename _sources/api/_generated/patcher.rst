@@ -342,7 +342,7 @@ move changes nothing.
 
 .. code-block:: dart
 
-   void connect(PHandle from, {required int outlet, required PHandle to, required int inlet})
+   PatcherConnectResult connect(PHandle from, {required int outlet, required PHandle to, required int inlet})
 
 Connect [from]'s [outlet] to [to]'s [inlet].
 
@@ -356,15 +356,15 @@ Several signal cords into one inlet are summed (since libYSE 3.2; up
 to 3.1 the second one was refused), and a signal inlet with no cord
 reads the object's last number or argument.
 
-A refused cord is not an exception: the engine logs the reason (see
-`Log.messages`) and leaves the graph unchanged, so check
-[PHandle.connectionCount] when it matters. Among the refusals are a
-duplicate cord, a cord that crosses a `~poly` or `~pfft` boundary,
-and, since libYSE 3.2, a signal cord that would close a signal loop
-(the log line names the objects in it). Such a loop would never
-render; feed a signal back through `~tapin` / `~tapout` instead. A
-saved patch with a signal loop loses the cord that closes it, with the
-same log line, when [parseJson] loads it.
+Returns [PatcherConnectResult.ok] when the cord is drawn. A refused
+cord is not an exception: the result says why, the engine logs the
+reason (see `Log.messages`) and the graph is left unchanged. Among the
+refusals are a duplicate cord, a cord that crosses a `~poly` or `~pfft`
+boundary, a link outlet ([PHandle.isLinkOutput]) into an inlet that
+takes no link, and, since libYSE 3.2, a signal cord that would close a
+signal loop (the log line names the objects in it). Such a loop would
+never render; feed a signal back through `~tapin` / `~tapout` instead.
+[parseJson] drops a saved cord for the same reasons and counts it.
 
 .. code-block:: dart
 
@@ -383,13 +383,20 @@ Serialise the current graph to JSON.
 
 .. code-block:: dart
 
-   void parseJson(String content)
+   int parseJson(String content)
 
 Load a JSON dump (as produced by [dumpJson]) into this patcher.
 
 Loading **adds to** the current graph: objects already in the patcher
 are kept and the loaded ones are created next to them. Call [clear]
 first to replace the patch.
+
+Returns how many saved cords did not come back, 0 when the patch
+loaded whole. A cord is dropped when [connect] would refuse it (it
+closes a signal loop, crosses a `~poly` or `~pfft` boundary, names a
+pin the object no longer has, ...) or when the object at one end could
+not be created. The load still succeeds without it. The engine logs why
+(see `Log.messages`).
 
 Throws [YseException] if [content] is malformed JSON or not a patch.
 A failed load is rolled back: the patcher is left exactly as it was.

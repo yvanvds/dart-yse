@@ -48,6 +48,15 @@ Values
    `size 8`, `reset`), which travel as lists. Since libYSE 3.3 many more
    inlets report it; what they do with a message has not changed.
 
+.. _inlet_accepts.link:
+
+``link``
+
+   Accepts a link cord: the left inlet of `~tapout`.
+   
+   A link outlet ([PatcherOutlet.isLink], `~tapin`'s) connects only to an
+   inlet that has this.
+
 Constructors
 ------------
 

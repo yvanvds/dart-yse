@@ -2843,7 +2843,7 @@ skipped, with an error in the log.
      - Default
      - Range
      - Description
-   * - sysex
+   * - sysex (variadic)
      - —
      - 0-255, $i1-$i9, sumstart, sum
      - The message, one token per byte: a number 0-255, a placeholder $i1 to $i9 filled from the inlets, "sumstart" to start the checksum region, or "sum" for the checksum byte.

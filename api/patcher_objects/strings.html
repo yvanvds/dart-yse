@@ -531,6 +531,7 @@
 
 
 
+
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="index.html">Patcher object reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="filters.html">Filters</a></li>
@@ -1057,7 +1058,7 @@ ignored and the item keeps its value.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>items</p></td>
+<tr class="row-even"><td><p>items (variadic)</p></td>
 <td><p>—</p></td>
 <td><p>optional ‘triggers &lt;n&gt;’ then up to 32 items of at most 64 characters</p></td>
 <td><p>An optional ‘triggers &lt;n&gt;’ followed by the items, one inlet each. ‘triggers -1’ makes every inlet hot and ‘triggers &lt;n&gt;’ makes inlet n the only hot one; without it inlet 0 is hot. An item longer than 64 characters is logged and left empty.</p></td>
@@ -1424,7 +1425,7 @@ audio thread: matching never allocates memory and its time is bounded.</p>
 <td><p>any pattern</p></td>
 <td><p>The regular expression, as one token. Write s or x20 for a space.</p></td>
 </tr>
-<tr class="row-odd"><td><p>substitution</p></td>
+<tr class="row-odd"><td><p>substitution (variadic)</p></td>
 <td><p>—</p></td>
 <td><p>any text</p></td>
 <td><p>Optional replacement text: everything after the pattern, joined with single spaces. %1-%9 insert a capture group, %0 the whole match and %% a percent sign. Without it, outlet 0 never sends.</p></td>
@@ -1665,7 +1666,7 @@ previous value kept.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>format</p></td>
+<tr class="row-even"><td><p>format (variadic)</p></td>
 <td><p>—</p></td>
 <td><p>printf-style format, at most 32 placeholders</p></td>
 <td><p>The format: text with placeholders in it. Each placeholder gets one inlet, in order. Supports %d, %f, %s, %c and %%, with the - and 0 flags, a width and a .precision. Anything else after a % is logged and copied through as text.</p></td>

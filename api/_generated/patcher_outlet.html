@@ -531,6 +531,7 @@
 
 
 
+
 <li class="toctree-l2 has-children"><a class="reference internal" href="../patcher_objects/index.html">Patcher object reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/filters.html">Filters</a></li>
@@ -834,6 +835,14 @@
 </pre></div>
 </div>
 <p>The data type this outlet emits.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">isLink</span>
+</pre></div>
+</div>
+<p>Whether this is a link outlet, such as <cite>~tapin</cite>’s.</p>
+<p>Its [type] is [OutType.buffer], but its cord carries no samples: it
+shares a delay line. It connects only to an inlet whose
+[PatcherInlet.accepts] has [InletAccepts.link], and a signal loop
+through it is legal.</p>
 </section>
 <section id="methods">
 <h2>Methods<a class="headerlink" href="#methods" title="Link to this heading">#</a></h2>

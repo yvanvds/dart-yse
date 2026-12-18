@@ -671,7 +671,7 @@ keeps its old value.
      - —
      - any identifier
      - The name of the dictionary to write. Empty writes a private dictionary and sends nothing.
-   * - keys
+   * - keys (variadic)
      - —
      - key paths
      - One key path per inlet, in order. Paths nest with '::'. A path longer than 128 characters is logged and gets no inlet.
@@ -822,7 +822,7 @@ does not loop.
      - —
      - any identifier
      - The name of the dictionary to route. Empty makes the object do nothing.
-   * - keys
+   * - keys (variadic)
      - —
      - key paths
      - One key per outlet, in order. A key may be a path ('voice::1'); it matches an entry at that path or under it. The rightmost outlet is always added for no match.
@@ -1141,7 +1141,7 @@ longer path is logged and gets no outlet.
      - —
      - any identifier
      - The name of the dictionary to read. Empty reads an empty dictionary, so nothing is sent.
-   * - keys
+   * - keys (variadic)
      - —
      - key paths
      - One key path per outlet, in order. Paths nest with '::'. A path longer than 128 characters is logged and gets no outlet.

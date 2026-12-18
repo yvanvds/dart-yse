@@ -202,7 +202,7 @@ ignored and the item keeps its value.
      - Default
      - Range
      - Description
-   * - items
+   * - items (variadic)
      - —
      - optional 'triggers <n>' then up to 32 items of at most 64 characters
      - An optional 'triggers <n>' followed by the items, one inlet each. 'triggers -1' makes every inlet hot and 'triggers <n>' makes inlet n the only hot one; without it inlet 0 is hot. An item longer than 64 characters is logged and left empty.
@@ -503,7 +503,7 @@ audio thread: matching never allocates memory and its time is bounded.
      - —
      - any pattern
      - The regular expression, as one token. Write \s or \x20 for a space.
-   * - substitution
+   * - substitution (variadic)
      - —
      - any text
      - Optional replacement text: everything after the pattern, joined with single spaces. %1-%9 insert a capture group, %0 the whole match and %% a percent sign. Without it, outlet 0 never sends.
@@ -695,7 +695,7 @@ previous value kept.
      - Default
      - Range
      - Description
-   * - format
+   * - format (variadic)
      - —
      - printf-style format, at most 32 placeholders
      - The format: text with placeholders in it. Each placeholder gets one inlet, in order. Supports %d, %f, %s, %c and %%, with the - and 0 flags, a width and a .precision. Anything else after a % is logged and copied through as text.

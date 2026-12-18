@@ -531,6 +531,7 @@
 
 
 
+
 <li class="toctree-l2 has-children"><a class="reference internal" href="../patcher_objects/index.html">Patcher object reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/filters.html">Filters</a></li>
@@ -834,6 +835,15 @@
 </pre></div>
 </div>
 <p>Documented value range (free-form text, may be empty).</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">variadic</span>
+</pre></div>
+</div>
+<p>Whether this parameter takes every remaining creation argument rather
+than one: <cite>.pack 0 0 0</cite> gives all three words to <cite>elements</cite>.</p>
+<p>Only the last parameter of an object can be variadic. A host checking
+typed arguments allows any number of words from there on. Without one,
+words past the last parameter are ignored (<cite>~sine 440 999</cite> ignores
+<cite>999</cite>).</p>
 </section>
 <section id="methods">
 <h2>Methods<a class="headerlink" href="#methods" title="Link to this heading">#</a></h2>

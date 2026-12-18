@@ -125,7 +125,7 @@ edges are equal, designs nothing and sends nothing.
      - Default
      - Range
      - Description
-   * - settings
+   * - settings (variadic)
      - —
      - words and values
      - Starting settings in the words of the inlet ('.filterdesign response bandpass order 4 frequency 500 2000'). The defaults: a Butterworth lowpass of order 2 at 1000 Hz (band edges 1000 and 2000), 1 dB ripple, 40 dB attenuation, sections only. Later messages do not change what is saved.
@@ -227,7 +227,7 @@ a number, sends nothing.
      - Default
      - Range
      - Description
-   * - numpoints
+   * - numpoints (variadic)
      - 256
      - 1-256
      - The number of values per list, 1-256, optionally after the word numpoints ('.filterdetail 128'). A later numpoints message does not change what is saved.
@@ -330,7 +330,7 @@ reads as 0. Unconnected, the left inlet reads 0.
      - Default
      - Range
      - Description
-   * - maxdelay
+   * - maxdelay (variadic)
      - 10
      - a maximum delay, a delay, then a gain
      - The maximum delay in ms, the initial delay in ms and the gain, up to three numbers ('~allpass 50 12.5 0.7'; they default to 10, 0 and 0). The maximum delay sizes the delay lines, for up to 192 kHz, and is clamped to 0-60000. Later numbers and messages do not change what is saved.
@@ -452,7 +452,7 @@ inlet reads 0.
      - Default
      - Range
      - Description
-   * - a0
+   * - a0 (variadic)
      - 0
      - the coefficients a0 a1 a2 b1 b2, then smooth 0 or 1
      - Up to five coefficients, a0 a1 a2 b1 b2 ('~biquad 0.5 0 0 -0.5 0'; they default to 0), and 'smooth 0' to turn the smoothing of number changes off (it is on by default). Later numbers and messages do not change what is saved.
@@ -648,7 +648,7 @@ inlet reads 0.
      - Default
      - Range
      - Description
-   * - sections
+   * - sections (variadic)
      - 16
      - a number of sections, then coefficients a0 a1 a2 b1 b2 per section
      - The number of sections the object has room for (1-64; more coefficient sets than this in the arguments raise it), then optionally the starting coefficients in sets of five and 'smooth 0' to turn the smoothing of coefficient changes off ('~cascade 4 0.5 0 0 -0.5 0'). Later lists and messages do not change what is saved.
@@ -837,7 +837,7 @@ inlet reads 0.
      - Default
      - Range
      - Description
-   * - limits
+   * - limits (variadic)
      - 0 0
      - a minimum, then a maximum
      - The minimum and maximum change per sample, up to two numbers ('~deltaclip -0.01 0.01'; they default to 0 and 0). Later numbers and messages do not change what is saved.
@@ -943,7 +943,7 @@ not a finite number is skipped. Unconnected, the inlet reads 0.
      - Default
      - Range
      - Description
-   * - arguments
+   * - arguments (variadic)
      - 4 100 2 10 1
      - a count, then frequency, ratio, Q and gain
      - The number of filters (1-128, also the number of outlets), the first filter's frequency in Hz, the ratio between successive frequencies or H for a harmonic series, the Q and the gain of every filter ('~fffb 8 200 H 20 0.5'). Later messages do not change what is saved.
@@ -1077,7 +1077,7 @@ coefficients. The coefficients follow the sample rate as it is now.
      - Default
      - Range
      - Description
-   * - type
+   * - type (variadic)
      - lowpass
      - a filter type, then a resampling factor
      - The filter type word ('~filtercoeff peaknotch 4'; lowpass when left out), then a resampling factor, 1 to 4096 (1 when left out). Later messages do not change what is saved.
@@ -1263,7 +1263,7 @@ when the patch loads. The bands themselves are saved with the patch.
      - Default
      - Range
      - Description
-   * - settings
+   * - settings (variadic)
      - —
      - words and values
      - 'nfilters <n>', the number of bands (1-24, default 1), and 'autoout <0\|1>', send the coefficients when the patch loads (default 0). The bands are saved with the patch.
@@ -1597,7 +1597,7 @@ is not a finite number is skipped. Unconnected, the left inlet reads 0.
      - Default
      - Range
      - Description
-   * - cutoff
+   * - cutoff (variadic)
      - 0
      - a cutoff, then a resonance
      - The cutoff in Hz and the resonance, two numbers ('~lores 800 0.7'; the resonance defaults to 0), or 'cutoff <x>' and 'resonance <x>'. Later numbers and messages do not change what is saved.
@@ -1760,7 +1760,7 @@ is not a finite number is skipped. Unconnected, the left inlet reads 0.
      - Default
      - Range
      - Description
-   * - frequency
+   * - frequency (variadic)
      - 0
      - a number, then a mode word
      - The cutoff, the first number, read in the mode a word among the arguments names: 'hz' (the default), 'linear' or 'radians', e.g. '~onepole 0.5 linear'. Later numbers and messages do not change what is saved.
@@ -1853,7 +1853,7 @@ Unconnected, the left inlet reads 0.
      - Default
      - Range
      - Description
-   * - frequency
+   * - frequency (variadic)
      - 1000
      - a center frequency, then a Q
      - The center frequency in Hz and the Q, up to two numbers ('~phaseshift 800 2'; they default to 1000 and 1). Later numbers and messages do not change what is saved.
@@ -1946,7 +1946,7 @@ skipped. Unconnected, the left inlet reads 0.
      - Default
      - Range
      - Description
-   * - ramp
+   * - ramp (variadic)
      - 1 1
      - a ramp-up length, then a ramp-down length
      - The ramp-up and ramp-down lengths in samples, up to two numbers ('~rampsmooth 100 1000'; they default to 1 and 1). Later numbers and messages do not change what is saved.
@@ -2049,7 +2049,7 @@ the left inlet reads 0.
      - Default
      - Range
      - Description
-   * - gain
+   * - gain (variadic)
      - 0
      - a gain, a center frequency, then a Q
      - The gain, the center frequency in Hz and the Q, up to three numbers ('~reson 1 800 20'; they default to 0, 0 and 0.01), or 'gain <x>', 'cf <x>' and 'q <x>'. Later numbers and messages do not change what is saved.
@@ -2160,7 +2160,7 @@ the patch, later messages are not.
      - Default
      - Range
      - Description
-   * - thresh
+   * - thresh (variadic)
      - 0
      - a number, then keywords
      - The threshold, the first number. 'thresh <x>', 'triggermode <n>' and 'duration <n>' (or 'dur <n>') among the arguments set those attributes (default 0, 0 and 0). Messages do not change what is saved.
@@ -2268,7 +2268,7 @@ and the memory are not.
      - Default
      - Range
      - Description
-   * - attributes
+   * - attributes (variadic)
      - —
      - keywords and numbers
      - Keywords and their numbers: 'samplelevel <x>', 'advancelevel <x>' (default 0.5 and 0.5), 'dir <n>', 'mode <n>' (default 0 and 0), 'size <n>' (default 1) and 'maxsize <n>' (the capacity, default 1000, set only here). Messages and the memory are not saved.
@@ -2358,7 +2358,7 @@ inlet reads 0.
      - Default
      - Range
      - Description
-   * - slide
+   * - slide (variadic)
      - 1 1
      - a slide-up amount, then a slide-down amount
      - The slide-up and slide-down amounts in samples, up to two numbers ('~slide 10 1000'; they default to 1 and 1). Later numbers and messages do not change what is saved.
@@ -2486,7 +2486,7 @@ saved with the patch; later messages and the memory are not.
      - Default
      - Range
      - Description
-   * - samplelevel
+   * - samplelevel (variadic)
      - 0.5
      - numbers, then keywords
      - The sample level, the first number; a second number is the advance level (default 0.5 and 0.5). The keywords of the left inlet's messages set those attributes (defaults: trigger modes 0, dir 0, mode 0, writemode 0, extend 2, interp 0, duration 0, size 1), and 'maxsize <n>' the capacity (default 1000, set only here). Messages and the memory are not saved.
@@ -2607,7 +2607,7 @@ reads 0.
      - Default
      - Range
      - Description
-   * - frequency
+   * - frequency (variadic)
      - 0
      - a frequency, a resonance, then a mode word
      - The center frequency and the resonance, up to two numbers (they default to 0 and 0.01), and a mode word: 'hz' (the default), 'linear' or 'radians', e.g. '~svf 0.25 0.8 linear'; or 'freq <x>' and 'q <x>'. Later numbers and messages do not change what is saved.
@@ -2832,7 +2832,7 @@ settings (``logscale``, ``range``, colours) are the host's.
      - Default
      - Range
      - Description
-   * - settings
+   * - settings (variadic)
      - —
      - words and values
      - 'order <n>', the number of poles (2-48, two per section, default 2), and 'pconstrain <0\|1>', keep moved poles inside the unit circle (default 0). The sections are saved with the patch.

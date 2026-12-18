@@ -253,7 +253,7 @@ with the patch; the arguments are.
      - Default
      - Range
      - Description
-   * - waveform
+   * - waveform (variadic)
      - 1
      - list of floats, usually 0 to 1
      - The waveform played on a trigger, up to 256 values. None is the single-sample impulse 1. A set message does not change what is saved.
@@ -1744,7 +1744,7 @@ Turns numbers into constant audio signals: one outlet per argument, each holding
      - Default
      - Range
      - Description
-   * - values
+   * - values (variadic)
      - 0
      - one or more numbers
      - The starting value of each outlet, one argument per outlet (at most 64). The number of arguments is the number of outlets.
@@ -1898,7 +1898,7 @@ of the messages as keywords, and they are saved with the patch:
      - Default
      - Range
      - Description
-   * - dimensions
+   * - dimensions (variadic)
      - 1
      - 1-4, then keywords
      - The number of dimensions and outlets, 1 to 4 (also 'dimensions <n>'; set only here). The keywords of the inlet's messages follow it, with their values (defaults: direction 1, deviations 0, energyramp 0, initial 0, min 0, max 1, scalemin 0, scalemax 1, squish 1, wanderprob 0, endvalue 0, interval 100, boundarymode 0, endmode 0, startmode 0). Messages are not saved.
@@ -2101,7 +2101,7 @@ saved with the patch, later messages are not.
      - Default
      - Range
      - Description
-   * - pattern
+   * - pattern (variadic)
      - —
      - list of numbers
      - The values of the pattern, up to 64. 'curvepattern' makes the numbers after it the curves of the steps (-1 to 1, 0 linear) and 'pattern' makes them values again; 'curvemode <n>' (how a list is read: 0 value-time pairs, 1 value-time-curve triples, 2 auto, pairs as .function sends; default 2) and 'syncupdate <n>' (a new pattern lands 0 at once, 1 when the ramp wraps, 2 when the sequence ends; default 0) set those attributes. Messages do not change what is saved.

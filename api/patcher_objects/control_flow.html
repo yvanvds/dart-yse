@@ -531,6 +531,7 @@
 
 
 
+
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="index.html">Patcher object reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="filters.html">Filters</a></li>
@@ -1061,7 +1062,7 @@ blocks; see <a class="extlink-yse-cpp reference external" href="https://yvanvds.
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>ports</p></td>
+<tr class="row-even"><td><p>ports (variadic)</p></td>
 <td><p>2</p></td>
 <td><p>1-256, optional delay in ms, optional ‘n’</p></td>
 <td><p>Number of inlet/outlet pairs (1-256), then an optional delay in ms, and ‘n’ to store lists whole.</p></td>
@@ -1302,7 +1303,7 @@ wire the outlet to a <code class="docutils literal notranslate"><span class="pre
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>statement</p></td>
+<tr class="row-even"><td><p>statement (variadic)</p></td>
 <td><p>—</p></td>
 <td><p>any statement</p></td>
 <td><p>&lt;condition&gt; then &lt;message&gt; [else &lt;message&gt;], e.g. ‘$i1 &gt; 64 then bang else out2 $i1’.</p></td>
@@ -1490,7 +1491,7 @@ was created with.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>message</p></td>
+<tr class="row-even"><td><p>message (variadic)</p></td>
 <td><p>—</p></td>
 <td><p>any message, up to 256 characters</p></td>
 <td><p>The message to send, such as ‘60’ or ‘mode 2’. At most 256 characters; with none, the object sends nothing.</p></td>
@@ -1612,7 +1613,7 @@ saved arguments do not change.</p></li>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>pattern</p></td>
+<tr class="row-even"><td><p>pattern (variadic)</p></td>
 <td><p>—</p></td>
 <td><p>any list of numbers and nn</p></td>
 <td><p>The sequence to watch for: numbers, matched exactly, and ‘nn’ for any number. At most 256 elements.</p></td>
@@ -1936,7 +1937,7 @@ lower case and single characters, so <code class="docutils literal notranslate">
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>formats</p></td>
+<tr class="row-even"><td><p>formats (variadic)</p></td>
 <td><p>i i</p></td>
 <td><p>any list of i/f/b/l/s letters and constants</p></td>
 <td><p>One argument per outlet: ‘i’, ‘f’, ‘b’, ‘l’ or ‘s’ to convert the input, or any other token as a constant. Two ‘i’ outlets by default, at most 256.</p></td>

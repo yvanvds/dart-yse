@@ -370,7 +370,7 @@ ignored, and a GUI read at that moment comes back empty (see
      - Default
      - Range
      - Description
-   * - points
+   * - points (variadic)
      - 128
      - 2-1024, optional minimum, optional maximum
      - How many points the function can hold, then optionally the lowest and highest y (default 0 and 1).
@@ -732,7 +732,7 @@ single number or starts with a word.
      - Default
      - Range
      - Description
-   * - message
+   * - message (variadic)
      - —
      - any text
      - The list the box starts with.
@@ -840,7 +840,7 @@ momentary mode, restoring a value taken during a press replays the press
      - Default
      - Range
      - Description
-   * - label
+   * - label (variadic)
      - —
      - optional 'momentary', then any text
      - An optional 'momentary' keyword, then the label. The words of the label are joined with single spaces.
@@ -912,7 +912,7 @@ stored text without sending it. ``.l`` always sends its text as a list.
      - Default
      - Range
      - Description
-   * - message
+   * - message (variadic)
      - —
      - any text
      - The text the box starts with.
@@ -1015,7 +1015,7 @@ that allows only one active cell per row or column.
      - Default
      - Range
      - Description
-   * - columns
+   * - columns (variadic)
      - 8
      - 1-256, optional rows 1-256, optional minimum, optional maximum
      - The number of columns, then optionally the number of rows (default 8) and the lowest and highest value a cell can hold (default 0 and 1).
@@ -1476,7 +1476,7 @@ sets them all.
      - Default
      - Range
      - Description
-   * - items
+   * - items (variadic)
      - —
      - optional 'multi', then either item names or a single item count 1-256
      - An optional 'multi' keyword, then the item names. A single number is a count of items named by their numbers; no items gives two.
@@ -1764,7 +1764,7 @@ patch.
      - Default
      - Range
      - Description
-   * - items
+   * - items (variadic)
      - —
      - optional 'multi', then either item names or a single item count 1-256
      - An optional 'multi' keyword, then the item names. A single number is a count of items named by their numbers; no items gives two.
@@ -1858,7 +1858,7 @@ label on it.
      - Default
      - Range
      - Description
-   * - label
+   * - label (variadic)
      - —
      - optional 'momentary', then any text
      - An optional 'momentary' keyword, then the label. The words of the label are joined with single spaces.
@@ -1935,7 +1935,7 @@ the ``text`` argument is only the starting text.
      - Default
      - Range
      - Description
-   * - text
+   * - text (variadic)
      - —
      - any text up to 256 characters
      - The text the field starts with.
@@ -2049,7 +2049,7 @@ The GUI value is the selection: one cell with the item number, or with
      - Default
      - Range
      - Description
-   * - items
+   * - items (variadic)
      - —
      - optional 'multi', then either item names or a single item count 1-256
      - An optional 'multi' keyword, then the item names. A single number is a count of items named by their numbers; no items gives two.

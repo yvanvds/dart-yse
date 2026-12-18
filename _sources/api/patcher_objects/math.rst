@@ -2030,7 +2030,7 @@ undefined number (NaN) are ignored.
      - Default
      - Range
      - Description
-   * - initial mode
+   * - initial mode (variadic)
      - 0
      - a float, optionally followed by + or -
      - The value the first number is compared with, 0 by default, optionally followed by + or - to start in that mode.
@@ -2506,7 +2506,7 @@ cheap and safe on the audio thread.
      - Default
      - Range
      - Description
-   * - expression
+   * - expression (variadic)
      - —
      - any expression
      - The expression, for example "($f1 * 0.5) + pow($f2, 2)". Its placeholders decide how many inlets there are.
@@ -3107,7 +3107,7 @@ number (NaN) counts as 0, in the input and in the thresholds.
      - Default
      - Range
      - Description
-   * - thresholds
+   * - thresholds (variadic)
      - 0
      - any list of floats
      - The thresholds, one per list position. A single 0 by default; at most 256.
@@ -4303,7 +4303,7 @@ nothing reads as a single 0.
      - Default
      - Range
      - Description
-   * - expression
+   * - expression (variadic)
      - —
      - any expression
      - The expression to evaluate for every item, for example "$f1 * $f2". Its placeholders decide how many inlets there are.

@@ -34,6 +34,17 @@ Documented value range (free-form text, may be empty).
 
 The data type this outlet emits.
 
+.. code-block:: dart
+
+   final bool isLink
+
+Whether this is a link outlet, such as `~tapin`'s.
+
+Its [type] is [OutType.buffer], but its cord carries no samples: it
+shares a delay line. It connects only to an inlet whose
+[PatcherInlet.accepts] has [InletAccepts.link], and a signal loop
+through it is legal.
+
 Methods
 -------
 

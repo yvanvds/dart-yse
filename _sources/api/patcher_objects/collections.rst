@@ -210,7 +210,7 @@ characters is not recorded. The record is not saved with the patch.
      - Default
      - Range
      - Description
-   * - maximum
+   * - maximum (variadic)
      - 512
      - 1-512, optional display format
      - How many items the record holds, 1-512. A display-format letter may follow; it is ignored.
@@ -658,7 +658,7 @@ tables do not read or write files.
      - Default
      - Range
      - Description
-   * - name size
+   * - name size (variadic)
      - 128
      - optional name, optional size 1-4096
      - A number sets the size, clamped to 1-4096. A word is a name, kept for compatibility: tables with the same name do not share values.

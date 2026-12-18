@@ -147,7 +147,7 @@ Nothing is dropped silently. ``.print`` has no outlet. See
      - Default
      - Range
      - Description
-   * - name lines
+   * - name lines (variadic)
      - print 16
      - name: any symbol, up to 32 characters; optional lines 1-256
      - The name printed before each line (default 'print', cut at 32 characters), then the most lines this object prints per update tick (default 16, clamped to 1-256).
@@ -370,7 +370,7 @@ host.
      - —
      - any name
      - The shared name. Without one the object has a private value.
-   * - initial
+   * - initial (variadic)
      - —
      - any int, float or list
      - The starting value: the rest of the arguments, so '0 0' is a list. Only the first .value with this name applies it.
@@ -459,7 +459,7 @@ The arguments are saved with the patch; ``set`` and lists are not.
      - Default
      - Range
      - Description
-   * - channels
+   * - channels (variadic)
      - —
      - 1 to 1024, one or more
      - The input channel of each outlet, from 1, one outlet per number; one number N alone is channels 1 to N. Without them, one outlet per patcher channel.
@@ -543,7 +543,7 @@ The arguments are saved with the patch; ``set`` and lists are not.
      - Default
      - Range
      - Description
-   * - channels
+   * - channels (variadic)
      - —
      - 1 to 1024, one or more
      - The output channel of each inlet, from 1, one inlet per number. Without them, one inlet per patcher channel. A channel the patcher does not have is silent.
@@ -818,7 +818,7 @@ as on ``~ezdac``.
      - Default
      - Range
      - Description
-   * - channels
+   * - channels (variadic)
      - —
      - 1 to 1024, one or more
      - The input channel of each outlet, from 1, one outlet per number; one number N alone is channels 1 to N. Without them, one outlet per patcher channel.
@@ -873,7 +873,7 @@ are left to the host that draws it.
      - Default
      - Range
      - Description
-   * - channels
+   * - channels (variadic)
      - —
      - 1 to 1024, one or more
      - The output channel of each inlet, from 1, one inlet per number. Without them, one inlet per patcher channel. A channel the patcher does not have is silent.

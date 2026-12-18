@@ -531,6 +531,7 @@
 
 
 
+
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="index.html">Patcher object reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="filters.html">Filters</a></li>
@@ -972,7 +973,7 @@ changing the arguments starts again from zeros.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>outlets</p></td>
+<tr class="row-even"><td><p>outlets (variadic)</p></td>
 <td><p>1</p></td>
 <td><p>1-256, optional echo flag</p></td>
 <td><p>How many outlets (stages) to build. A non-zero second number turns on echo mode: the number that just arrived is sent in the same burst instead of the next one.</p></td>
@@ -1085,7 +1086,7 @@ still busy; to give notes to free voices, use <code class="docutils literal notr
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>outlets</p></td>
+<tr class="row-even"><td><p>outlets (variadic)</p></td>
 <td><p>1</p></td>
 <td><p>1-256, optional mode</p></td>
 <td><p>How many outlets to build. A non-zero second number turns on event mode: each new event starts again at outlet 0.</p></td>
@@ -1326,7 +1327,7 @@ streams over one cord: what enters inlet i leaves outlet i. <code class="docutil
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>inlets</p></td>
+<tr class="row-even"><td><p>inlets (variadic)</p></td>
 <td><p>2</p></td>
 <td><p>1-256, optional offset</p></td>
 <td><p>How many inlets to build. A second number is the offset added to every inlet’s number, so inlet 0 sends that value.</p></td>
@@ -1586,7 +1587,7 @@ removes them. Store the output of <code class="docutils literal notranslate"><sp
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>inputs</p></td>
+<tr class="row-even"><td><p>inputs (variadic)</p></td>
 <td><p>2</p></td>
 <td><p>1-256, optional outputs 1-256, optional default gain</p></td>
 <td><p>How many data inlets, then how many data outlets (2 each by default), then the gain ‘connect’ uses when none is given (1 by default).</p></td>
@@ -1687,7 +1688,7 @@ no-argument case and examples are under <em>Selector matching</em> in
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>list</p></td>
+<tr class="row-even"><td><p>list (variadic)</p></td>
 <td><p>0</p></td>
 <td><p>any tokens</p></td>
 <td><p>The selectors, one outlet each. A number matches by value, anything else by exact text. With no argument the object matches 0.</p></td>
@@ -1783,7 +1784,7 @@ everything passes through.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>selectors</p></td>
+<tr class="row-even"><td><p>selectors (variadic)</p></td>
 <td><p>—</p></td>
 <td><p>any list of numbers and symbols</p></td>
 <td><p>The selectors, one outlet each, at most 256. A number matches by value, anything else by exact text. With no argument there is only the rightmost outlet.</p></td>
@@ -1922,7 +1923,7 @@ removes them. Store the output of <code class="docutils literal notranslate"><sp
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>inlets</p></td>
+<tr class="row-even"><td><p>inlets (variadic)</p></td>
 <td><p>2</p></td>
 <td><p>1-256, optional outlets 1-256</p></td>
 <td><p>How many data inlets, then how many data outlets (2 each by default).</p></td>
@@ -2032,7 +2033,7 @@ than one selector, the selectors cannot be changed after creation.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>selectors</p></td>
+<tr class="row-even"><td><p>selectors (variadic)</p></td>
 <td><p>0</p></td>
 <td><p>any list of numbers and symbols</p></td>
 <td><p>The selectors, one outlet each, at most 256. A number matches by value, anything else by exact text. With no argument the object matches 0.</p></td>
@@ -2269,7 +2270,7 @@ the one indicated outlet as a list. With <code class="docutils literal notransla
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>outlets</p></td>
+<tr class="row-even"><td><p>outlets (variadic)</p></td>
 <td><p>2</p></td>
 <td><p>1-256, optional offset and list mode</p></td>
 <td><p>How many outlets to build. A second number is the offset: an index equal to it reaches outlet 0. A non-zero third number turns on list mode, which sends the whole rest of the list out the one indicated outlet.</p></td>
@@ -2495,7 +2496,7 @@ tone across in 20 ms
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>arguments</p></td>
+<tr class="row-even"><td><p>arguments (variadic)</p></td>
 <td><p>1 0</p></td>
 <td><p>a count, then an outlet, then the keywords</p></td>
 <td><p>The number of outlets (1-128) and the outlet open at the start (0 closes them all), with ‘ramptime &lt;ms&gt;’ and ‘stepmode &lt;0|1&gt;’ among them (‘~gate 4 1 ramptime 10’). Later messages do not change what is saved.</p></td>
@@ -2644,7 +2645,7 @@ disconnect 0 1     =&gt;  input 0 fades out of output 1 in 50 ms
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>arguments</p></td>
+<tr class="row-even"><td><p>arguments (variadic)</p></td>
 <td><p>1 1 1</p></td>
 <td><p>inputs, outputs, gain, then the keywords</p></td>
 <td><p>The number of inputs and of outputs (1-128 each) and the gain ‘connect’ uses, with ‘ramp &lt;ms&gt;’ (default 10) and ‘exclusive &lt;0-3&gt;’ among them (‘~matrix 4 2 1 ramp 50’). Later messages and the connections are not saved.</p></td>
@@ -2879,7 +2880,7 @@ send 1, 2 or 3 to change the waveform with a 50 ms crossfade
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>arguments</p></td>
+<tr class="row-even"><td><p>arguments (variadic)</p></td>
 <td><p>1 0</p></td>
 <td><p>a count, then an input, then the keywords</p></td>
 <td><p>The number of signal inputs (1-128) and the input open at the start (0 closes them all), with ‘ramptime &lt;ms&gt;’ and ‘stepmode &lt;0|1&gt;’ among them (‘~selector 4 1 ramptime 10’). Later messages do not change what is saved.</p></td>

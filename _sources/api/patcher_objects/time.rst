@@ -1524,7 +1524,7 @@ gives a negative result. The clock name works as described under ``.when``.
      - Default
      - Range
      - Description
-   * - in out clock
+   * - in out clock (variadic)
      - ms ticks
      - [<format>] [<format>] [<clock name>]
      - The input format, the output format and the clock name, in any order: the first two format words are input and output, any other word is the clock.

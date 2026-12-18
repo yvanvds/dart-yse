@@ -531,6 +531,7 @@
 
 
 
+
 <li class="toctree-l2 has-children"><a class="reference internal" href="../patcher_objects/index.html">Patcher object reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/filters.html">Filters</a></li>
@@ -1078,7 +1079,7 @@ patcher. Throws [YseException] when the engine refuses the move —
 [container] is not an [Obj.patcher] object, or the move would put a
 subpatcher inside itself or one of its own descendants. A refused
 move changes nothing.</p>
-<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="n">connect</span><span class="p">(</span><span class="n">PHandle</span><span class="w"> </span><span class="n">from</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="kd">required</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">outlet</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="n">PHandle</span><span class="w"> </span><span class="n">to</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">inlet</span><span class="p">})</span>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">PatcherConnectResult</span><span class="w"> </span><span class="n">connect</span><span class="p">(</span><span class="n">PHandle</span><span class="w"> </span><span class="n">from</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="kd">required</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">outlet</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="n">PHandle</span><span class="w"> </span><span class="n">to</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">inlet</span><span class="p">})</span>
 </pre></div>
 </div>
 <p>Connect [from]’s [outlet] to [to]’s [inlet].</p>
@@ -1090,15 +1091,15 @@ Connecting to a pin no boundary object claims is refused.</p>
 <p>Several signal cords into one inlet are summed (since libYSE 3.2; up
 to 3.1 the second one was refused), and a signal inlet with no cord
 reads the object’s last number or argument.</p>
-<p>A refused cord is not an exception: the engine logs the reason (see
-<cite>Log.messages</cite>) and leaves the graph unchanged, so check
-[PHandle.connectionCount] when it matters. Among the refusals are a
-duplicate cord, a cord that crosses a <cite>~poly</cite> or <cite>~pfft</cite> boundary,
-and, since libYSE 3.2, a signal cord that would close a signal loop
-(the log line names the objects in it). Such a loop would never
-render; feed a signal back through <cite>~tapin</cite> / <cite>~tapout</cite> instead. A
-saved patch with a signal loop loses the cord that closes it, with the
-same log line, when [parseJson] loads it.</p>
+<p>Returns [PatcherConnectResult.ok] when the cord is drawn. A refused
+cord is not an exception: the result says why, the engine logs the
+reason (see <cite>Log.messages</cite>) and the graph is left unchanged. Among the
+refusals are a duplicate cord, a cord that crosses a <cite>~poly</cite> or <cite>~pfft</cite>
+boundary, a link outlet ([PHandle.isLinkOutput]) into an inlet that
+takes no link, and, since libYSE 3.2, a signal cord that would close a
+signal loop (the log line names the objects in it). Such a loop would
+never render; feed a signal back through <cite>~tapin</cite> / <cite>~tapout</cite> instead.
+[parseJson] drops a saved cord for the same reasons and counts it.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="n">disconnect</span><span class="p">(</span><span class="n">PHandle</span><span class="w"> </span><span class="n">from</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="kd">required</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">outlet</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="n">PHandle</span><span class="w"> </span><span class="n">to</span><span class="p">,</span><span class="w"> </span><span class="kd">required</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">inlet</span><span class="p">})</span>
 </pre></div>
 </div>
@@ -1109,13 +1110,19 @@ same log line, when [parseJson] loads it.</p>
 </pre></div>
 </div>
 <p>Serialise the current graph to JSON.</p>
-<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="n">parseJson</span><span class="p">(</span><span class="kt">String</span><span class="w"> </span><span class="n">content</span><span class="p">)</span>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="n">parseJson</span><span class="p">(</span><span class="kt">String</span><span class="w"> </span><span class="n">content</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>Load a JSON dump (as produced by [dumpJson]) into this patcher.</p>
 <p>Loading <strong>adds to</strong> the current graph: objects already in the patcher
 are kept and the loaded ones are created next to them. Call [clear]
 first to replace the patch.</p>
+<p>Returns how many saved cords did not come back, 0 when the patch
+loaded whole. A cord is dropped when [connect] would refuse it (it
+closes a signal loop, crosses a <cite>~poly</cite> or <cite>~pfft</cite> boundary, names a
+pin the object no longer has, …) or when the object at one end could
+not be created. The load still succeeds without it. The engine logs why
+(see <cite>Log.messages</cite>).</p>
 <p>Throws [YseException] if [content] is malformed JSON or not a patch.
 A failed load is rolled back: the patcher is left exactly as it was.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">PHandle</span><span class="w"> </span><span class="n">getHandleAt</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">index</span><span class="p">)</span>

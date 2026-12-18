@@ -186,7 +186,7 @@ blocks; see :yse-cpp:`Time, scheduling and clocks <patcher/time.html>`.
      - Default
      - Range
      - Description
-   * - ports
+   * - ports (variadic)
      - 2
      - 1-256, optional delay in ms, optional 'n'
      - Number of inlet/outlet pairs (1-256), then an optional delay in ms, and 'n' to store lists whole.
@@ -377,7 +377,7 @@ wire the outlet to a ``.s`` instead.
      - Default
      - Range
      - Description
-   * - statement
+   * - statement (variadic)
      - —
      - any statement
      - <condition> then <message> [else <message>], e.g. '$i1 > 64 then bang else out2 $i1'.
@@ -519,7 +519,7 @@ was created with.
      - Default
      - Range
      - Description
-   * - message
+   * - message (variadic)
      - —
      - any message, up to 256 characters
      - The message to send, such as '60' or 'mode 2'. At most 256 characters; with none, the object sends nothing.
@@ -616,7 +616,7 @@ The pattern holds at most 256 elements.
      - Default
      - Range
      - Description
-   * - pattern
+   * - pattern (variadic)
      - —
      - any list of numbers and nn
      - The sequence to watch for: numbers, matched exactly, and 'nn' for any number. At most 256 elements.
@@ -866,7 +866,7 @@ With no arguments there are two ``i`` outlets. At most 256 outlets.
      - Default
      - Range
      - Description
-   * - formats
+   * - formats (variadic)
      - i i
      - any list of i/f/b/l/s letters and constants
      - One argument per outlet: 'i', 'f', 'b', 'l' or 's' to convert the input, or any other token as a constant. Two 'i' outlets by default, at most 256.

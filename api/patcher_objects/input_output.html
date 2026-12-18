@@ -531,6 +531,7 @@
 
 
 
+
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="index.html">Patcher object reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="filters.html">Filters</a></li>
@@ -1004,7 +1005,7 @@ and the next update logs how many were lost.</p></li>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>name lines</p></td>
+<tr class="row-even"><td><p>name lines (variadic)</p></td>
 <td><p>print 16</p></td>
 <td><p>name: any symbol, up to 32 characters; optional lines 1-256</p></td>
 <td><p>The name printed before each line (default ‘print’, cut at 32 characters), then the most lines this object prints per update tick (default 16, clamped to 1-256).</p></td>
@@ -1302,7 +1303,7 @@ host.</p>
 <td><p>any name</p></td>
 <td><p>The shared name. Without one the object has a private value.</p></td>
 </tr>
-<tr class="row-odd"><td><p>initial</p></td>
+<tr class="row-odd"><td><p>initial (variadic)</p></td>
 <td><p>—</p></td>
 <td><p>any int, float or list</p></td>
 <td><p>The starting value: the rest of the arguments, so ‘0 0’ is a list. Only the first .value with this name applies it.</p></td>
@@ -1420,7 +1421,7 @@ turns it off (see <code class="docutils literal notranslate"><span class="pre">~
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>channels</p></td>
+<tr class="row-even"><td><p>channels (variadic)</p></td>
 <td><p>—</p></td>
 <td><p>1 to 1024, one or more</p></td>
 <td><p>The input channel of each outlet, from 1, one outlet per number; one number N alone is channels 1 to N. Without them, one outlet per patcher channel.</p></td>
@@ -1520,7 +1521,7 @@ so does an insert running it. A patcher starts with its audio on, and
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>channels</p></td>
+<tr class="row-even"><td><p>channels (variadic)</p></td>
 <td><p>—</p></td>
 <td><p>1 to 1024, one or more</p></td>
 <td><p>The output channel of each inlet, from 1, one inlet per number. Without them, one inlet per patcher channel. A channel the patcher does not have is silent.</p></td>
@@ -1892,7 +1893,7 @@ as on <code class="docutils literal notranslate"><span class="pre">~ezdac</span>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>channels</p></td>
+<tr class="row-even"><td><p>channels (variadic)</p></td>
 <td><p>—</p></td>
 <td><p>1 to 1024, one or more</p></td>
 <td><p>The input channel of each outlet, from 1, one outlet per number; one number N alone is channels 1 to N. Without them, one outlet per patcher channel.</p></td>
@@ -1967,7 +1968,7 @@ are left to the host that draws it.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>channels</p></td>
+<tr class="row-even"><td><p>channels (variadic)</p></td>
 <td><p>—</p></td>
 <td><p>1 to 1024, one or more</p></td>
 <td><p>The output channel of each inlet, from 1, one inlet per number. Without them, one inlet per patcher channel. A channel the patcher does not have is silent.</p></td>

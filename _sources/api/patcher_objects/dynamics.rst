@@ -171,7 +171,7 @@ else 0.
      - Default
      - Range
      - Description
-   * - settings
+   * - settings (variadic)
      - —
      - words and values
      - Any of 'threshold <dB>' (-18, -60 to 0), 'ratio <n>' (4, 1 to 20), 'attack <ms>' (10), 'release <ms>' (100), 'makeup <dB>' (0, -24 to 24), 'detector <0\|1>' (0: peak, 1: RMS), 'mix <0-1>' (1, fully compressed), 'bypass <0\|1>' (0), 'meters <0\|1>' (1), 'meterrate <ms>' (100), 'range <dB>' (120, no limit, 0 to 120), 'smoothgain <ms>' (0, off, to 1000), 'freezelevel <0\|1>' (0), 'progressiverelease <0\|1>' (0), 'ngenabled <0\|1>' (0), 'ngthreshold <dB>' (-60, -96 to 0), 'delay <ms>' (0, lookahead, at most 4096 samples), 'sidechainfilterenabled <0\|1>' (0), 'sidechainfilterfreq <Hz>' (100, 10 to 20000) and 'channelcoupling <0\|1>' (1: linked, 0: each channel on its own).
@@ -386,7 +386,7 @@ unconnected inlet reads the last number sent to it, else 0.
      - Default
      - Range
      - Description
-   * - settings
+   * - settings (variadic)
      - 1 512
      - numbers, then words and values
      - The channel count (1-64, default 1) and the delay-line size in samples (default 512, the longest lookahead), then any of 'threshold <dB>' (0), 'release <ms>' (100), 'lookahead <samples>' (100), 'preamp <dB>' (0), 'postamp <dB>' (0), 'mode <0\|1>' (1), 'dcblock <0\|1>' (0) and 'bypass <0\|1>' (0).
@@ -527,7 +527,7 @@ off. An unconnected inlet reads the last number sent to it, else 0.
      - Default
      - Range
      - Description
-   * - settings
+   * - settings (variadic)
      - 4
      - a number, then words and values
      - The band count (2-5, default 4), then any of 'threshold <dB>' (-18, -60 to 0), 'ratio <n>' (4, 1 to 20), 'attack <ms>' (10), 'release <ms>' (100), 'makeup <dB>' (0, -24 to 24), 'drive <dB>' (0) and 'level <dB>' (0, both -96 to 24) for every band, or for one band with its number after the word ('threshold2 -24'); 'freq1' to 'freq4 <Hz>' (the crossovers, default 200 1000 5000 for 4 bands, 120 500 2000 8000 for 5); 'output <dB>' (0); 'detector <0\|1>' (0: peak, 1: RMS); 'bypass <0\|1>' (0); 'meters <0\|1>' (1) and 'meterrate <ms>' (100).
@@ -717,7 +717,7 @@ unconnected inlet reads the last number sent to it, else 0.
      - Default
      - Range
      - Description
-   * - settings
+   * - settings (variadic)
      - —
      - words and values
      - Any of 'threshold <dB>' (0), 'ingain <dB>' (0), 'outgain <dB>' (0), 'mode <0\|1>' (1, the release curve: 0 linear, 1 exponential), 'bypass <0\|1>' (0), 'meters <0\|1>' (1) and 'meterrate <ms>' (100).

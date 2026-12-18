@@ -531,6 +531,7 @@
 
 
 
+
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="index.html">Patcher object reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="filters.html">Filters</a></li>
@@ -970,7 +971,7 @@ a buzzing resonance near 440 Hz; sweep the delay with a slow ~cycle
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>maxdelay</p></td>
+<tr class="row-even"><td><p>maxdelay (variadic)</p></td>
 <td><p>10</p></td>
 <td><p>a maximum delay, a delay, then the gains a, b and c</p></td>
 <td><p>The maximum delay in ms, the initial delay in ms, then the gains a, b and c, up to five numbers (‘~comb 50 5 1 0 0.9’; they default to 10, 0, 0, 0 and 0, which is silent). The maximum delay sizes the delay lines, for up to 192 kHz, and is clamped to 0-60000. Later numbers and messages do not change what is saved.</p></td>
@@ -1099,7 +1100,7 @@ the input, two milliseconds late at 48 kHz
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>delay</p></td>
+<tr class="row-even"><td><p>delay (variadic)</p></td>
 <td><p>512 0 0</p></td>
 <td><p>a memory, a delay, then a ramp time</p></td>
 <td><p>The memory in samples, the initial delay in samples and the ramp time in ms, up to three numbers (‘~delay 44100 200 10’; they default to 512, 0 and 0). The memory is allocated when the object is made and is clamped to 0-11520000. Later numbers and messages do not change what is saved.</p></td>
@@ -1272,7 +1273,7 @@ an octave down
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>settings</p></td>
+<tr class="row-even"><td><p>settings (variadic)</p></td>
 <td><p>1</p></td>
 <td><p>a number, then words and values</p></td>
 <td><p>The channel count (1-16, default 1), then any of ‘pitchshift &lt;ratio&gt;’ (1), ‘pitchshiftcent &lt;cents&gt;’, ‘quality &lt;basic|good|better|best&gt;’ (basic), ‘constantlatency &lt;0|1&gt;’ (0), ‘enabled &lt;0|1&gt;’ (1), ‘reportlatency &lt;0|1&gt;’ (0) and ‘usecents &lt;0|1&gt;’ (0).</p></td>
@@ -1444,7 +1445,7 @@ a voice pulled onto A major
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>settings</p></td>
+<tr class="row-even"><td><p>settings (variadic)</p></td>
 <td><p>440</p></td>
 <td><p>a number, then words and values</p></td>
 <td><p>The standard pitch (the A in Hz, default 440), then any of ‘correction_amount &lt;0-100&gt;’ (100), ‘correction_threshold &lt;cents&gt;’ (0), ‘correction_ambience_threshold &lt;0-1&gt;’ (0.3), ‘correction_bypass &lt;percent&gt;’ (100), ‘notelist &lt;cents or a/b&gt;…’ (chromatic), ‘notebase &lt;0-11&gt;’ (0), ‘enablednotes all|&lt;degree&gt;…’ (all), ‘quality &lt;basic|good|better|best&gt;’ (basic), ‘retune &lt;0|1&gt;’ (1), ‘pitchdetection &lt;0|1&gt;’ (0), ‘windowsize &lt;samples&gt;’ (256), ‘reportlatency &lt;0|1&gt;’ (0) and ‘use_16bit &lt;0|1&gt;’ (ignored).</p></td>
@@ -1529,7 +1530,7 @@ echo, a comb or a reverb.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>line</p></td>
-<td><p>BUFFER</p></td>
+<td><p>BUFFER (link)</p></td>
 <td><p>—</p></td>
 <td><p>The delay line, shared with ~tapout. Connects only to the left inlet of ~tapout; carries no samples itself.</p></td>
 </tr>
@@ -1663,7 +1664,7 @@ one on.</p></li>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>delays</p></td>
+<tr class="row-even"><td><p>delays (variadic)</p></td>
 <td><p>0</p></td>
 <td><p>one or more ms values</p></td>
 <td><p>The starting delay of each tap in ms, one argument per tap (at most 64). The number of arguments is the number of taps.</p></td>
@@ -1797,7 +1798,7 @@ notches from the short path, ringing from the long one
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>maxdelay</p></td>
+<tr class="row-even"><td><p>maxdelay (variadic)</p></td>
 <td><p>10</p></td>
 <td><p>a maximum delay, two delays, then the gains a, b and c</p></td>
 <td><p>The maximum delay in ms, the feedforward and the feedback delay in ms, then the gains a, b and c, up to six numbers (‘~teeth 50 3 7 1 0.5 0.8’; they default to 10 and zeros, which is silent). The maximum delay sizes the delay lines, for up to 192 kHz, and is clamped to 0-60000. Later numbers and messages do not change what is saved.</p></td>

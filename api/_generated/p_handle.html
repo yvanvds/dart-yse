@@ -531,6 +531,7 @@
 
 
 
+
 <li class="toctree-l2 has-children"><a class="reference internal" href="../patcher_objects/index.html">Patcher object reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../patcher_objects/filters.html">Filters</a></li>
@@ -1018,10 +1019,27 @@ buffer shown, the selection, and the mouse mode.</p>
 </pre></div>
 </div>
 <p>Whether [inlet] accepts an audio signal.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">bool</span><span class="w"> </span><span class="n">acceptsLinkInput</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">inlet</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Whether [inlet] takes a link cord, the kind a link outlet
+([isLinkOutput]) makes: the left inlet of <cite>~tapout</cite>.</p>
+<p>A subpatcher’s pin is resolved through its boundary, as for
+[isDspInput]. <cite>false</cite> for an inlet that does not exist.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">OutType</span><span class="w"> </span><span class="n">outputDataType</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">pin</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>Data type produced by [pin].</p>
+<p>A link outlet reports [OutType.buffer] too; tell it apart with
+[isLinkOutput].</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">bool</span><span class="w"> </span><span class="n">isLinkOutput</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">pin</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Whether [pin] is a link outlet, such as <cite>~tapin</cite>’s.</p>
+<p>Its cord carries no samples: it shares a delay line with the object at
+the other end. It connects only to an inlet for which
+[acceptsLinkInput] is true, and a signal loop through it is legal.
+<cite>false</cite> for an outlet that does not exist, and on a subpatcher.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="n">connectionCount</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">outlet</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -1075,6 +1093,46 @@ live control state; that is [guiValue].</p>
 <p>Write a GUI property: editor decoration stored with the patch, not the
 object’s live state. To change what a control holds, use
 [restoreGuiValue] or [setGuiValueAt].</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">String</span><span class="w"> </span><span class="n">dumpState</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>What this object saves with the patch beyond its arguments, as JSON: a
+<cite>.coll</cite>’s entries, a <cite>.function</cite>’s points, a <cite>.preset</cite>’s slots. It is
+the <cite>“state”</cite> value of the object’s [Patcher.dumpJson] record, or <cite>‘’</cite>
+for an object with nothing to save.</p>
+<p>Together with [type], [params] and the GUI properties this is what a
+host needs to copy one object; give it to the copy with
+[restoreState].</p>
+<p>A <cite>.preset</cite> is the exception to “the same as the dump”: here its slots
+name the objects they captured by [id] (the <cite>“object”</cite> fields), while a
+dump numbers them by their position among its records. A host that
+copies a <cite>.preset</cite> together with the objects it controls replaces each
+ID with the copy’s before [restoreState]; unchanged, the new preset
+controls the original objects. Do not mix the two forms.</p>
+<p>Throws [YseException] when the contents stayed busy (another thread
+kept writing them) through all of the engine’s retries. Nothing is
+wrong with the object then; try again later.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="n">restoreState</span><span class="p">(</span><span class="kt">String</span><span class="w"> </span><span class="n">json</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Replace what this object saves with [json], in the format [dumpState]
+returns.</p>
+<p>Safe while the patch plays. The engine rebuilds the object with its
+arguments, GUI properties, cords, [id] and container, and this handle
+stays valid. What the object does not save (a <cite>.i</cite>’s value, a filter’s
+memory, a playing file’s position) starts over, as after a load.</p>
+<ul class="simple">
+<li><p><cite>‘’</cite> (an object with nothing to save) and <cite>‘null’</cite> change nothing.</p></li>
+<li><p>A state this type of object does not save is ignored.</p></li>
+<li><p>Contents shared by name are <strong>kept, not overwritten</strong>: a named
+<cite>.coll</cite>, <cite>.dict</cite> or <cite>.array</cite>, a <cite>~polybuffer</cite> set, an <cite>~sflist</cite>
+table. They belong to the name; change them with messages.</p></li>
+<li><p>A <cite>.preset</cite>’s slots name objects by [id]; see [dumpState] for copying
+one.</p></li>
+</ul>
+<p>Throws [YseException], with the engine’s reason, when [json] is
+malformed or a state the object cannot read. The object is then left
+as it was.</p>
 </section>
 </section>
 

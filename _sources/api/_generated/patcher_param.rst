@@ -34,6 +34,18 @@ Documented default value (free-form text, may be empty).
 
 Documented value range (free-form text, may be empty).
 
+.. code-block:: dart
+
+   final bool variadic
+
+Whether this parameter takes every remaining creation argument rather
+than one: `.pack 0 0 0` gives all three words to `elements`.
+
+Only the last parameter of an object can be variadic. A host checking
+typed arguments allows any number of words from there on. Without one,
+words past the last parameter are ignored (`~sine 440 999` ignores
+`999`).
+
 Methods
 -------
 

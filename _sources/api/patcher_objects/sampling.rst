@@ -271,7 +271,7 @@ Waiting messages move only while the patch renders.
      - —
      - any symbol
      - The name sampling objects and the host use for this buffer. Without one the buffer is private.
-   * - file
+   * - file (variadic)
      - —
      - file, ms, count
      - Optional: an audio file to load when the object is created, then the size in ms and the number of channels. A number in the file's place is the size.
@@ -2764,7 +2764,7 @@ working stops.
      - —
      - any symbol
      - The buffer to process.
-   * - settings
+   * - settings (variadic)
      - —
      - words and values
      - Any of 'stretch <factor>' (1), 'pitchshift <factor>' (1), 'pitchshiftcent <cents>' (0), 'quality <basic\|good\|better\|best>' (better), 'mode <basic\|monophonic\|rhythmic\|general\|polyphonic\|pads\|extremestretch\|efficient>' (basic), 'readagain <0\|1>' (1), 'pitchcorrection <0\|1>' (0), 'basictuning <Hz>' (440), 'slurtime <ms>' (0), 'dictionary <name>', 'followglobaltempo <0\|1>' (0), 'originaltempo <bpm>' (120), 'originallength <beats>' (0), 'transport <clock>' and 'progress_enable <0\|1>' (1).
@@ -2888,7 +2888,7 @@ trigger. Messages and numbers are not saved with the patch: a reloaded
      - Default
      - Range
      - Description
-   * - stutter
+   * - stutter (variadic)
      - 88200 4410 1 0 1
      - five numbers
      - The record buffer in samples (at most 4194304), the samples a trigger copies, the trigger polarity (above 0 positive, else negative), the samples copied per block (0 all at once) and the number of outputs (1-30): '~stutter 44100 2205 1 0 2'. Later numbers and messages do not change what is saved.

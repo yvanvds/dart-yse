@@ -645,7 +645,7 @@ at the first element that fails.
      - —
      - any identifier
      - Name of the array to use: the .array with this name in the same patcher. Empty uses a private, empty array.
-   * - expression
+   * - expression (variadic)
      - —
      - any expression over $1 and $2
      - The expression: the rest of the arguments, in .expr syntax. $f1 or $i1 is the element (as a float or an int), $f2 or $i2 its position. It only runs for numeric elements. A malformed expression is logged and the object then does nothing.
@@ -731,7 +731,7 @@ into the array.
      - —
      - any identifier
      - Name of the array to use: the .array with this name in the same patcher. Empty uses a private, empty array.
-   * - expression
+   * - expression (variadic)
      - —
      - any expression over $1 and $2
      - The expression: the rest of the arguments, in .expr syntax. $f1 or $i1 is the element (as a float or an int), $f2 or $i2 its position. It only runs for numeric elements. A malformed expression is logged and the object then does nothing.
@@ -899,7 +899,7 @@ change for every object that uses the array.
      - —
      - any identifier
      - Name of the array to use: the .array with this name in the same patcher. Empty uses a private, empty array.
-   * - expression
+   * - expression (variadic)
      - —
      - any expression over $1 and $2
      - The expression: the rest of the arguments, in .expr syntax. $f1 or $i1 is the element (as a float or an int), $f2 or $i2 its position. It only runs for numeric elements. A malformed expression is logged and the object then does nothing.
@@ -981,7 +981,7 @@ combined list is longer than a list can be, nothing is sent.
      - —
      - any identifier
      - Name of the first array: the .array with this name in the same patcher. Empty uses a private, empty array.
-   * - others
+   * - others (variadic)
      - —
      - up to 15 identifiers
      - The names of up to 15 more arrays, in the order their elements are sent. With more than 16 arrays in all, every bang is refused.
@@ -1064,7 +1064,7 @@ through a cord from an outlet back to the inlet, is refused.
      - —
      - any identifier
      - Name of the array to use: the .array with this name in the same patcher. Empty uses a private, empty array.
-   * - expression
+   * - expression (variadic)
      - —
      - any expression over $1 and $2
      - The expression: the rest of the arguments, in .expr syntax. $f1 or $i1 is the element (as a float or an int), $f2 or $i2 its position. It only runs for numeric elements. A malformed expression is logged and the object then does nothing.
@@ -1315,7 +1315,7 @@ new order.
      - —
      - any identifier
      - Name of the array to reorder: the .array with this name in the same patcher. Empty uses a private, empty array.
-   * - map
+   * - map (variadic)
      - —
      - 0-255 each
      - The positions a bang applies before a map arrives on the middle inlet. Without a map, a bang is refused.
@@ -1784,7 +1784,7 @@ changing the array.
      - —
      - any identifier
      - Name of the array to use: the .array with this name in the same patcher. Empty uses a private, empty array.
-   * - expression
+   * - expression (variadic)
      - —
      - any expression over $1 and $2
      - The expression: the rest of the arguments, in .expr syntax. $f1 or $i1 is the element (as a float or an int), $f2 or $i2 its position. It only runs for numeric elements. A malformed expression is logged and the object then does nothing.
@@ -2445,7 +2445,7 @@ expression does not run.
      - —
      - any identifier
      - Name of the array to use: the .array with this name in the same patcher. Empty uses a private, empty array.
-   * - expression
+   * - expression (variadic)
      - —
      - any expression over $1, $2 and $3
      - The expression: the rest of the arguments, in .expr syntax. $f1 or $i1 is the running result, $f2 or $i2 the element and $f3 or $i3 its position. It only runs for numeric elements. A malformed expression is logged and the object then does nothing.
@@ -2935,7 +2935,7 @@ a cord from an outlet back to the inlet, is refused.
      - —
      - any identifier
      - Name of the array to route: the .array with this name in the same patcher. Without a name, the object sends nothing.
-   * - values
+   * - values (variadic)
      - —
      - any list of numbers and symbols
      - The values to test for, one outlet each from left to right, plus a rightmost outlet for no match. A value matches an element with exactly the same spelling. At most 256.
@@ -3441,7 +3441,7 @@ passes.
      - —
      - any identifier
      - Name of the array to use: the .array with this name in the same patcher. Empty uses a private, empty array.
-   * - expression
+   * - expression (variadic)
      - —
      - any expression over $1 and $2
      - The expression: the rest of the arguments, in .expr syntax. $f1 or $i1 is the element (as a float or an int), $f2 or $i2 its position. It only runs for numeric elements. A malformed expression is logged and the object then does nothing.
@@ -4382,7 +4382,7 @@ may name the same array.
      - —
      - any identifier
      - Name of the right array, found the same way. Empty uses a private, empty array.
-   * - expression
+   * - expression (variadic)
      - —
      - any expression over $1..$3
      - The expression: the rest of the arguments, in .expr syntax. $f1 or $i1 is the left element, $f2 or $i2 the right element and $f3 or $i3 their position. A malformed expression is logged and the object then does nothing.

@@ -132,7 +132,7 @@ number reads as 0. Unconnected, the left inlet reads 0.
      - Default
      - Range
      - Description
-   * - maxdelay
+   * - maxdelay (variadic)
      - 10
      - a maximum delay, a delay, then the gains a, b and c
      - The maximum delay in ms, the initial delay in ms, then the gains a, b and c, up to five numbers ('~comb 50 5 1 0 0.9'; they default to 10, 0, 0, 0 and 0, which is silent). The maximum delay sizes the delay lines, for up to 192 kHz, and is clamped to 0-60000. Later numbers and messages do not change what is saved.
@@ -232,7 +232,7 @@ refused. For echoes that repeat, use ``~tapin`` and ``~tapout`` or
      - Default
      - Range
      - Description
-   * - delay
+   * - delay (variadic)
      - 512 0 0
      - a memory, a delay, then a ramp time
      - The memory in samples, the initial delay in samples and the ramp time in ms, up to three numbers ('~delay 44100 200 10'; they default to 512, 0 and 0). The memory is allocated when the object is made and is clamped to 0-11520000. Later numbers and messages do not change what is saved.
@@ -364,7 +364,7 @@ move with the pitch, so a voice shifted up sounds smaller.
      - Default
      - Range
      - Description
-   * - settings
+   * - settings (variadic)
      - 1
      - a number, then words and values
      - The channel count (1-16, default 1), then any of 'pitchshift <ratio>' (1), 'pitchshiftcent <cents>', 'quality <basic\|good\|better\|best>' (basic), 'constantlatency <0\|1>' (0), 'enabled <0\|1>' (1), 'reportlatency <0\|1>' (0) and 'usecents <0\|1>' (0).
@@ -504,7 +504,7 @@ chord by it.
      - Default
      - Range
      - Description
-   * - settings
+   * - settings (variadic)
      - 440
      - a number, then words and values
      - The standard pitch (the A in Hz, default 440), then any of 'correction_amount <0-100>' (100), 'correction_threshold <cents>' (0), 'correction_ambience_threshold <0-1>' (0.3), 'correction_bypass <percent>' (100), 'notelist <cents or a/b>...' (chromatic), 'notebase <0-11>' (0), 'enablednotes all\|<degree>...' (all), 'quality <basic\|good\|better\|best>' (basic), 'retune <0\|1>' (1), 'pitchdetection <0\|1>' (0), 'windowsize <samples>' (256), 'reportlatency <0\|1>' (0) and 'use_16bit <0\|1>' (ignored).
@@ -569,7 +569,7 @@ echo, a comb or a reverb.
      - Description
    * - 0
      - line
-     - BUFFER
+     - BUFFER (link)
      - —
      - The delay line, shared with ~tapout. Connects only to the left inlet of ~tapout; carries no samples itself.
 
@@ -666,7 +666,7 @@ argument is one tap with its own delay inlet and output, so
      - Default
      - Range
      - Description
-   * - delays
+   * - delays (variadic)
      - 0
      - one or more ms values
      - The starting delay of each tap in ms, one argument per tap (at most 64). The number of arguments is the number of taps.
@@ -769,7 +769,7 @@ numbers in that order; ``clear`` silences the lines.
      - Default
      - Range
      - Description
-   * - maxdelay
+   * - maxdelay (variadic)
      - 10
      - a maximum delay, two delays, then the gains a, b and c
      - The maximum delay in ms, the feedforward and the feedback delay in ms, then the gains a, b and c, up to six numbers ('~teeth 50 3 7 1 0.5 0.8'; they default to 10 and zeros, which is silent). The maximum delay sizes the delay lines, for up to 192 kHz, and is clamped to 0-60000. Later numbers and messages do not change what is saved.

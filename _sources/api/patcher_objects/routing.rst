@@ -112,7 +112,7 @@ changing the arguments starts again from zeros.
      - Default
      - Range
      - Description
-   * - outlets
+   * - outlets (variadic)
      - 1
      - 1-256, optional echo flag
      - How many outlets (stages) to build. A non-zero second number turns on echo mode: the number that just arrived is sent in the same burst instead of the next one.
@@ -198,7 +198,7 @@ still busy; to give notes to free voices, use ``.poly``.
      - Default
      - Range
      - Description
-   * - outlets
+   * - outlets (variadic)
      - 1
      - 1-256, optional mode
      - How many outlets to build. A non-zero second number turns on event mode: each new event starts again at outlet 0.
@@ -385,7 +385,7 @@ streams over one cord: what enters inlet i leaves outlet i. ``.route`` and
      - Default
      - Range
      - Description
-   * - inlets
+   * - inlets (variadic)
      - 2
      - 1-256, optional offset
      - How many inlets to build. A second number is the offset added to every inlet's number, so inlet 0 sends that value.
@@ -586,7 +586,7 @@ removes them. Store the output of ``dumpconnections`` to keep a routing.
      - Default
      - Range
      - Description
-   * - inputs
+   * - inputs (variadic)
      - 2
      - 1-256, optional outputs 1-256, optional default gain
      - How many data inlets, then how many data outlets (2 each by default), then the gain 'connect' uses when none is given (1 by default).
@@ -658,7 +658,7 @@ To keep the matched item on the message, use ``.routepass``.
      - Default
      - Range
      - Description
-   * - list
+   * - list (variadic)
      - 0
      - any tokens
      - The selectors, one outlet each. A number matches by value, anything else by exact text. With no argument the object matches 0.
@@ -726,7 +726,7 @@ everything passes through.
      - Default
      - Range
      - Description
-   * - selectors
+   * - selectors (variadic)
      - —
      - any list of numbers and symbols
      - The selectors, one outlet each, at most 256. A number matches by value, anything else by exact text. With no argument there is only the rightmost outlet.
@@ -836,7 +836,7 @@ removes them. Store the output of ``dump`` to keep a routing.
      - Default
      - Range
      - Description
-   * - inlets
+   * - inlets (variadic)
      - 2
      - 1-256, optional outlets 1-256
      - How many data inlets, then how many data outlets (2 each by default).
@@ -917,7 +917,7 @@ There is no setting for near matches. To match computed floats, put a
      - Default
      - Range
      - Description
-   * - selectors
+   * - selectors (variadic)
      - 0
      - any list of numbers and symbols
      - The selectors, one outlet each, at most 256. A number matches by value, anything else by exact text. With no argument the object matches 0.
@@ -1095,7 +1095,7 @@ the one indicated outlet as a list. With ``-1`` every outlet gets it.
      - Default
      - Range
      - Description
-   * - outlets
+   * - outlets (variadic)
      - 2
      - 1-256, optional offset and list mode
      - How many outlets to build. A second number is the offset: an index equal to it reaches outlet 0. A non-zero third number turns on list mode, which sends the whole rest of the list out the one indicated outlet.
@@ -1261,7 +1261,7 @@ arguments, which are saved with the patch; later messages are not.
      - Default
      - Range
      - Description
-   * - arguments
+   * - arguments (variadic)
      - 1 0
      - a count, then an outlet, then the keywords
      - The number of outlets (1-128) and the outlet open at the start (0 closes them all), with 'ramptime <ms>' and 'stepmode <0\|1>' among them ('~gate 4 1 ramptime 10'). Later messages do not change what is saved.
@@ -1385,7 +1385,7 @@ store the output of ``dumpconnections`` to keep a routing.
      - Default
      - Range
      - Description
-   * - arguments
+   * - arguments (variadic)
      - 1 1 1
      - inputs, outputs, gain, then the keywords
      - The number of inputs and of outputs (1-128 each) and the gain 'connect' uses, with 'ramp <ms>' (default 10) and 'exclusive <0-3>' among them ('~matrix 4 2 1 ramp 50'). Later messages and the connections are not saved.
@@ -1566,7 +1566,7 @@ An input with nothing connected is silent.
      - Default
      - Range
      - Description
-   * - arguments
+   * - arguments (variadic)
      - 1 0
      - a count, then an input, then the keywords
      - The number of signal inputs (1-128) and the input open at the start (0 closes them all), with 'ramptime <ms>' and 'stepmode <0\|1>' among them ('~selector 4 1 ramptime 10'). Later messages do not change what is saved.

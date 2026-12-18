@@ -99,7 +99,7 @@ also counts as 0.
      - Default
      - Range
      - Description
-   * - average
+   * - average (variadic)
      - 100 bipolar
      - a maximum interval, then a mode
      - The maximum averaging interval in samples, which is also the initial interval, then the mode: bipolar, absolute or rms ('~average 1000 rms'). The maximum sizes the history and is clamped to 1-1048576. Later numbers and messages do not change what is saved.
@@ -238,7 +238,7 @@ saved with the patch.
      - Default
      - Range
      - Description
-   * - capture
+   * - capture (variadic)
      - 4096
      - 'f', a sample count, then block positions
      - An optional 'f' to keep the first samples instead of the most recent ones, the number of samples to keep (clamped to 1-1048576), then up to 10 positions in each block, counted from 0, to store instead of every sample ('~capture f 1000 0 64'). The stored samples are not saved with the patch.
@@ -584,7 +584,7 @@ the update interval in milliseconds (``~gridmeter 8 48 300 300 20``).
      - Default
      - Range
      - Description
-   * - gridmeter
+   * - gridmeter (variadic)
      - 1 60 300 300 20
      - a cell count, a range in dB, then times in ms
      - The number of cells, one signal inlet each (1-64), the range in dB that the brightness covers below 0 dB, the attack and the release in milliseconds, and the update interval in milliseconds (10-2000): '~gridmeter 8 48'. Later messages do not change what is saved.
@@ -784,7 +784,7 @@ starts the integrated loudness, the loudness range and the peaks over.
      - Default
      - Range
      - Description
-   * - loudness
+   * - loudness (variadic)
      - 1 0
      - a channel count, then an interval in ms
      - The number of signal inlets, measured together (1-64), then the reporting interval in milliseconds, 0 to report only on a bang ('~loudness 2 100'). Later numbers and messages do not change what is saved.
@@ -1672,7 +1672,7 @@ patch, later messages are not.
      - Default
      - Range
      - Description
-   * - seq
+   * - seq (variadic)
      - —
      - list of whole numbers, 1 or more
      - The counts of the sequence, up to 64, each rounded and at least 1; empty, every jump is a step. 'direction <n>', 'startmode <n>', 'syncupdate <n>' and 'thresh <x>' among them set those attributes (default 0, 1, 0 and 0.75). Messages do not change what is saved.
@@ -1759,7 +1759,7 @@ that is not a number leaves the output as it was.
      - Default
      - Range
      - Description
-   * - thresh
+   * - thresh (variadic)
      - 0 0
      - a low threshold, then a high threshold
      - The low and high thresholds, up to two numbers ('~thresh 0.1 0.5'; both default to 0). A low threshold above the high one is used as the high one. Later numbers and lists do not change what is saved.
@@ -1853,7 +1853,7 @@ saved with the patch, later messages are not.
      - Default
      - Range
      - Description
-   * - values
+   * - values (variadic)
      - —
      - list of floats, 0 to 1
      - The phase values to watch, up to 64, each wrapped into 0-1. 'triggermode <n>' and 'syncupdate <n>' among them set those modes (default 2 and 0). Messages do not change what is saved.

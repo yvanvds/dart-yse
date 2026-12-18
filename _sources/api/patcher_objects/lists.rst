@@ -91,7 +91,7 @@ described under ``.prepend``.
      - Default
      - Range
      - Description
-   * - message
+   * - message (variadic)
      - —
      - any message, at most 256 characters
      - Message to put after every input — the whole argument string, so "note 60" is two words. Empty makes the object a pass-through.
@@ -249,7 +249,7 @@ limits* in :yse-cpp:`Messages and dispatch <patcher/messages.html>`).
      - Default
      - Range
      - Description
-   * - inlets triggers
+   * - inlets triggers (variadic)
      - 2
      - inlets 1-256, then any number of triggers -1 or 0 to inlets-1
      - The number of inlets, each starting out holding 0. Any further arguments name the inlets, counted from 0, that send the list when written; -1 makes every inlet send. Without them only the leftmost inlet sends.
@@ -426,7 +426,7 @@ too long is refused, and the elements keep their values.
      - Default
      - Range
      - Description
-   * - elements
+   * - elements (variadic)
      - 0 0
      - one argument per inlet, 1-256; int / float / symbol by spelling
      - One argument per element, setting its type and starting value: a whole number makes an int element, a number with a decimal point or exponent a float element, anything else a symbol element. Without arguments: two int elements starting at 0.
@@ -498,7 +498,7 @@ three have arrived.
      - Default
      - Range
      - Description
-   * - elements
+   * - elements (variadic)
      - 0 0
      - one argument per inlet, 1-256; int / float / symbol by spelling
      - One argument per element, setting its type and starting value: a whole number makes an int element, a number with a decimal point or exponent a float element, anything else a symbol element. Without arguments: two int elements starting at 0.
@@ -584,7 +584,7 @@ longer one is refused and the old one kept.
      - Default
      - Range
      - Description
-   * - message
+   * - message (variadic)
      - —
      - any message, at most 256 characters
      - Message to put in front of every input — the whole argument string, so "note 60" is two words. Empty makes the object a pass-through.
@@ -786,7 +786,7 @@ described under *List length limits* in :yse-cpp:`Messages and dispatch <patcher
      - Default
      - Range
      - Description
-   * - groups size
+   * - groups size (variadic)
      - 2 1
      - groups 1-256, optional size 1-256
      - The number of group outlets; the object has one more, for the remainder. The second argument is the number of items in each group.
@@ -876,7 +876,7 @@ characters is refused, and nothing is sent.
      - Default
      - Range
      - Description
-   * - elements
+   * - elements (variadic)
      - 0 0
      - one argument per outlet, 1-256; int / float / symbol by spelling
      - One argument per outlet, setting its type and starting value: a whole number makes an int outlet, a number with a decimal point or exponent a float outlet, anything else an outlet that passes items unchanged. Without arguments: two int outlets starting at 0.
@@ -1104,7 +1104,7 @@ do not exist: use ``.zl rev``.
      - Default
      - Range
      - Description
-   * - maxsize mode argument
+   * - maxsize mode argument (variadic)
      - —
      - [<1-256>] [len\|rev\|nth\|mth\|rot\|scramble\|sort\|slice\|swap\|indexmap\|sub\|lookup\|sect\|union\|unique\|thin\|filter\|compare\|change\|reg\|iter\|join\|lace\|delace\|ecils\|group\|stream\|queue\|stack\|sum\|median] [<argument> ...]
      - An optional maximum list length, then the mode word, then the mode's argument, which the right inlet replaces later. Without a mode word the object stores lists and sends nothing.

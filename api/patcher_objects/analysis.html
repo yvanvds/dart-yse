@@ -531,6 +531,7 @@
 
 
 
+
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="index.html">Patcher object reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="filters.html">Filters</a></li>
@@ -968,7 +969,7 @@ also counts as 0.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>average</p></td>
+<tr class="row-even"><td><p>average (variadic)</p></td>
 <td><p>100 bipolar</p></td>
 <td><p>a maximum interval, then a mode</p></td>
 <td><p>The maximum averaging interval in samples, which is also the initial interval, then the mode: bipolar, absolute or rms (‘~average 1000 rms’). The maximum sizes the history and is clamped to 1-1048576. Later numbers and messages do not change what is saved.</p></td>
@@ -1155,7 +1156,7 @@ saved with the patch.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>capture</p></td>
+<tr class="row-even"><td><p>capture (variadic)</p></td>
 <td><p>4096</p></td>
 <td><p>‘f’, a sample count, then block positions</p></td>
 <td><p>An optional ‘f’ to keep the first samples instead of the most recent ones, the number of samples to keep (clamped to 1-1048576), then up to 10 positions in each block, counted from 0, to store instead of every sample (‘~capture f 1000 0 64’). The stored samples are not saved with the patch.</p></td>
@@ -1601,7 +1602,7 @@ the update interval in milliseconds (<code class="docutils literal notranslate">
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>gridmeter</p></td>
+<tr class="row-even"><td><p>gridmeter (variadic)</p></td>
 <td><p>1 60 300 300 20</p></td>
 <td><p>a cell count, a range in dB, then times in ms</p></td>
 <td><p>The number of cells, one signal inlet each (1-64), the range in dB that the brightness covers below 0 dB, the attack and the release in milliseconds, and the update interval in milliseconds (10-2000): ‘~gridmeter 8 48’. Later messages do not change what is saved.</p></td>
@@ -1863,7 +1864,7 @@ starts the integrated loudness, the loudness range and the peaks over.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>loudness</p></td>
+<tr class="row-even"><td><p>loudness (variadic)</p></td>
 <td><p>1 0</p></td>
 <td><p>a channel count, then an interval in ms</p></td>
 <td><p>The number of signal inlets, measured together (1-64), then the reporting interval in milliseconds, 0 to report only on a bang (‘~loudness 2 100’). Later numbers and messages do not change what is saved.</p></td>
@@ -3006,7 +3007,7 @@ patch, later messages are not.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>seq</p></td>
+<tr class="row-even"><td><p>seq (variadic)</p></td>
 <td><p>—</p></td>
 <td><p>list of whole numbers, 1 or more</p></td>
 <td><p>The counts of the sequence, up to 64, each rounded and at least 1; empty, every jump is a step. ‘direction &lt;n&gt;’, ‘startmode &lt;n&gt;’, ‘syncupdate &lt;n&gt;’ and ‘thresh &lt;x&gt;’ among them set those attributes (default 0, 1, 0 and 0.75). Messages do not change what is saved.</p></td>
@@ -3122,7 +3123,7 @@ that is not a number leaves the output as it was.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>thresh</p></td>
+<tr class="row-even"><td><p>thresh (variadic)</p></td>
 <td><p>0 0</p></td>
 <td><p>a low threshold, then a high threshold</p></td>
 <td><p>The low and high thresholds, up to two numbers (‘~thresh 0.1 0.5’; both default to 0). A low threshold above the high one is used as the high one. Later numbers and lists do not change what is saved.</p></td>
@@ -3241,7 +3242,7 @@ saved with the patch, later messages are not.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>values</p></td>
+<tr class="row-even"><td><p>values (variadic)</p></td>
 <td><p>—</p></td>
 <td><p>list of floats, 0 to 1</p></td>
 <td><p>The phase values to watch, up to 64, each wrapped into 0-1. ‘triggermode &lt;n&gt;’ and ‘syncupdate &lt;n&gt;’ among them set those modes (default 2 and 0). Messages do not change what is saved.</p></td>

@@ -531,6 +531,7 @@
 
 
 
+
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="index.html">Patcher object reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="signal_generators.html">Signal generators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="filters.html">Filters</a></li>
@@ -1314,7 +1315,7 @@ ignored, and a GUI read at that moment comes back empty (see
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>points</p></td>
+<tr class="row-even"><td><p>points (variadic)</p></td>
 <td><p>128</p></td>
 <td><p>2-1024, optional minimum, optional maximum</p></td>
 <td><p>How many points the function can hold, then optionally the lowest and highest y (default 0 and 1).</p></td>
@@ -1784,7 +1785,7 @@ single number or starts with a word.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>message</p></td>
+<tr class="row-even"><td><p>message (variadic)</p></td>
 <td><p>—</p></td>
 <td><p>any text</p></td>
 <td><p>The list the box starts with.</p></td>
@@ -1911,7 +1912,7 @@ momentary mode, restoring a value taken during a press replays the press
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>label</p></td>
+<tr class="row-even"><td><p>label (variadic)</p></td>
 <td><p>—</p></td>
 <td><p>optional ‘momentary’, then any text</p></td>
 <td><p>An optional ‘momentary’ keyword, then the label. The words of the label are joined with single spaces.</p></td>
@@ -2010,7 +2011,7 @@ stored text without sending it. <code class="docutils literal notranslate"><span
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>message</p></td>
+<tr class="row-even"><td><p>message (variadic)</p></td>
 <td><p>—</p></td>
 <td><p>any text</p></td>
 <td><p>The text the box starts with.</p></td>
@@ -2136,7 +2137,7 @@ that allows only one active cell per row or column.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>columns</p></td>
+<tr class="row-even"><td><p>columns (variadic)</p></td>
 <td><p>8</p></td>
 <td><p>1-256, optional rows 1-256, optional minimum, optional maximum</p></td>
 <td><p>The number of columns, then optionally the number of rows (default 8) and the lowest and highest value a cell can hold (default 0 and 1).</p></td>
@@ -2737,7 +2738,7 @@ sets them all.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>items</p></td>
+<tr class="row-even"><td><p>items (variadic)</p></td>
 <td><p>—</p></td>
 <td><p>optional ‘multi’, then either item names or a single item count 1-256</p></td>
 <td><p>An optional ‘multi’ keyword, then the item names. A single number is a count of items named by their numbers; no items gives two.</p></td>
@@ -3125,7 +3126,7 @@ patch.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>items</p></td>
+<tr class="row-even"><td><p>items (variadic)</p></td>
 <td><p>—</p></td>
 <td><p>optional ‘multi’, then either item names or a single item count 1-256</p></td>
 <td><p>An optional ‘multi’ keyword, then the item names. A single number is a count of items named by their numbers; no items gives two.</p></td>
@@ -3259,7 +3260,7 @@ label on it.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>label</p></td>
+<tr class="row-even"><td><p>label (variadic)</p></td>
 <td><p>—</p></td>
 <td><p>optional ‘momentary’, then any text</p></td>
 <td><p>An optional ‘momentary’ keyword, then the label. The words of the label are joined with single spaces.</p></td>
@@ -3362,7 +3363,7 @@ the <code class="docutils literal notranslate"><span class="pre">text</span></co
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>text</p></td>
+<tr class="row-even"><td><p>text (variadic)</p></td>
 <td><p>—</p></td>
 <td><p>any text up to 256 characters</p></td>
 <td><p>The text the field starts with.</p></td>
@@ -3501,7 +3502,7 @@ changed, or after a whole-selection write the lowest selected item.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>items</p></td>
+<tr class="row-even"><td><p>items (variadic)</p></td>
 <td><p>—</p></td>
 <td><p>optional ‘multi’, then either item names or a single item count 1-256</p></td>
 <td><p>An optional ‘multi’ keyword, then the item names. A single number is a count of items named by their numbers; no items gives two.</p></td>

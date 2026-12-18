@@ -291,9 +291,33 @@ Whether [inlet] accepts an audio signal.
 
 .. code-block:: dart
 
+   bool acceptsLinkInput(int inlet)
+
+Whether [inlet] takes a link cord, the kind a link outlet
+([isLinkOutput]) makes: the left inlet of `~tapout`.
+
+A subpatcher's pin is resolved through its boundary, as for
+[isDspInput]. `false` for an inlet that does not exist.
+
+.. code-block:: dart
+
    OutType outputDataType(int pin)
 
 Data type produced by [pin].
+
+A link outlet reports [OutType.buffer] too; tell it apart with
+[isLinkOutput].
+
+.. code-block:: dart
+
+   bool isLinkOutput(int pin)
+
+Whether [pin] is a link outlet, such as `~tapin`'s.
+
+Its cord carries no samples: it shares a delay line with the object at
+the other end. It connects only to an inlet for which
+[acceptsLinkInput] is true, and a signal loop through it is legal.
+`false` for an outlet that does not exist, and on a subpatcher.
 
 .. code-block:: dart
 
@@ -369,4 +393,52 @@ live control state; that is [guiValue].
 Write a GUI property: editor decoration stored with the patch, not the
 object's live state. To change what a control holds, use
 [restoreGuiValue] or [setGuiValueAt].
+
+.. code-block:: dart
+
+   String dumpState()
+
+What this object saves with the patch beyond its arguments, as JSON: a
+`.coll`'s entries, a `.function`'s points, a `.preset`'s slots. It is
+the `"state"` value of the object's [Patcher.dumpJson] record, or `''`
+for an object with nothing to save.
+
+Together with [type], [params] and the GUI properties this is what a
+host needs to copy one object; give it to the copy with
+[restoreState].
+
+A `.preset` is the exception to "the same as the dump": here its slots
+name the objects they captured by [id] (the `"object"` fields), while a
+dump numbers them by their position among its records. A host that
+copies a `.preset` together with the objects it controls replaces each
+ID with the copy's before [restoreState]; unchanged, the new preset
+controls the original objects. Do not mix the two forms.
+
+Throws [YseException] when the contents stayed busy (another thread
+kept writing them) through all of the engine's retries. Nothing is
+wrong with the object then; try again later.
+
+.. code-block:: dart
+
+   void restoreState(String json)
+
+Replace what this object saves with [json], in the format [dumpState]
+returns.
+
+Safe while the patch plays. The engine rebuilds the object with its
+arguments, GUI properties, cords, [id] and container, and this handle
+stays valid. What the object does not save (a `.i`'s value, a filter's
+memory, a playing file's position) starts over, as after a load.
+
+- `''` (an object with nothing to save) and `'null'` change nothing.
+- A state this type of object does not save is ignored.
+- Contents shared by name are **kept, not overwritten**: a named
+  `.coll`, `.dict` or `.array`, a `~polybuffer` set, an `~sflist`
+  table. They belong to the name; change them with messages.
+- A `.preset`'s slots name objects by [id]; see [dumpState] for copying
+  one.
+
+Throws [YseException], with the engine's reason, when [json] is
+malformed or a state the object cannot read. The object is then left
+as it was.
 

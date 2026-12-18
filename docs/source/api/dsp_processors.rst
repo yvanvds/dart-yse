@@ -525,6 +525,21 @@ the shape getters never wait. A :class:`dsp.SampleReader` or
 :class:`dsp.SampleWriter` reads or writes a buffer on a processing loop,
 allocating nothing.
 
+**When to redraw.** A host that draws a buffer compares two counters with
+what they were at its last drawing. ``version`` counts changes of the buffer
+(a load, a resize, an edit); ``writes`` counts writes into its samples in
+place, by a :class:`dsp.SampleWriter` or a patch's ``~record`` or ``~poke``.
+Read both before the samples, so a write made meanwhile shows next time:
+
+.. code-block:: dart
+
+   final version = take.version, writes = take.writes;
+   if (version != drawnVersion || writes != drawnWrites) {
+     draw(take.copyOut(0));
+     drawnVersion = version;
+     drawnWrites = writes;
+   }
+
 ``read``, ``replace`` and ``write`` take the path as given, relative to the
 process's working directory: standalone buffer files are not routed
 through the patcher's path resolver, so the host resolves a path itself.

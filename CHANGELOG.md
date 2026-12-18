@@ -1,5 +1,126 @@
 # Changelog
 
+## 0.4.0
+
+Binds libYSE 3.3.0.
+
+**Engine bumped to libYSE v3.3.0** (from v3.2.1, #151). The C ABI only
+gained functions, but the engine changed some behaviour, and two Dart
+methods now return a value. The new docs page *Upgrading to package:yse
+0.4.0* (`docs/source/intro/upgrading_0_4.rst`, published at
+https://yvanvds.github.io/dart-yse/intro/upgrading_0_4.html) gives the old
+and new code for each change (#153).
+
+### Changes that can break a build
+
+- **`InletAccepts` gains `link`**, so an exhaustive `switch` over it needs
+  the new case (#149).
+- **`Patcher.connect` returns a `PatcherConnectResult` and
+  `Patcher.parseJson` an `int`**; both were `void` (#149). Only a class that
+  implements `Patcher` has to change.
+
+### Linux: no RtMidi package (#150, #148)
+
+- The engine links RtMidi statically, so one build loads on Ubuntu 24.04
+  and 26.04. The runtime packages are now `libportaudio2 libsndfile1
+  libasound2t64 libjack-jackd2-0`; `librtmidi6` is no longer needed. CI
+  smoke-tests the package on both releases.
+- A source build needs `libasound2-dev` and `libjack-jackd2-dev` instead of
+  `librtmidi-dev`. On Windows no separate RtMidi DLL is bundled.
+
+### Behaviour changes
+
+- **Channel peak meters read the largest magnitude** (#152). A block that
+  stayed below 0 used to read as silence. They also fall to 0 when a channel
+  renders nothing, instead of holding the last level.
+- **`PHandle.setParams` lands at once on a patcher that renders no block**
+  (#152): not mounted, or its sound stopped, paused or virtual. Before, the
+  object kept its old arguments there.
+- **`Patcher.messages` receives a `.s` fired while the patch renders**
+  (#140), such as the one behind the file outlet of a `.coll`, when no `.r`
+  has its name. These were lost before.
+- **Many more inlets report `InletAccepts.list`** (#152): those that take
+  word messages (`clear`, `size 8`) or the left inlet's lists. What they do
+  with a message is unchanged.
+- **A one-number list does what the number does** on an inlet that takes
+  both (`~thresh`, `~biquad`, `~comb`, ...; upstream #1382), and every number
+  into `~number` starts a new ramp (upstream #1361).
+- **The log file opens on its first line** (#141), never while
+  `Log.messages` has a listener, and `System.close()` closes it. Before, any
+  use of the log left an empty `YSElog.txt` in the working directory.
+- **MIDI output ports close once nothing holds them** (#152), which frees
+  the device for other applications.
+- **File requests run in the order the patch sent them** when a
+  `Patcher.pathResolver` is installed, and never fall back to the working
+  directory when the resolver is removed (#152). Messages to `~buffer`,
+  `~polybuffer`, `~waveform`, `~sfplay`, `~sflist` and `~playlist` wait when
+  the patcher's four file places are taken, instead of being lost.
+- **`FilterDesign` / `.filterdesign` spread the gain over the sections**
+  (upstream #1363): the same filter in different coefficients.
+
+### Patcher
+
+- **Why a cord was refused** (#149): `Patcher.connect` returns a
+  `PatcherConnectResult` (`signalLoop`, `duplicate`, `linkTarget`, ...), and
+  `Patcher.parseJson` returns how many saved cords were dropped.
+- **Link pins** (#149), the `~tapin` to `~tapout` kind: `PatcherOutlet.isLink`
+  and `InletAccepts.link` for an object type, `PHandle.isLinkOutput` and
+  `PHandle.acceptsLinkInput` for a live object.
+- **One object's saved state** (#111): `PHandle.dumpState()` reads what an
+  object saves beyond its arguments (a `.coll`'s entries, a `.function`'s
+  points, a `.preset`'s slots) as JSON, and `PHandle.restoreState(json)`
+  writes it onto a live object, so a host can copy an object whole. A
+  `.preset`'s slots name objects by `PHandle.id` here: replace the IDs when
+  the controlled objects are copied too.
+- **`Patcher.close({timeout})`** (#143) lets the patcher's file requests
+  finish and then disposes it. `dispose()` and `System.close()` refuse
+  requests still waiting for the path resolver, as before; that is now
+  documented.
+- **`Patcher.fileRequestsInFlight` and `Patcher.fileRequestsDropped`**
+  (#146) count the file requests that are not finished and those that were
+  lost.
+- **`PatcherParam.variadic`** (#145) marks the creation parameter that takes
+  every remaining argument, such as `.pack`'s.
+
+### MIDI and sample buffers
+
+- **`MidiIn.openVirtual(name)` and `MidiOut.openVirtual(name)`** (#144)
+  create a MIDI port of your own, which other applications and a patch's
+  `.midiin` / `.midiout` can open. They throw a `YseException` where virtual
+  ports are unavailable: Windows, Android, or a Linux host without an ALSA
+  sequencer.
+- **`SampleBuffer.writes`** (#142, `package:yse/dsp.dart`) counts writes
+  into the samples in place (`SampleWriter`, or a patch's `~record` and
+  `~poke`), which `version` does not. A host that draws a buffer compares
+  both to know when to redraw.
+
+### Fixes from the engine
+
+- `~cascade` / `BiquadCascade` no longer blow up when a very different
+  coefficient list arrives while they run (upstream #1354).
+- `~where` / `PhasorWhere` read a jump of the phase as a jump (upstream
+  #1381), and `~what` / `PhasorWhat` in trigger mode 3 match a phase to 2^-24
+  of a cycle (upstream #1380).
+- `~sine`, `~bp`, `~lp`, `~hp` and `~vcf` take an int on their number inlets
+  (upstream #1386).
+- `~playlist` saves a clip under the name the patch gave, so a moved project
+  keeps its clips (upstream #1392).
+- `Device.inputLatency` / `outputLatency` are 0 for a direction without
+  channels (upstream #1397).
+- Less CPU per block with large device buffers (upstream #1398, #1399), and
+  fixed races in sound teardown and in handing a patch back (upstream #1364,
+  #1359).
+- Channel writes outside a session are no-ops in the engine itself (upstream
+  #1352), so the wrapper's own guards from 0.3.0 are gone (#152).
+
+### Known upstream issues
+
+Open in yvanvds/yse-soundengine:
+
+- #1425: `MidiOut.open(index)` can return a stale connection when a port has
+  disappeared while a `MidiOut` on it was still open. Dispose the `MidiOut`
+  before its port goes away.
+
 ## 0.3.0
 
 Binds libYSE 3.2.1.

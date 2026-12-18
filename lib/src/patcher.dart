@@ -318,7 +318,8 @@ class Patcher implements Finalizable {
   /// emitted the message — the control thread for a `pass*` or a
   /// [PHandle] `send*` that drives a `.s`, but an **engine worker thread**
   /// for a timer-driven one (a millisecond `.metro` feeding a `.s`). Never
-  /// the audio thread. Because it can run off the control thread, the
+  /// the audio thread: a `.s` fired while the patch renders is queued
+  /// instead (see below). Because it can run off the control thread, the
   /// bridge is a `NativeCallable.listener`: each call is posted to this
   /// isolate and delivered from its event loop, so listeners never run
   /// inside an engine callback and may call back into the patcher freely.
@@ -326,6 +327,21 @@ class Patcher implements Finalizable {
   /// **asynchronously**, after the call returns. Each message's native
   /// strings are copied and released exactly once, including messages
   /// still in flight when the stream is torn down.
+  ///
+  /// ## Messages sent while the patch renders
+  ///
+  /// Some messages start on the audio thread: the file outlet of a `.coll`
+  /// whose `read` has finished, or a `.s` driven by a signal object. The
+  /// engine queues these and calls the callback from its background thread
+  /// shortly after the block, in the order they were sent.
+  ///
+  /// The queue holds 256 messages per patcher. A message that does not fit
+  /// is dropped, as is a list of 256 bytes or longer and a message to a
+  /// name of 64 bytes or longer (a `.s` already refuses such a name when it
+  /// is set). The engine logs how many were lost (see `Log.messages`).
+  ///
+  /// The bus carries less: from a rendering patch, a `.s` publishes only
+  /// int and float values there, so listen here for bangs and lists.
   ///
   /// ## Lifecycle
   ///

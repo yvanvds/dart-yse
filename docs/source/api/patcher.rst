@@ -195,6 +195,19 @@ into the patcher. Every native message block is freed exactly once,
 including messages still in flight when :py:meth:`Patcher.dispose` or
 ``System.close()`` tears the stream down.
 
+A ``.s`` fired **while the patch renders** arrives too (since libYSE 3.3):
+the file outlet of a ``.coll`` whose ``read`` has finished, for example, or
+a ``.s`` driven by a signal object. The engine queues these and calls back
+from its background thread shortly after the block, in the order they were
+sent. Two limits apply to them:
+
+- The queue holds 256 messages per patcher. A message that does not fit is
+  dropped, as is a list of 256 bytes or longer and a message to a name of
+  64 bytes or longer (a ``.s`` already refuses such a name when it is set).
+  The engine logs how many were lost (see :py:attr:`Log.messages`).
+- The bus carries only their int and float values. Listen to
+  :py:attr:`Patcher.messages` for bangs and lists.
+
 .. include:: _generated/patcher_message.rst
 
 Files a patch reads and writes

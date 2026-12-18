@@ -111,33 +111,25 @@ void main() {
     return c;
   }
 
-  /// Wires [c]'s data outlet to a `.s` named [name] and collects what it
-  /// sends. A `.s` fired while the patch renders stays inside it, so the
-  /// file outlet cannot be watched from here; recall entries instead.
-  List<PatcherMessage> recallInto(
-    Patcher p,
-    PHandle c, [
-    String name = 'data',
-  ]) {
+  /// Wires [outlet] of [c] to a `.s` named [name] and collects what it
+  /// sends.
+  List<PatcherMessage> collect(Patcher p, PHandle c, int outlet, String name) {
     final send = p.createObject(Obj.gSend, args: name);
-    p.connect(c, outlet: 0, to: send, inlet: 0);
+    p.connect(c, outlet: outlet, to: send, inlet: 0);
     final got = <PatcherMessage>[];
     final sub = p.messages.where((m) => m.address == name).listen(got.add);
     addTearDown(sub.cancel);
     return got;
   }
 
-  /// Recalls entry 1 of [c] until it answers with data, i.e. until a read
-  /// is in (an empty collection answers with an empty list).
-  Future<void> pollRecall(PHandle c, List<PatcherMessage> got) async {
-    final deadline = DateTime.now().add(const Duration(seconds: 5));
-    bool hasData() => got.any((m) => m.value != const BusString(''));
-    while (!hasData()) {
-      if (DateTime.now().isAfter(deadline)) fail('the read never arrived');
-      c.sendInt(0, 1);
-      await pumpFor(const Duration(milliseconds: 10));
-    }
-  }
+  /// What the data outlet of the `.coll` [c] sends.
+  List<PatcherMessage> dataOf(Patcher p, PHandle c, [String name = 'data']) =>
+      collect(p, c, 0, name);
+
+  /// The bangs from the file outlet of the `.coll` [c], one per finished
+  /// read.
+  List<PatcherMessage> readsOf(Patcher p, PHandle c, [String name = 'read']) =>
+      collect(p, c, 3, name);
 
   group('without the engine', () {
     test('a fresh patcher has no resolver and the default timeout', () {
@@ -242,12 +234,15 @@ void main() {
 
     // A second, empty .coll reads it back.
     final reader = p.createObject(Obj.gColl);
-    final got = recallInto(p, reader);
+    final got = dataOf(p, reader);
+    final reads = readsOf(p, reader);
     play(p);
 
     reader.sendList(0, 'read notes.txt');
-    await pollRecall(reader, got);
-    expect(got.last.value, const BusString('hello'));
+    await pumpUntil(() => reads.isNotEmpty, reason: 'the read never arrived');
+    reader.sendInt(0, 1);
+    await pumpUntil(() => got.isNotEmpty);
+    expect(got.single.value, const BusString('hello'));
     expect(accesses, [PatcherFileAccess.write, PatcherFileAccess.read]);
   });
 
@@ -306,21 +301,26 @@ void main() {
     final refused = coll(p); // holds 1 -> hello
     final allowed = p.createObject(Obj.gColl);
     p.pathResolver = (r) => r.objectId == refused.id ? null : r.name;
-    final refusedGot = recallInto(p, refused, 'refused');
-    final allowedGot = recallInto(p, allowed, 'allowed');
+    final refusedGot = dataOf(p, refused, 'refused');
+    final refusedReads = readsOf(p, refused, 'refusedRead');
+    final allowedGot = dataOf(p, allowed, 'allowed');
+    final allowedReads = readsOf(p, allowed, 'allowedRead');
     play(p);
 
     refused.sendList(0, 'read ${inStore('data.txt')}');
     allowed.sendList(0, 'read ${inStore('data.txt')}');
     // Once the later read is in, the earlier one has been settled too.
-    await pollRecall(allowed, allowedGot);
-    expect(allowedGot.last.value, const BusString('bye'));
-    await pumpFor(const Duration(milliseconds: 50));
+    await pumpUntil(
+      () => allowedReads.isNotEmpty,
+      reason: 'the read never arrived',
+    );
+    expect(refusedReads, isEmpty);
 
-    refusedGot.clear();
+    allowed.sendInt(0, 1);
     refused.sendInt(0, 1);
-    await pumpUntil(() => refusedGot.isNotEmpty);
-    expect(refusedGot.first.value, const BusString('hello'));
+    await pumpUntil(() => allowedGot.isNotEmpty && refusedGot.isNotEmpty);
+    expect(allowedGot.single.value, const BusString('bye'));
+    expect(refusedGot.single.value, const BusString('hello'));
   });
 
   test('a resolver that throws refuses the request and logs it', () async {

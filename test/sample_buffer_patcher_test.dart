@@ -115,6 +115,7 @@ void main() {
       ..setContents(channels: 1, frames: 4800);
     addTearDown(buffer.dispose);
     final v0 = buffer.version;
+    final w0 = buffer.writes;
 
     final p = Patcher(mainOutputs: 2);
     addTearDown(p.dispose);
@@ -126,6 +127,7 @@ void main() {
     pumpUntilReady(sys, sound);
     pump(ticks: 5);
     expect(buffer.copyOut(0), everyElement(0), reason: 'not recording yet');
+    expect(buffer.writes, w0, reason: 'an idle buffer keeps its count');
 
     record.sendFloat(0, 1);
     pump();
@@ -133,6 +135,11 @@ void main() {
     final peak = samples.fold(0.0, (m, s) => s.abs() > m ? s.abs() : m);
     expect(peak, greaterThan(0.5), reason: 'the recording reached the host');
     expect(buffer.version, v0, reason: 'a recording writes in place');
+    expect(buffer.writes, greaterThan(w0), reason: 'and counts its writes');
+    // The 4800 frames are full long before the pump ends, which stops it.
+    final w1 = buffer.writes;
+    pump(ticks: 5);
+    expect(buffer.writes, w1, reason: 'the finished recording is idle');
     // A reader on the host side sees the same samples.
     final reader = dsp.SampleReader(buffer);
     addTearDown(reader.dispose);

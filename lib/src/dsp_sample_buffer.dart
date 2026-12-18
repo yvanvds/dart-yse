@@ -58,9 +58,9 @@ part 'dsp_sample_buffer.g.dart';
 /// holds it. Every call that changes the buffer, reads or writes a file,
 /// copies samples or computes peaks may allocate, lock or touch the disk:
 /// keep it off a real-time loop. The shape getters ([channels], [frames],
-/// [sampleRate], [lengthMs], [version], [id], [name]) never wait; read one
-/// by one they can disagree for a moment during a change, which a
-/// [SampleReader.shape] never does.
+/// [sampleRate], [lengthMs], [version], [id], [name]) and [writes] never
+/// wait; read one by one they can disagree for a moment during a change,
+/// which a [SampleReader.shape] never does.
 ///
 /// **Files.** [read], [replace] and [write] take the path as given, relative
 /// to the process's working directory: they are not routed through the
@@ -241,8 +241,20 @@ final class SampleBuffer implements Finalizable {
   double get lengthMs => bindings.dsp_sample_buffer_get_length_ms(handle);
 
   /// How many times the buffer has changed; 0 before the first change. A
-  /// [SampleWriter]'s writes do not count.
+  /// [SampleWriter]'s writes do not count: those move [writes].
   int get version => bindings.dsp_sample_buffer_get_version(handle);
+
+  /// How many times the samples were written in place, by a [SampleWriter]
+  /// or a processor that writes a buffer ([BufferRecorder], ...), or by a
+  /// patch's `~record`, `~poke`, `~peek` or `~waveform`; 0 before the first
+  /// such write. Each call or block that writes at least one sample counts
+  /// once. Such a write does not move [version], and a change of the buffer
+  /// does not count here.
+  ///
+  /// A host that draws the buffer ([peaksMs]) redraws when [version] or
+  /// [writes] differs from what it last drew. Read both before taking the
+  /// peaks, so a write made meanwhile shows as a difference next time.
+  int get writes => bindings.dsp_sample_buffer_get_writes(handle);
 
   /// The shape, rate and file details, all taken at one moment.
   SampleBufferInfo get info {
@@ -966,8 +978,8 @@ final class SampleReader extends DspProcessor with _SampleReaderGenerated {
 /// every call takes the buffer's current storage, writes into it and lets
 /// it go, allocating nothing and taking no lock. Every reader sees a write
 /// at once. A write keeps the buffer's shape (what falls outside it is
-/// dropped) and does not change its [SampleBuffer.version]; a change of the
-/// buffer made meanwhile wins.
+/// dropped) and does not change its [SampleBuffer.version], but counts in
+/// [SampleBuffer.writes]; a change of the buffer made meanwhile wins.
 ///
 /// The writer holds a share of the buffer it writes ([setBuffer]). It also
 /// reads, and is what [SampleAccess], [Stutter.copyTo] and [WaveformView]

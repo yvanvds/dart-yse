@@ -108,7 +108,9 @@ and new code for each change (#153).
 - `~sine`, `~bp`, `~lp`, `~hp` and `~vcf` take an int on their number inlets
   (upstream #1386).
 - `~playlist` saves a clip under the name the patch gave, so a moved project
-  keeps its clips (upstream #1392).
+  keeps its clips (upstream #1392). On load it asks `Patcher.pathResolver`
+  for every clip, also for the full paths in patches saved with 0.3.0, so a
+  resolver that refuses absolute paths drops those clips.
 - `Device.inputLatency` / `outputLatency` are 0 for a direction without
   channels (upstream #1397).
 - Less CPU per block with large device buffers (upstream #1398, #1399), and

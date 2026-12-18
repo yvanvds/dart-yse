@@ -30,6 +30,8 @@ Quick checklist
   `Channels`_.
 - **Patches that write files:** await ``Patcher.close()`` rather than
   calling ``dispose()`` right after a ``write``. See `Patch files`_.
+- **A path resolver that refuses absolute paths** drops the ``~playlist``
+  clips of patches saved with 0.3.0. See `Patch files`_.
 - **Listeners to** ``Patcher.messages`` receive messages they did not get
   before. See `Messages and arguments`_.
 - **The log file** appears only once something is written to it. See
@@ -221,9 +223,13 @@ Close a patcher that still has files to write (#143)
 ``~playlist`` saves the name of a clip (upstream #1392)
    It used to save the path the resolver had answered, so a project lost its
    clips when its folder moved. Now the name the patch gave is saved, and
-   the resolver is asked again on load. A patch saved with 0.3.0
-   still holds full paths, so expect the resolver to be asked about those
-   too.
+   the resolver is asked again on load.
+
+   **Check your resolver if you have patches saved with 0.3.0.** They hold
+   full paths, which 0.3.0 opened without asking the resolver. Now it is
+   asked about those too, and a resolver that refuses absolute paths drops
+   the clips on load. Accept an absolute path that lies inside the folder
+   your resolver serves.
 
 Log
 ---

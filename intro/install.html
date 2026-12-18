@@ -838,7 +838,9 @@ pick it up with no further setup. Requirements and caveats:</p>
 (about 11 MB on Windows, 5 MB on Linux, 8 MB for Android) is cached
 under <code class="docutils literal notranslate"><span class="pre">.dart_tool/</span></code> and later builds work offline.</p></li>
 <li><p>Linux needs the runtime libraries the engine links:
-<code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">apt-get</span> <span class="pre">install</span> <span class="pre">-y</span> <span class="pre">libportaudio2</span> <span class="pre">libsndfile1</span> <span class="pre">librtmidi6</span></code>.</p></li>
+<code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">apt-get</span> <span class="pre">install</span> <span class="pre">-y</span> <span class="pre">libportaudio2</span> <span class="pre">libsndfile1</span> <span class="pre">libasound2t64</span> <span class="pre">libjack-jackd2-0</span></code>
+(the package names on both Ubuntu 24.04 and 26.04), and glibc 2.39 or
+newer, which is Ubuntu 24.04 and later.</p></li>
 <li><p>On Windows, a second <code class="docutils literal notranslate"><span class="pre">dart</span> <span class="pre">run</span></code> / <code class="docutils literal notranslate"><span class="pre">dart</span> <span class="pre">test</span></code> in the same project
 fails while a program using <code class="docutils literal notranslate"><span class="pre">yse</span></code> is still running there (the SDK
 re-copies the bundled DLLs, which Windows locks while loaded).</p></li>
@@ -871,7 +873,7 @@ again.</p>
 </pre></div>
 </div>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="c1"># Linux: runtime libraries only</span>
-sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>libportaudio2<span class="w"> </span>libsndfile1<span class="w"> </span>librtmidi6
+sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>libportaudio2<span class="w"> </span>libsndfile1<span class="w"> </span>libasound2t64<span class="w"> </span>libjack-jackd2-0
 
 git<span class="w"> </span>clone<span class="w"> </span>--recurse-submodules<span class="w"> </span>https://github.com/yvanvds/dart-yse
 <span class="nb">cd</span><span class="w"> </span>dart-yse
@@ -918,8 +920,8 @@ it the loader takes the release the build hook bundles:</p>
 <section id="linux-ubuntu-24-04">
 <h3>Linux (Ubuntu 24.04)<a class="headerlink" href="#linux-ubuntu-24-04" title="Link to this heading">#</a></h3>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>build-essential<span class="w"> </span>cmake<span class="w"> </span>ninja-build<span class="w"> </span>pkg-config<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>portaudio19-dev<span class="w"> </span>libsndfile1-dev<span class="w"> </span>librtmidi-dev
+<span class="w">  </span>build-essential<span class="w"> </span>cmake<span class="w"> </span>git<span class="w"> </span>ninja-build<span class="w"> </span>pkg-config<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>portaudio19-dev<span class="w"> </span>libsndfile1-dev<span class="w"> </span>libasound2-dev<span class="w"> </span>libjack-jackd2-dev
 
 git<span class="w"> </span>clone<span class="w"> </span>--recurse-submodules<span class="w"> </span>https://github.com/yvanvds/dart-yse
 <span class="nb">cd</span><span class="w"> </span>dart-yse
@@ -931,6 +933,8 @@ cmake<span class="w"> </span>--build<span class="w"> </span>third_party/yse-soun
 dart<span class="w"> </span>pub<span class="w"> </span>get
 </pre></div>
 </div>
+<p>CMake fetches RtMidi with git on the first configure and links it
+statically, so there is no RtMidi package to install.</p>
 <p>The upstream CMake build embeds <code class="docutils literal notranslate"><span class="pre">$ORIGIN</span></code> in the <code class="docutils literal notranslate"><span class="pre">.so</span></code>’s RPATH, so
 sibling shared libraries are discovered automatically — no
 <code class="docutils literal notranslate"><span class="pre">LD_LIBRARY_PATH</span></code> setup needed.</p>

@@ -43,8 +43,8 @@ Supported platforms
 
 - **Windows** (x64; prebuilt engine, or built from source with MSYS2
   Clang64)
-- **Linux** (x64; prebuilt engine, or built from source with Clang or
-  GCC; tested on Ubuntu 24.04)
+- **Linux** (x64; prebuilt engine, tested on Ubuntu 24.04 and 26.04, or
+  built from source with Clang or GCC, tested on Ubuntu 24.04)
 - **Android** (API 26+, ``arm64-v8a`` and ``x86_64``; prebuilt engine
   bundled by the package's build hook, or built from source with NDK 27)
 

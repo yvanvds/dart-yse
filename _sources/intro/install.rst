@@ -21,7 +21,9 @@ pick it up with no further setup. Requirements and caveats:
   (about 11 MB on Windows, 5 MB on Linux, 8 MB for Android) is cached
   under ``.dart_tool/`` and later builds work offline.
 - Linux needs the runtime libraries the engine links:
-  ``sudo apt-get install -y libportaudio2 libsndfile1 librtmidi6``.
+  ``sudo apt-get install -y libportaudio2 libsndfile1 libasound2t64 libjack-jackd2-0``
+  (the package names on both Ubuntu 24.04 and 26.04), and glibc 2.39 or
+  newer, which is Ubuntu 24.04 and later.
 - On Windows, a second ``dart run`` / ``dart test`` in the same project
   fails while a program using ``yse`` is still running there (the SDK
   re-copies the bundled DLLs, which Windows locks while loaded).
@@ -60,7 +62,7 @@ again.
 .. code-block:: sh
 
    # Linux: runtime libraries only
-   sudo apt-get install -y libportaudio2 libsndfile1 librtmidi6
+   sudo apt-get install -y libportaudio2 libsndfile1 libasound2t64 libjack-jackd2-0
 
    git clone --recurse-submodules https://github.com/yvanvds/dart-yse
    cd dart-yse
@@ -113,8 +115,8 @@ Linux (Ubuntu 24.04)
 .. code-block:: sh
 
    sudo apt-get install -y \
-     build-essential cmake ninja-build pkg-config \
-     portaudio19-dev libsndfile1-dev librtmidi-dev
+     build-essential cmake git ninja-build pkg-config \
+     portaudio19-dev libsndfile1-dev libasound2-dev libjack-jackd2-dev
 
    git clone --recurse-submodules https://github.com/yvanvds/dart-yse
    cd dart-yse
@@ -124,6 +126,9 @@ Linux (Ubuntu 24.04)
    cmake --build third_party/yse-soundengine/build --target yse
 
    dart pub get
+
+CMake fetches RtMidi with git on the first configure and links it
+statically, so there is no RtMidi package to install.
 
 The upstream CMake build embeds ``$ORIGIN`` in the ``.so``'s RPATH, so
 sibling shared libraries are discovered automatically — no

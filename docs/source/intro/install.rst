@@ -18,8 +18,8 @@ pick it up with no further setup. Requirements and caveats:
 
 - Dart SDK ≥ 3.10 (Flutter ≥ 3.38), where build hooks are stable.
 - The first build of a project needs network access once; the download
-  (about 58 MB for Android) is cached under ``.dart_tool/`` and later
-  builds work offline.
+  (about 11 MB on Windows, 5 MB on Linux, 8 MB for Android) is cached
+  under ``.dart_tool/`` and later builds work offline.
 - Linux needs the runtime libraries the engine links:
   ``sudo apt-get install -y libportaudio2 libsndfile1 librtmidi6``.
 - On Windows, a second ``dart run`` / ``dart test`` in the same project

@@ -95,8 +95,7 @@ up; on Windows the hook also bundles the engine's runtime DLLs (libc++,
 PortAudio, RtMidi, libsndfile and its codecs) next to `libyse.dll`.
 
 - **Network once:** the first build of a project downloads the engine
-  (~9 MB on Windows, ~3 MB on Linux, ~58 MB for Android, whose asset
-  carries the libsndfile sources for LGPL compliance) into
+  (~11 MB on Windows, ~5 MB on Linux, ~8 MB for Android) into
   `.dart_tool/`; later builds, offline ones included, reuse it.
   `flutter clean` deletes `.dart_tool/`, so the next build downloads
   again.

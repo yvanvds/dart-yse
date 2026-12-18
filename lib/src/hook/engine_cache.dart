@@ -59,10 +59,9 @@ bool isCached(
 
 /// The shared libraries a release ships for [platform] in [libDir]: on
 /// Windows `libyse.dll` plus every runtime DLL next to it (libc++, PortAudio,
-/// RtMidi, libsndfile and its codecs, libwinpthread), which must be bundled
-/// together; on Android the engine library of the ABI [abi]
-/// (`<abi>/libyse.so`, which needs only system libraries); elsewhere the
-/// engine library alone.
+/// libsndfile and its codecs, libwinpthread), which must be bundled together;
+/// on Android the engine library of the ABI [abi] (`<abi>/libyse.so`, which
+/// needs only system libraries); elsewhere the engine library alone.
 List<File> releaseLibraries(
   String libDir,
   ReleasePlatform platform, {

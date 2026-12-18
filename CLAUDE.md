@@ -60,14 +60,17 @@ downloads it into the gitignored `.engine/<tag>/` (skipped when already
 there) and prints the `YSE_DLL_PATH` to use, `.engine/<tag>/libyse-<tag>-windows-x64/bin`
 on Windows and `.engine/<tag>/libyse-<tag>-linux-x64/lib` on Linux.
 Linux also needs the runtime packages `libportaudio2`, `libsndfile1`,
-`librtmidi6`. It fails if the submodule pin is not a release tag.
+`libasound2t64`, `libjack-jackd2-0` (Ubuntu 24.04 and 26.04). It fails if
+the submodule pin is not a release tag.
 
 Building the engine from source is the alternative (and what CI does),
-needing CMake ≥ 3.20 and:
+needing CMake ≥ 3.20, `git` (CMake fetches RtMidi and links it statically)
+and:
 
 - **Windows** — MSYS2 Clang64 (to build `libyse.dll`).
 - **Linux** — GCC or Clang, plus `portaudio19-dev`, `libsndfile1-dev`,
-  `librtmidi-dev` (Ubuntu 24.04 is the tested baseline).
+  `libasound2-dev`, `libjack-jackd2-dev` (Ubuntu 24.04 is the tested
+  baseline).
 - **Android** — the build hook bundles the engine's prebuilt android
   release (`lib/<abi>/libyse.so`, arm64-v8a / x86_64) for the tag in
   `lib/src/engine_release.dart`, like the desktop releases (#96). A local

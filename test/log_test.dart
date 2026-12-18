@@ -2,7 +2,8 @@
 // hands to the stream bridge is freed exactly once, including lines still
 // queued on the listener port when the last subscription is cancelled. Also
 // the libYSE 3.2 line contract (upstream #1316, #1325, dart-yse #116): one
-// message is one line of valid UTF-8, control characters escaped.
+// message is one line of valid UTF-8, control characters escaped. And the
+// lifetime of the log file since libYSE 3.3 (upstream #1413, dart-yse #141).
 //
 // These drive the real `libyse.dll` / `libyse.so`, so the library must be
 // resolvable — set `YSE_DLL_PATH` to the directory holding it (see README /
@@ -17,6 +18,7 @@ library;
 
 import 'dart:async';
 import 'dart:ffi';
+import 'dart:io';
 
 import 'package:ffi/ffi.dart';
 import 'package:test/test.dart';
@@ -174,4 +176,100 @@ void main() {
       expect(line, contains(r'log_test bytes \xFF\xC3A'));
     });
   });
+
+  group('the log file (libYSE 3.3, #141)', () {
+    late Directory dir;
+    late File file;
+
+    // Each test runs its own session, so it can act before init and after
+    // close. The suite's session is reopened for whatever runs next.
+    setUp(() {
+      sys.close();
+      final original = Log.instance.logfile;
+      dir = Directory.systemTemp.createTempSync('yse_log_test_');
+      file = File('${dir.path}${Platform.pathSeparator}engine.log');
+      Log.instance.logfile = file.path;
+      addTearDown(() {
+        sys.close();
+        Log.instance.logfile = original; // closes ours if a test left it open
+        dir.deleteSync(recursive: true);
+        sys.initOffline();
+      });
+    });
+
+    test('is not created while messages has a listener', () async {
+      final got = <String>[];
+      final sub = Log.instance.messages.listen(got.add);
+      addTearDown(sub.cancel);
+
+      sys.initOffline();
+      Log.instance.sendMessage('log_test no file');
+      await waitFor(() => got.any((m) => m.contains('log_test no file')));
+      sys.close();
+
+      expect(dir.listSync(), isEmpty);
+    });
+
+    test('is opened by the first message, not by setting the path', () {
+      sys.initOffline();
+      expect(file.existsSync(), isFalse);
+
+      Log.instance.sendMessage('log_test first line');
+      expect(file.readAsStringSync(), contains('log_test first line'));
+    });
+
+    test('is closed by System.close and reopened for appending', () {
+      sys.initOffline();
+      Log.instance.sendMessage('log_test session one');
+      if (Platform.isLinux) {
+        expect(_openFiles(), contains(file.resolveSymbolicLinksSync()));
+      }
+
+      sys.close();
+      if (Platform.isLinux) {
+        expect(_openFiles(), isNot(contains(file.resolveSymbolicLinksSync())));
+      }
+      if (Platform.isWindows) {
+        // Windows refuses to rename a file the engine still holds open.
+        file.renameSync('${file.path}.moved').renameSync(file.path);
+      }
+
+      sys.initOffline();
+      Log.instance.sendMessage('log_test session two');
+      expect(
+        file.readAsStringSync(),
+        allOf(contains('log_test session one'), contains('session two')),
+      );
+    });
+
+    test('an empty path switches it off', () {
+      // A relative default would land in the working directory.
+      final cwdLog = File('YSElog.txt');
+      final before = cwdLog.existsSync() ? cwdLog.lengthSync() : null;
+
+      Log.instance.logfile = '';
+      expect(Log.instance.logfile, isEmpty);
+      sys.initOffline();
+      Log.instance.sendMessage('log_test nowhere');
+      sys.close();
+
+      expect(dir.listSync(), isEmpty);
+      expect(cwdLog.existsSync() ? cwdLog.lengthSync() : null, before);
+    });
+  });
+}
+
+/// The targets of this process's open file descriptors (Linux only).
+List<String> _openFiles() => [
+  for (final fd in Directory('/proc/self/fd').listSync(followLinks: false))
+    if (fd is Link) ?_targetOrNull(fd),
+];
+
+/// The descriptor used to list the directory is gone by the time it is read.
+String? _targetOrNull(Link fd) {
+  try {
+    return fd.targetSync();
+  } on FileSystemException {
+    return null;
+  }
 }

@@ -19,6 +19,38 @@ Patcher
 
 .. include:: _generated/patcher.rst
 
+Refused cords and link cords
+----------------------------
+
+:py:meth:`Patcher.connect` answers with a :class:`PatcherConnectResult`:
+``ok``, or the reason the engine refused the cord. The same reason is in the
+engine log (:py:attr:`Log.messages`). :py:meth:`Patcher.parseJson` returns
+how many saved cords it had to drop.
+
+.. code-block:: dart
+
+   final result = patcher.connect(from, outlet: 0, to: to, inlet: 0);
+   if (result == PatcherConnectResult.signalLoop) {
+     // tell the user to go through ~tapin / ~tapout
+   }
+
+A ``~tapin``'s outlet is a **link outlet**. Its data type is
+``OutType.buffer``, but its cord carries no samples: it lets a ``~tapout``
+read the ``~tapin``'s delay line. An editor that checks a cord before it
+reaches the engine needs to know two things about it:
+
+- It goes only into an inlet that accepts a link, the left inlet of
+  ``~tapout``, which takes one.
+- It does not count when looking for a signal loop, so
+  ``~tapin → ~tapout → ~* → ~tapin`` is legal.
+
+Ask a live object with :py:meth:`PHandle.isLinkOutput` and
+:py:meth:`PHandle.acceptsLinkInput`, or an object type with
+:py:attr:`PatcherOutlet.isLink` and ``InletAccepts.link`` in
+:py:attr:`PatcherInlet.accepts`.
+
+.. include:: _generated/patcher_connect_result.rst
+
 PHandle
 -------
 

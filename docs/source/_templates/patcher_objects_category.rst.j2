@@ -92,7 +92,7 @@ files, ...) lead to the libYSE documentation, which also has this
      - Description
 {% for outlet in obj.outlets %}   * - {{ outlet.index }}
      - {{ outlet.label or '—' }}
-     - {{ outlet.type }}
+     - {{ outlet.type }}{{ ' (link)' if outlet.link }}
      - {{ (outlet.range|rst_text) or '—' }}
      - {{ (outlet.doc|rst_text) or '—' }}
 {% endfor %}

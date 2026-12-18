@@ -276,7 +276,13 @@ enum InletAccepts {
   /// This includes an inlet that takes its object's word messages (`clear`,
   /// `size 8`, `reset`), which travel as lists. Since libYSE 3.3 many more
   /// inlets report it; what they do with a message has not changed.
-  list(raw.YseInletAccepts.YSE_IN_ACCEPTS_LIST);
+  list(raw.YseInletAccepts.YSE_IN_ACCEPTS_LIST),
+
+  /// Accepts a link cord: the left inlet of `~tapout`.
+  ///
+  /// A link outlet ([PatcherOutlet.isLink], `~tapin`'s) connects only to an
+  /// inlet that has this.
+  link(raw.YseInletAccepts.YSE_IN_ACCEPTS_LINK);
 
   final raw.YseInletAccepts native;
   const InletAccepts(this.native);
@@ -286,6 +292,62 @@ enum InletAccepts {
     for (final a in values)
       if (mask & a.native.value != 0) a,
   };
+}
+
+/// What [Patcher.connect] did with a cord.
+///
+/// Everything but [ok] is a refusal, which leaves the graph as it was. More
+/// values may be added with later engines.
+enum PatcherConnectResult {
+  /// The cord is drawn.
+  ok(raw.YsePatcherConnectResult.YSE_CONNECT_OK),
+
+  /// The patcher is not initialised. A [Patcher] always is, so a host does
+  /// not see this.
+  notInitialized(raw.YsePatcherConnectResult.YSE_CONNECT_NOT_INITIALIZED),
+
+  /// The patcher is disposed, or one of the handles refers to no object
+  /// ([PHandle.id] is `null`).
+  invalidHandle(raw.YsePatcherConnectResult.YSE_CONNECT_INVALID_HANDLE),
+
+  /// One of the objects belongs to another patcher.
+  foreignHandle(raw.YsePatcherConnectResult.YSE_CONNECT_FOREIGN_HANDLE),
+
+  /// There is no such outlet or inlet on that object, or no boundary object
+  /// claims that pin of a subpatcher.
+  invalidPin(raw.YsePatcherConnectResult.YSE_CONNECT_INVALID_PIN),
+
+  /// The same cord already exists.
+  duplicate(raw.YsePatcherConnectResult.YSE_CONNECT_DUPLICATE),
+
+  /// The inlet already has a link from another `~tapin`; it reads one delay
+  /// line.
+  linkOccupied(raw.YsePatcherConnectResult.YSE_CONNECT_LINK_OCCUPIED),
+
+  /// A link outlet ([PHandle.isLinkOutput]) into an inlet that takes no link
+  /// ([PHandle.acceptsLinkInput]).
+  linkTarget(raw.YsePatcherConnectResult.YSE_CONNECT_LINK_TARGET),
+
+  /// The signal cord would close a loop. Feed a signal back through
+  /// `~tapin` / `~tapout` instead.
+  signalLoop(raw.YsePatcherConnectResult.YSE_CONNECT_SIGNAL_LOOP),
+
+  /// The cord would cross a `~poly` boundary.
+  polyBoundary(raw.YsePatcherConnectResult.YSE_CONNECT_POLY_BOUNDARY),
+
+  /// The signal cord would cross a `~pfft` boundary.
+  pfftBoundary(raw.YsePatcherConnectResult.YSE_CONNECT_PFFT_BOUNDARY),
+
+  /// The engine failed on the call itself; the reason is written to the
+  /// engine log (see `Log.messages`).
+  error(raw.YsePatcherConnectResult.YSE_CONNECT_ERROR);
+
+  final raw.YsePatcherConnectResult native;
+  const PatcherConnectResult(this.native);
+
+  /// Maps a raw C-side [raw.YsePatcherConnectResult] to its Dart enum.
+  static PatcherConnectResult fromNative(raw.YsePatcherConnectResult native) =>
+      values.firstWhere((e) => e.native == native);
 }
 
 /// One of the three delay taps on a [DspObject.basicDelay] (and its

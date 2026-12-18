@@ -192,21 +192,33 @@ class Patcher implements Finalizable {
   /// to 3.1 the second one was refused), and a signal inlet with no cord
   /// reads the object's last number or argument.
   ///
-  /// A refused cord is not an exception: the engine logs the reason (see
-  /// `Log.messages`) and leaves the graph unchanged, so check
-  /// [PHandle.connectionCount] when it matters. Among the refusals are a
-  /// duplicate cord, a cord that crosses a `~poly` or `~pfft` boundary,
-  /// and, since libYSE 3.2, a signal cord that would close a signal loop
-  /// (the log line names the objects in it). Such a loop would never
-  /// render; feed a signal back through `~tapin` / `~tapout` instead. A
-  /// saved patch with a signal loop loses the cord that closes it, with the
-  /// same log line, when [parseJson] loads it.
-  void connect(
+  /// Returns [PatcherConnectResult.ok] when the cord is drawn. A refused
+  /// cord is not an exception: the result says why, the engine logs the
+  /// reason (see `Log.messages`) and the graph is left unchanged. Among the
+  /// refusals are a duplicate cord, a cord that crosses a `~poly` or `~pfft`
+  /// boundary, a link outlet ([PHandle.isLinkOutput]) into an inlet that
+  /// takes no link, and, since libYSE 3.2, a signal cord that would close a
+  /// signal loop (the log line names the objects in it). Such a loop would
+  /// never render; feed a signal back through `~tapin` / `~tapout` instead.
+  /// [parseJson] drops a saved cord for the same reasons and counts it.
+  PatcherConnectResult connect(
     PHandle from, {
     required int outlet,
     required PHandle to,
     required int inlet,
-  }) => _b.patcher_connect(_handle, from._handle, outlet, to._handle, inlet);
+  }) {
+    final result = PatcherConnectResult.fromNative(
+      _b.patcher_connect_ex(_handle, from._handle, outlet, to._handle, inlet),
+    );
+    if (result == PatcherConnectResult.error) {
+      // The only refusal the engine keeps in its last-error slot instead of
+      // the log.
+      final detail = decodeCString(_b.last_error());
+      _b.clear_last_error();
+      _ResolverBridge._log('patcher: connect failed: $detail');
+    }
+    return result;
+  }
 
   /// Remove the connection from [from]'s [outlet] to [to]'s [inlet].
   ///
@@ -231,15 +243,21 @@ class Patcher implements Finalizable {
   /// are kept and the loaded ones are created next to them. Call [clear]
   /// first to replace the patch.
   ///
+  /// Returns how many saved cords did not come back, 0 when the patch
+  /// loaded whole. A cord is dropped when [connect] would refuse it (it
+  /// closes a signal loop, crosses a `~poly` or `~pfft` boundary, names a
+  /// pin the object no longer has, ...) or when the object at one end could
+  /// not be created. The load still succeeds without it. The engine logs why
+  /// (see `Log.messages`).
+  ///
   /// Throws [YseException] if [content] is malformed JSON or not a patch.
   /// A failed load is rolled back: the patcher is left exactly as it was.
-  void parseJson(String content) {
-    final status = using((arena) {
-      final cstr = content.toNativeUtf8(allocator: arena);
-      return _b.patcher_parse_json(_handle, cstr.cast());
-    });
-    checkStatus(status, _b);
-  }
+  int parseJson(String content) => using((arena) {
+    final cstr = content.toNativeUtf8(allocator: arena);
+    final dropped = arena<UnsignedInt>();
+    checkStatus(_b.patcher_parse_json_ex(_handle, cstr.cast(), dropped), _b);
+    return dropped.value;
+  });
 
   // ─── enumeration ───────────────────────────────────────────────────────
 
@@ -1294,11 +1312,31 @@ class PHandle {
   bool isDspInput(int inlet) =>
       bindings.phandle_is_dsp_input(_handle, inlet) != 0;
 
+  /// Whether [inlet] takes a link cord, the kind a link outlet
+  /// ([isLinkOutput]) makes: the left inlet of `~tapout`.
+  ///
+  /// A subpatcher's pin is resolved through its boundary, as for
+  /// [isDspInput]. `false` for an inlet that does not exist.
+  bool acceptsLinkInput(int inlet) =>
+      bindings.phandle_accepts_link_input(_handle, inlet) != 0;
+
   /// Data type produced by [pin].
+  ///
+  /// A link outlet reports [OutType.buffer] too; tell it apart with
+  /// [isLinkOutput].
   OutType outputDataType(int pin) => OutType.values.firstWhere(
     (e) => e.native == bindings.phandle_output_data_type(_handle, pin),
     orElse: () => OutType.invalid,
   );
+
+  /// Whether [pin] is a link outlet, such as `~tapin`'s.
+  ///
+  /// Its cord carries no samples: it shares a delay line with the object at
+  /// the other end. It connects only to an inlet for which
+  /// [acceptsLinkInput] is true, and a signal loop through it is legal.
+  /// `false` for an outlet that does not exist, and on a subpatcher.
+  bool isLinkOutput(int pin) =>
+      bindings.phandle_is_link_output(_handle, pin) != 0;
 
   /// Number of connections leaving [outlet].
   int connectionCount(int outlet) =>
@@ -1594,6 +1632,7 @@ class PatcherObjectType {
       doc: _ownedString(doc.value),
       range: _ownedString(range.value),
       type: OutType.fromNative(YseOutType.fromValue(type.value)),
+      isLink: bindings.patcher_get_outlet_is_link(namePtr.cast(), idx) != 0,
     );
   });
 
@@ -1676,15 +1715,25 @@ class PatcherOutlet {
   /// The data type this outlet emits.
   final OutType type;
 
+  /// Whether this is a link outlet, such as `~tapin`'s.
+  ///
+  /// Its [type] is [OutType.buffer], but its cord carries no samples: it
+  /// shares a delay line. It connects only to an inlet whose
+  /// [PatcherInlet.accepts] has [InletAccepts.link], and a signal loop
+  /// through it is legal.
+  final bool isLink;
+
   PatcherOutlet._({
     required this.label,
     required this.doc,
     required this.range,
     required this.type,
+    required this.isLink,
   });
 
   @override
-  String toString() => 'PatcherOutlet($label, type: $type)';
+  String toString() =>
+      'PatcherOutlet($label, type: $type${isLink ? ', link' : ''})';
 }
 
 /// Documentation for one creation parameter of a [PatcherObjectType].

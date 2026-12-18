@@ -98,6 +98,36 @@ void main() {
       expect(params.first.defaultValue, isNotEmpty);
     });
 
+    test('link outlets and inlets are marked (#149)', () {
+      final tapin = PatcherRegistry.type(Obj.dTapin)!.outletAt(0);
+      expect(tapin.type, OutType.buffer);
+      expect(tapin.isLink, isTrue);
+      expect(tapin.toString(), contains('link'));
+
+      final tapout = PatcherRegistry.type(Obj.dTapout)!;
+      expect(tapout.inletAt(0).accepts, contains(InletAccepts.link));
+      expect(tapout.outletAt(0).isLink, isFalse);
+
+      // Every link outlet has somewhere to go, and no ordinary signal
+      // object is marked.
+      final types = PatcherRegistry.types();
+      expect(
+        [
+          for (final t in types)
+            if (t.outlets().any((o) => o.isLink)) t.name,
+        ],
+        [Obj.dTapin],
+      );
+      expect(
+        [
+          for (final t in types)
+            if (t.inlets().any((i) => i.accepts.contains(InletAccepts.link)))
+              t.name,
+        ],
+        [Obj.dTapout],
+      );
+    });
+
     test('a control-rate object reports isDsp false', () {
       final add = PatcherRegistry.type(Obj.gAdd);
       expect(add, isNotNull);

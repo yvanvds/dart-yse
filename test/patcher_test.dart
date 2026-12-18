@@ -9,6 +9,7 @@
 library;
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:test/test.dart';
@@ -52,7 +53,124 @@ void main() {
     });
   });
 
+  group('Patcher.connect result (#149)', () {
+    test('every engine result has a Dart value', () {
+      expect(
+        PatcherConnectResult.values.map((r) => r.native).toSet(),
+        hasLength(PatcherConnectResult.values.length),
+      );
+      for (final r in PatcherConnectResult.values) {
+        expect(PatcherConnectResult.fromNative(r.native), r);
+      }
+    });
+
+    test('link cords', () {
+      final p = newPatcher();
+      final tapin = p.createObject(Obj.dTapin, args: '1000');
+      final other = p.createObject(Obj.dTapin, args: '1000');
+      final tapout = p.createObject(Obj.dTapout, args: '10');
+      final mul = p.createObject(Obj.dMultiply, args: '0.5');
+
+      expect(tapin.outputDataType(0), OutType.buffer);
+      expect(tapin.isLinkOutput(0), isTrue);
+      expect(tapin.isLinkOutput(1), isFalse, reason: 'no such outlet');
+      expect(tapout.isLinkOutput(0), isFalse);
+      expect(tapout.acceptsLinkInput(0), isTrue);
+      expect(tapout.acceptsLinkInput(1), isFalse);
+      expect(mul.acceptsLinkInput(0), isFalse);
+
+      expect(
+        p.connect(tapin, outlet: 0, to: mul, inlet: 0),
+        PatcherConnectResult.linkTarget,
+      );
+      expect(tapin.connectionCount(0), 0);
+      expect(
+        p.connect(tapin, outlet: 0, to: tapout, inlet: 0),
+        PatcherConnectResult.ok,
+      );
+      expect(
+        p.connect(tapin, outlet: 0, to: tapout, inlet: 0),
+        PatcherConnectResult.duplicate,
+      );
+      expect(
+        p.connect(other, outlet: 0, to: tapout, inlet: 0),
+        PatcherConnectResult.linkOccupied,
+      );
+
+      // A loop through the link is the legal way to feed back.
+      expect(
+        p.connect(tapout, outlet: 0, to: mul, inlet: 0),
+        PatcherConnectResult.ok,
+      );
+      expect(
+        p.connect(mul, outlet: 0, to: tapin, inlet: 0),
+        PatcherConnectResult.ok,
+      );
+    });
+
+    test('signal loop, missing pin, foreign and dead ends', () {
+      final p = newPatcher();
+      final a = p.createObject(Obj.dMultiply, args: '1');
+      final b = p.createObject(Obj.dMultiply, args: '1');
+      expect(p.connect(a, outlet: 0, to: b, inlet: 0), PatcherConnectResult.ok);
+      expect(
+        p.connect(b, outlet: 0, to: a, inlet: 0),
+        PatcherConnectResult.signalLoop,
+      );
+      expect(
+        p.connect(a, outlet: 3, to: b, inlet: 0),
+        PatcherConnectResult.invalidPin,
+      );
+
+      final q = Patcher();
+      final foreign = q.createObject(Obj.dMultiply, args: '1');
+      expect(
+        p.connect(a, outlet: 0, to: foreign, inlet: 0),
+        PatcherConnectResult.foreignHandle,
+      );
+      q.dispose();
+
+      expect(
+        p.connect(a, outlet: 0, to: p.getHandleById(999), inlet: 0),
+        PatcherConnectResult.invalidHandle,
+      );
+    });
+
+    for (final (box, expected) in [
+      (Obj.dPoly, PatcherConnectResult.polyBoundary),
+      (Obj.dPfft, PatcherConnectResult.pfftBoundary),
+    ]) {
+      test('a signal cord into a $box is refused', () {
+        final p = newPatcher();
+        final outside = p.createObject(Obj.dSine, args: '440');
+        final container = p.createObject(box);
+        final inside = p.createObject(Obj.dMultiply, args: '1');
+        p.setContainer(inside, container);
+        expect(p.connect(outside, outlet: 0, to: inside, inlet: 0), expected);
+        expect(outside.connectionCount(0), 0);
+      });
+    }
+  });
+
   group('Patcher.parseJson', () {
+    test('returns how many saved cords it dropped (#149)', () {
+      final src = newPatcher();
+      final tapin = src.createObject(Obj.dTapin, args: '1000');
+      final tapout = src.createObject(Obj.dTapout, args: '10');
+      src.connect(tapin, outlet: 0, to: tapout, inlet: 0);
+      final clean = src.dumpJson();
+
+      final dst = newPatcher();
+      expect(dst.parseJson(clean), 0);
+      dst.clear();
+
+      // Aim the link at ~tapout's right inlet, which takes none.
+      final bad = clean.replaceFirst(RegExp(r'"Inlet":\s*0'), '"Inlet": 1');
+      expect(jsonDecode(bad), isNot(jsonDecode(clean)));
+      expect(dst.parseJson(bad), 1);
+      expect(dst.objects, 2, reason: 'the objects still load');
+    });
+
     test('malformed JSON throws and leaves the patch unchanged', () {
       final p = newPatcher();
       final a = p.createObject(Obj.gInt);

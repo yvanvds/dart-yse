@@ -236,9 +236,13 @@ to ``~buffer``, ``~polybuffer``, ``~waveform``, ``~sfplay``, ``~sflist`` and
 objects, such as a ``.coll``'s ``write``, are dropped and the engine logs the
 loss.
 
+- :py:meth:`Patcher.close` waits, up to a time limit, for the requests to
+  finish and then disposes the patcher. Await it instead of calling
+  :py:meth:`Patcher.dispose` when a file the patch was just told to write
+  should land; ``dispose()`` and ``System.close()`` refuse every request
+  still waiting for the path resolver.
 - :py:attr:`Patcher.fileRequestsInFlight` counts the requests that are not
-  finished yet. Wait for it to reach 0, with a time limit, before disposing
-  a patcher whose files should land. **0 does not mean there is room** for
+  finished yet. **0 does not mean there is room** for
   another request: a finished one keeps its place until a render delivers
   it, and messages waiting in a ``~buffer`` are not counted.
 - :py:attr:`Patcher.fileRequestsDropped` counts the requests that were lost.
@@ -295,6 +299,7 @@ resolver answers with the absolute path to open, or ``null`` to refuse:
   was not asked about yet fails, requests still queued to the
   isolate at that point are refused, and an answer that arrives after its
   request timed out or its patcher was disposed is harmlessly ignored.
+  :py:meth:`Patcher.close` keeps the resolver until the requests are done.
 
 .. include:: _generated/patcher_path_resolver.rst
 

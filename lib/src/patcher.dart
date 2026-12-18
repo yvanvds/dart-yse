@@ -482,7 +482,8 @@ class Patcher implements Finalizable {
   ///
   /// The resolver can be installed before the engine is initialised; it
   /// takes effect at init. [dispose] and `System.close()` remove it, so
-  /// install it again after the next init. An answer that arrives after
+  /// install it again after the next init. Both lose the requests still
+  /// waiting for an answer; [close] lets them finish first. An answer that arrives after
   /// the request timed out, or after the patcher was disposed, is
   /// harmlessly refused by the engine. Throws [StateError] on a disposed
   /// patcher and [YseException] if the engine could not install it (the
@@ -531,11 +532,11 @@ class Patcher implements Finalizable {
   /// for the engine's file thread, running on it, waiting for
   /// [pathResolver] to answer, or waiting for an earlier request.
   ///
-  /// Use it to let the files a patch is reading or writing finish before
-  /// [dispose], which fails every request still waiting. Keep the
-  /// [pathResolver] installed and the isolate's event loop running
-  /// meanwhile, and bound the wait: an unanswered request counts until its
-  /// timeout, which is only checked while the patcher renders.
+  /// [close] waits for this to reach 0 before it disposes the patcher. A
+  /// host that waits by itself keeps the [pathResolver] installed and the
+  /// isolate's event loop running meanwhile, and bounds the wait: an
+  /// unanswered request counts until its timeout, which is only checked
+  /// while the patcher renders.
   ///
   /// **0 does not mean there is room for another request.** A finished
   /// request is no longer counted, but keeps its place among the patcher's
@@ -599,10 +600,65 @@ class Patcher implements Finalizable {
     }
   }
 
+  Future<void>? _closing;
+
+  /// Let the patch's file requests finish, then [dispose] the patcher.
+  ///
+  /// Use it instead of [dispose] when the patch may just have been told to
+  /// write a file: a `write` sent right before `await patcher.close()` lands
+  /// where the [pathResolver] puts it, also when the resolver is
+  /// asynchronous. The patcher stays fully alive while this waits for
+  /// [fileRequestsInFlight] to reach 0, and the resolver keeps answering on
+  /// the isolate's event loop. It need not be playing: a [Sound] made from
+  /// it can be disposed first. With nothing in flight, the patcher is
+  /// disposed before this returns.
+  ///
+  /// The wait lasts at most [timeout], which is separate from
+  /// [pathResolverTimeout]. Requests still unfinished then are handled as
+  /// [dispose] describes, and the engine log says how many there were (see
+  /// `Log.messages`).
+  ///
+  /// Messages waiting inside a `~buffer` or another sampling object for a
+  /// free place (see [pathResolver]) are not waited for, and are lost.
+  ///
+  /// Calling it again returns the same future and keeps the first
+  /// [timeout]. [dispose] ends the wait early; on a disposed patcher this
+  /// does nothing. To close several patchers, or all of them before
+  /// `System.close()`, wait for them together:
+  ///
+  /// ```dart
+  /// await Future.wait([for (final p in patchers) p.close()]);
+  /// ```
+  Future<void> close({Duration timeout = const Duration(seconds: 5)}) =>
+      _closing ??= _finishFilesAndDispose(timeout);
+
+  Future<void> _finishFilesAndDispose(Duration timeout) async {
+    final clock = Stopwatch()..start();
+    // The engine has no callback for a finished request, so poll. The count
+    // is 0 once the patcher is disposed, which ends the wait.
+    var unfinished = fileRequestsInFlight;
+    while (unfinished > 0 && clock.elapsed < timeout) {
+      await Future<void>.delayed(const Duration(milliseconds: 2));
+      unfinished = fileRequestsInFlight;
+    }
+    if (unfinished > 0) {
+      _ResolverBridge._log(
+        'patcher: closed with $unfinished file request(s) unfinished after '
+        '${timeout.inMilliseconds} ms',
+      );
+    }
+    dispose();
+  }
+
   /// Destroy the underlying native patcher and detach the finalizer.
   ///
   /// Also clears the send callback, closes [messages] and removes the
   /// [pathResolver].
+  ///
+  /// **File requests still waiting for the [pathResolver] are refused**,
+  /// whether it was not asked yet or has not answered yet: a `write` sent
+  /// just before this is never written, and nothing reports it. Use [close]
+  /// to let them finish.
   void dispose() {
     if (_handle.address == 0) return;
     _closeMessages();

@@ -42,14 +42,14 @@ and new code for each change (#153).
 - **Many more inlets report `InletAccepts.list`** (#152): those that take
   word messages (`clear`, `size 8`) or the left inlet's lists. What they do
   with a message is unchanged.
-- **A one-number list does what the number does** on an inlet that takes
-  both (`~thresh`, `~biquad`, `~comb`, ...; upstream #1382), and every number
-  into `~number` starts a new ramp (upstream #1361).
+- **Every number into `~number` starts a new ramp** (upstream #1361), also
+  when it repeats the target.
 - **The log file opens on its first line** (#141), never while
   `Log.messages` has a listener, and `System.close()` closes it. Before, any
   use of the log left an empty `YSElog.txt` in the working directory.
-- **MIDI output ports close once nothing holds them** (#152), which frees
-  the device for other applications.
+- **MIDI output ports close once nothing holds them** (#152): no `MidiOut`,
+  `ClipTransport` or patcher with a `.midiout` on the port. That frees the
+  device for other applications.
 - **File requests run in the order the patch sent them** when a
   `Patcher.pathResolver` is installed, and never fall back to the working
   directory when the resolver is removed (#152). Messages to `~buffer`,

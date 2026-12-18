@@ -126,13 +126,6 @@ A ``.s`` fired while the patch renders reaches ``Patcher.messages`` (#140; upstr
    The engine queues these and delivers them shortly after the block, up to
    256 at a time; :doc:`/api/patcher` has the limits.
 
-One number on an inlet that also takes lists (upstream #1382)
-   A list of one number (from ``.pack`` or :py:meth:`PHandle.sendList`) now
-   does what the number itself does on that inlet. Before, ``~thresh`` read
-   ``0.9`` on its high inlet as the *low* threshold, ``~biquad`` read it on
-   the a1 inlet as a0, and ``~comb`` on the gain inlet as the delay. Remove
-   any conversion you added to avoid this.
-
 ``~number`` starts a new ramp for every number (upstream #1361)
    Sending the target it is already heading for, with a shorter ramp time,
    now cuts a slow fade short. Before, the old ramp ran on. A patch that
@@ -268,9 +261,11 @@ MIDI and devices
 MIDI output ports close when nothing uses them (#152; upstream #1407)
    An output port used to stay open until the process ended. It now closes
    shortly after the last :class:`MidiOut`, connected :class:`ClipTransport`
-   or ``.midiout`` object on it is gone, and other applications can open the
-   device. Keep one ``MidiOut`` alive if you want to hold the port between
-   uses:
+   or patcher with a ``.midiout`` on it is disposed (for a
+   ``ClipTransport``, at the next rendered block), and other applications can
+   open the device. Deleting only the ``.midiout``, or clearing the patcher,
+   can leave the port open until the patcher is disposed. Keep one
+   ``MidiOut`` alive if you want to hold the port between uses:
 
    .. code-block:: dart
 
@@ -308,8 +303,8 @@ These fixes change what a patch, or the matching class of
   no time remaining for one sample when the phase jumps. A real speed-up to
   more than twice the speed shows one sample later.
 - ``~what`` / ``dsp.PhasorWhat`` in trigger mode 3, *equals* (upstream
-  #1380), matches a phase to within 2\ :sup:`-24` of a cycle, so a ramp that
-  starts at 0 now matches 0.
+  #1380), matches a phase to within 2\ :sup:`-24` of a cycle, so a ramp now
+  matches 0 every time it wraps. Before, rounding could make it miss.
 - ``~sine``, ``~bp``, ``~lp``, ``~hp`` and ``~vcf`` (upstream #1386) take an
   int on their number inlets.
 

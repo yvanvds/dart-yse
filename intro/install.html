@@ -835,8 +835,8 @@ pick it up with no further setup. Requirements and caveats:</p>
 <ul class="simple">
 <li><p>Dart SDK ≥ 3.10 (Flutter ≥ 3.38), where build hooks are stable.</p></li>
 <li><p>The first build of a project needs network access once; the download
-(about 58 MB for Android) is cached under <code class="docutils literal notranslate"><span class="pre">.dart_tool/</span></code> and later
-builds work offline.</p></li>
+(about 11 MB on Windows, 5 MB on Linux, 8 MB for Android) is cached
+under <code class="docutils literal notranslate"><span class="pre">.dart_tool/</span></code> and later builds work offline.</p></li>
 <li><p>Linux needs the runtime libraries the engine links:
 <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">apt-get</span> <span class="pre">install</span> <span class="pre">-y</span> <span class="pre">libportaudio2</span> <span class="pre">libsndfile1</span> <span class="pre">librtmidi6</span></code>.</p></li>
 <li><p>On Windows, a second <code class="docutils literal notranslate"><span class="pre">dart</span> <span class="pre">run</span></code> / <code class="docutils literal notranslate"><span class="pre">dart</span> <span class="pre">test</span></code> in the same project

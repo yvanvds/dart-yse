@@ -58,7 +58,8 @@ according to the thread the engine calls it on:
      - as stream events, a microtask later
    * - :py:attr:`Patcher.messages`
      - whichever engine thread emitted the message (the control thread for
-       ``pass*``, a worker for a timer-driven ``.metro``)
+       ``pass*``, a worker for a timer-driven ``.metro``, the background
+       thread for a ``.s`` fired while the patch renders)
      - asynchronously, through the isolate's event loop
    * - :py:attr:`Log.messages`, :py:attr:`MidiIn.rawMessages` /
        ``parsedMessages``

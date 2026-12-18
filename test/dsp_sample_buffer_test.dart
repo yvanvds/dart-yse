@@ -416,5 +416,43 @@ void main() {
       expect(out.samples, [0, 0.5, 1, 2]);
       expect(w.shape.frames, 4);
     });
+
+    test('count in writes, once per call that writes a sample', () {
+      final b = dsp.SampleBuffer(frames: 4);
+      addTearDown(b.dispose);
+      final w = dsp.SampleWriter(b);
+      addTearDown(w.dispose);
+      expect(b.writes, 0);
+
+      w.setSample(0, 1, 0.5);
+      expect(b.writes, 1);
+      w.write(0, dsp.DspBlock.fromList([1, 2, 3]));
+      expect(b.writes, 2, reason: 'one call, however many samples');
+
+      expect(w.setSample(0, 9, 0.5), isFalse);
+      expect(w.write(1, dsp.DspBlock.fromList([1])), 0);
+      expect(b.writes, 2, reason: 'nothing was written');
+
+      w.at(0, 1);
+      b.copyOut(0);
+      b.peaksMs(0, buckets: 2);
+      expect(b.writes, 2, reason: 'reading does not count');
+
+      final v = b.version;
+      b.fillSine(cycles: 1);
+      expect(b.version, greaterThan(v));
+      expect(b.writes, 2, reason: 'a change moves version only');
+    });
+
+    test('count in writes on every handle of the buffer', () {
+      final b = dsp.SampleBuffer(frames: 4);
+      addTearDown(b.dispose);
+      final other = b.share();
+      addTearDown(other.dispose);
+      final w = dsp.SampleWriter(b);
+      addTearDown(w.dispose);
+      w.setSample(0, 0, 1);
+      expect(other.writes, 1);
+    });
   });
 }

@@ -10,12 +10,14 @@
 library;
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:test/test.dart';
 import 'package:yse/src/patcher.dart' show patcherMessagesFreed;
 import 'package:yse/yse.dart';
 
 import 'support/engine_pin.dart';
+import 'support/sound_ready.dart';
 
 void main() {
   setUpAll(noticeUnpinnedEngine);
@@ -206,6 +208,102 @@ void main() {
     expect(freed, greaterThanOrEqualTo(ticks));
     await Future<void>.delayed(const Duration(milliseconds: 50));
     expect(patcherMessagesFreed - before, freed, reason: 'callback cleared');
+  });
+
+  group('a .s fired while the patch renders (#140)', () {
+    /// A playing patcher's `.coll`, and a `read` that makes its file outlet
+    /// (3) bang during a later block.
+    (PHandle, void Function()) fileReader(Patcher p) {
+      final dir = Directory.systemTemp.createTempSync('yse_messages_');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final file = File('${dir.path}${Platform.pathSeparator}data.txt')
+        ..writeAsStringSync('1, hello;\n');
+      p.pathResolver = (_) => file.path;
+      final coll = p.createObject(Obj.gColl);
+      return (
+        coll,
+        () {
+          final sound = Sound.fromPatcher(p)..play();
+          addTearDown(sound.dispose);
+          pumpUntilReady(sys, sound);
+          coll.sendList(0, 'read data.txt');
+        },
+      );
+    }
+
+    Future<void> renderUntil(bool Function() condition) => waitFor(() {
+      sys.update();
+      sys.renderOffline(1);
+      return condition();
+    });
+
+    test("a .coll's file outlet reaches the host as a bang", () async {
+      final p = newPatcher();
+      final (coll, read) = fileReader(p);
+      final send = p.createObject(Obj.gSend, args: 'loaded');
+      p.connect(coll, outlet: 3, to: send, inlet: 0);
+      final got = <PatcherMessage>[];
+      final sub = p.messages.listen(got.add);
+      addTearDown(sub.cancel);
+
+      read();
+      await renderUntil(() => got.isNotEmpty);
+      expect(got, [const PatcherMessage('loaded', BusBang())]);
+    });
+
+    test('a burst from one block arrives in the order sent', () async {
+      final p = newPatcher();
+      final (coll, read) = fileReader(p);
+      final uzi = p.createObject(Obj.gUzi, args: '100');
+      final send = p.createObject(Obj.gSend, args: 'n');
+      p.connect(coll, outlet: 3, to: uzi, inlet: 0);
+      p.connect(uzi, outlet: 2, to: send, inlet: 0);
+      final got = <PatcherMessage>[];
+      final sub = p.messages.listen(got.add);
+      addTearDown(sub.cancel);
+
+      read();
+      await renderUntil(() => got.length >= 100);
+      expect(got, [
+        for (var i = 1; i <= 100; i++) PatcherMessage('n', BusInt(i)),
+      ]);
+    });
+
+    test('a list of 256 bytes is dropped and logged', () async {
+      final log = <String>[];
+      final logSub = Log.instance.messages.listen(log.add);
+      addTearDown(logSub.cancel);
+
+      final p = newPatcher();
+      final (reader, read) = fileReader(p);
+      // The finished read recalls entry 1 (too long), then entry 2.
+      final uzi = p.createObject(Obj.gUzi, args: '2');
+      final lines = p.createObject(Obj.gColl);
+      final send = p.createObject(Obj.gSend, args: 'line');
+      p.connect(reader, outlet: 3, to: uzi, inlet: 0);
+      p.connect(uzi, outlet: 2, to: lines, inlet: 0);
+      final fits = 'b' * 255;
+      lines.sendList(0, 'store 1 ${'a' * 256}');
+      lines.sendList(0, 'store 2 $fits');
+      p.connect(lines, outlet: 0, to: send, inlet: 0);
+      final got = <PatcherMessage>[];
+      final sub = p.messages.listen(got.add);
+      addTearDown(sub.cancel);
+
+      // From this thread the limit does not apply.
+      lines.sendInt(0, 1);
+      await flush();
+      expect(got, [PatcherMessage('line', BusString('a' * 256))]);
+      got.clear();
+
+      read();
+      await renderUntil(
+        () =>
+            got.isNotEmpty &&
+            log.any((l) => l.contains('sent to the host while rendering')),
+      );
+      expect(got, [PatcherMessage('line', BusString(fits))]);
+    });
   });
 
   test(

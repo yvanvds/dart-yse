@@ -236,6 +236,10 @@ class System {
   /// `Channel.busName` (the engine drops the channel's bus subscription with
   /// the session), and drops the Dart references that kept `Channel.dsp`
   /// inserts alive.
+  ///
+  /// **File requests still waiting for a `Patcher.pathResolver` are
+  /// refused**, so a `write` a patch was just sent is never written. To let
+  /// them finish, await `Patcher.close` on every patcher first.
   void close() {
     stopUpdateTimer();
     occlusion = null;

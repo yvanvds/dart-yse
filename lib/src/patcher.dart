@@ -318,7 +318,8 @@ class Patcher implements Finalizable {
   /// emitted the message — the control thread for a `pass*` or a
   /// [PHandle] `send*` that drives a `.s`, but an **engine worker thread**
   /// for a timer-driven one (a millisecond `.metro` feeding a `.s`). Never
-  /// the audio thread. Because it can run off the control thread, the
+  /// the audio thread: a `.s` fired while the patch renders is queued
+  /// instead (see below). Because it can run off the control thread, the
   /// bridge is a `NativeCallable.listener`: each call is posted to this
   /// isolate and delivered from its event loop, so listeners never run
   /// inside an engine callback and may call back into the patcher freely.
@@ -326,6 +327,21 @@ class Patcher implements Finalizable {
   /// **asynchronously**, after the call returns. Each message's native
   /// strings are copied and released exactly once, including messages
   /// still in flight when the stream is torn down.
+  ///
+  /// ## Messages sent while the patch renders
+  ///
+  /// Some messages start on the audio thread: the file outlet of a `.coll`
+  /// whose `read` has finished, or a `.s` driven by a signal object. The
+  /// engine queues these and calls the callback from its background thread
+  /// shortly after the block, in the order they were sent.
+  ///
+  /// The queue holds 256 messages per patcher. A message that does not fit
+  /// is dropped, as is a list of 256 bytes or longer and a message to a
+  /// name of 64 bytes or longer (a `.s` already refuses such a name when it
+  /// is set). The engine logs how many were lost (see `Log.messages`).
+  ///
+  /// The bus carries less: from a rendering patch, a `.s` publishes only
+  /// int and float values there, so listen here for bangs and lists.
   ///
   /// ## Lifecycle
   ///
@@ -422,6 +438,22 @@ class Patcher implements Finalizable {
   /// answered within [pathResolverTimeout] fails the same way; the timeout
   /// is checked while the patcher renders.
   ///
+  /// ## Order and limits
+  ///
+  /// The resolver may be asked about several requests at once and answer
+  /// them in any order: the engine does their work, and delivers their
+  /// results, in the order the patch sent them. Two writes to one file
+  /// leave the contents of the second. A slow answer therefore holds up the
+  /// patcher's later requests.
+  ///
+  /// With or without a resolver, a patcher has room for four file requests
+  /// at a time, and a finished one keeps its place until the patcher
+  /// renders. When all four are taken, messages to `~buffer`,
+  /// `~polybuffer`, `~waveform`, `~sfplay`, `~sflist` and `~playlist` wait
+  /// their turn, up to 64 per object. Requests from any other object are
+  /// dropped, as are messages past those 64; the engine logs the loss and
+  /// counts it in [fileRequestsDropped].
+  ///
   /// With a resolver installed the engine applies **no rules of its own**:
   /// the write confinement to the working directory is lifted, and the
   /// resolver is the host's policy for reads and writes alike. A patch is
@@ -429,9 +461,12 @@ class Patcher implements Finalizable {
   /// your choosing rather than passing them through unchecked.
   ///
   /// Setting `null` removes the resolver: relative names resolve against
-  /// the working directory again and writes are confined to it. Replacing
-  /// one resolver with another needs no engine call; requests already
-  /// handed to the old one are still answered by it.
+  /// the working directory again and writes are confined to it. That holds
+  /// for new requests only: one made while a resolver was installed is never
+  /// answered by the engine's own rules, so if the resolver goes before it
+  /// was asked, the request fails. Replacing one resolver with another needs
+  /// no engine call. Either way, a request already handed to the old
+  /// resolver is still answered by it.
   ///
   /// ## Threading
   ///
@@ -447,7 +482,8 @@ class Patcher implements Finalizable {
   ///
   /// The resolver can be installed before the engine is initialised; it
   /// takes effect at init. [dispose] and `System.close()` remove it, so
-  /// install it again after the next init. An answer that arrives after
+  /// install it again after the next init. Both lose the requests still
+  /// waiting for an answer; [close] lets them finish first. An answer that arrives after
   /// the request timed out, or after the patcher was disposed, is
   /// harmlessly refused by the engine. Throws [StateError] on a disposed
   /// patcher and [YseException] if the engine could not install it (the
@@ -490,6 +526,44 @@ class Patcher implements Finalizable {
     _pathResolverTimeout = Duration(milliseconds: ms);
   }
 
+  // ─── file requests ─────────────────────────────────────────────────────
+
+  /// How many of this patcher's file requests are not finished yet: queued
+  /// for the engine's file thread, running on it, waiting for
+  /// [pathResolver] to answer, or waiting for an earlier request.
+  ///
+  /// [close] waits for this to reach 0 before it disposes the patcher. A
+  /// host that waits by itself keeps the [pathResolver] installed and the
+  /// isolate's event loop running meanwhile, and bounds the wait: an
+  /// unanswered request counts until its timeout, which is only checked
+  /// while the patcher renders.
+  ///
+  /// **0 does not mean there is room for another request.** A finished
+  /// request is no longer counted, but keeps its place among the patcher's
+  /// four until a render delivers its result. Messages waiting inside a
+  /// `~buffer` or another sampling object for a free place (see
+  /// [pathResolver]) are not counted either. To find out whether a request
+  /// was lost, compare [fileRequestsDropped] before and after.
+  ///
+  /// Also 0 before the engine is initialised, for a patch without objects
+  /// that use files, and after [dispose].
+  int get fileRequestsInFlight => _b.patcher_file_requests_in_flight(_handle);
+
+  /// How many of this patcher's file requests were lost since it was
+  /// created.
+  ///
+  /// A request is lost when the patcher's four places are taken and its
+  /// object does not wait for one, when an object that does wait already
+  /// holds 64 messages, when its path is empty or too long, or when its
+  /// data is too large. Each loss is also written to the engine log (see
+  /// `Log.messages`). A request that ran and failed, such as a read of a
+  /// missing file or one [pathResolver] refused, is not counted.
+  ///
+  /// The count only grows, so compare it with an earlier reading to notice
+  /// a new loss. 0 before the engine is initialised, for a patch without
+  /// objects that use files, and after [dispose].
+  int get fileRequestsDropped => _b.patcher_file_requests_dropped(_handle);
+
   void _installResolver(_ResolverBridge bridge, Duration timeout) {
     final status = _b.patcher_set_path_resolver(
       _handle,
@@ -526,10 +600,65 @@ class Patcher implements Finalizable {
     }
   }
 
+  Future<void>? _closing;
+
+  /// Let the patch's file requests finish, then [dispose] the patcher.
+  ///
+  /// Use it instead of [dispose] when the patch may just have been told to
+  /// write a file: a `write` sent right before `await patcher.close()` lands
+  /// where the [pathResolver] puts it, also when the resolver is
+  /// asynchronous. The patcher stays fully alive while this waits for
+  /// [fileRequestsInFlight] to reach 0, and the resolver keeps answering on
+  /// the isolate's event loop. It need not be playing: a [Sound] made from
+  /// it can be disposed first. With nothing in flight, the patcher is
+  /// disposed before this returns.
+  ///
+  /// The wait lasts at most [timeout], which is separate from
+  /// [pathResolverTimeout]. Requests still unfinished then are handled as
+  /// [dispose] describes, and the engine log says how many there were (see
+  /// `Log.messages`).
+  ///
+  /// Messages waiting inside a `~buffer` or another sampling object for a
+  /// free place (see [pathResolver]) are not waited for, and are lost.
+  ///
+  /// Calling it again returns the same future and keeps the first
+  /// [timeout]. [dispose] ends the wait early; on a disposed patcher this
+  /// does nothing. To close several patchers, or all of them before
+  /// `System.close()`, wait for them together:
+  ///
+  /// ```dart
+  /// await Future.wait([for (final p in patchers) p.close()]);
+  /// ```
+  Future<void> close({Duration timeout = const Duration(seconds: 5)}) =>
+      _closing ??= _finishFilesAndDispose(timeout);
+
+  Future<void> _finishFilesAndDispose(Duration timeout) async {
+    final clock = Stopwatch()..start();
+    // The engine has no callback for a finished request, so poll. The count
+    // is 0 once the patcher is disposed, which ends the wait.
+    var unfinished = fileRequestsInFlight;
+    while (unfinished > 0 && clock.elapsed < timeout) {
+      await Future<void>.delayed(const Duration(milliseconds: 2));
+      unfinished = fileRequestsInFlight;
+    }
+    if (unfinished > 0) {
+      _ResolverBridge._log(
+        'patcher: closed with $unfinished file request(s) unfinished after '
+        '${timeout.inMilliseconds} ms',
+      );
+    }
+    dispose();
+  }
+
   /// Destroy the underlying native patcher and detach the finalizer.
   ///
   /// Also clears the send callback, closes [messages] and removes the
   /// [pathResolver].
+  ///
+  /// **File requests still waiting for the [pathResolver] are refused**,
+  /// whether it was not asked yet or has not answered yet: a `write` sent
+  /// just before this is never written, and nothing reports it. Use [close]
+  /// to let them finish.
   void dispose() {
     if (_handle.address == 0) return;
     _closeMessages();
@@ -1213,6 +1342,11 @@ class PHandle {
   });
 
   /// Reconfigure the object with a new argument string.
+  ///
+  /// While the patcher renders, the change lands at the start of its next
+  /// block. On a patcher that renders no block (not mounted on a sound, or
+  /// its sound stopped, paused or virtual) it takes effect at once, so a
+  /// message sent right after it meets the new arguments.
   void setParams(String args) => using((arena) {
     final cstr = args.toNativeUtf8(allocator: arena);
     bindings.phandle_set_params(_handle, cstr.cast());
@@ -1512,6 +1646,9 @@ class PatcherInlet {
   final String range;
 
   /// The set of message kinds this inlet accepts.
+  ///
+  /// A host that only offers cords this set allows should treat
+  /// [InletAccepts.list] as "takes lists or word messages".
   final Set<InletAccepts> accepts;
 
   PatcherInlet._({

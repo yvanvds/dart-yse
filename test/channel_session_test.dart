@@ -1,9 +1,9 @@
 // Integration tests for channel writes outside a session (issue #105): the
 // pre-built channels ([Channel.master], [Channel.fx], …) are engine-owned
 // members that outlive a session, but their implementation only exists
-// between `System.initOffline()` and `System.close()`. The engine's writers
-// dereference that implementation unguarded, so a write before init or after
-// close used to segfault the process; the wrapper makes them no-ops.
+// between `System.initOffline()` and `System.close()`. A write before init or
+// after close used to segfault the process; since libYSE 3.3 (upstream #1352)
+// the engine's writers are no-ops then, and the wrapper passes them through.
 //
 // These drive the real `libyse.dll` / `libyse.so`, so the library must be
 // resolvable — set `YSE_DLL_PATH` to the directory holding it (see README /

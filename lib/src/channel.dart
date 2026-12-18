@@ -146,17 +146,13 @@ class Channel {
   /// `System.close()`) is a no-op, and the getter keeps the last value set
   /// in a session.
   double get volume => _b.channel_get_volume(_handle);
-  set volume(double value) {
-    if (isValid) _b.channel_set_volume(_handle, value);
-  }
+  set volume(double value) => _b.channel_set_volume(_handle, value);
 
   /// Re-parent this channel. All attached sounds and subchannels follow.
   ///
   /// A no-op outside a session, or when [parent] has no live implementation
   /// (a channel created in an earlier session).
-  void moveTo(Channel parent) {
-    if (isValid && parent.isValid) _b.channel_move_to(_handle, parent._handle);
-  }
+  void moveTo(Channel parent) => _b.channel_move_to(_handle, parent._handle);
 
   /// Move the engine's reverb onto this channel.
   ///
@@ -173,28 +169,22 @@ class Channel {
   /// back to no channel.
   ///
   /// A no-op outside a session.
-  void attachReverb() {
-    if (isValid) _b.channel_attach_reverb(_handle);
-  }
+  void attachReverb() => _b.channel_attach_reverb(_handle);
 
   /// Whether sounds on this channel may be virtualised when the engine
   /// runs out of voices.
   ///
   /// Setting it outside a session is a no-op.
   bool get virtual => _b.channel_get_virtual(_handle) != 0;
-  set virtual(bool value) {
-    if (isValid) _b.channel_set_virtual(_handle, value ? 1 : 0);
-  }
+  set virtual(bool value) => _b.channel_set_virtual(_handle, value ? 1 : 0);
 
   /// Whether this channel has a live implementation.
   ///
   /// The pre-built channels ([master], [fx], …) are engine-owned objects that
   /// outlive a session, and a created channel survives `System.close()`, but
   /// the implementation behind either only exists between `System.init*()`
-  /// and `System.close()`. The engine's writers dereference it unguarded
-  /// (upstream yvanvds/yse-soundengine#1352), so [volume], [virtual], [dsp],
-  /// [attachReverb] and [moveTo] check this first and are silent no-ops
-  /// without it (#105).
+  /// and `System.close()`. Without it, writes such as [volume], [virtual],
+  /// [dsp], [attachReverb], [moveTo] and [send] are silent no-ops.
   bool get isValid => _b.channel_is_valid(_handle) != 0;
 
   /// The channel's *log* name: the value passed to [Channel.create] (or
@@ -260,6 +250,11 @@ class Channel {
   /// Peak amplitude (linear `[0.0, 1.0+]`) measured at the end of dsp(),
   /// before the channel volume is applied. Useful for input-level meters.
   ///
+  /// The peak is the largest **magnitude** in the last rendered block, so a
+  /// signal that stays below 0 reads as loud as its mirror image. A channel
+  /// that renders nothing, such as one whose last sound is gone, reads 0
+  /// (since libYSE 3.3; before, it held its last block's level).
+  ///
   /// Pass an [output] index in `[0, numOutputs)` for a per-speaker reading;
   /// out-of-range indices return 0.
   double peakLinearPre({int? output}) => output == null
@@ -267,7 +262,9 @@ class Channel {
       : _b.channel_get_peak_linear_pre_output(_handle, output);
 
   /// Peak amplitude (linear `[0.0, 1.0+]`) measured immediately after
-  /// the channel volume is applied — what listeners hear.
+  /// the channel volume is applied — what listeners hear. Measured like
+  /// [peakLinearPre]: the block's largest magnitude, 0 when the channel
+  /// renders nothing.
   double peakLinearPost({int? output}) => output == null
       ? _b.channel_get_peak_linear_post(_handle)
       : _b.channel_get_peak_linear_post_output(_handle, output);
@@ -363,6 +360,8 @@ class Channel {
   }
 
   set dsp(DspObject? head) {
+    // The engine ignores the write without a live implementation; return
+    // before retaining an insert it never attached.
     if (!isValid) return;
     _b.channel_set_dsp(_handle, head?.handle ?? nullptr);
     if (head == null) {

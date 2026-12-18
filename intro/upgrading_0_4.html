@@ -848,6 +848,8 @@ more inlets report <code class="docutils literal notranslate"><span class="pre">
 <a class="reference internal" href="#channels">Channels</a>.</p></li>
 <li><p><strong>Patches that write files:</strong> await <code class="docutils literal notranslate"><span class="pre">Patcher.close()</span></code> rather than
 calling <code class="docutils literal notranslate"><span class="pre">dispose()</span></code> right after a <code class="docutils literal notranslate"><span class="pre">write</span></code>. See <a class="reference internal" href="#patch-files">Patch files</a>.</p></li>
+<li><p><strong>A path resolver that refuses absolute paths</strong> drops the <code class="docutils literal notranslate"><span class="pre">~playlist</span></code>
+clips of patches saved with 0.3.0. See <a class="reference internal" href="#patch-files">Patch files</a>.</p></li>
 <li><p><strong>Listeners to</strong> <code class="docutils literal notranslate"><span class="pre">Patcher.messages</span></code> receive messages they did not get
 before. See <a class="reference internal" href="#messages-and-arguments">Messages and arguments</a>.</p></li>
 <li><p><strong>The log file</strong> appears only once something is written to it. See
@@ -935,12 +937,6 @@ as polling for the result, but should expect the extra messages:</p>
 <p>The engine queues these and delivers them shortly after the block, up to
 256 at a time; <a class="reference internal" href="../api/patcher.html"><span class="doc">Patcher</span></a> has the limits.</p>
 </dd>
-<dt>One number on an inlet that also takes lists (upstream #1382)</dt><dd><p>A list of one number (from <code class="docutils literal notranslate"><span class="pre">.pack</span></code> or <code class="xref py py-meth docutils literal notranslate"><span class="pre">PHandle.sendList()</span></code>) now
-does what the number itself does on that inlet. Before, <code class="docutils literal notranslate"><span class="pre">~thresh</span></code> read
-<code class="docutils literal notranslate"><span class="pre">0.9</span></code> on its high inlet as the <em>low</em> threshold, <code class="docutils literal notranslate"><span class="pre">~biquad</span></code> read it on
-the a1 inlet as a0, and <code class="docutils literal notranslate"><span class="pre">~comb</span></code> on the gain inlet as the delay. Remove
-any conversion you added to avoid this.</p>
-</dd>
 <dt><code class="docutils literal notranslate"><span class="pre">~number</span></code> starts a new ramp for every number (upstream #1361)</dt><dd><p>Sending the target it is already heading for, with a shorter ramp time,
 now cuts a slow fade short. Before, the old ramp ran on. A patch that
 repeats the same target during a ramp restarts the ramp each time.</p>
@@ -1026,9 +1022,12 @@ five seconds at most by default, and then disposes the patcher:</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">~playlist</span></code> saves the name of a clip (upstream #1392)</dt><dd><p>It used to save the path the resolver had answered, so a project lost its
 clips when its folder moved. Now the name the patch gave is saved, and
-the resolver is asked again on load. A patch saved with 0.3.0
-still holds full paths, so expect the resolver to be asked about those
-too.</p>
+the resolver is asked again on load.</p>
+<p><strong>Check your resolver if you have patches saved with 0.3.0.</strong> They hold
+full paths, which 0.3.0 opened without asking the resolver. Now it is
+asked about those too, and a resolver that refuses absolute paths drops
+the clips on load. Accept an absolute path that lies inside the folder
+your resolver serves.</p>
 </dd>
 </dl>
 </section>
@@ -1067,9 +1066,11 @@ afterwards. A message logged later opens it again.</p></li>
 <dl>
 <dt>MIDI output ports close when nothing uses them (#152; upstream #1407)</dt><dd><p>An output port used to stay open until the process ended. It now closes
 shortly after the last <code class="xref py py-class docutils literal notranslate"><span class="pre">MidiOut</span></code>, connected <code class="xref py py-class docutils literal notranslate"><span class="pre">ClipTransport</span></code>
-or <code class="docutils literal notranslate"><span class="pre">.midiout</span></code> object on it is gone, and other applications can open the
-device. Keep one <code class="docutils literal notranslate"><span class="pre">MidiOut</span></code> alive if you want to hold the port between
-uses:</p>
+or patcher with a <code class="docutils literal notranslate"><span class="pre">.midiout</span></code> on it is disposed (for a
+<code class="docutils literal notranslate"><span class="pre">ClipTransport</span></code>, at the next rendered block), and other applications can
+open the device. Deleting only the <code class="docutils literal notranslate"><span class="pre">.midiout</span></code>, or clearing the patcher,
+can leave the port open until the patcher is disposed. Keep one
+<code class="docutils literal notranslate"><span class="pre">MidiOut</span></code> alive if you want to hold the port between uses:</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="c1">// 0.3.0: the port stayed open between these two</span>
 <span class="n">MidiOut</span><span class="p">.</span><span class="n">open</span><span class="p">(</span><span class="m">0</span><span class="p">)..</span><span class="n">noteOn</span><span class="p">(</span><span class="nl">channel:</span><span class="w"> </span><span class="m">0</span><span class="p">,</span><span class="w"> </span><span class="nl">pitch:</span><span class="w"> </span><span class="m">60</span><span class="p">,</span><span class="w"> </span><span class="nl">velocity:</span><span class="w"> </span><span class="m">100</span><span class="p">)..</span><span class="n">dispose</span><span class="p">();</span>
 <span class="n">MidiOut</span><span class="p">.</span><span class="n">open</span><span class="p">(</span><span class="m">0</span><span class="p">)..</span><span class="n">noteOff</span><span class="p">(</span><span class="nl">channel:</span><span class="w"> </span><span class="m">0</span><span class="p">,</span><span class="w"> </span><span class="nl">pitch:</span><span class="w"> </span><span class="m">60</span><span class="p">)..</span><span class="n">dispose</span><span class="p">();</span>
@@ -1106,8 +1107,8 @@ that compare them.</p></li>
 no time remaining for one sample when the phase jumps. A real speed-up to
 more than twice the speed shows one sample later.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">~what</span></code> / <code class="docutils literal notranslate"><span class="pre">dsp.PhasorWhat</span></code> in trigger mode 3, <em>equals</em> (upstream
-#1380), matches a phase to within 2<sup>-24</sup> of a cycle, so a ramp that
-starts at 0 now matches 0.</p></li>
+#1380), matches a phase to within 2<sup>-24</sup> of a cycle, so a ramp now
+matches 0 every time it wraps. Before, rounding could make it miss.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">~sine</span></code>, <code class="docutils literal notranslate"><span class="pre">~bp</span></code>, <code class="docutils literal notranslate"><span class="pre">~lp</span></code>, <code class="docutils literal notranslate"><span class="pre">~hp</span></code> and <code class="docutils literal notranslate"><span class="pre">~vcf</span></code> (upstream #1386) take an
 int on their number inlets.</p></li>
 </ul>

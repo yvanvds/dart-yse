@@ -30,6 +30,8 @@ Quick checklist
   `Channels`_.
 - **Patches that write files:** await ``Patcher.close()`` rather than
   calling ``dispose()`` right after a ``write``. See `Patch files`_.
+- **A path resolver that refuses absolute paths** drops the ``~playlist``
+  clips of patches saved with 0.3.0. See `Patch files`_.
 - **Listeners to** ``Patcher.messages`` receive messages they did not get
   before. See `Messages and arguments`_.
 - **The log file** appears only once something is written to it. See
@@ -126,13 +128,6 @@ A ``.s`` fired while the patch renders reaches ``Patcher.messages`` (#140; upstr
    The engine queues these and delivers them shortly after the block, up to
    256 at a time; :doc:`/api/patcher` has the limits.
 
-One number on an inlet that also takes lists (upstream #1382)
-   A list of one number (from ``.pack`` or :py:meth:`PHandle.sendList`) now
-   does what the number itself does on that inlet. Before, ``~thresh`` read
-   ``0.9`` on its high inlet as the *low* threshold, ``~biquad`` read it on
-   the a1 inlet as a0, and ``~comb`` on the gain inlet as the delay. Remove
-   any conversion you added to avoid this.
-
 ``~number`` starts a new ramp for every number (upstream #1361)
    Sending the target it is already heading for, with a shorter ramp time,
    now cuts a slow fade short. Before, the old ramp ran on. A patch that
@@ -228,9 +223,13 @@ Close a patcher that still has files to write (#143)
 ``~playlist`` saves the name of a clip (upstream #1392)
    It used to save the path the resolver had answered, so a project lost its
    clips when its folder moved. Now the name the patch gave is saved, and
-   the resolver is asked again on load. A patch saved with 0.3.0
-   still holds full paths, so expect the resolver to be asked about those
-   too.
+   the resolver is asked again on load.
+
+   **Check your resolver if you have patches saved with 0.3.0.** They hold
+   full paths, which 0.3.0 opened without asking the resolver. Now it is
+   asked about those too, and a resolver that refuses absolute paths drops
+   the clips on load. Accept an absolute path that lies inside the folder
+   your resolver serves.
 
 Log
 ---
@@ -268,9 +267,11 @@ MIDI and devices
 MIDI output ports close when nothing uses them (#152; upstream #1407)
    An output port used to stay open until the process ended. It now closes
    shortly after the last :class:`MidiOut`, connected :class:`ClipTransport`
-   or ``.midiout`` object on it is gone, and other applications can open the
-   device. Keep one ``MidiOut`` alive if you want to hold the port between
-   uses:
+   or patcher with a ``.midiout`` on it is disposed (for a
+   ``ClipTransport``, at the next rendered block), and other applications can
+   open the device. Deleting only the ``.midiout``, or clearing the patcher,
+   can leave the port open until the patcher is disposed. Keep one
+   ``MidiOut`` alive if you want to hold the port between uses:
 
    .. code-block:: dart
 
@@ -308,8 +309,8 @@ These fixes change what a patch, or the matching class of
   no time remaining for one sample when the phase jumps. A real speed-up to
   more than twice the speed shows one sample later.
 - ``~what`` / ``dsp.PhasorWhat`` in trigger mode 3, *equals* (upstream
-  #1380), matches a phase to within 2\ :sup:`-24` of a cycle, so a ramp that
-  starts at 0 now matches 0.
+  #1380), matches a phase to within 2\ :sup:`-24` of a cycle, so a ramp now
+  matches 0 every time it wraps. Before, rounding could make it miss.
 - ``~sine``, ``~bp``, ``~lp``, ``~hp`` and ``~vcf`` (upstream #1386) take an
   int on their number inlets.
 

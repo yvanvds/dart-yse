@@ -203,4 +203,6 @@ too. When the last of them lets go, the engine sends what is still
 queued and then closes the port, which frees the device for other
 applications (since libYSE 3.3; before, it stayed open until the process
 exited). The close happens in the background, shortly after this returns.
+A `.midiout` that was deleted from a live patcher can keep the port until
+the patcher itself is disposed.
 

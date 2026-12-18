@@ -451,7 +451,8 @@ class Patcher implements Finalizable {
   /// renders. When all four are taken, messages to `~buffer`,
   /// `~polybuffer`, `~waveform`, `~sfplay`, `~sflist` and `~playlist` wait
   /// their turn, up to 64 per object. Requests from any other object are
-  /// dropped, as are messages past those 64; the engine logs the loss.
+  /// dropped, as are messages past those 64; the engine logs the loss and
+  /// counts it in [fileRequestsDropped].
   ///
   /// With a resolver installed the engine applies **no rules of its own**:
   /// the write confinement to the working directory is lifted, and the
@@ -523,6 +524,44 @@ class Patcher implements Finalizable {
     if (bridge != null) _installResolver(bridge, Duration(milliseconds: ms));
     _pathResolverTimeout = Duration(milliseconds: ms);
   }
+
+  // ─── file requests ─────────────────────────────────────────────────────
+
+  /// How many of this patcher's file requests are not finished yet: queued
+  /// for the engine's file thread, running on it, waiting for
+  /// [pathResolver] to answer, or waiting for an earlier request.
+  ///
+  /// Use it to let the files a patch is reading or writing finish before
+  /// [dispose], which fails every request still waiting. Keep the
+  /// [pathResolver] installed and the isolate's event loop running
+  /// meanwhile, and bound the wait: an unanswered request counts until its
+  /// timeout, which is only checked while the patcher renders.
+  ///
+  /// **0 does not mean there is room for another request.** A finished
+  /// request is no longer counted, but keeps its place among the patcher's
+  /// four until a render delivers its result. Messages waiting inside a
+  /// `~buffer` or another sampling object for a free place (see
+  /// [pathResolver]) are not counted either. To find out whether a request
+  /// was lost, compare [fileRequestsDropped] before and after.
+  ///
+  /// Also 0 before the engine is initialised, for a patch without objects
+  /// that use files, and after [dispose].
+  int get fileRequestsInFlight => _b.patcher_file_requests_in_flight(_handle);
+
+  /// How many of this patcher's file requests were lost since it was
+  /// created.
+  ///
+  /// A request is lost when the patcher's four places are taken and its
+  /// object does not wait for one, when an object that does wait already
+  /// holds 64 messages, when its path is empty or too long, or when its
+  /// data is too large. Each loss is also written to the engine log (see
+  /// `Log.messages`). A request that ran and failed, such as a read of a
+  /// missing file or one [pathResolver] refused, is not counted.
+  ///
+  /// The count only grows, so compare it with an earlier reading to notice
+  /// a new loss. 0 before the engine is initialised, for a patch without
+  /// objects that use files, and after [dispose].
+  int get fileRequestsDropped => _b.patcher_file_requests_dropped(_handle);
 
   void _installResolver(_ResolverBridge bridge, Duration timeout) {
     final status = _b.patcher_set_path_resolver(

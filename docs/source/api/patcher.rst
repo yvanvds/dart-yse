@@ -236,6 +236,15 @@ to ``~buffer``, ``~polybuffer``, ``~waveform``, ``~sfplay``, ``~sflist`` and
 objects, such as a ``.coll``'s ``write``, are dropped and the engine logs the
 loss.
 
+- :py:attr:`Patcher.fileRequestsInFlight` counts the requests that are not
+  finished yet. Wait for it to reach 0, with a time limit, before disposing
+  a patcher whose files should land. **0 does not mean there is room** for
+  another request: a finished one keeps its place until a render delivers
+  it, and messages waiting in a ``~buffer`` are not counted.
+- :py:attr:`Patcher.fileRequestsDropped` counts the requests that were lost.
+  It only grows; compare it with an earlier reading to tell the user about a
+  new loss.
+
 A host lifts the confinement, and takes over every file decision, with a
 **path resolver** (:py:attr:`Patcher.pathResolver`). Upstream:
 :yse-cpp:`File input and output <patcher/files.html>`.

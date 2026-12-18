@@ -1,6 +1,7 @@
 # Local Linux validation for dart-yse on a Windows dev box.
 #
-# Builds libyse.so against system PortAudio / libsndfile / RtMidi and runs
+# Builds libyse.so against system PortAudio / libsndfile / ALSA / JACK (CMake
+# fetches RtMidi with git and links it statically) and runs
 # `dart analyze` + a load-smoke against the resulting .so. Mirrors the
 # upstream yse-soundengine `tools/ci-linux/Dockerfile` and adds the Dart SDK.
 #
@@ -25,7 +26,8 @@ RUN apt-get update -y && apt-get install -y --no-install-recommends \
         pkg-config \
         portaudio19-dev \
         libsndfile1-dev \
-        librtmidi-dev \
+        libasound2-dev \
+        libjack-jackd2-dev \
         ca-certificates \
         curl \
         gnupg \

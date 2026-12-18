@@ -19,7 +19,7 @@ const engineRepo = 'yvanvds/yse-soundengine';
 ///
 /// Keep equal to the tag the `third_party/yse-soundengine` submodule is
 /// checked out at; bump it together with [ReleasePlatform.sha256].
-const engineTag = 'v3.2.1';
+const engineTag = 'v3.3.0';
 
 /// Asset id of the engine library the build hook bundles
 /// (`package:yse/libyse`); the loader resolves it through an `@Native`
@@ -35,7 +35,7 @@ enum ReleasePlatform {
     'zip',
     'bin',
     ['libyse.dll'],
-    sha256: 'f988e2498aac3e1d025681870a194322e34076c0bb1257ad801e38b50f4b110f',
+    sha256: 'f5b52738ac2924d03164ae09d9e16f58735054201df03836278df4f20cb75379',
   ),
 
   /// Linux x86_64 — `libyse-<tag>-linux-x64.tar.gz`, library in `lib/`.
@@ -44,7 +44,7 @@ enum ReleasePlatform {
     'tar.gz',
     'lib',
     ['libyse.so'],
-    sha256: '2543cf9a4dc31aca821abdd22e62b4a04c8a692b89bf6808190cc0f0efbae828',
+    sha256: '738bc725cf1b3a7798726ef7990f87e1c4dca8ab686b4fe5559dd037e0ff3f7b',
   ),
 
   /// Android — `libyse-<tag>-android.tar.gz`, one `lib/<abi>/libyse.so` per
@@ -54,7 +54,7 @@ enum ReleasePlatform {
     'tar.gz',
     'lib',
     ['arm64-v8a/libyse.so', 'x86_64/libyse.so'],
-    sha256: '865398ed22246e5a2a34ab20c004da4b976ee8894e571c086075fe8447041dc2',
+    sha256: '80b9e302fed617b490102ed2b13922d2d2fea19d410c5a0b3ebb5c75902b6a50',
   );
 
   const ReleasePlatform(

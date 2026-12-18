@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Patcher &#8212; dart-yse 0.3</title>
+    <title>Patcher &#8212; dart-yse 0.4</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../../_static/documentation_options.js?v=83a61292"></script>
+    <script src="../../_static/documentation_options.js?v=183391d5"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
@@ -49,7 +49,7 @@
     <link rel="search" title="Search" href="../../search.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3" />
+  <meta name="docsearch:version" content="0.4" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -176,7 +176,7 @@
   
   
   
-    <p class="title logo__title">dart-yse 0.3</p>
+    <p class="title logo__title">dart-yse 0.4</p>
   
 </a></div>
         <div class="sidebar-primary-item">
@@ -203,6 +203,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../intro/install.html">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../intro/hello_sound.html">Hello, sound</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../intro/sessions_and_devices.html">Sessions and devices</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../intro/upgrading_0_4.html">Upgrading to package:yse 0.4.0 (libYSE 3.3)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../intro/upgrading_0_3.html">Upgrading to package:yse 0.3.0 (libYSE 3.2)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../intro/upgrading.html">Upgrading to package:yse 0.2.0 (libYSE 3.1)</a></li>
 </ul>
@@ -854,6 +855,22 @@ engine’s default.</p>
 </pre></div>
 </div>
 <p>Internal: native handle (used by <cite>Sound.fromPatcher</cite>).</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">bool</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">isMounted</span>
+</pre></div>
+</div>
+<p>Whether a [Sound] made with [Sound.fromPatcher] still owns this
+patcher.</p>
+<p>It stays true for a moment after [Sound.dispose]: the engine releases
+the sound later, on its own background thread, and only while it keeps
+running (audio playing, <cite>System.update()</cite> called as usual).</p>
+<p>You do not have to wait for it: [dispose] right after [Sound.dispose]
+is safe. The difference is where the patch is freed. While this is
+true, [dispose] only detaches the patch and the engine frees it later
+on that background thread; once it is false, [dispose] frees it, with
+everything its objects hold, before it returns. A host that polls this
+should bound the wait.</p>
+<p>False for a patcher no sound ever played and after [dispose]. An insert
+made with <cite>DspObject.patcherInsert</cite> does not count.</p>
 <div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kt">String</span><span class="w"> </span><span class="kd">get</span><span class="w"> </span><span class="n">name</span>
 </pre></div>
 </div>

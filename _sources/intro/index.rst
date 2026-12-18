@@ -56,9 +56,10 @@ device support.
 Pre-release status
 ------------------
 
-``dart-yse`` is at ``v0.x``; 0.3.0 binds **libYSE v3.2.1**. Moving from
-0.2.0 (libYSE 3.1) changes behaviour but no signature: see
-:doc:`upgrading_0_3`. Moving from 0.1.0 (libYSE 2.4) is a breaking upgrade:
+``dart-yse`` is at ``v0.x``; 0.4.0 binds **libYSE v3.3.0**. Moving from
+0.3.0 (libYSE 3.2) needs few code changes, but some behaviour differs: see
+:doc:`upgrading_0_4`. Moving from 0.2.0 (libYSE 3.1) changes behaviour too:
+see :doc:`upgrading_0_3`. Moving from 0.1.0 (libYSE 2.4) is a breaking upgrade:
 see :doc:`upgrading`. The full C++ API is wrapped except for a few areas:
 
 - Custom DSP-source subclassing and the callback-based ``YSE::io`` VFS
@@ -73,5 +74,6 @@ Where next
 - :doc:`hello_sound` — a 25-line program that plays a sound.
 - :doc:`sessions_and_devices` — sample rates, offline sessions, choosing
   and reconnecting audio devices.
+- :doc:`upgrading_0_4` — what changed from 0.3.0 / libYSE 3.2.
 - :doc:`upgrading_0_3` — what changed from 0.2.0 / libYSE 3.1.
 - :doc:`upgrading` — what changed from 0.1.0 / libYSE 2.4.

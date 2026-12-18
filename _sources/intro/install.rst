@@ -143,7 +143,7 @@ Engine version and build options
 --------------------------------
 
 The submodule is pinned to the libYSE release this package binds
-(**v3.3.0**; ``package:yse`` 0.3.0 bound v3.2.1); :py:attr:`System.version` reports
+(``package:yse`` 0.4.0 binds **v3.3.0**); :py:attr:`System.version` reports
 the library you actually loaded. The bindings follow that pin, so fetch
 or build the submodule's tag rather than another engine version. In a
 clone made without ``--recurse-submodules``, run

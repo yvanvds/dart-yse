@@ -56,6 +56,27 @@ Internal: native handle (used by `Sound.fromPatcher`).
 
 .. code-block:: dart
 
+   bool get isMounted
+
+Whether a [Sound] made with [Sound.fromPatcher] still owns this
+patcher.
+
+It stays true for a moment after [Sound.dispose]: the engine releases
+the sound later, on its own background thread, and only while it keeps
+running (audio playing, `System.update()` called as usual).
+
+You do not have to wait for it: [dispose] right after [Sound.dispose]
+is safe. The difference is where the patch is freed. While this is
+true, [dispose] only detaches the patch and the engine frees it later
+on that background thread; once it is false, [dispose] frees it, with
+everything its objects hold, before it returns. A host that polls this
+should bound the wait.
+
+False for a patcher no sound ever played and after [dispose]. An insert
+made with `DspObject.patcherInsert` does not count.
+
+.. code-block:: dart
+
    String get name
 
 .. code-block:: dart

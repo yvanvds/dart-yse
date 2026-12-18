@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>DSP processors &#8212; dart-yse 0.3</title>
+    <title>DSP processors &#8212; dart-yse 0.4</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../_static/documentation_options.js?v=83a61292"></script>
+    <script src="../_static/documentation_options.js?v=183391d5"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
@@ -51,7 +51,7 @@
     <link rel="prev" title="DSP" href="dsp.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3" />
+  <meta name="docsearch:version" content="0.4" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -176,7 +176,7 @@
   
   
   
-    <p class="title logo__title">dart-yse 0.3</p>
+    <p class="title logo__title">dart-yse 0.4</p>
   
 </a></div>
         <div class="sidebar-primary-item">
@@ -203,6 +203,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../intro/install.html">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../intro/hello_sound.html">Hello, sound</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../intro/sessions_and_devices.html">Sessions and devices</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/upgrading_0_4.html">Upgrading to package:yse 0.4.0 (libYSE 3.3)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../intro/upgrading_0_3.html">Upgrading to package:yse 0.3.0 (libYSE 3.2)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../intro/upgrading.html">Upgrading to package:yse 0.2.0 (libYSE 3.1)</a></li>
 </ul>
@@ -12391,6 +12392,19 @@ may allocate, lock or touch the disk, so keep them off a real-time loop;
 the shape getters never wait. A <code class="xref py py-class docutils literal notranslate"><span class="pre">dsp.SampleReader</span></code> or
 <code class="xref py py-class docutils literal notranslate"><span class="pre">dsp.SampleWriter</span></code> reads or writes a buffer on a processing loop,
 allocating nothing.</p>
+<p><strong>When to redraw.</strong> A host that draws a buffer compares two counters with
+what they were at its last drawing. <code class="docutils literal notranslate"><span class="pre">version</span></code> counts changes of the buffer
+(a load, a resize, an edit); <code class="docutils literal notranslate"><span class="pre">writes</span></code> counts writes into its samples in
+place, by a <code class="xref py py-class docutils literal notranslate"><span class="pre">dsp.SampleWriter</span></code> or a patch’s <code class="docutils literal notranslate"><span class="pre">~record</span></code> or <code class="docutils literal notranslate"><span class="pre">~poke</span></code>.
+Read both before the samples, so a write made meanwhile shows next time:</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">take</span><span class="p">.</span><span class="n">version</span><span class="p">,</span><span class="w"> </span><span class="n">writes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">take</span><span class="p">.</span><span class="n">writes</span><span class="p">;</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">version</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">drawnVersion</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">writes</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">drawnWrites</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">draw</span><span class="p">(</span><span class="n">take</span><span class="p">.</span><span class="n">copyOut</span><span class="p">(</span><span class="m">0</span><span class="p">));</span>
+<span class="w">  </span><span class="n">drawnVersion</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">version</span><span class="p">;</span>
+<span class="w">  </span><span class="n">drawnWrites</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">writes</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
 <p><code class="docutils literal notranslate"><span class="pre">read</span></code>, <code class="docutils literal notranslate"><span class="pre">replace</span></code> and <code class="docutils literal notranslate"><span class="pre">write</span></code> take the path as given, relative to the
 process’s working directory: standalone buffer files are not routed
 through the patcher’s path resolver, so the host resolves a path itself.

@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Upgrading to package:yse 0.3.0 (libYSE 3.2) &#8212; dart-yse 0.3</title>
+    <title>Upgrading to package:yse 0.3.0 (libYSE 3.2) &#8212; dart-yse 0.4</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../_static/documentation_options.js?v=83a61292"></script>
+    <script src="../_static/documentation_options.js?v=183391d5"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
@@ -48,10 +48,10 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="Upgrading to package:yse 0.2.0 (libYSE 3.1)" href="upgrading.html" />
-    <link rel="prev" title="Sessions and devices" href="sessions_and_devices.html" />
+    <link rel="prev" title="Upgrading to package:yse 0.4.0 (libYSE 3.3)" href="upgrading_0_4.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3" />
+  <meta name="docsearch:version" content="0.4" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -176,7 +176,7 @@
   
   
   
-    <p class="title logo__title">dart-yse 0.3</p>
+    <p class="title logo__title">dart-yse 0.4</p>
   
 </a></div>
         <div class="sidebar-primary-item">
@@ -203,6 +203,7 @@
 <li class="toctree-l1"><a class="reference internal" href="install.html">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="hello_sound.html">Hello, sound</a></li>
 <li class="toctree-l1"><a class="reference internal" href="sessions_and_devices.html">Sessions and devices</a></li>
+<li class="toctree-l1"><a class="reference internal" href="upgrading_0_4.html">Upgrading to package:yse 0.4.0 (libYSE 3.3)</a></li>
 <li class="toctree-l1 current active"><a class="current reference internal" href="#">Upgrading to package:yse 0.3.0 (libYSE 3.2)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="upgrading.html">Upgrading to package:yse 0.2.0 (libYSE 3.1)</a></li>
 </ul>
@@ -809,7 +810,7 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#patch-file-writes-are-confined">Patch file writes are confined</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#still-open-upstream">Still open upstream</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fixed-in-libyse-3-3">Fixed in libYSE 3.3</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#where-to-go-next">Where to go next</a></li>
 </ul>
             </nav>
@@ -838,7 +839,8 @@ display readers, <code class="docutils literal notranslate"><span class="pre">Mi
 <a class="reference external" href="https://github.com/yvanvds/dart-yse/blob/main/CHANGELOG.md">CHANGELOG</a>,
 not here. The engine-side list is upstream’s <a class="reference external" href="https://github.com/yvanvds/yse-soundengine/blob/v3.2.1/docs/release-notes/v3.2.md">libYSE 3.2 release notes</a>.
 Issue numbers below are dart-yse issues unless they say <em>upstream</em>.
-Coming from 0.1.0? Read <a class="reference internal" href="upgrading.html"><span class="doc">Upgrading to package:yse 0.2.0 (libYSE 3.1)</span></a> first.</p>
+Coming from 0.1.0? Read <a class="reference internal" href="upgrading.html"><span class="doc">Upgrading to package:yse 0.2.0 (libYSE 3.1)</span></a> first. Moving on to 0.4.0
+(libYSE 3.3)? Continue with <a class="reference internal" href="upgrading_0_4.html"><span class="doc">Upgrading to package:yse 0.4.0 (libYSE 3.3)</span></a>.</p>
 <section id="quick-checklist">
 <h2>Quick checklist<a class="headerlink" href="#quick-checklist" title="Link to this heading">#</a></h2>
 <ul class="simple">
@@ -1074,8 +1076,10 @@ the host’s own files: <code class="docutils literal notranslate"><span class="
 <code class="docutils literal notranslate"><span class="pre">Log.logfile</span></code> take any path.</p>
 </section>
 </section>
-<section id="still-open-upstream">
-<h2>Still open upstream<a class="headerlink" href="#still-open-upstream" title="Link to this heading">#</a></h2>
+<section id="fixed-in-libyse-3-3">
+<h2>Fixed in libYSE 3.3<a class="headerlink" href="#fixed-in-libyse-3-3" title="Link to this heading">#</a></h2>
+<p>This was open when 0.3.0 was released; 0.4.0 has the fix
+(<a class="reference internal" href="upgrading_0_4.html"><span class="doc">Upgrading to package:yse 0.4.0 (libYSE 3.3)</span></a>).</p>
 <ul class="simple">
 <li><p><a class="reference external" href="https://github.com/yvanvds/yse-soundengine/issues/1349">#1349</a> —
 once the last sound is disposed, nothing renders, and the channel peak
@@ -1114,12 +1118,12 @@ file rules above.</p></li>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="sessions_and_devices.html"
+       href="upgrading_0_4.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Sessions and devices</p>
+        <p class="prev-next-title">Upgrading to package:yse 0.4.0 (libYSE 3.3)</p>
       </div>
     </a>
     <a class="right-next"
@@ -1160,7 +1164,7 @@ file rules above.</p></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#patch-file-writes-are-confined">Patch file writes are confined</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#still-open-upstream">Still open upstream</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fixed-in-libyse-3-3">Fixed in libYSE 3.3</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#where-to-go-next">Where to go next</a></li>
 </ul>
   </nav></div>

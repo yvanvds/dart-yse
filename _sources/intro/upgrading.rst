@@ -15,7 +15,8 @@ engine-side reasoning. New features that change nothing existing are in
 the `CHANGELOG
 <https://github.com/yvanvds/dart-yse/blob/main/CHANGELOG.md>`_, not here.
 Issue numbers below are dart-yse issues unless they say *upstream*.
-Moving on to 0.3.0 (libYSE 3.2)? Continue with :doc:`upgrading_0_3`.
+Moving on to 0.3.0 (libYSE 3.2)? Continue with :doc:`upgrading_0_3`,
+and then :doc:`upgrading_0_4`.
 
 Quick checklist
 ---------------

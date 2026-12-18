@@ -2037,6 +2037,10 @@ const sampleBuffer = DspCategory(
   handles: {'sample_buffer': 'SampleBuffer', 'sample_set': 'SampleSet'},
   names: {'yse_dsp_sample_writer_set': 'setSample'},
   bools: {'yse_dsp_sample_writer_set'},
+  unwrapped: {
+    'yse_dsp_sample_buffer_get_writes':
+        'New in libYSE 3.3; SampleBuffer.writes is #142.',
+  },
   docs: {
     'yse_dsp_sample_reader_set_buffer':
         'Reads [buffer] from the next call on; null unbinds, and an unbound '

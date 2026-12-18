@@ -401,7 +401,8 @@ class Obj {
 
   /// ``~sah``: Samples its input each time a trigger signal crosses a
   /// threshold and holds that value until the next trigger: classic
-  /// sample-and-hold modulation, or latching one value per step of a ~phasor.
+  /// sample-and-hold modulation, or, with triggermode 6, latching one value
+  /// per cycle of a ~phasor.
   ///
   /// Runs ``YSE::DSP::sampleHold``.
   static const String dSah = '~sah';

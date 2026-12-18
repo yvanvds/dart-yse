@@ -1700,12 +1700,16 @@ class YseBindings {
 
   /// Output peak metering — see channelInterface.hpp for semantics.
   ///
+  /// A peak is the block's largest absolute sample value, so a signal below 0
+  /// reads its magnitude, not silence.
   /// "Pre" reads the peak measured at the end of dsp() (after inserts and reverb,
   /// before the channel volume is applied); "Post" reads the peak measured
   /// immediately after adjustVolume() — what listeners hear. Per-output overloads
   /// take an index in [0, yse_channel_get_num_outputs()); out-of-range indices
   /// return 0. dB getters convert the linear value on the fly with a -120 dB
-  /// floor for silence. All getters return 0 on a NULL or invalid channel.
+  /// floor for silence. All getters return 0 on a NULL or invalid channel. A
+  /// channel that renders nothing in a block (no sound or subchannel connected,
+  /// or no sound left in the session) reads 0, not the last block it rendered.
   int channel_get_num_outputs(ffi.Pointer<YseChannel> ch) {
     return _channel_get_num_outputs(ch);
   }
@@ -31556,6 +31560,25 @@ class YseBindings {
   late final _dsp_sample_buffer_get_version = _dsp_sample_buffer_get_versionPtr
       .asFunction<int Function(ffi.Pointer<YseDspSampleBuffer>)>();
 
+  /// How many times the samples were written in place, by a sample writer or
+  /// a patch's ~record, ~poke, ~peek or ~waveform; 0 before the first such
+  /// write. Each call or block that writes at least one sample counts once.
+  /// A host that draws the buffer compares it, with the version, against what
+  /// it last drew. A thread that sees it move sees the samples it counts.
+  /// Any thread.
+  int dsp_sample_buffer_get_writes(ffi.Pointer<YseDspSampleBuffer> buffer) {
+    return _dsp_sample_buffer_get_writes(buffer);
+  }
+
+  late final _dsp_sample_buffer_get_writesPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.UnsignedLongLong Function(ffi.Pointer<YseDspSampleBuffer>)
+        >
+      >('yse_dsp_sample_buffer_get_writes');
+  late final _dsp_sample_buffer_get_writes = _dsp_sample_buffer_get_writesPtr
+      .asFunction<int Function(ffi.Pointer<YseDspSampleBuffer>)>();
+
   /// The shape, rate and file details at one moment. Returns 1, or 0 (`out`
   /// untouched) for a NULL handle or `out`. Control thread.
   int dsp_sample_buffer_get_info(
@@ -44941,6 +44964,31 @@ class YseBindings {
   late final _patcher_init = _patcher_initPtr
       .asFunction<int Function(ffi.Pointer<YsePatcher>, int)>();
 
+  /// Non-zero while a sound loaded with yse_sound_load_patcher still owns this
+  /// patcher (issue #1351). 0 before yse_patcher_init, for a patcher no sound
+  /// ever played, and on NULL.
+  ///
+  /// It does not drop to 0 when yse_sound_destroy returns: the engine releases
+  /// the sound's implementation later, on its own pool, and letting go of the
+  /// patcher is the last thing it does. While this reads non-zero,
+  /// yse_patcher_destroy only detaches the patch and the engine frees it later
+  /// on that pool. Once it reads 0 the host owns the patch again, and
+  /// yse_patcher_destroy frees it, with everything its objects hold, on the
+  /// calling thread. A host that wants to choose that thread polls this after
+  /// yse_sound_destroy, while the engine keeps running (audio playing,
+  /// yse_system_update called as usual), before destroying the patcher. Any
+  /// non-audio thread.
+  int patcher_is_mounted(ffi.Pointer<YsePatcher> p) {
+    return _patcher_is_mounted(p);
+  }
+
+  late final _patcher_is_mountedPtr =
+      _lookup<ffi.NativeFunction<ffi.Int Function(ffi.Pointer<YsePatcher>)>>(
+        'yse_patcher_is_mounted',
+      );
+  late final _patcher_is_mounted = _patcher_is_mountedPtr
+      .asFunction<int Function(ffi.Pointer<YsePatcher>)>();
+
   /// Name the patcher (issue #896). The name scopes every bus slot and shared
   /// store inside it: they are addressed as "patcher.<name>.<slot>". Two
   /// patchers with the same name share those slots; uniqueness is not
@@ -45085,6 +45133,48 @@ class YseBindings {
   late final _patcher_connect = _patcher_connectPtr
       .asFunction<
         void Function(
+          ffi.Pointer<YsePatcher>,
+          ffi.Pointer<YsePHandle>,
+          int,
+          ffi.Pointer<YsePHandle>,
+          int,
+        )
+      >();
+
+  /// yse_patcher_connect, answering what it did with the cord (issue #1410):
+  /// YSE_CONNECT_OK when it is drawn, otherwise the reason it was refused —
+  /// the same reason the engine logs. A refused cord leaves the graph as it
+  /// was. YSE_CONNECT_INVALID_HANDLE on a NULL patcher or handle,
+  /// YSE_CONNECT_NOT_INITIALIZED before yse_patcher_init, and
+  /// YSE_CONNECT_ERROR, with the reason in yse_last_error(), if the engine
+  /// threw. Control thread only.
+  YsePatcherConnectResult patcher_connect_ex(
+    ffi.Pointer<YsePatcher> p,
+    ffi.Pointer<YsePHandle> from,
+    int outlet,
+    ffi.Pointer<YsePHandle> to,
+    int inlet,
+  ) {
+    return YsePatcherConnectResult.fromValue(
+      _patcher_connect_ex(p, from, outlet, to, inlet),
+    );
+  }
+
+  late final _patcher_connect_exPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Int Function(
+            ffi.Pointer<YsePatcher>,
+            ffi.Pointer<YsePHandle>,
+            ffi.Int,
+            ffi.Pointer<YsePHandle>,
+            ffi.Int,
+          )
+        >
+      >('yse_patcher_connect_ex');
+  late final _patcher_connect_ex = _patcher_connect_exPtr
+      .asFunction<
+        int Function(
           ffi.Pointer<YsePatcher>,
           ffi.Pointer<YsePHandle>,
           int,
@@ -45298,6 +45388,41 @@ class YseBindings {
   late final _patcher_parse_json = _patcher_parse_jsonPtr
       .asFunction<
         int Function(ffi.Pointer<YsePatcher>, ffi.Pointer<ffi.Char>)
+      >();
+
+  /// yse_patcher_parse_json, also reporting in *dropped_cords how many saved
+  /// cords did not come back (issue #1410): cords yse_patcher_connect_ex would
+  /// refuse — one that closes a signal loop, crosses a ~poly or ~pfft
+  /// boundary, or names a pin the object no longer has — and cords to an
+  /// object the load could not create. Each one is logged with its reason.
+  /// dropped_cords is 0 on every failure. dropped_cords may be NULL.
+  YseStatus patcher_parse_json_ex(
+    ffi.Pointer<YsePatcher> p,
+    ffi.Pointer<ffi.Char> content,
+    ffi.Pointer<ffi.UnsignedInt> dropped_cords,
+  ) {
+    return YseStatus.fromValue(
+      _patcher_parse_json_ex(p, content, dropped_cords),
+    );
+  }
+
+  late final _patcher_parse_json_exPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.UnsignedInt Function(
+            ffi.Pointer<YsePatcher>,
+            ffi.Pointer<ffi.Char>,
+            ffi.Pointer<ffi.UnsignedInt>,
+          )
+        >
+      >('yse_patcher_parse_json_ex');
+  late final _patcher_parse_json_ex = _patcher_parse_json_exPtr
+      .asFunction<
+        int Function(
+          ffi.Pointer<YsePatcher>,
+          ffi.Pointer<ffi.Char>,
+          ffi.Pointer<ffi.UnsignedInt>,
+        )
       >();
 
   /// ─── enumeration ───────────────────────────────────────────────────
@@ -45581,6 +45706,60 @@ class YseBindings {
   late final _patcher_resolve_reply = _patcher_resolve_replyPtr
       .asFunction<int Function(int, ffi.Pointer<ffi.Char>)>();
 
+  /// How many of this patcher's file requests are not finished yet (issue
+  /// #1371): waiting for the engine's background file thread, running on it,
+  /// waiting for the resolver's answer, or waiting for an earlier request of
+  /// the patcher to finish first (issue #1376). A finished request that only
+  /// waits for a render to reach its object is not counted. 0 on NULL, before
+  /// yse_patcher_init, and for a patch with no object that reads or writes
+  /// files.
+  ///
+  /// A request made while a resolver is installed must be answered by it.
+  /// Removing the resolver before the engine has asked fails the request
+  /// instead of opening the name in the working directory, and
+  /// yse_patcher_destroy fails every request still waiting. To let a request
+  /// the user just triggered (a `write` before the patch closes) land, keep
+  /// the resolver installed and the host thread answering until this reads 0,
+  /// then destroy the patcher. A request waiting for an answer counts until it
+  /// is answered, or until its timeout is checked, which happens only while
+  /// the patcher renders: bound the wait. Any non-audio thread.
+  ///
+  /// A finished request keeps its place among the patcher's four until a
+  /// render delivers it (issue #1374), so this is not the room the next
+  /// request has. Messages that find no room and wait in their object
+  /// (`~buffer`, `~polybuffer`, `~waveform`, `~sfplay`, `~sflist`,
+  /// `~playlist`; issue #1377) are not counted here either.
+  int patcher_file_requests_in_flight(ffi.Pointer<YsePatcher> p) {
+    return _patcher_file_requests_in_flight(p);
+  }
+
+  late final _patcher_file_requests_in_flightPtr =
+      _lookup<
+        ffi.NativeFunction<ffi.UnsignedInt Function(ffi.Pointer<YsePatcher>)>
+      >('yse_patcher_file_requests_in_flight');
+  late final _patcher_file_requests_in_flight =
+      _patcher_file_requests_in_flightPtr
+          .asFunction<int Function(ffi.Pointer<YsePatcher>)>();
+
+  /// How many of this patcher's file requests were lost (issue #1374):
+  /// refused because all four places were taken, a path was empty or too
+  /// long, or the data was too large, and messages that found their object's
+  /// own queue of 64 full as well. A lost message is also logged (issue
+  /// #1377). 0 on NULL, before yse_patcher_init, and for a patch with no object
+  /// that reads or writes files. Any thread.
+  int patcher_file_requests_dropped(ffi.Pointer<YsePatcher> p) {
+    return _patcher_file_requests_dropped(p);
+  }
+
+  late final _patcher_file_requests_droppedPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.UnsignedLongLong Function(ffi.Pointer<YsePatcher>)
+        >
+      >('yse_patcher_file_requests_dropped');
+  late final _patcher_file_requests_dropped = _patcher_file_requests_droppedPtr
+      .asFunction<int Function(ffi.Pointer<YsePatcher>)>();
+
   /// ─── handle accessors ─────────────────────────────────────────────
   int phandle_get_type(
     ffi.Pointer<YsePHandle> h,
@@ -45810,6 +45989,78 @@ class YseBindings {
         )
       >();
 
+  /// The contents this object saves with the patch, as JSON — the "state"
+  /// value of its yse_patcher_dump_json record: a ".coll"'s entries, a
+  /// ".function"'s points, a ".preset"'s slots (issue #1350). Empty for an
+  /// object that has nothing to save, and on NULL. snprintf style — returns
+  /// the full length and accepts a NULL buffer as a size query; the contents
+  /// can change between the query and the read, so compare the second return
+  /// against the buffer size. YSE_PHANDLE_STATE_UNREADABLE when it could not
+  /// be read.
+  ///
+  /// A ".preset" names the objects in its slots by storage ID here
+  /// (yse_phandle_get_id), not by the record rank a dump uses: a host copying
+  /// a preset remaps those IDs to its copies before yse_phandle_set_state.
+  ///
+  /// Takes the patcher's lock; host thread.
+  int phandle_get_state(
+    ffi.Pointer<YsePHandle> h,
+    ffi.Pointer<ffi.Char> buf,
+    int cap,
+  ) {
+    return _phandle_get_state(h, buf, cap);
+  }
+
+  late final _phandle_get_statePtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Size Function(
+            ffi.Pointer<YsePHandle>,
+            ffi.Pointer<ffi.Char>,
+            ffi.Size,
+          )
+        >
+      >('yse_phandle_get_state');
+  late final _phandle_get_state = _phandle_get_statePtr
+      .asFunction<
+        int Function(ffi.Pointer<YsePHandle>, ffi.Pointer<ffi.Char>, int)
+      >();
+
+  /// Replace the contents this object saves with `json`, in the format
+  /// yse_phandle_get_state returns. 1 on success; 0, with the reason in
+  /// yse_last_error(), on NULL, malformed JSON, or a state the object cannot
+  /// read — the object is then left as it was.
+  ///
+  /// Applied the way yse_patcher_parse_json applies it, and safe on a playing
+  /// patch: the object is rebuilt with its current parameters, GUI properties,
+  /// cords, ID and container; the state goes into the rebuilt object before
+  /// the audio thread can see it; and the rebuilt object takes the old one's
+  /// place behind the same handle, as a yse_phandle_set_params that changes
+  /// the object's shape does. What the object picked up at run time without
+  /// saving it (a ".number"'s value, a filter's memory, a playing file's
+  /// position) starts over, as after a load.
+  ///
+  /// The load rules hold. Contents shared by name — a named ".coll", ".dict"
+  /// or ".array", a "~polybuffer" set, an "~sflist" cue table — belong to the
+  /// name, which stays bound while the object is rebuilt, so they are kept,
+  /// not overwritten; change them with messages. A state the object does not
+  /// save is ignored. An empty string or "null" restores nothing and changes
+  /// nothing, and returns 1.
+  int phandle_set_state(ffi.Pointer<YsePHandle> h, ffi.Pointer<ffi.Char> json) {
+    return _phandle_set_state(h, json);
+  }
+
+  late final _phandle_set_statePtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Int Function(ffi.Pointer<YsePHandle>, ffi.Pointer<ffi.Char>)
+        >
+      >('yse_phandle_set_state');
+  late final _phandle_set_state = _phandle_set_statePtr
+      .asFunction<
+        int Function(ffi.Pointer<YsePHandle>, ffi.Pointer<ffi.Char>)
+      >();
+
   void phandle_set_bang(ffi.Pointer<YsePHandle> h, int inlet) {
     return _phandle_set_bang(h, inlet);
   }
@@ -45936,6 +46187,41 @@ class YseBindings {
         >
       >('yse_phandle_output_data_type');
   late final _phandle_output_data_type = _phandle_output_data_typePtr
+      .asFunction<int Function(ffi.Pointer<YsePHandle>, int)>();
+
+  /// 1 when outlet `pin` is a link outlet (issue #1410), such as ~tapin's. It
+  /// reports YSE_OUT_BUFFER but carries no samples: its cord shares a delay
+  /// line, connects only to an inlet for which yse_phandle_accepts_link_input
+  /// is 1, and is not a sample dependency, so a signal loop through it is
+  /// legal. 0 otherwise, on NULL, for a pin past the outlet count, and on a
+  /// subpatcher.
+  int phandle_is_link_output(ffi.Pointer<YsePHandle> h, int pin) {
+    return _phandle_is_link_output(h, pin);
+  }
+
+  late final _phandle_is_link_outputPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Int Function(ffi.Pointer<YsePHandle>, ffi.UnsignedInt)
+        >
+      >('yse_phandle_is_link_output');
+  late final _phandle_is_link_output = _phandle_is_link_outputPtr
+      .asFunction<int Function(ffi.Pointer<YsePHandle>, int)>();
+
+  /// 1 when inlet `inlet` takes a link cord (issue #1410): the left inlet of
+  /// ~tapout. A subpatcher's pin is resolved through its boundary, as
+  /// yse_phandle_is_dsp_input does. 0 otherwise and on NULL.
+  int phandle_accepts_link_input(ffi.Pointer<YsePHandle> h, int inlet) {
+    return _phandle_accepts_link_input(h, inlet);
+  }
+
+  late final _phandle_accepts_link_inputPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Int Function(ffi.Pointer<YsePHandle>, ffi.UnsignedInt)
+        >
+      >('yse_phandle_accepts_link_input');
+  late final _phandle_accepts_link_input = _phandle_accepts_link_inputPtr
       .asFunction<int Function(ffi.Pointer<YsePHandle>, int)>();
 
   /// Storage ID of this object within its patcher — the number the object is
@@ -46260,6 +46546,42 @@ class YseBindings {
         )
       >();
 
+  /// 1 when parameter `idx` of `type_name` takes every remaining word of the
+  /// argument line rather than one: `.pack 0 0 0` gives all three words to
+  /// `elements`, `.prepend set 1` gives both to `message`. Only an object's
+  /// last parameter can be variadic; a host checking typed arguments allows
+  /// any number of words from there on, and flags words past the last
+  /// parameter otherwise (`~sine 440 999` ignores `999`). 0 for an unknown
+  /// type or index. The bulk JSON carries the same flag as "variadic".
+  int patcher_get_param_variadic(ffi.Pointer<ffi.Char> type_name, int idx) {
+    return _patcher_get_param_variadic(type_name, idx);
+  }
+
+  late final _patcher_get_param_variadicPtr =
+      _lookup<
+        ffi.NativeFunction<ffi.Int Function(ffi.Pointer<ffi.Char>, ffi.Int)>
+      >('yse_patcher_get_param_variadic');
+  late final _patcher_get_param_variadic = _patcher_get_param_variadicPtr
+      .asFunction<int Function(ffi.Pointer<ffi.Char>, int)>();
+
+  /// 1 when outlet `idx` of `type_name` is a link outlet (issue #1410): ~tapin's.
+  /// yse_patcher_get_outlet_info reports it as YSE_OUT_BUFFER, the cord an
+  /// editor draws as a signal cord, but it carries no samples. It connects
+  /// only to an inlet whose accepts mask has YSE_IN_ACCEPTS_LINK (~tapout's
+  /// left inlet), and it is not a sample dependency: a signal loop through it
+  /// is legal. 0 for an unknown type or index. The bulk JSON carries the same
+  /// flag as the outlet's "link".
+  int patcher_get_outlet_is_link(ffi.Pointer<ffi.Char> type_name, int idx) {
+    return _patcher_get_outlet_is_link(type_name, idx);
+  }
+
+  late final _patcher_get_outlet_is_linkPtr =
+      _lookup<
+        ffi.NativeFunction<ffi.Int Function(ffi.Pointer<ffi.Char>, ffi.Int)>
+      >('yse_patcher_get_outlet_is_link');
+  late final _patcher_get_outlet_is_link = _patcher_get_outlet_is_linkPtr
+      .asFunction<int Function(ffi.Pointer<ffi.Char>, int)>();
+
   /// Returns a fresh malloc'd JSON snapshot of every registered object's
   /// metadata. One-stop shop for bindings that want to cache the metadata
   /// or regenerate their own reference at build time. The caller must
@@ -46269,10 +46591,15 @@ class YseBindings {
   /// Each object entry carries "name", "category" (the YsePCategory name
   /// without its YSE_PCAT_ prefix, e.g. "ROUTING"), "is_dsp",
   /// "requires_midi_device", "dsp_classes", "description", "inlets",
-  /// "outlets" and "params". "requires_midi_device" is true for the objects
-  /// that hold a MIDI device port; those exist only in builds with
-  /// YSE_ENABLE_MIDI_DEVICE (not macOS or Android), so a palette built from
-  /// one platform's metadata can mark them as non-portable. "dsp_classes"
+  /// "outlets" and "params"; each param carries "name", "default", "doc",
+  /// "range" and "variadic" (see yse_patcher_get_param_variadic), and each
+  /// outlet "index", "label", "doc", "range", "type" and "link" (see
+  /// yse_patcher_get_outlet_is_link). An inlet's "accepts" names the bits of
+  /// its accepts mask: "BUFFER", "FLOAT", "INT", "BANG", "LIST", "LINK".
+  /// "requires_midi_device" is true for the objects that hold a MIDI device
+  /// port; those exist only in builds with YSE_ENABLE_MIDI_DEVICE (not macOS
+  /// or Android), so a palette built from one platform's metadata can mark
+  /// them as non-portable. "dsp_classes"
   /// lists the C++ classes the object runs, fully qualified
   /// ("YSE::DSP::comb" for ~comb), main one first; it is empty for an object
   /// that runs none, such as ~dac or ~inlet.
@@ -46448,6 +46775,43 @@ class YseBindings {
       >('yse_midi_out_open');
   late final _midi_out_open = _midi_out_openPtr
       .asFunction<void Function(ffi.Pointer<YseMidiOut>, int)>();
+
+  /// Open a virtual output port of this process's own, called `name`, instead
+  /// of a device (issue #1411, mirrors YSE::midiOut::createVirtual). Other
+  /// applications, and this process's own input ports, see it in their MIDI
+  /// input device lists (yse_system_num_midi_in_devices /
+  /// yse_system_midi_in_device_name) and can open it by index; what this handle
+  /// sends reaches whoever has. The listed name contains `name`; on ALSA it is
+  /// "<name>:<name> <client>:<port>". Each call opens a new port and gives back
+  /// the one open before; yse_midi_out_open and yse_midi_out_destroy give it
+  /// back like a device port.
+  ///
+  /// Returns YSE_OK when the port is open; YSE_ERR_INVALID_HANDLE for a NULL
+  /// handle; YSE_ERR_INVALID_ARGUMENT for a NULL or empty name;
+  /// YSE_ERR_UNSUPPORTED where the MIDI backend has no virtual ports (RtMidi has
+  /// them on ALSA, JACK and CoreMIDI, not on Windows MM) or the build has no
+  /// MIDI device support; YSE_ERR_MIDI when the backend refused the port (no
+  /// ALSA sequencer, for one). On failure no port is open.
+  YseStatus midi_out_open_virtual(
+    ffi.Pointer<YseMidiOut> m,
+    ffi.Pointer<ffi.Char> name,
+  ) {
+    return YseStatus.fromValue(_midi_out_open_virtual(m, name));
+  }
+
+  late final _midi_out_open_virtualPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.UnsignedInt Function(
+            ffi.Pointer<YseMidiOut>,
+            ffi.Pointer<ffi.Char>,
+          )
+        >
+      >('yse_midi_out_open_virtual');
+  late final _midi_out_open_virtual = _midi_out_open_virtualPtr
+      .asFunction<
+        int Function(ffi.Pointer<YseMidiOut>, ffi.Pointer<ffi.Char>)
+      >();
 
   void midi_out_note_on(
     ffi.Pointer<YseMidiOut> m,
@@ -46718,6 +47082,43 @@ class YseBindings {
       >('yse_midi_in_open');
   late final _midi_in_open = _midi_in_openPtr
       .asFunction<void Function(ffi.Pointer<YseMidiIn>, int)>();
+
+  /// Open a virtual input port of this process's own, called `name`, instead of
+  /// a device (issue #1411, mirrors YSE::midiIn::createVirtual). Other
+  /// applications, and this process's own output ports (a patch's .midiout
+  /// among them), see it in their MIDI output device lists
+  /// (yse_system_num_midi_out_devices / yse_system_midi_out_device_name) and can
+  /// open it by index; what they send arrives on this handle's callbacks and
+  /// connected synths as from a device. The listed name contains `name`; on
+  /// ALSA it is "<name>:<name> <client>:<port>". Closes the port open before;
+  /// yse_midi_in_close closes it.
+  ///
+  /// Returns YSE_OK when the port is open; YSE_ERR_INVALID_HANDLE for a NULL
+  /// handle; YSE_ERR_INVALID_ARGUMENT for a NULL or empty name;
+  /// YSE_ERR_UNSUPPORTED where the MIDI backend has no virtual ports (RtMidi has
+  /// them on ALSA, JACK and CoreMIDI, not on Windows MM) or the build has no
+  /// MIDI device support; YSE_ERR_MIDI when the backend refused the port (no
+  /// ALSA sequencer, for one). On failure no port is open.
+  YseStatus midi_in_open_virtual(
+    ffi.Pointer<YseMidiIn> m,
+    ffi.Pointer<ffi.Char> name,
+  ) {
+    return YseStatus.fromValue(_midi_in_open_virtual(m, name));
+  }
+
+  late final _midi_in_open_virtualPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.UnsignedInt Function(
+            ffi.Pointer<YseMidiIn>,
+            ffi.Pointer<ffi.Char>,
+          )
+        >
+      >('yse_midi_in_open_virtual');
+  late final _midi_in_open_virtual = _midi_in_open_virtualPtr
+      .asFunction<
+        int Function(ffi.Pointer<YseMidiIn>, ffi.Pointer<ffi.Char>)
+      >();
 
   void midi_in_close(ffi.Pointer<YseMidiIn> m) {
     return _midi_in_close(m);
@@ -50057,7 +50458,11 @@ enum YseStatus {
   YSE_ERR_FILE_NOT_FOUND(5),
   YSE_ERR_AUDIO_DEVICE(6),
   YSE_ERR_MIDI(7),
-  YSE_ERR_EXCEPTION(8);
+  YSE_ERR_EXCEPTION(8),
+
+  /// The platform cannot do what was asked, on any input: a MIDI virtual
+  /// port on Windows MM, or on a build without MIDI device support (#1411).
+  YSE_ERR_UNSUPPORTED(9);
 
   final int value;
   const YseStatus(this.value);
@@ -50072,6 +50477,7 @@ enum YseStatus {
     6 => YSE_ERR_AUDIO_DEVICE,
     7 => YSE_ERR_MIDI,
     8 => YSE_ERR_EXCEPTION,
+    9 => YSE_ERR_UNSUPPORTED,
     _ => throw ArgumentError('Unknown value for YseStatus: $value'),
   };
 }
@@ -52247,7 +52653,12 @@ enum YseInletAccepts {
   YSE_IN_ACCEPTS_FLOAT(2),
   YSE_IN_ACCEPTS_INT(4),
   YSE_IN_ACCEPTS_BANG(8),
-  YSE_IN_ACCEPTS_LIST(16);
+  YSE_IN_ACCEPTS_LIST(16),
+
+  /// Takes a link cord (issue #1410): the left inlet of ~tapout. A link
+  /// outlet (~tapin's; see yse_patcher_get_outlet_is_link) connects only to
+  /// an inlet with this bit.
+  YSE_IN_ACCEPTS_LINK(32);
 
   final int value;
   const YseInletAccepts(this.value);
@@ -52258,7 +52669,71 @@ enum YseInletAccepts {
     4 => YSE_IN_ACCEPTS_INT,
     8 => YSE_IN_ACCEPTS_BANG,
     16 => YSE_IN_ACCEPTS_LIST,
+    32 => YSE_IN_ACCEPTS_LINK,
     _ => throw ArgumentError('Unknown value for YseInletAccepts: $value'),
+  };
+}
+
+/// What yse_patcher_connect_ex did with a cord (issue #1410); mirrors
+/// YSE::CONNECT_RESULT in headers/enums.hpp, except YSE_CONNECT_ERROR, which
+/// only the C API answers. Every refusal leaves the graph as it was and is
+/// also logged. Values are only ever appended.
+enum YsePatcherConnectResult {
+  /// The engine threw; the reason is in yse_last_error(). C API only.
+  YSE_CONNECT_ERROR(-1),
+
+  /// < The cord is drawn.
+  YSE_CONNECT_OK(0),
+
+  /// < Before yse_patcher_init.
+  YSE_CONNECT_NOT_INITIALIZED(1),
+
+  /// < A NULL patcher or handle.
+  YSE_CONNECT_INVALID_HANDLE(2),
+
+  /// < A handle of another patcher.
+  YSE_CONNECT_FOREIGN_HANDLE(3),
+
+  /// < No such outlet or inlet on that object.
+  YSE_CONNECT_INVALID_PIN(4),
+
+  /// < The same cord already exists.
+  YSE_CONNECT_DUPLICATE(5),
+
+  /// < The inlet already has a delay-line link.
+  YSE_CONNECT_LINK_OCCUPIED(6),
+
+  /// A link outlet into an inlet without YSE_IN_ACCEPTS_LINK.
+  YSE_CONNECT_LINK_TARGET(7),
+
+  /// The signal cord would close a loop; a loop needs ~tapin -> ~tapout.
+  YSE_CONNECT_SIGNAL_LOOP(8),
+
+  /// < The cord would cross a ~poly boundary.
+  YSE_CONNECT_POLY_BOUNDARY(9),
+
+  /// < The signal cord would cross a ~pfft boundary.
+  YSE_CONNECT_PFFT_BOUNDARY(10);
+
+  final int value;
+  const YsePatcherConnectResult(this.value);
+
+  static YsePatcherConnectResult fromValue(int value) => switch (value) {
+    -1 => YSE_CONNECT_ERROR,
+    0 => YSE_CONNECT_OK,
+    1 => YSE_CONNECT_NOT_INITIALIZED,
+    2 => YSE_CONNECT_INVALID_HANDLE,
+    3 => YSE_CONNECT_FOREIGN_HANDLE,
+    4 => YSE_CONNECT_INVALID_PIN,
+    5 => YSE_CONNECT_DUPLICATE,
+    6 => YSE_CONNECT_LINK_OCCUPIED,
+    7 => YSE_CONNECT_LINK_TARGET,
+    8 => YSE_CONNECT_SIGNAL_LOOP,
+    9 => YSE_CONNECT_POLY_BOUNDARY,
+    10 => YSE_CONNECT_PFFT_BOUNDARY,
+    _ => throw ArgumentError(
+      'Unknown value for YsePatcherConnectResult: $value',
+    ),
   };
 }
 
@@ -52937,8 +53412,11 @@ typedef DartYsePatcherSendCallbackFunction =
 /// Threading: called synchronously on whichever thread emitted the message —
 /// the host's own for a pass_* or a yse_phandle_set_* that drives a ".s", an
 /// engine worker for a timer-driven one (a millisecond ".metro"). Never the
-/// audio callback: a ".s" fired while the patch renders stays inside it. Keep
-/// it cheap and thread-safe.
+/// audio callback: a ".s" fired while the patch renders (a file outlet, a
+/// chain driven by pass_*, a signal object) is queued, and the engine's
+/// background thread calls back with it shortly after the block, in order.
+/// One that does not fit the queue is dropped and logged. Keep it cheap and
+/// thread-safe.
 typedef YsePatcherSendCallback =
     ffi.Pointer<ffi.NativeFunction<YsePatcherSendCallbackFunction>>;
 typedef YsePatcherPathResolverCallbackFunction =
@@ -53679,3 +54157,5 @@ const double YSE_DSP_SPECTRAL_PITCH_SHIFT_MAXIMUM_RATIO = 16.0;
 const int YSE_PATCHER_ID_NONE = 4294967295;
 
 const int YSE_PATCHER_INLET_NONE = 4294967295;
+
+const int YSE_PHANDLE_STATE_UNREADABLE = -1;

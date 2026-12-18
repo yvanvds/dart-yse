@@ -27,14 +27,21 @@ void main() {
   late Directory work;
   late Directory store;
   late Directory savedCwd;
+  late String savedLogfile;
 
   setUpAll(() {
+    // The log file opens in the working directory, on the first message no
+    // one listens for, and stays open. That would be a scratch folder, which
+    // Windows then refuses to delete.
+    savedLogfile = Log.instance.logfile;
+    Log.instance.logfile = '';
     sys = System.instance;
     sys.initOffline();
   });
 
   tearDownAll(() {
     sys.close();
+    Log.instance.logfile = savedLogfile;
   });
 
   setUp(() {

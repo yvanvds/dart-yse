@@ -362,8 +362,8 @@ it the counts below are 0.
   ``MidiIn`` callbacks arrive on RtMidi's input thread and are bridged to
   your isolate as streams.
 - An output port closes, and is free for other applications, once no
-  :class:`MidiOut`, connected :class:`ClipTransport` or ``.midiout`` object
-  holds it. Dispose a ``MidiOut`` you no longer need.
+  :class:`MidiOut`, connected :class:`ClipTransport` or patcher with a
+  ``.midiout`` holds it. Dispose a ``MidiOut`` you no longer need.
 - :py:meth:`MidiIn.openVirtual` and :py:meth:`MidiOut.openVirtual` create a
   port of your own instead of opening a device, on Linux only; see
   :doc:`/api/midi`.

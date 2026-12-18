@@ -1141,10 +1141,11 @@ this copy, so each gets every value once.</p></li>
 <p>With <code class="docutils literal notranslate"><span class="pre">globalOnly</span></code> set to 1 (<code class="docutils literal notranslate"><span class="pre">.s</span> <span class="pre">&lt;name&gt;</span> <span class="pre">1</span></code>) the value only goes out on the
 bus, and the patcher’s own <code class="docutils literal notranslate"><span class="pre">.r</span></code> objects get it from there too.</p>
 <p>The audio thread can only put ints and floats on the bus. A bang or list sent
-while the patch renders reaches the patcher’s own <code class="docutils literal notranslate"><span class="pre">.r</span></code> objects and nothing
-else, and with <code class="docutils literal notranslate"><span class="pre">globalOnly</span></code> set it reaches nothing at all. When nothing in
-the patcher listens to the name, the host’s send callback gets the value
-instead, unless it was sent while the patch renders.</p>
+while the patch renders reaches the patcher’s own <code class="docutils literal notranslate"><span class="pre">.r</span></code> objects and the
+host’s send callback, but no other patcher, and with <code class="docutils literal notranslate"><span class="pre">globalOnly</span></code> set it
+reaches no <code class="docutils literal notranslate"><span class="pre">.r</span></code> at all. When nothing in the patcher listens to the name,
+the host’s send callback gets the value instead. A value sent while the patch
+renders reaches the callback shortly after that block, on an engine thread.</p>
 <p><a class="extlink-yse-cpp reference external" href="https://yvanvds.github.io/yse-soundengine/patcher/host_io.html">Talking to the host</a> covers the bus, the send callback, the scope rules
 and the length limits.</p>
 <p><strong>Inlets</strong></p>

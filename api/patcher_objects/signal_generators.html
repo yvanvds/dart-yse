@@ -1133,7 +1133,7 @@ with the patch; the arguments are.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>trigger</p></td>
-<td><p>BUFFER, FLOAT, INT, BANG</p></td>
+<td><p>BUFFER, FLOAT, INT, BANG, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>A bang plays the waveform once; a number plays it scaled by that number; ‘set &lt;values…&gt;’ stores a new waveform of up to 256 values (‘set’ alone is the single-sample impulse again). A signal triggers it at every sample where it moves from 0 to a value that is not 0. A bang or a number lands at the start of the next block; the signal is sample-accurate.</p></td>
 </tr>
@@ -1410,7 +1410,7 @@ patch starts from that again.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>freq</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>Frequency in Hz: a signal, or a number used while no signal is connected. Also takes ‘reset [phase]’, ‘frequency &lt;hz&gt;’, ‘phase &lt;0-1&gt;’, ‘buffer_offset &lt;n&gt;’, ‘buffer_sizeinsamps &lt;n&gt;’, and ‘set [name] [offset]’, ‘setall &lt;name&gt;’ and ‘buffer &lt;name&gt;’ to read another buffer (in the background, from a later block; not saved with the patch).</p></td>
 </tr>
@@ -1530,7 +1530,7 @@ frequency and magnitude smoothing.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>freq</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>Frequency in Hz of the oscillator the index names. A signal sets it sample by sample; a number sets it once while no inlet carries a signal. Also takes ‘set f m f m …’, ‘clear’, ‘silence’, ‘size &lt;n&gt;’, ‘freqsmooth &lt;n&gt;’, ‘magsmooth &lt;n&gt;’ and ‘framesync &lt;0/1&gt;’, and ‘copybuf &lt;buffer&gt; [offset]’ to make the table from a buffer’s first channel (in the background, from a later block; not saved with the patch).</p></td>
 </tr>
@@ -1993,7 +1993,7 @@ saved with the patch.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>freq</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>Frequency in Hz of the oscillator the index names. A signal sets it sample by sample; a number sets it once while no inlet carries a signal. Also takes ‘set f m f m …’, ‘clear’, ‘silence’, ‘size &lt;n&gt;’, ‘freqsmooth &lt;n&gt;’, ‘magsmooth &lt;n&gt;’ and ‘framesync &lt;0/1&gt;’, ‘tabpoints &lt;n&gt;’, and ‘copybuf &lt;buffer&gt; [offset]’ to make the table from a buffer’s first channel (in the background, from a later block; not saved with the patch).</p></td>
 </tr>
@@ -2164,7 +2164,7 @@ anew, so the ramp starts again from <code class="docutils literal notranslate"><
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>freq</p></td>
-<td><p>BUFFER, FLOAT, INT, BANG</p></td>
+<td><p>BUFFER, FLOAT, INT, BANG, LIST</p></td>
 <td><p>any float, note value</p></td>
 <td><p>Frequency in Hz: a signal, or a number used while no signal is connected. A note value such as ‘4n’ or ‘8nt’, or ‘&lt;n&gt; ticks’, sets an interval on the transport clock instead; a number sets it back to 0. Also takes ‘reset’ (jump to phaseoffset), ‘phaseoffset &lt;0-1&gt;’, ‘lock &lt;0/1&gt;’, ‘syncupdate &lt;0/1&gt;’ and bang (take a held frequency now).</p></td>
 </tr>
@@ -2356,7 +2356,7 @@ but are not saved.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>trigger</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>A signal; a ramp starts when it goes from 0 to non-zero (unconnected reads 0). A number sets the duration. ‘duration &lt;ms&gt;’, ‘start &lt;x&gt;’, ‘end &lt;x&gt;’, ‘curve &lt;x&gt;’, ‘mode &lt;0|1&gt;’, ‘reset &lt;0|1&gt;’ and ‘retrigger &lt;0|1&gt;’ set the attributes (not saved); ‘interval &lt;n&gt;’ is accepted and ignored.</p></td>
 </tr>
@@ -2615,7 +2615,7 @@ they are saved with the patch.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>phase</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>0-1</p></td>
 <td><p>The ramp to follow, a signal from 0 to 1 (unconnected reads 0). A number jumps the output to it. ‘goto &lt;value&gt; [&lt;time&gt;]’ jumps now, or when the input reaches time; ‘reset’ restarts in phase on the next input wrap; ‘oneshot &lt;0|1&gt;’; ‘sync &lt;0|1|2&gt;’ or ‘sync &lt;cycle|lock|off&gt;’.</p></td>
 </tr>
@@ -2731,7 +2731,7 @@ analog original does. Frequency, the sync inlet (on the right) and
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>freq</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>0-20000 Hz</p></td>
 <td><p>Frequency in Hz: a signal (FM), or a number used while no signal is connected. Also takes ‘synctrig &lt;x&gt;’, the level the sync signal must rise across.</p></td>
 </tr>
@@ -2855,7 +2855,7 @@ The restart itself is not antialiased.</p></li>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>freq</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>0-20000 Hz</p></td>
 <td><p>Frequency in Hz: a signal (FM), or a number used while no signal is connected. A negative frequency runs the ramp backwards. Also takes ‘synctrig &lt;x&gt;’, the level the sync signal must rise across.</p></td>
 </tr>
@@ -3166,9 +3166,9 @@ settings while it plays but are not saved, and neither is the envelope.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>freq</p></td>
-<td><p>BUFFER, FLOAT</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
 <td><p>0-20000 Hz</p></td>
-<td><p>Oscillator frequency in Hz. Accepts a DSP buffer (FM) or a float.</p></td>
+<td><p>Oscillator frequency in Hz. Accepts a DSP buffer (FM) or a number.</p></td>
 </tr>
 </tbody>
 </table>
@@ -3657,7 +3657,7 @@ not.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>phase</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>0-1</p></td>
 <td><p>The ramp to subdivide, a signal from 0 to 1 (unconnected reads 0). A number sets the subdivisions. ‘div &lt;n&gt;’; ‘pattern &lt;steps…&gt;’ sets step lengths in subdivisions (none clears); ‘prob &lt;chances…&gt;’ sets a chance 0-1 per step (‘prob none’ clears); ‘lockprob &lt;0|1&gt;’; ‘silentmode &lt;0|1&gt;’; ‘syncupdate &lt;0|1|2&gt;’.</p></td>
 </tr>
@@ -3781,7 +3781,7 @@ with the patch.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>phase</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>0-1</p></td>
 <td><p>The ramp to swing, a signal from 0 to 1 (unconnected reads 0). A number sets the swing. ‘swing &lt;value&gt;’; ‘syncupdate &lt;0|1&gt;’.</p></td>
 </tr>
@@ -3946,7 +3946,7 @@ Without a clock of that name the ramp holds and nothing is sent.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>in</p></td>
-<td><p>BUFFER, FLOAT, INT, BANG</p></td>
+<td><p>BUFFER, FLOAT, INT, BANG, LIST</p></td>
 <td><p>signal, bang, 248-252, BPM</p></td>
 <td><p>A click track (a signal with a peak above 0.1 on every beat); a bang is a tap; an int is a MIDI byte (248 tick, 250 start, 251 continue, 252 stop); a float sets the tempo. Takes ‘bpm &lt;x&gt;’, ‘offset &lt;0-1&gt;’, ‘midioffset &lt;0-1&gt;’, ‘ppq &lt;n&gt;’, ‘start’ and ‘stop’ (not saved).</p></td>
 </tr>
@@ -4101,7 +4101,7 @@ are not saved; the arguments are.</p></li>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>interval</p></td>
-<td><p>BUFFER, FLOAT, INT, BANG</p></td>
+<td><p>BUFFER, FLOAT, INT, BANG, LIST</p></td>
 <td><p>0 or more ms</p></td>
 <td><p>Period in milliseconds: a signal, or a number used while no signal is connected. 0 stops the train. A bang restarts the cycle so a pulse begins at the next block. Also takes ‘interval &lt;ms&gt;’, ‘width &lt;0-1&gt;’, ‘phase &lt;0-1&gt;’ and ‘resetmode &lt;0|1&gt;’.</p></td>
 </tr>
@@ -4237,7 +4237,7 @@ mode. <code class="docutils literal notranslate"><span class="pre">lo</span></co
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>phase</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>0-1</p></td>
 <td><p>The phase: a signal, or a number used while no signal is connected. Wrapped into 0-1, or clipped with wrapmode 0. ‘lo &lt;x&gt;’, ‘hi &lt;x&gt;’ and ‘wrapmode &lt;0|1&gt;’ set the range and the wrap mode (not saved).</p></td>
 </tr>
@@ -4368,7 +4368,7 @@ for <code class="docutils literal notranslate"><span class="pre">~saw</span></co
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>freq</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>0-20000 Hz</p></td>
 <td><p>Frequency in Hz: a signal (FM), or a number used while no signal is connected. Also takes ‘synctrig &lt;x&gt;’, the level the sync signal must rise across.</p></td>
 </tr>
@@ -4487,7 +4487,7 @@ the range while it plays, but are not saved with the patch.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>phase</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>0-1</p></td>
 <td><p>The phase, wrapped into 0-1: a signal, or a number used while no signal is connected. ‘lo &lt;x&gt;’ and ‘hi &lt;x&gt;’ set the output range (not saved).</p></td>
 </tr>
@@ -4609,7 +4609,7 @@ and they are saved with the patch.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>phase</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>0-1</p></td>
 <td><p>The ramp to bend, a signal from 0 to 1 (unconnected reads 0). A number sets the curve. ‘curve &lt;value&gt;’; ‘shapemode &lt;0|1&gt;’; ‘syncupdate &lt;0|1&gt;’.</p></td>
 </tr>
@@ -4728,7 +4728,7 @@ are not saved.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>ramp</p></td>
-<td><p>BUFFER, FLOAT, INT, BANG</p></td>
+<td><p>BUFFER, FLOAT, INT, BANG, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>A 0-1 or 1-0 ramp, or a gate: a signal, or a number used while no signal is connected. The rise starts when it leaves 0 or jumps by more than reset; while it is 0 the envelope falls to 0. bang restarts the rise from 0. ‘up &lt;ms&gt;’, ‘down &lt;ms&gt;’, ‘level &lt;x&gt;’ and ‘reset &lt;x&gt;’ set the attributes (not saved).</p></td>
 </tr>

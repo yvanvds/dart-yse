@@ -66,7 +66,7 @@ also counts as 0.
      - Description
    * - 0
      - signal
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any float
      - The signal to average; unconnected it reads as silence. A number sets the averaging interval in samples, clamped to 1 and the maximum. 'bipolar', 'absolute' and 'rms' set the mode, as does 'mode' followed by one of them.
 
@@ -200,7 +200,7 @@ saved with the patch.
      - Description
    * - 0
      - signal
-     - BUFFER, FLOAT, INT, BANG
+     - BUFFER, FLOAT, INT, BANG, LIST
      - any float
      - The signal to store, or a number used while no signal is connected. A bang or 'dump' sends the stored values; 'clear' empties the store; 'write' followed by a file name saves them as text, one value per line.
 
@@ -426,7 +426,7 @@ and does nothing.
      - Description
    * - 0
      - signal
-     - BUFFER
+     - BUFFER, LIST
      - any float
      - The signal to analyse; unconnected it reads as silence. Takes 'size <n>', 'period <n>', 'freqmin <hz>', 'freqmax <hz>', 'threshold <x>', 'onsetamp <x>', 'onsetpitch <semitones>', 'onsetperiod <n>', 'onsetlist <0/1>' and 'tolerance <x>' (not saved).
 
@@ -636,7 +636,7 @@ and sent out. ``clear`` turns the clip indicator off and drops the held peak.
      - Description
    * - 0
      - signal
-     - BUFFER, FLOAT, INT, BANG
+     - BUFFER, FLOAT, INT, BANG, LIST
      - any float
      - The signal to measure; unconnected it reads as silence. A bang sends the latest reading; a number is shown as that reading in dB and sent out. Also takes 'mode <0-5>', 'attack <ms>', 'release <ms>', 'offset <dB>', 'interval <ms>', 'hold <ms>' and 'clear', which turns the clip indicator off and drops the held peak.
 
@@ -726,7 +726,7 @@ starts the integrated loudness, the loudness range and the peaks over.
      - Description
    * - 0
      - signal
-     - BUFFER, FLOAT, INT, BANG
+     - BUFFER, FLOAT, INT, BANG, LIST
      - any float
      - A signal to measure; unconnected it reads as silence. A bang reports; a number picks the channel whose peaks are reported (0 the highest of all) and reports. Also takes 'channel <n>', 'interval <ms>' (0 stops automatic reports) and 'reset', which starts the integrated loudness and the loudness range and the peaks over.
 
@@ -827,7 +827,7 @@ How many LEDs the level lights, and in which colours, is up to the host.
      - Description
    * - 0
      - signal
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any float
      - The signal to measure; unconnected it reads as silence. A number is shown as if a signal with that peak had arrived, and is sent out. Also takes 'interval <ms>', 'hold <ms>' and 'clear', which turns the clip indicator off and drops the held peak.
 
@@ -906,7 +906,7 @@ since the last report.
      - Description
    * - 0
      - signal
-     - BUFFER, FLOAT, INT, BANG
+     - BUFFER, FLOAT, INT, BANG, LIST
      - any float
      - The signal to measure, or a number used while no signal is connected. A bang reports the minimum and maximum so far; 'reset' starts over.
    * - 1
@@ -964,8 +964,10 @@ ms unless the second argument says otherwise, it takes one sample of it and
 sends it out the right outlet. And it generates a signal: the left outlet is
 the last number sent to the left inlet as a constant, ramping to each new
 number over the ramp time, the first argument or the right inlet, in
-milliseconds (0 jumps). A list ``<value> <ramp>`` sets both. The output
-ignores the monitored signal.
+milliseconds (0 jumps). A list ``<value> <ramp>`` sets both. Every number
+starts a new ramp from where the output is, so sending the target of a slow
+fade again with a short ramp time cuts the fade short. The output ignores
+the monitored signal.
 
 The engine keeps the state; the host draws the box. Its GUI value is three
 numbers: the value shown, the display mode and the modes allowed. In monitor
@@ -976,6 +978,12 @@ half of that on or off. ``set`` shows a number without sending it out, and a
 bang in output mode then sends it. ``min`` and ``max`` clamp the numbers; on
 their own they remove the limit. How many decimals to show, and in which
 colours, is up to the host.
+
+The box shows 0 for a value that is not a finite number: an infinite
+sample, after a signal overflowed, or an undefined one (NaN). The right
+outlet sends the sample as it is, so a patch that needs to catch these
+tests that number, or the signal itself: ``~> 3.4e38`` is 1 for positive
+infinity, and ``~!=`` with the same signal in both inlets is 1 for NaN.
 
 .. code-block:: text
 
@@ -1024,7 +1032,7 @@ colours, is up to the host.
      - monitor
      - FLOAT
      - any float
-     - The monitored signal, one sample every update interval, in either mode.
+     - The monitored signal, one sample every update interval, in either mode. An infinite or NaN sample goes out as it is, though the box shows it as 0.
 
 
 **Parameters**
@@ -1093,7 +1101,7 @@ up to there, and several reports in one block send only the last.
      - Description
    * - 0
      - signal
-     - BUFFER, FLOAT, INT, BANG
+     - BUFFER, FLOAT, INT, BANG, LIST
      - any float
      - The signal to measure. A bang reports the peak so far and starts again; a number sets the reporting interval in milliseconds, 0 stops it. Also takes 'interval <ms>' and 'signed <0\|1>'.
 
@@ -1275,7 +1283,7 @@ the host.
      - Description
    * - 0
      - signal
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any float
      - The signal to show, or X when the right inlet has a cord; unconnected it reads as silence. An int (or the whole part of a float) sets calccount. Also takes 'calccount <n>', 'bufsize <n>', 'delay <ms>', 'trigger <0\|1\|2>' and 'triglevel <x>'.
    * - 1
@@ -1359,7 +1367,7 @@ messages.
      - Description
    * - 0
      - signal
-     - BUFFER, FLOAT, INT, BANG
+     - BUFFER, FLOAT, INT, BANG, LIST
      - any float
      - The signal to sample. A bang reports the current value; a non-zero number starts interval reporting and 0 stops it. Also takes 'start', 'stop', 'interval <ms>', 'sampleinterval <samples>' and 'offset <index>'.
    * - 1
@@ -1455,7 +1463,7 @@ scales and the sonogram's scrolling are up to the host.
      - Description
    * - 0
      - signal
-     - BUFFER
+     - BUFFER, LIST
      - any float
      - The signal to analyse; unconnected it reads as silence. Inside a ~pfft, the real part of the bins, from ~fftin's left outlet. Also takes 'interval <ms>', 'phasespect <0\|1>' and 'size <n>'.
    * - 1
@@ -1708,17 +1716,17 @@ that is not a number leaves the output as it was.
      - Description
    * - 0
      - in
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any float
      - The input: a signal, or a number used while no signal is connected. A list of two numbers (low, high) sets the thresholds the other inlets read.
    * - 1
      - low
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any float
      - The low (reset) threshold: at or below it the output turns 0. A number or a signal read per sample (unconnected, the last number sent here or the creation argument). Takes the same list as the left inlet.
    * - 2
      - high
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any float
      - The high (set) threshold: at or above it the output turns 1. A number or a signal read per sample (unconnected, the last number sent here or the creation argument). Takes the same list as the left inlet.
 
@@ -1775,10 +1783,20 @@ the reset.
 
 ``triggermode`` says what counts as passing a value: 0 rising past it, 1
 falling past it, 2 either (the default, for a ``~phasor`` with a positive
-or a negative frequency) and 3 being exactly equal to it, which a ramp
-seldom is. When rising or falling, a sample that lands exactly on a value
-fires on the next sample, the one that moves on from it. The reset of a
-ramp counts as moving on through 1 to 0, not as a fall through every value.
+or a negative frequency) and 3 being exactly equal to it. When rising or
+falling, a sample that lands exactly on a value fires on the next sample,
+the one that moves on from it. The reset of a ramp counts as moving on
+through 1 to 0, not as a fall through every value.
+
+Exactly equal means equal to within 2^-24 of a cycle, the precision of a
+phase sample, with 1 the same as 0. Mode 3 fires only in a cycle where one
+of the ramp's samples lands on a value. A ``~phasor`` whose cycle is a whole
+number of samples, such as 0.5 Hz at 48 kHz (96000 samples), lands on the
+same phases every cycle: it fires every cycle on each value a whole number
+of samples into the cycle (0, 0.25 or 0.1, which is sample 9600) and never on
+any other. At other frequencies the samples drift from cycle to cycle and
+seldom land on a value. Mode 3 suits stepped signals; for an impulse every
+cycle of a ramp, use 0, 1 or 2.
 
 With ``syncupdate 1`` a new list waits for the ramp to wrap, so a rhythm
 changes on the beat. The creation arguments are the first values, with
@@ -1858,9 +1876,17 @@ to 30 or below.
 The elapsed time is counted from the moment the ramp wrapped, between two
 samples if need be, and keeps counting if the ramp slows down or stops. The
 remaining time is a prediction from how fast the ramp moved on its last
-step, so it follows a change of speed at once; while the ramp stands still
-it keeps its last value. At a constant speed the two add up to the length of
-a cycle.
+step, so it follows a slow-down, or a speed-up to at most twice the speed,
+at once; while the ramp stands still it keeps its last value. At a constant
+speed the two add up to the length of a cycle.
+
+A jump of the ramp, such as a number in a ``~phasor``'s right inlet, is not
+taken for a change of speed: a step more than twice as far as the ramp moves
+keeps the speed it had, so the remaining time is the time from the new phase
+to the reset and a "30 ms before the reset" trigger does not fire mid-cycle.
+The elapsed time is then estimated from the new phase. A ramp that really
+speeds up more than twice shows it on the next step too, and the outlets
+follow it one sample late.
 
 A falling ramp, from a ``~phasor`` with a negative frequency, works the same
 way: its cycle starts at 1 and ends at 0. When the ramp turns around without
@@ -1950,7 +1976,7 @@ default, and ``set`` followed by a number changes it.
      - Description
    * - 0
      - in
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any float
      - The input: a signal, or a number used while no signal is connected. 'set <volume>' sets the height of the clicks.
 

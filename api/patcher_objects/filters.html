@@ -891,7 +891,10 @@ files, …) lead to the libYSE documentation, which also has this
 <p>Designs a classic filter and sends it as second-order sections: a list of
 coefficients in sets of five, <code class="docutils literal notranslate"><span class="pre">a0</span> <span class="pre">a1</span> <span class="pre">a2</span> <span class="pre">b1</span> <span class="pre">b2</span></code> per section, which
 <code class="docutils literal notranslate"><span class="pre">~cascade</span></code> runs and <code class="docutils literal notranslate"><span class="pre">.filterdetail</span></code> analyses as they are. Nothing is sent
-until a bang; the settings only change what the next bang designs.</p>
+until a bang; the settings only change what the next bang designs. The overall
+gain is shared evenly between the sections, so even a high order at a low
+cutoff, where that gain is tiny, keeps every coefficient well within what a
+float holds.</p>
 <p>Settings are a word and a value, several in one list if you like, and the
 creation arguments use the same words:</p>
 <ul class="simple">
@@ -973,7 +976,7 @@ a sixth-order bandpass for ~cascade, designed when the patch loads
 <td><p>sections</p></td>
 <td><p>LIST</p></td>
 <td><p>a list of coefficients in sets of five</p></td>
-<td><p>The second-order sections, five coefficients a0 a1 a2 b1 b2 per section, the overall gain in the first; sent when sos_output is on (the default).</p></td>
+<td><p>The second-order sections, five coefficients a0 a1 a2 b1 b2 per section, the overall gain shared evenly between them; sent when sos_output is on (the default).</p></td>
 </tr>
 <tr class="row-odd"><td><p>1</p></td>
 <td><p>details</p></td>
@@ -1202,19 +1205,19 @@ a short burst of diffuse echoes; add stages with other delays to thicken it
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>in</p></td>
-<td><p>BUFFER</p></td>
+<td><p>BUFFER, LIST</p></td>
 <td><p>—</p></td>
 <td><p>The signal to filter (unconnected reads 0). ‘clear’ silences the delay lines; a list of up to two numbers (delay in ms, gain) sets the numbers the other inlets read.</p></td>
 </tr>
 <tr class="row-odd"><td><p>1</p></td>
 <td><p>delay</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>1 sample to the maximum delay</p></td>
 <td><p>The delay in ms, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Fractional delays are interpolated. Clamped to one sample at the least and the maximum delay at the most. ‘clear’ and a list of two numbers act as in the left inlet.</p></td>
 </tr>
 <tr class="row-even"><td><p>2</p></td>
 <td><p>gain</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>-1 to 1</p></td>
 <td><p>The gain, a number or a signal read per sample (unconnected, the last number sent here or the creation argument): how much of each echo feeds back. 0 is a plain delay; at 1 or -1 the filter passes the signal times -gain. Clamped to -1 to 1. ‘clear’ and a list of two numbers act as in the left inlet.</p></td>
 </tr>
@@ -1335,37 +1338,37 @@ a Butterworth lowpass at 4 kHz (44.1 kHz rate); send a new list to move it
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>in</p></td>
-<td><p>BUFFER</p></td>
+<td><p>BUFFER, LIST</p></td>
 <td><p>—</p></td>
 <td><p>The signal to filter (unconnected reads 0). ‘clear’ sets the previous inputs and outputs to 0 (it recovers a filter made to explode); ‘smooth 0’ or ‘smooth 1’ turns the smoothing of number changes off or on; ‘stoke &lt;y1&gt; &lt;y2&gt; &lt;x1&gt; &lt;x2&gt;’ preloads the previous outputs and inputs (missing ones 0); a list of up to five numbers (a0, a1, a2, b1, b2) sets the numbers the coefficient inlets read.</p></td>
 </tr>
 <tr class="row-odd"><td><p>1</p></td>
 <td><p>a0</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>any number</p></td>
 <td><p>The coefficient a0 of the current input, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Takes the same words as the left inlet.</p></td>
 </tr>
 <tr class="row-even"><td><p>2</p></td>
 <td><p>a1</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>any number</p></td>
 <td><p>The coefficient a1 of the previous input, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Takes the same words as the left inlet.</p></td>
 </tr>
 <tr class="row-odd"><td><p>3</p></td>
 <td><p>a2</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>any number</p></td>
 <td><p>The coefficient a2 of the input two samples back, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Takes the same words as the left inlet.</p></td>
 </tr>
 <tr class="row-even"><td><p>4</p></td>
 <td><p>b1</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>any number; stable inside the triangle |b2| &lt; 1, |b1| &lt; 1 + b2</p></td>
 <td><p>The coefficient b1 of the previous output, subtracted, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Takes the same words as the left inlet.</p></td>
 </tr>
 <tr class="row-odd"><td><p>5</p></td>
 <td><p>b2</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>any number; stable inside the triangle |b2| &lt; 1, |b1| &lt; 1 + b2</p></td>
 <td><p>The coefficient b2 of the output two samples back, subtracted, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Takes the same words as the left inlet.</p></td>
 </tr>
@@ -1467,13 +1470,13 @@ unchanged.</p>
 </tr>
 <tr class="row-odd"><td><p>1</p></td>
 <td><p>freq</p></td>
-<td><p>FLOAT</p></td>
+<td><p>FLOAT, INT</p></td>
 <td><p>0-20000 Hz</p></td>
 <td><p>Center frequency in Hz.</p></td>
 </tr>
 <tr class="row-even"><td><p>2</p></td>
 <td><p>Q</p></td>
-<td><p>FLOAT</p></td>
+<td><p>FLOAT, INT</p></td>
 <td><p>0.1-100</p></td>
 <td><p>Resonance / inverse bandwidth — higher narrows the band.</p></td>
 </tr>
@@ -1566,10 +1569,18 @@ is created, so nothing is allocated while it runs; changing it rebuilds the
 object. A list with more sets than that uses only as many as fit. Starting
 coefficients and <code class="docutils literal notranslate"><span class="pre">smooth</span> <span class="pre">0</span></code> may follow (<code class="docutils literal notranslate"><span class="pre">~cascade</span> <span class="pre">2</span></code> and then two sets of
 five).</p>
-<p>A section already running moves to its new coefficients in a straight line over
-64 samples, so a new design does not click; <code class="docutils literal notranslate"><span class="pre">smooth</span> <span class="pre">0</span></code> makes changes apply at
-once, <code class="docutils literal notranslate"><span class="pre">smooth</span> <span class="pre">1</span></code> turns the smoothing back on. A section that starts running
-starts from silence at its coefficients. <code class="docutils literal notranslate"><span class="pre">clear</span></code> sets every coefficient and
+<p>A list with as many sections as are running, each changed only a little, as
+when a cutoff is swept in small steps, moves the running sections to their new
+coefficients in a straight line over 64 samples, so the sweep does not click;
+<code class="docutils literal notranslate"><span class="pre">smooth</span> <span class="pre">0</span></code> makes such changes apply at once, <code class="docutils literal notranslate"><span class="pre">smooth</span> <span class="pre">1</span></code> turns the smoothing
+back on. Any other list, with another number of sections or a section that
+changes a lot (another order, response, topology or band from
+<code class="docutils literal notranslate"><span class="pre">.filterdesign</span></code>), starts every section again from silence at its new
+coefficients, as <code class="docutils literal notranslate"><span class="pre">clear</span></code> followed by the list would. Carrying the old
+sections’ state into a design that filters that differently can make the output
+blow up. A section changes only a little when its gain, how near its poles are
+to 0 Hz, to the Nyquist frequency and to the unit circle, and the same for its
+zeroes, each stay within a factor of two. <code class="docutils literal notranslate"><span class="pre">clear</span></code> sets every coefficient and
 the previous inputs and outputs to 0, which silences the output until the next
 list, which then applies at once. <code class="docutils literal notranslate"><span class="pre">bypass</span> <span class="pre">1</span></code> passes the input unfiltered and
 <code class="docutils literal notranslate"><span class="pre">zero</span> <span class="pre">1</span></code> silences the output, each turned off again with 0; bypass wins over
@@ -1604,13 +1615,13 @@ a fourth-order Butterworth lowpass at 1 kHz (44.1 kHz rate)
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>in</p></td>
-<td><p>BUFFER</p></td>
+<td><p>BUFFER, LIST</p></td>
 <td><p>—</p></td>
 <td><p>The signal to filter (unconnected reads 0). A list of coefficients in sets of five (a0 a1 a2 b1 b2 per section) sets the sections; ‘clear’ sets every coefficient and the previous inputs and outputs to 0; ‘bypass 1’ passes the input unfiltered; ‘zero 1’ silences the output; ‘smooth 0’ or ‘smooth 1’ turns the smoothing of coefficient changes off or on.</p></td>
 </tr>
 <tr class="row-odd"><td><p>1</p></td>
 <td><p>coefficients</p></td>
-<td><p>—</p></td>
+<td><p>LIST</p></td>
 <td><p>up to the number of sections of the creation argument</p></td>
 <td><p>A list of coefficients in sets of five, a0 a1 a2 b1 b2 per section, the first five for the first section; an incomplete last set is ignored. Takes the same words as the left inlet.</p></td>
 </tr>
@@ -1721,13 +1732,13 @@ the same noise with the bass lifted and the treble lowered
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>in</p></td>
-<td><p>BUFFER</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>—</p></td>
 <td><p>The signal to split (unconnected reads 0). ‘clear’ sets the filter state to 0; a number sets the cutoff the right inlet reads.</p></td>
 </tr>
 <tr class="row-odd"><td><p>1</p></td>
 <td><p>cutoff</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>0 to 0.49 * samplerate Hz</p></td>
 <td><p>The cutoff in Hz for both bands, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Clamped to 0.49 times the sample rate; at 0 the lowpass is silent and the highpass passes the input. Takes the same words as the left inlet.</p></td>
 </tr>
@@ -1845,19 +1856,19 @@ a gain that never moves faster than 1 in 2000 samples, whatever is sent
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>in</p></td>
-<td><p>BUFFER</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>—</p></td>
 <td><p>The signal to limit (unconnected reads 0). ‘reset’ sets both limit numbers to 0; a number, or a list of up to two numbers (minimum, maximum), sets the numbers the other inlets read.</p></td>
 </tr>
 <tr class="row-odd"><td><p>1</p></td>
 <td><p>minimum</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>The smallest change per sample, normally negative: the steepest fall. A number or a signal read per sample (unconnected, the last number sent here or the creation argument). Takes the same words as the left inlet.</p></td>
 </tr>
 <tr class="row-even"><td><p>2</p></td>
 <td><p>maximum</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>The largest change per sample, normally positive: the steepest rise. A number or a signal read per sample (unconnected, the last number sent here or the creation argument). Above the minimum, as a rule; below it the output always moves by the maximum. Takes the same words as the left inlet.</p></td>
 </tr>
@@ -1974,7 +1985,7 @@ the first four harmonics of the sawtooth, each on its own outlet
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>in</p></td>
-<td><p>BUFFER</p></td>
+<td><p>BUFFER, LIST</p></td>
 <td><p>—</p></td>
 <td><p>The signal every filter reads (unconnected reads 0), and the messages, indexes from 0: ‘freq &lt;index&gt; &lt;hz&gt;…’, ‘q &lt;index&gt; &lt;q&gt;…’ and ‘gain &lt;index&gt; &lt;gain&gt;…’ set filters from the index on; ‘freqall’, ‘qall’ and ‘gainall’ set every filter; ‘freqratio &lt;first&gt; &lt;ratio&gt;’ spreads the frequencies as first * ratio^i, ‘freqratio &lt;first&gt; H’ as a harmonic series; a list ‘&lt;index&gt; &lt;hz&gt; [&lt;q&gt;]’ sets one filter; ‘clear’ sets every filter’s state to 0.</p></td>
 </tr>
@@ -2122,19 +2133,19 @@ Q to the right inlet of ~filtercoeff
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>frequency</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>0 to samplerate/2 Hz</p></td>
 <td><p>The cutoff or center frequency in Hz, a number or a signal read per sample (unconnected, the last number sent here; 1000 at first). A filter type word (‘lowpass’, ‘peaknotch’, ‘off’ …) sets the type, followed by the frequency and the Q, or the frequency, the gain and the Q for a type with a gain; ‘resamp &lt;n&gt;’ computes on one sample in n; a list of up to three numbers sets the frequency, the gain and the Q.</p></td>
 </tr>
 <tr class="row-odd"><td><p>1</p></td>
 <td><p>gain</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>any number, usually 0-4</p></td>
 <td><p>The linear gain, a number or a signal read per sample (unconnected, the last number sent here; 1 at first). Read by peaknotch, the shelves and the gain types only. Takes the same words as the left inlet.</p></td>
 </tr>
 <tr class="row-even"><td><p>2</p></td>
 <td><p>q</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>0.01-10000</p></td>
 <td><p>The Q, or the slope of a shelf, a number or a signal read per sample (unconnected, the last number sent here; 0.7071 at first). Clamped to 0.01-10000. Takes the same words as the left inlet.</p></td>
 </tr>
@@ -2498,13 +2509,13 @@ a sawtooth turned into an inharmonic, clangorous tone
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>in</p></td>
-<td><p>BUFFER</p></td>
+<td><p>BUFFER, LIST</p></td>
 <td><p>—</p></td>
 <td><p>The signal to shift (unconnected reads 0). ‘clear’ sets the filter state to 0; ‘resetphase’ sets the oscillator phase to 0.</p></td>
 </tr>
 <tr class="row-odd"><td><p>1</p></td>
 <td><p>shift</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>any Hz</p></td>
 <td><p>The shift in Hz, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Negative swaps the outlets. Takes the same words as the left inlet.</p></td>
 </tr>
@@ -2620,7 +2631,7 @@ noise that follows the loudness of the input
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>in</p></td>
-<td><p>BUFFER</p></td>
+<td><p>BUFFER, LIST</p></td>
 <td><p>—</p></td>
 <td><p>The signal to transform (unconnected reads 0). ‘clear’ sets the filter state to 0.</p></td>
 </tr>
@@ -2701,7 +2712,7 @@ the sample rate up, the output is the difference between successive samples.</p>
 </tr>
 <tr class="row-odd"><td><p>1</p></td>
 <td><p>cutoff</p></td>
-<td><p>FLOAT</p></td>
+<td><p>FLOAT, INT</p></td>
 <td><p>0-20000 Hz</p></td>
 <td><p>Cutoff frequency in Hz.</p></td>
 </tr>
@@ -2811,19 +2822,19 @@ a buzzy bass with a resonant edge; sweep the middle inlet for a wah
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>in</p></td>
-<td><p>BUFFER</p></td>
+<td><p>BUFFER, LIST</p></td>
 <td><p>—</p></td>
 <td><p>The signal to filter (unconnected reads 0). ‘clear’ sets the filter state to 0; ‘cutoff &lt;x&gt;’ and ‘resonance &lt;x&gt;’ set the numbers the other inlets read.</p></td>
 </tr>
 <tr class="row-odd"><td><p>1</p></td>
 <td><p>cutoff</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>0 to samplerate/2 Hz</p></td>
 <td><p>The cutoff in Hz, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Clamped to half the sample rate; 0 passes nothing. Takes the same words as the left inlet.</p></td>
 </tr>
 <tr class="row-even"><td><p>2</p></td>
 <td><p>resonance</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>0-1</p></td>
 <td><p>The resonance, a number or a signal read per sample (unconnected, the last number sent here or the creation argument): 0 is a flat roll-off, values toward 1 a sharper peak at the cutoff, clamped to 0.999. Takes the same words as the left inlet.</p></td>
 </tr>
@@ -2923,7 +2934,7 @@ well at low frequencies. From about a sixth of the sample rate up (about
 </tr>
 <tr class="row-odd"><td><p>1</p></td>
 <td><p>cutoff</p></td>
-<td><p>FLOAT</p></td>
+<td><p>FLOAT, INT</p></td>
 <td><p>0-20000 Hz</p></td>
 <td><p>Cutoff frequency in Hz.</p></td>
 </tr>
@@ -3038,13 +3049,13 @@ is not a finite number is skipped. Unconnected, the left inlet reads 0.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>in</p></td>
-<td><p>BUFFER</p></td>
+<td><p>BUFFER, LIST</p></td>
 <td><p>—</p></td>
 <td><p>The signal to filter (unconnected reads 0). ‘hz’, ‘linear’ and ‘radians’ set how the frequency is read; ‘clear’ sets the filter state to 0.</p></td>
 </tr>
 <tr class="row-odd"><td><p>1</p></td>
 <td><p>frequency</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>0 to samplerate/4 Hz, or 0-1</p></td>
 <td><p>The cutoff, a number or a signal read once per block (unconnected, the last number sent here or the creation argument). In hz mode 0 to a quarter of the sample rate; in linear mode 0-1 across that range; in radians mode 0-1 as the filter coefficient. Takes the same words as the left inlet.</p></td>
 </tr>
@@ -3154,19 +3165,19 @@ a notch at 800 Hz in the sawtooth
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>in</p></td>
-<td><p>BUFFER</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>—</p></td>
 <td><p>The signal to filter (unconnected reads 0). ‘clear’ sets the filter state to 0; a number, or a list of up to two numbers (center frequency, Q), sets the numbers the other inlets read.</p></td>
 </tr>
 <tr class="row-odd"><td><p>1</p></td>
 <td><p>frequency</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>0 to samplerate/2 Hz</p></td>
 <td><p>The center frequency in Hz, where the phase is -180 degrees, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Clamped to just inside 0 to half the sample rate. Takes the same words as the left inlet.</p></td>
 </tr>
 <tr class="row-even"><td><p>2</p></td>
 <td><p>q</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>0.01-10000</p></td>
 <td><p>The Q, a number or a signal read per sample (unconnected, the last number sent here or the creation argument): higher turns the phase over a narrower band. Clamped to 0.01-10000. Takes the same words as the left inlet.</p></td>
 </tr>
@@ -3276,19 +3287,19 @@ a gate that opens and closes over 10 ms at 48 kHz, without clicks
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>in</p></td>
-<td><p>BUFFER</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>—</p></td>
 <td><p>The signal to smooth (unconnected reads 0). ‘ramp &lt;n&gt;’ sets both lengths, ‘rampup &lt;n&gt;’ and ‘rampdown &lt;n&gt;’ one each; a number, or a list of up to two numbers (ramp up, ramp down), sets the numbers the other inlets read.</p></td>
 </tr>
 <tr class="row-odd"><td><p>1</p></td>
 <td><p>rampUp</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>1+</p></td>
 <td><p>Ramp-up length in whole samples, used when the input moves above the output: a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Below 1 counts as 1. A ramp keeps the length it started with. Takes the same words as the left inlet.</p></td>
 </tr>
 <tr class="row-even"><td><p>2</p></td>
 <td><p>rampDown</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>1+</p></td>
 <td><p>Ramp-down length in whole samples, used when the input moves to or below the output: a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Below 1 counts as 1. A ramp keeps the length it started with. Takes the same words as the left inlet.</p></td>
 </tr>
@@ -3402,25 +3413,25 @@ a whistling tone at 700 Hz; raise the Q for a purer pitch
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>in</p></td>
-<td><p>BUFFER</p></td>
+<td><p>BUFFER, LIST</p></td>
 <td><p>—</p></td>
 <td><p>The signal to filter (unconnected reads 0). ‘clear’ sets the filter state to 0; ‘gain &lt;x&gt;’, ‘cf &lt;x&gt;’ (or ‘freq &lt;x&gt;’) and ‘q &lt;x&gt;’, or a list of up to three numbers (gain, center frequency, Q), set the numbers the other inlets read.</p></td>
 </tr>
 <tr class="row-odd"><td><p>1</p></td>
 <td><p>gain</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>any number, usually 0-1</p></td>
 <td><p>The gain at the center frequency, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Takes the same words as the left inlet.</p></td>
 </tr>
 <tr class="row-even"><td><p>2</p></td>
 <td><p>cf</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>0 to samplerate/2 Hz</p></td>
 <td><p>The center frequency in Hz, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Clamped to half the sample rate; 0 passes nothing. Takes the same words as the left inlet.</p></td>
 </tr>
 <tr class="row-odd"><td><p>3</p></td>
 <td><p>q</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>0.01-10000</p></td>
 <td><p>The Q, the center frequency over the bandwidth, a number or a signal read per sample (unconnected, the last number sent here or the creation argument): higher is narrower and rings longer. Clamped to 0.01-10000. Takes the same words as the left inlet.</p></td>
 </tr>
@@ -3481,7 +3492,7 @@ a whistling tone at 700 Hz; raise the Q for a purer pitch
 </section>
 <section id="sah">
 <h2><a class="toc-backref" href="#id21" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">~sah</span></code></a><a class="headerlink" href="#sah" title="Link to this heading">#</a></h2>
-<p>Samples its input each time a trigger signal crosses a threshold and holds that value until the next trigger: classic sample-and-hold modulation, or latching one value per step of a ~phasor.</p>
+<p>Samples its input each time a trigger signal crosses a threshold and holds that value until the next trigger: classic sample-and-hold modulation, or, with triggermode 6, latching one value per cycle of a ~phasor.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Dart<span class="colon">:</span></dt>
 <dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Obj.dSah</span></code></p>
@@ -3492,15 +3503,27 @@ a whistling tone at 700 Hz; raise the Q for a purer pitch
 </dl>
 <p>Samples the left inlet each time the trigger signal in the right inlet
 meets the trigger condition, and outputs that value until the next
-trigger. Clocked by a <code class="docutils literal notranslate"><span class="pre">~phasor</span></code> it latches one value per cycle: a stepped
-random melody from noise, or one LFO value per beat. A number in the right
-inlet, <code class="docutils literal notranslate"><span class="pre">thresh</span> <span class="pre">&lt;x&gt;</span></code> or the first creation argument sets the threshold
-(default 0).</p>
+trigger. Clocked by a <code class="docutils literal notranslate"><span class="pre">~phasor</span></code> with <code class="docutils literal notranslate"><span class="pre">triggermode</span> <span class="pre">6</span></code> it latches one
+value per cycle: a stepped random melody from noise, or one LFO value per
+beat. A number in the right inlet, <code class="docutils literal notranslate"><span class="pre">thresh</span> <span class="pre">&lt;x&gt;</span></code> or the first creation
+argument sets the threshold (default 0).</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The defaults, threshold 0 and trigger mode 0, wait for the trigger to
+rise from 0 or below to above 0. A <code class="docutils literal notranslate"><span class="pre">~phasor</span></code> never goes below 0 and
+after a reset it starts just above 0 rather than on it, so with the
+defaults it triggers on its first step only and misses its resets. Use
+<code class="docutils literal notranslate"><span class="pre">triggermode</span> <span class="pre">6</span></code> (<code class="docutils literal notranslate"><span class="pre">~sah</span> <span class="pre">triggermode</span> <span class="pre">6</span></code>), or fall through a threshold
+inside the ramp with <code class="docutils literal notranslate"><span class="pre">~sah</span> <span class="pre">0.5</span> <span class="pre">triggermode</span> <span class="pre">1</span></code>. The defaults suit a
+trigger that starts from 0 or swings below it, such as a gate, a
+<code class="docutils literal notranslate"><span class="pre">~train</span></code> or a sine.</p>
+</div>
 <p><code class="docutils literal notranslate"><span class="pre">triggermode</span></code> sets the condition:</p>
 <ul class="simple">
 <li><p>0, the default: the trigger rises from at or below the threshold to above
-it. On a rising <code class="docutils literal notranslate"><span class="pre">~phasor</span></code> with threshold 0 that is the first sample of
-each cycle after the reset.</p></li>
+it. A rising <code class="docutils literal notranslate"><span class="pre">~phasor</span></code> does that once a cycle for a threshold inside the
+ramp, such as 0.5, half a cycle after the reset; with threshold 0 it
+triggers only where a reset lands exactly on 0, which most do not.</p></li>
 <li><p>1: it falls from at or above the threshold to below it.</p></li>
 <li><p>2: either of the two.</p></li>
 <li><p>3: it is exactly the threshold. Every such sample is taken, so the output
@@ -3518,7 +3541,7 @@ Unconnected, the left inlet reads the last number sent to it and the right
 inlet reads 0. The creation arguments may hold <code class="docutils literal notranslate"><span class="pre">thresh</span></code>, <code class="docutils literal notranslate"><span class="pre">triggermode</span></code>
 and <code class="docutils literal notranslate"><span class="pre">duration</span></code> keywords (<code class="docutils literal notranslate"><span class="pre">~sah</span> <span class="pre">0.5</span> <span class="pre">triggermode</span> <span class="pre">1</span></code>); they are saved with
 the patch, later messages are not.</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~noise] -&gt; [~sah]   right inlet: [~phasor 4]   four new values a second
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~noise] -&gt; [~sah triggermode 6]   right inlet: [~phasor 4]   four new values a second
 </pre></div>
 </div>
 <p><strong>Inlets</strong></p>
@@ -3543,7 +3566,7 @@ the patch, later messages are not.</p>
 <td><p>in</p></td>
 <td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>—</p></td>
-<td><p>The signal to sample (unconnected, the last number sent here, 0 at first). ‘thresh &lt;x&gt;’ sets the threshold; ‘triggermode &lt;0-6&gt;’ (0 rising above the threshold, 1 falling below it, 2 either, 3 equal to it, 4 from zero to nonzero, 5 from nonzero to zero, 6 passing it as a phase, so threshold 0 triggers at each reset of a ~phasor); ‘duration &lt;samples&gt;’ or ‘dur &lt;samples&gt;’ (above 0, the held value lasts that many samples, then 0).</p></td>
+<td><p>The signal to sample (unconnected, the last number sent here, 0 at first). ‘thresh &lt;x&gt;’ sets the threshold; ‘triggermode &lt;0-6&gt;’ (0 rising from at or below the threshold to above it, which a ~phasor’s resets miss at threshold 0, 1 falling below it, 2 either, 3 equal to it, 4 from zero to nonzero, 5 from nonzero to zero, 6 passing it as a phase, so threshold 0 triggers at each reset of a ~phasor); ‘duration &lt;samples&gt;’ or ‘dur &lt;samples&gt;’ (above 0, the held value lasts that many samples, then 0).</p></td>
 </tr>
 <tr class="row-odd"><td><p>1</p></td>
 <td><p>trigger</p></td>
@@ -3790,19 +3813,19 @@ an envelope follower: rises at once, falls slowly
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>in</p></td>
-<td><p>BUFFER</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>—</p></td>
 <td><p>The signal to smooth (unconnected reads 0). ‘reset’ sets the output to 0; ‘slideup &lt;n&gt;’ and ‘slidedown &lt;n&gt;’ set the amounts; a number, or a list of up to two numbers (slide up, slide down), sets the numbers the other inlets read.</p></td>
 </tr>
 <tr class="row-odd"><td><p>1</p></td>
 <td><p>slideUp</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>1+</p></td>
 <td><p>Slide-up amount in samples, used while the input is above the output: a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Below 1 counts as 1. Takes the same words as the left inlet.</p></td>
 </tr>
 <tr class="row-even"><td><p>2</p></td>
 <td><p>slideDown</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>1+</p></td>
 <td><p>Slide-down amount in samples, used while the input is at or below the output: a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Below 1 counts as 1. Takes the same words as the left inlet.</p></td>
 </tr>
@@ -4078,19 +4101,19 @@ a resonant band; sweep the middle inlet, or take the notch from the fourth
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>in</p></td>
-<td><p>BUFFER</p></td>
+<td><p>BUFFER, LIST</p></td>
 <td><p>—</p></td>
 <td><p>The signal to filter (unconnected reads 0). ‘hz’, ‘linear’ and ‘radians’ set how the frequency is read; ‘clear’ sets the filter state to 0; ‘freq &lt;x&gt;’ (or ‘cf &lt;x&gt;’) and ‘q &lt;x&gt;’ (or ‘resonance &lt;x&gt;’), or a list of up to two numbers (frequency, resonance), set the numbers the other inlets read.</p></td>
 </tr>
 <tr class="row-odd"><td><p>1</p></td>
 <td><p>frequency</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>0 to samplerate/4 Hz, or 0-1</p></td>
 <td><p>The center frequency, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). In hz mode 0 to a quarter of the sample rate; in linear mode 0-1 across that range; in radians mode 0-1 as the sine of the frequency in radians per sample. Takes the same words as the left inlet.</p></td>
 </tr>
 <tr class="row-even"><td><p>2</p></td>
 <td><p>resonance</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>0-1</p></td>
 <td><p>The resonance, a number or a signal read per sample (unconnected, the last number sent here or the creation argument): 0 is no peak, 0.5 a Q of 1, 1 a Q of 1000. Clamped to 0-1. Takes the same words as the left inlet.</p></td>
 </tr>
@@ -4178,14 +4201,16 @@ a resonant band; sweep the middle inlet, or take the notch from the fourth
 <dd class="field-even"><p>DSP (audio-rate)</p>
 </dd>
 </dl>
-<p>Unlike <code class="docutils literal notranslate"><span class="pre">~bp</span></code>, the center frequency comes in as a signal, in Hz, so it can
-be swept smoothly or modulated at audio rate. Feed it from <code class="docutils literal notranslate"><span class="pre">~line</span></code> or an
-oscillator scaled to a frequency range.</p>
+<p>Unlike <code class="docutils literal notranslate"><span class="pre">~bp</span></code>, the center frequency, in Hz, can come in as a signal, so it
+can be swept smoothly or modulated at audio rate. Feed it from <code class="docutils literal notranslate"><span class="pre">~line</span></code> or
+an oscillator scaled to a frequency range.</p>
+<p>While no signal is connected to the center inlet, a number sets the center
+frequency instead: the second creation argument, or a number sent to that
+inlet (<code class="docutils literal notranslate"><span class="pre">~vcf</span> <span class="pre">5</span> <span class="pre">1000</span></code> filters at 1000 Hz with sharpness 5). It defaults to
+0 Hz. A connected signal wins over the number.</p>
 <p><code class="docutils literal notranslate"><span class="pre">sharpness</span></code> sets how narrow the band is: higher is narrower. At 0, the
 default, the left outlet passes the input unchanged and the right outlet is
 silent.</p>
-<p>Nothing comes out unless both the audio input and the center frequency are
-connected.</p>
 <p><strong>Inlets</strong></p>
 <div class="pst-scrollable-table-container"><table class="table">
 <colgroup>
@@ -4212,13 +4237,13 @@ connected.</p>
 </tr>
 <tr class="row-odd"><td><p>1</p></td>
 <td><p>center</p></td>
-<td><p>BUFFER, FLOAT</p></td>
+<td><p>BUFFER, FLOAT, INT</p></td>
 <td><p>0-20000 Hz</p></td>
 <td><p>Center frequency in Hz: a signal, or a number used while no signal is connected.</p></td>
 </tr>
 <tr class="row-even"><td><p>2</p></td>
 <td><p>sharpness</p></td>
-<td><p>FLOAT</p></td>
+<td><p>FLOAT, INT</p></td>
 <td><p>0+</p></td>
 <td><p>How narrow the band is: higher is narrower. 0 turns filtering off.</p></td>
 </tr>

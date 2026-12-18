@@ -896,31 +896,31 @@ a buzzing resonance near 440 Hz; sweep the delay with a slow ~cycle
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>in</p></td>
-<td><p>BUFFER</p></td>
+<td><p>BUFFER, LIST</p></td>
 <td><p>—</p></td>
 <td><p>The signal to filter (unconnected reads 0). ‘clear’ silences the delay lines; a list of up to four numbers (delay in ms, a, b, c) sets the numbers the other inlets read.</p></td>
 </tr>
 <tr class="row-odd"><td><p>1</p></td>
 <td><p>delay</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>1 sample to the maximum delay</p></td>
 <td><p>The delay D in ms, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Fractional delays are interpolated. Clamped to one sample at the least and the maximum delay at the most. ‘clear’ and a list act as in the left inlet.</p></td>
 </tr>
 <tr class="row-even"><td><p>2</p></td>
 <td><p>gain</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>—</p></td>
 <td><p>The gain a of the direct input, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). ‘clear’ and a list act as in the left inlet.</p></td>
 </tr>
 <tr class="row-odd"><td><p>3</p></td>
 <td><p>feedforward</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>—</p></td>
 <td><p>The gain b of the input D ms ago, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). ‘clear’ and a list act as in the left inlet.</p></td>
 </tr>
 <tr class="row-even"><td><p>4</p></td>
 <td><p>feedback</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>-1 to 1</p></td>
 <td><p>The gain c of the output D ms ago, a number or a signal read per sample (unconnected, the last number sent here or the creation argument): how much of each echo returns. Clamped to -1 to 1; at 1 or -1 it rings until ‘clear’. ‘clear’ and a list act as in the left inlet.</p></td>
 </tr>
@@ -1043,13 +1043,13 @@ the input, two milliseconds late at 48 kHz
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>in</p></td>
-<td><p>BUFFER</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>—</p></td>
 <td><p>The signal to delay (unconnected reads 0). ‘clear’ silences the line, ‘maxsize &lt;n&gt;’ sets the longest delay in samples (up to the memory) and clears it, ‘ramp &lt;ms&gt;’ sets the crossfade time, and ‘&lt;n&gt;’, ‘&lt;n&gt; samples’, ‘&lt;n&gt; ms’ or ‘delay &lt;time&gt;’ set the delay.</p></td>
 </tr>
 <tr class="row-odd"><td><p>1</p></td>
 <td><p>delay</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>0 to the longest delay</p></td>
 <td><p>The delay time. A number is samples, the fraction dropped, and crossfades over the ramp time; a signal is read per sample in samples, interpolated, and wins while it is connected. Clamped to 0 and the longest delay. Takes the same words as the left inlet.</p></td>
 </tr>
@@ -1210,13 +1210,13 @@ an octave down
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>channel 1</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>The signal of channel 1 (unconnected, the last number sent here, else 0). Takes the attribute messages, as every inlet does.</p></td>
 </tr>
 <tr class="row-odd"><td><p>1</p></td>
 <td><p>shift</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>0.25 to 4, or -2400 to 2400 cents</p></td>
 <td><p>The shift, a ratio (2 an octave up) or, with usecents 1, cents (100 a semitone up): a number or a signal read per sample. Takes pitchshift &lt;ratio&gt;, pitchshiftcent &lt;cents&gt;, quality &lt;basic|good|better|best&gt;, constantlatency, enabled, reportlatency and usecents &lt;0|1&gt;, and getlatency.</p></td>
 </tr>
@@ -1502,7 +1502,7 @@ echo, a comb or a reverb.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>in</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>any signal</p></td>
 <td><p>The signal to record. A number sets the maximum delay in ms (up to the maxdelay argument) and clears the line. Also takes ‘clear’ and ‘freeze &lt;0/1&gt;’.</p></td>
 </tr>
@@ -1613,7 +1613,7 @@ one on.</p></li>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>line, delay 1</p></td>
-<td><p>BUFFER, FLOAT, INT, LIST</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST, LINK</p></td>
 <td><p>one block - the ~tapin’s maximum</p></td>
 <td><p>The link from ~tapin’s outlet, and the delay of tap 1. Delay of tap 1 in ms: a signal (interpolated) or a number (a fixed delay used while no signal is connected). A list sets the fixed delays of several taps.</p></td>
 </tr>
@@ -1717,37 +1717,37 @@ notches from the short path, ringing from the long one
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>in</p></td>
-<td><p>BUFFER</p></td>
+<td><p>BUFFER, LIST</p></td>
 <td><p>—</p></td>
 <td><p>The signal to filter (unconnected reads 0). ‘clear’ silences the delay lines; a list of up to five numbers (feedforward delay, feedback delay, a, b, c) sets the numbers the other inlets read.</p></td>
 </tr>
 <tr class="row-odd"><td><p>1</p></td>
 <td><p>ffdelay</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>1 sample to the maximum delay</p></td>
 <td><p>The feedforward delay F in ms, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Fractional delays are interpolated. Clamped to one sample at the least and the maximum delay at the most. ‘clear’ and a list act as in the left inlet.</p></td>
 </tr>
 <tr class="row-even"><td><p>2</p></td>
 <td><p>fbdelay</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>1 sample to the maximum delay</p></td>
 <td><p>The feedback delay B in ms, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Interpolated and clamped as the feedforward delay. ‘clear’ and a list act as in the left inlet.</p></td>
 </tr>
 <tr class="row-odd"><td><p>3</p></td>
 <td><p>gain</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>—</p></td>
 <td><p>The gain a of the direct input, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). ‘clear’ and a list act as in the left inlet.</p></td>
 </tr>
 <tr class="row-even"><td><p>4</p></td>
 <td><p>feedforward</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>—</p></td>
 <td><p>The gain b of the input F ms ago, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). ‘clear’ and a list act as in the left inlet.</p></td>
 </tr>
 <tr class="row-odd"><td><p>5</p></td>
 <td><p>feedback</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>-1 to 1</p></td>
 <td><p>The gain c of the output B ms ago, a number or a signal read per sample (unconnected, the last number sent here or the creation argument): how much of each echo returns. Clamped to -1 to 1; at 1 or -1 it rings until ‘clear’. ‘clear’ and a list act as in the left inlet.</p></td>
 </tr>

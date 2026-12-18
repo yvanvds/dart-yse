@@ -201,8 +201,15 @@ gives only a name keeps whatever the buffer already holds.
 Every message is carried out in the background, in the order it was sent,
 so the audio never waits for a file. A query answers after the messages sent
 before it. The left outlet bangs when a ``read``, ``replace`` or
-``readagain`` has finished; a file that cannot be read sends nothing. Up to
-four messages can be waiting at once in one patcher; more are ignored.
+``readagain`` has finished; a file that cannot be read sends nothing.
+
+The background work of one patcher goes through four places, shared by every
+object that loads or saves files, and a place stays taken until the next
+audio block has collected its result. A message that finds them all taken
+waits in the ``~buffer`` and moves on at a later block, still in order. Up to
+64 messages can wait in one ``~buffer``. A message sent while 64 are waiting
+is dropped, and a line in the log names the ``~buffer`` and the message.
+Waiting messages move only while the patch renders.
 
 .. code-block:: text
 
@@ -222,7 +229,7 @@ four messages can be waiting at once in one patcher; more are ignored.
      - Description
    * - 0
      - messages
-     - —
+     - LIST
      - —
      - read, replace, readagain, write (writewave, writeaiff, writeflac), clear, fill, apply, normalize, setsize, sizeinsamps, crop, crop_samples, duplicate, sr, and the queries getsamps, getsize, getsr, getchans. Each runs in the background, in the order sent.
 
@@ -329,7 +336,7 @@ them. Messages and numbers are not saved with the patch: a reloaded
      - Description
    * - 0
      - input
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any float
      - The signal filtered, or a number used while no signal is connected. 'clear' sets the filter's input history to 0. 'chan <n>', 'offset <n>' and 'size <n>' change the channel and the taps; 'set <name> [offset] [size]' switches to another buffer from a later block (none of them saved with the patch).
    * - 1
@@ -472,7 +479,7 @@ settings of its arguments.
      - Description
    * - 0
      - speed
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any float
      - The speed to play at, a signal: 1 is normal speed, 2 twice as fast, -1 backward, 0 holds the sample at the position. Unconnected, the speed is 0. A number jumps to that position, in milliseconds into the buffer, and plays from there, also after a stop. Also takes 'setloop <start> <end>', 'startloop' and 'endloop' (jump to a loop point and play), 'stop', 'reset' (the loop is the whole buffer), 'loop <0/1/2>', 'loopinterp <0/1>', 'interptime <ms>', 'loopstart <ms>', 'loopend <ms>' and 'set <name>' (another buffer, from a later block). None of them is saved.
    * - 1
@@ -601,7 +608,7 @@ buffer of its argument.
      - Description
    * - 0
      - index
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - 0 or higher
      - Where to read, in samples from 0: a signal, or a number used while no signal is connected. Below 0 reads the first sample, past the end the last. 'set <name>' switches to another buffer (from a later block; not saved with the patch).
    * - 1
@@ -709,7 +716,7 @@ into ``~info``:
      - Description
    * - 0
      - messages
-     - BANG
+     - BANG, LIST
      - —
      - bang reports on the buffer; set <name> picks another buffer (set alone, none).
 
@@ -850,7 +857,7 @@ reloaded ``~lookup`` uses its arguments.
      - Description
    * - 0
      - input
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - -1 to 1
      - The signal looked up, -1 to 1, or a number used while no signal is connected. Beyond -1 or 1 outputs 0. 'chan <n>', 'offset <n>' and 'size <n>' change the channel and the table; 'set <name>' switches to another buffer from a later block (none of them saved with the patch).
    * - 1
@@ -1089,7 +1096,7 @@ uses the buffer and the settings of its arguments.
      - Description
    * - 0
      - phase
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any float
      - Where in the loop to read, a signal: 0 is the loop start, rising to 1 at the loop end, and a phase outside that wraps round the loop. Unconnected, it is the last number sent, else 0. Also takes 'setloop <start> <end>', 'reset' (the loop is the whole buffer), 'loopinterp <0/1>', 'interptime <ms>', 'loopstart <ms>', 'loopend <ms>' and 'set <name>' (another buffer, from a later block). None of them is saved.
    * - 1
@@ -1243,7 +1250,7 @@ starts stopped.
      - Description
    * - 0
      - position
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - 0 or higher
      - A connected signal is the position to play, in milliseconds into the buffer: rising plays forward, falling backward. Unconnected, a number other than 0 plays the whole buffer and 0 stops. Also takes 'start [start] [end] [duration]' (in ms: from start to end, backward when end comes first, over duration or at normal speed), 'stop', 'pause', 'resume', 'loop <0/1>', 'loopinterp <0/1>', 'interptime <ms>' and 'set <name>' (another buffer, from a later block). None of them is saved.
 
@@ -1359,7 +1366,10 @@ Files are opened in the background; names are found the way the other file
 objects find them (see :yse-cpp:`File input and output <patcher/files.html>`), the host's path resolver
 included. A file that cannot be opened adds nothing. A clip number,
 ``next``, ``pause``, ``resume`` or ``getcontent`` waits until the files sent
-before it are open, so ``[append song.wav, 1(`` plays the song.
+before it are open, so ``[append song.wav, 1(`` plays the song. Messages past
+the patch's four places for background work wait in the ``~playlist``, up to
+64, and move on at later blocks in order; one sent while 64 are waiting is
+dropped, with a line in the log.
 
 **Playing**
 
@@ -1633,7 +1643,11 @@ The arguments are ``name [embed] [quiet]``.
 The answers come out of the left outlet. The right outlet bangs when a change
 has finished. As with ``~buffer``, every message is carried out in the
 background, in the order it was sent; a file that cannot be read sends no
-bang. An answer is limited to 16 KB; lines past that are left out.
+bang. An answer is limited to 16 KB; lines past that are left out. A message
+that finds the patch's four places for background work taken waits in the
+``~polybuffer`` and moves on at a later block, still in order, as it does in
+a ``~buffer``: up to 64 of them, and a message sent while 64 are waiting is
+dropped, with a line in the log.
 
 With ``embed`` 1 the patch saves the collection: the file each buffer was
 loaded from, or the length and channel count of an empty one, never the
@@ -1668,7 +1682,7 @@ on the object do nothing. The host sends the messages instead.
      - Description
    * - 0
      - messages
-     - —
+     - LIST
      - —
      - append <file>, appendempty <ms> <channels>, readfolder <folder>, writetofolder <folder>, clear, send <index> <buffer message> (index 0 is every buffer), and the queries dump, getbufferlist, getcount, getshortname, getsize. Each runs in the background, in the order sent.
 
@@ -1792,7 +1806,7 @@ settings of its arguments.
      - Description
    * - 0
      - signal
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any float
      - The signal to record into channel 1; unconnected it records silence. A number other than 0 starts recording, 0 stops it. Also takes 'append <0/1>', 'loop <0/1>', 'loopstart <ms>', 'loopend <ms>', 'reset' (the whole buffer again) and 'set <name>' (another buffer, from a later block). None of them is saved.
    * - 1
@@ -1912,7 +1926,7 @@ bang.
      - Description
    * - 0
      - messages
-     - BANG
+     - BANG, LIST
      - —
      - open <file> names a sound file and reports on it; bang reports on the last file named.
 
@@ -2154,7 +2168,9 @@ opens them again when they change. The arguments are ``name buffersize``;
 
 A file is checked in the background before its cue is defined; one that
 cannot be opened defines nothing. Without a name there is nothing for an
-``~sfplay`` to find.
+``~sfplay`` to find. Messages past the patch's four places for background
+work wait in the ``~sflist``, up to 64, and move on at later blocks in
+order; one sent while 64 are waiting is dropped, with a line in the log.
 
 .. code-block:: text
 
@@ -2179,7 +2195,7 @@ cannot be opened defines nothing. Without a name there is nothing for an
      - Description
    * - 0
      - messages
-     - —
+     - LIST
      - —
      - 'open <file>' (the file a preload without one uses), 'fclose [file]' (its cues removed; none: the open file), 'preload <cue> [file] [start ms] [end ms] [direction] [speed]', 'preloadn' (the same with start and end from 0 to 1), 'clear [cues]' and 'embed <0/1>'.
 
@@ -2294,7 +2310,11 @@ Files are opened in the background; names are found the way the other file
 objects find them (see :yse-cpp:`File input and output <patcher/files.html>`), the host's path resolver
 included. A number, a list, ``seek``, ``pause`` or ``resume`` waits until the
 files sent before it are open, so ``[open song.wav, 1(`` plays the song. A file
-that cannot be opened changes nothing. To correct its pitch, send it into
+that cannot be opened changes nothing. A message box of more ``preload``
+lines than the patch's four places for background work holds loses none: the
+rest wait in the ``~sfplay``, up to 64, and move on at later blocks in
+order. A message sent while 64 are waiting is dropped, with a line in the
+log. To correct its pitch, send it into
 ``~retune``.
 
 .. code-block:: text
@@ -2469,7 +2489,7 @@ for instance, leaves nothing to record into.
      - Description
    * - 0
      - signal
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any float
      - The signal to record into channel 1; unconnected it records silence. A number other than 0 starts recording into the open file, 0 stops it and closes the file. Also takes 'open <file> [type]', 'start [file] [channels]', 'stop', 'record <ms>', 'loop <ms>', 'samptype <int8\|int16\|int24\|int32\|float32\|float64\|mulaw\|alaw> [swap]', 'bitdepth <bits>', 'beginramp <ms>', 'endramp <ms>', 'dither <0-2>', 'quantization <0/1>', 'nchans <n>' and 'sortloop <0/1>'.
 
@@ -2683,9 +2703,11 @@ the same way: a clock in YSE has a tempo but no meter to count bars by.
 is shifted with the formants, so a voice moved up sounds smaller. Messages
 are not saved with the patch: a reloaded ``~stretch`` uses its argument.
 
-The work for one patcher waits in a queue of four, with the buffer objects'
-loading and editing: a bang sent while four are waiting is ignored. A
-``~stretch`` deleted while working stops.
+The work goes through the patch's four places for background work, shared
+with the buffer objects' loading and editing, and a place stays taken until
+the next audio block has collected its result. A bang sent while all four are
+taken is dropped, and a line in the log says so. A ``~stretch`` deleted while
+working stops.
 
 **Inlets**
 
@@ -2700,7 +2722,7 @@ loading and editing: a bang sent while four are waiting is ignored. A
      - Description
    * - 0
      - messages
-     - BANG
+     - BANG, LIST
      - —
      - bang or apply processes the buffer; cancel stops it; set <name> picks another buffer. Also the attribute messages: stretch, pitchshift, pitchshiftcent, quality, mode, readagain, pitchcorrection, basictuning, slurtime, dictionary <name> (a .dict of markers mapping source times to destination times), followglobaltempo, originaltempo, originallength, transport and progress_enable.
 
@@ -2823,7 +2845,7 @@ trigger. Messages and numbers are not saved with the patch: a reloaded
      - Description
    * - 0
      - input
-     - BUFFER, FLOAT, INT, BANG
+     - BUFFER, FLOAT, INT, BANG, LIST
      - any float
      - The signal recorded, all the time; unconnected it records silence. A bang copies the most recent samples into the fragment at the next block; a number sets how many a trigger copies. 'clear' sets the recording and the fragment to 0; 'maxsize <n>' holds the size to n (within the first argument); 'polarity <0\|1>' picks negative or positive triggers; 'ampvar <0-1>' varies each trigger's gain at random; 'dropout <%>' and 'repeat <%>' are the chances that a trigger silences the outputs or keeps the old fragment; 'setbuf <name> [offset] [chan]' writes the fragment into a buffer. None of them is saved with the patch.
    * - 1
@@ -2938,7 +2960,7 @@ the buffer and uses the settings of its arguments.
      - Description
    * - 0
      - input
-     - BUFFER, FLOAT, INT, BANG
+     - BUFFER, FLOAT, INT, BANG, LIST
      - any float
      - A signal, or a number used while no signal is connected. In inputmode 0 the index to read, in 1 and 2 a trigger. 'bang' jumps to a random entry; 'goto <index>', 'next' and 'prev' move the position. 'interp', 'extend', 'inmap', 'outscale', 'inputmode', 'triggermode', 'range' and 'signed' set the attributes, 'name <name>' or 'set <name>' switches buffers (none of them saved with the patch).
 
@@ -3244,8 +3266,10 @@ message or audio block. ``chanoffset`` picks the channel, from 1.
 ``crop`` keeps only the selection, ``normalize [peak]`` scales the buffer so
 its largest sample is ``peak`` (1 by default), and ``replacebuffercontents
 <file>`` reads a sound file into it. They run in the background, in the
-order sent, in the same queue of four as the buffer objects' work; the
-display then shows the whole buffer.
+order sent, through the same four places for background work as the buffer
+objects' work; the display then shows the whole buffer. An edit that finds
+them all taken waits in the ``~waveform``, up to 64, and moves on at a later
+block; one sent while 64 are waiting is dropped, with a line in the log.
 
 Every parameter can also be sent as a message by its name. Messages are not
 saved with the patch: a reloaded ``~waveform`` uses its arguments.

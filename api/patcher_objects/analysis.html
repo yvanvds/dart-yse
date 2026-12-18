@@ -918,7 +918,7 @@ also counts as 0.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>signal</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>The signal to average; unconnected it reads as silence. A number sets the averaging interval in samples, clamped to 1 and the maximum. ‘bipolar’, ‘absolute’ and ‘rms’ set the mode, as does ‘mode’ followed by one of them.</p></td>
 </tr>
@@ -1099,7 +1099,7 @@ saved with the patch.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>signal</p></td>
-<td><p>BUFFER, FLOAT, INT, BANG</p></td>
+<td><p>BUFFER, FLOAT, INT, BANG, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>The signal to store, or a number used while no signal is connected. A bang or ‘dump’ sends the stored values; ‘clear’ empties the store; ‘write’ followed by a file name saves them as text, one value per line.</p></td>
 </tr>
@@ -1388,7 +1388,7 @@ and does nothing.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>signal</p></td>
-<td><p>BUFFER</p></td>
+<td><p>BUFFER, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>The signal to analyse; unconnected it reads as silence. Takes ‘size &lt;n&gt;’, ‘period &lt;n&gt;’, ‘freqmin &lt;hz&gt;’, ‘freqmax &lt;hz&gt;’, ‘threshold &lt;x&gt;’, ‘onsetamp &lt;x&gt;’, ‘onsetpitch &lt;semitones&gt;’, ‘onsetperiod &lt;n&gt;’, ‘onsetlist &lt;0/1&gt;’ and ‘tolerance &lt;x&gt;’ (not saved).</p></td>
 </tr>
@@ -1663,7 +1663,7 @@ and sent out. <code class="docutils literal notranslate"><span class="pre">clear
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>signal</p></td>
-<td><p>BUFFER, FLOAT, INT, BANG</p></td>
+<td><p>BUFFER, FLOAT, INT, BANG, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>The signal to measure; unconnected it reads as silence. A bang sends the latest reading; a number is shown as that reading in dB and sent out. Also takes ‘mode &lt;0-5&gt;’, ‘attack &lt;ms&gt;’, ‘release &lt;ms&gt;’, ‘offset &lt;dB&gt;’, ‘interval &lt;ms&gt;’, ‘hold &lt;ms&gt;’ and ‘clear’, which turns the clip indicator off and drops the held peak.</p></td>
 </tr>
@@ -1783,7 +1783,7 @@ starts the integrated loudness, the loudness range and the peaks over.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>signal</p></td>
-<td><p>BUFFER, FLOAT, INT, BANG</p></td>
+<td><p>BUFFER, FLOAT, INT, BANG, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>A signal to measure; unconnected it reads as silence. A bang reports; a number picks the channel whose peaks are reported (0 the highest of all) and reports. Also takes ‘channel &lt;n&gt;’, ‘interval &lt;ms&gt;’ (0 stops automatic reports) and ‘reset’, which starts the integrated loudness and the loudness range and the peaks over.</p></td>
 </tr>
@@ -1916,7 +1916,7 @@ How many LEDs the level lights, and in which colours, is up to the host.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>signal</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>The signal to measure; unconnected it reads as silence. A number is shown as if a signal with that peak had arrived, and is sent out. Also takes ‘interval &lt;ms&gt;’, ‘hold &lt;ms&gt;’ and ‘clear’, which turns the clip indicator off and drops the held peak.</p></td>
 </tr>
@@ -2024,7 +2024,7 @@ since the last report.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>signal</p></td>
-<td><p>BUFFER, FLOAT, INT, BANG</p></td>
+<td><p>BUFFER, FLOAT, INT, BANG, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>The signal to measure, or a number used while no signal is connected. A bang reports the minimum and maximum so far; ‘reset’ starts over.</p></td>
 </tr>
@@ -2100,8 +2100,10 @@ ms unless the second argument says otherwise, it takes one sample of it and
 sends it out the right outlet. And it generates a signal: the left outlet is
 the last number sent to the left inlet as a constant, ramping to each new
 number over the ramp time, the first argument or the right inlet, in
-milliseconds (0 jumps). A list <code class="docutils literal notranslate"><span class="pre">&lt;value&gt;</span> <span class="pre">&lt;ramp&gt;</span></code> sets both. The output
-ignores the monitored signal.</p>
+milliseconds (0 jumps). A list <code class="docutils literal notranslate"><span class="pre">&lt;value&gt;</span> <span class="pre">&lt;ramp&gt;</span></code> sets both. Every number
+starts a new ramp from where the output is, so sending the target of a slow
+fade again with a short ramp time cuts the fade short. The output ignores
+the monitored signal.</p>
 <p>The engine keeps the state; the host draws the box. Its GUI value is three
 numbers: the value shown, the display mode and the modes allowed. In monitor
 mode (2, the default) the box shows the monitored sample, in output mode (1)
@@ -2111,6 +2113,11 @@ half of that on or off. <code class="docutils literal notranslate"><span class="
 bang in output mode then sends it. <code class="docutils literal notranslate"><span class="pre">min</span></code> and <code class="docutils literal notranslate"><span class="pre">max</span></code> clamp the numbers; on
 their own they remove the limit. How many decimals to show, and in which
 colours, is up to the host.</p>
+<p>The box shows 0 for a value that is not a finite number: an infinite
+sample, after a signal overflowed, or an undefined one (NaN). The right
+outlet sends the sample as it is, so a patch that needs to catch these
+tests that number, or the signal itself: <code class="docutils literal notranslate"><span class="pre">~&gt;</span> <span class="pre">3.4e38</span></code> is 1 for positive
+infinity, and <code class="docutils literal notranslate"><span class="pre">~!=</span></code> with the same signal in both inlets is 1 for NaN.</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[.f] -&gt; [~number 50 100 1] -&gt; [~number] -&gt; [.f]   ramps in 50 ms, then shows it
 </pre></div>
 </div>
@@ -2175,7 +2182,7 @@ colours, is up to the host.</p>
 <td><p>monitor</p></td>
 <td><p>FLOAT</p></td>
 <td><p>any float</p></td>
-<td><p>The monitored signal, one sample every update interval, in either mode.</p></td>
+<td><p>The monitored signal, one sample every update interval, in either mode. An infinite or NaN sample goes out as it is, though the box shows it as 0.</p></td>
 </tr>
 </tbody>
 </table>
@@ -2265,7 +2272,7 @@ up to there, and several reports in one block send only the last.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>signal</p></td>
-<td><p>BUFFER, FLOAT, INT, BANG</p></td>
+<td><p>BUFFER, FLOAT, INT, BANG, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>The signal to measure. A bang reports the peak so far and starts again; a number sets the reporting interval in milliseconds, 0 stops it. Also takes ‘interval &lt;ms&gt;’ and ‘signed &lt;0|1&gt;’.</p></td>
 </tr>
@@ -2492,7 +2499,7 @@ the host.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>signal</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>The signal to show, or X when the right inlet has a cord; unconnected it reads as silence. An int (or the whole part of a float) sets calccount. Also takes ‘calccount &lt;n&gt;’, ‘bufsize &lt;n&gt;’, ‘delay &lt;ms&gt;’, ‘trigger &lt;0|1|2&gt;’ and ‘triglevel &lt;x&gt;’.</p></td>
 </tr>
@@ -2600,7 +2607,7 @@ number past the end of the block reports the last sample.</p></li>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>signal</p></td>
-<td><p>BUFFER, FLOAT, INT, BANG</p></td>
+<td><p>BUFFER, FLOAT, INT, BANG, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>The signal to sample. A bang reports the current value; a non-zero number starts interval reporting and 0 stops it. Also takes ‘start’, ‘stop’, ‘interval &lt;ms&gt;’, ‘sampleinterval &lt;samples&gt;’ and ‘offset &lt;index&gt;’.</p></td>
 </tr>
@@ -2724,7 +2731,7 @@ scales and the sonogram’s scrolling are up to the host.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>signal</p></td>
-<td><p>BUFFER</p></td>
+<td><p>BUFFER, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>The signal to analyse; unconnected it reads as silence. Inside a ~pfft, the real part of the bins, from ~fftin’s left outlet. Also takes ‘interval &lt;ms&gt;’, ‘phasespect &lt;0|1&gt;’ and ‘size &lt;n&gt;’.</p></td>
 </tr>
@@ -3053,19 +3060,19 @@ that is not a number leaves the output as it was.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>in</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>The input: a signal, or a number used while no signal is connected. A list of two numbers (low, high) sets the thresholds the other inlets read.</p></td>
 </tr>
 <tr class="row-odd"><td><p>1</p></td>
 <td><p>low</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>The low (reset) threshold: at or below it the output turns 0. A number or a signal read per sample (unconnected, the last number sent here or the creation argument). Takes the same list as the left inlet.</p></td>
 </tr>
 <tr class="row-even"><td><p>2</p></td>
 <td><p>high</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>The high (set) threshold: at or above it the output turns 1. A number or a signal read per sample (unconnected, the last number sent here or the creation argument). Takes the same list as the left inlet.</p></td>
 </tr>
@@ -3144,10 +3151,19 @@ list holds up to 64 values, and each is a phase, so 1 is the same as 0:
 the reset.</p>
 <p><code class="docutils literal notranslate"><span class="pre">triggermode</span></code> says what counts as passing a value: 0 rising past it, 1
 falling past it, 2 either (the default, for a <code class="docutils literal notranslate"><span class="pre">~phasor</span></code> with a positive
-or a negative frequency) and 3 being exactly equal to it, which a ramp
-seldom is. When rising or falling, a sample that lands exactly on a value
-fires on the next sample, the one that moves on from it. The reset of a
-ramp counts as moving on through 1 to 0, not as a fall through every value.</p>
+or a negative frequency) and 3 being exactly equal to it. When rising or
+falling, a sample that lands exactly on a value fires on the next sample,
+the one that moves on from it. The reset of a ramp counts as moving on
+through 1 to 0, not as a fall through every value.</p>
+<p>Exactly equal means equal to within 2^-24 of a cycle, the precision of a
+phase sample, with 1 the same as 0. Mode 3 fires only in a cycle where one
+of the ramp’s samples lands on a value. A <code class="docutils literal notranslate"><span class="pre">~phasor</span></code> whose cycle is a whole
+number of samples, such as 0.5 Hz at 48 kHz (96000 samples), lands on the
+same phases every cycle: it fires every cycle on each value a whole number
+of samples into the cycle (0, 0.25 or 0.1, which is sample 9600) and never on
+any other. At other frequencies the samples drift from cycle to cycle and
+seldom land on a value. Mode 3 suits stepped signals; for an impulse every
+cycle of a ramp, use 0, 1 or 2.</p>
 <p>With <code class="docutils literal notranslate"><span class="pre">syncupdate</span> <span class="pre">1</span></code> a new list waits for the ramp to wrap, so a rhythm
 changes on the beat. The creation arguments are the first values, with
 <code class="docutils literal notranslate"><span class="pre">triggermode</span> <span class="pre">&lt;n&gt;</span></code> and <code class="docutils literal notranslate"><span class="pre">syncupdate</span> <span class="pre">&lt;n&gt;</span></code> among them if needed; they are
@@ -3253,9 +3269,16 @@ to 30 or below.</p>
 <p>The elapsed time is counted from the moment the ramp wrapped, between two
 samples if need be, and keeps counting if the ramp slows down or stops. The
 remaining time is a prediction from how fast the ramp moved on its last
-step, so it follows a change of speed at once; while the ramp stands still
-it keeps its last value. At a constant speed the two add up to the length of
-a cycle.</p>
+step, so it follows a slow-down, or a speed-up to at most twice the speed,
+at once; while the ramp stands still it keeps its last value. At a constant
+speed the two add up to the length of a cycle.</p>
+<p>A jump of the ramp, such as a number in a <code class="docutils literal notranslate"><span class="pre">~phasor</span></code>’s right inlet, is not
+taken for a change of speed: a step more than twice as far as the ramp moves
+keeps the speed it had, so the remaining time is the time from the new phase
+to the reset and a “30 ms before the reset” trigger does not fire mid-cycle.
+The elapsed time is then estimated from the new phase. A ramp that really
+speeds up more than twice shows it on the next step too, and the outlets
+follow it one sample late.</p>
 <p>A falling ramp, from a <code class="docutils literal notranslate"><span class="pre">~phasor</span></code> with a negative frequency, works the same
 way: its cycle starts at 1 and ends at 0. When the ramp turns around without
 wrapping, or first starts to move, the elapsed time is estimated from its
@@ -3368,7 +3391,7 @@ default, and <code class="docutils literal notranslate"><span class="pre">set</s
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>in</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>The input: a signal, or a number used while no signal is connected. ‘set &lt;volume&gt;’ sets the height of the clicks.</p></td>
 </tr>

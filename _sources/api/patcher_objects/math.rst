@@ -4977,7 +4977,7 @@ Adds up its input sample by sample and outputs the running sum: turns a constant
      - Description
    * - 0
      - in
-     - BUFFER, FLOAT, INT, BANG
+     - BUFFER, FLOAT, INT, BANG, LIST
      - any float
      - The signal summed: a signal, or a number used while no signal is connected. A bang sets the sum to 0; 'set <x>' sets it to x.
    * - 1
@@ -5939,7 +5939,7 @@ Bitwise and of the input with a mask or a second signal: a bit stays 1 only wher
      - Description
    * - 0
      - in
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any float
      - The input: a signal, or a number used while no signal is connected. 'bits' and up to 32 ones and zeros (most significant first) set the mask; 'mode 0-3' sets the mode.
    * - 1
@@ -6008,7 +6008,7 @@ Inverts every bit of the input. Samples are 32-bit floats: in mode 0 the raw bit
      - Description
    * - 0
      - in
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any float
      - The input: a signal, or a number used while no signal is connected. 'mode 0' or 'mode 1' sets the mode.
 
@@ -6068,7 +6068,7 @@ Bitwise or of the input with a mask or a second signal: a bit is 1 where either 
      - Description
    * - 0
      - in
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any float
      - The input: a signal, or a number used while no signal is connected. 'bits' and up to 32 ones and zeros (most significant first) set the mask; 'mode 0-3' sets the mode.
    * - 1
@@ -6182,7 +6182,7 @@ Shifts the bits of the input: positive shifts left, negative right. Samples are 
      - Description
    * - 0
      - in
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any float
      - The input: a signal, or a number used while no signal is connected. 'shift n' sets the shift, 'mode 0' or 'mode 1' the mode.
 
@@ -6246,7 +6246,7 @@ Bitwise exclusive-or of the input with a mask or a second signal: a bit is 1 whe
      - Description
    * - 0
      - in
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any float
      - The input: a signal, or a number used while no signal is connected. 'bits' and up to 32 ones and zeros (most significant first) set the mask; 'mode 0-3' sets the mode.
    * - 1
@@ -6889,7 +6889,7 @@ Converts a frequency in Hz to a MIDI note number at signal rate. The inverse of 
      - Description
    * - 0
      - in
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any float
      - A frequency in Hz: a signal, or a number used while no signal is connected. 'base <Hz>' and 'ref <note>' retune.
 
@@ -7198,7 +7198,7 @@ Converts a MIDI note number to a frequency in Hz at signal rate, for pitch-modul
      - Description
    * - 0
      - in
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any float
      - A MIDI note number, fractions allowed: a signal, or a number used while no signal is connected. 'base <Hz>' and 'ref <note>' retune.
 
@@ -7496,7 +7496,7 @@ rate.
      - Description
    * - 0
      - in
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any float
      - The signal to keep in range, or a number used while no signal is connected (unconnected reads 0). 'mode fold', 'mode wrap' or 'mode clip' (or 'mode 0' to 'mode 2') sets the mode; 'range' with two numbers sets both limits.
    * - 1
@@ -7639,7 +7639,7 @@ Rounds the input to a multiple of the step: a step of 1, the default, rounds to 
      - Description
    * - 0
      - in
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any float
      - The input: a signal, or a number used while no signal is connected. 'nearest 1' rounds to the nearest multiple, 'nearest 0' rounds down.
    * - 1
@@ -7793,7 +7793,7 @@ between samples, so the result is the same at any sample rate.
      - Description
    * - 0
      - in
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any float
      - The signal to map, or a number used while no signal is connected (unconnected reads 0). 'classic 0', 'classic 1' or 'classic 2' sets the formula.
    * - 1

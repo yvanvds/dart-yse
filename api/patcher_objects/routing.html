@@ -2439,7 +2439,7 @@ tone across in 20 ms
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>outlet</p></td>
-<td><p>BUFFER, FLOAT, INT, BANG</p></td>
+<td><p>BUFFER, FLOAT, INT, BANG, LIST</p></td>
 <td><p>0 or more</p></td>
 <td><p>The open outlet, from 1, as a number (truncated) or a signal read per sample; 0 or less closes every outlet, above the count opens the last. Unconnected, the last number sent here. ‘next’ or bang opens the next outlet, wrapping; ‘ramptime &lt;ms&gt;’ crossfades each switch over that time (0, the default, switches hard); ‘stepmode 1’ makes each whole-number change of the signal open the next outlet.</p></td>
 </tr>
@@ -2823,7 +2823,7 @@ send 1, 2 or 3 to change the waveform with a 50 ms crossfade
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>input</p></td>
-<td><p>BUFFER, FLOAT, INT, BANG</p></td>
+<td><p>BUFFER, FLOAT, INT, BANG, LIST</p></td>
 <td><p>0 or more</p></td>
 <td><p>The open input, from 1, as a number (truncated) or a signal read per sample; 0 or less closes every input, above the count opens the last. Unconnected, the last number sent here. ‘next’ or bang opens the next input, wrapping; ‘ramptime &lt;ms&gt;’ crossfades each switch over that time (0, the default, switches hard); ‘stepmode 1’ makes each whole-number change of the signal open the next input.</p></td>
 </tr>

@@ -79,27 +79,27 @@ number reads as 0. Unconnected, the left inlet reads 0.
      - Description
    * - 0
      - in
-     - BUFFER
+     - BUFFER, LIST
      - —
      - The signal to filter (unconnected reads 0). 'clear' silences the delay lines; a list of up to four numbers (delay in ms, a, b, c) sets the numbers the other inlets read.
    * - 1
      - delay
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - 1 sample to the maximum delay
      - The delay D in ms, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Fractional delays are interpolated. Clamped to one sample at the least and the maximum delay at the most. 'clear' and a list act as in the left inlet.
    * - 2
      - gain
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - —
      - The gain a of the direct input, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). 'clear' and a list act as in the left inlet.
    * - 3
      - feedforward
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - —
      - The gain b of the input D ms ago, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). 'clear' and a list act as in the left inlet.
    * - 4
      - feedback
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - -1 to 1
      - The gain c of the output D ms ago, a number or a signal read per sample (unconnected, the last number sent here or the creation argument): how much of each echo returns. Clamped to -1 to 1; at 1 or -1 it rings until 'clear'. 'clear' and a list act as in the left inlet.
 
@@ -194,12 +194,12 @@ refused. For echoes that repeat, use ``~tapin`` and ``~tapout`` or
      - Description
    * - 0
      - in
-     - BUFFER
+     - BUFFER, FLOAT, INT, LIST
      - —
      - The signal to delay (unconnected reads 0). 'clear' silences the line, 'maxsize <n>' sets the longest delay in samples (up to the memory) and clears it, 'ramp <ms>' sets the crossfade time, and '<n>', '<n> samples', '<n> ms' or 'delay <time>' set the delay.
    * - 1
      - delay
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - 0 to the longest delay
      - The delay time. A number is samples, the fraction dropped, and crossfades over the ramp time; a signal is read per sample in samples, interpolated, and wins while it is connected. Clamped to 0 and the longest delay. Takes the same words as the left inlet.
 
@@ -321,12 +321,12 @@ move with the pitch, so a voice shifted up sounds smaller.
      - Description
    * - 0
      - channel 1
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any float
      - The signal of channel 1 (unconnected, the last number sent here, else 0). Takes the attribute messages, as every inlet does.
    * - 1
      - shift
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - 0.25 to 4, or -2400 to 2400 cents
      - The shift, a ratio (2 an octave up) or, with usecents 1, cents (100 a semitone up): a number or a signal read per sample. Takes pitchshift <ratio>, pitchshiftcent <cents>, quality <basic\|good\|better\|best>, constantlatency, enabled, reportlatency and usecents <0\|1>, and getlatency.
 
@@ -551,7 +551,7 @@ echo, a comb or a reverb.
      - Description
    * - 0
      - in
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any signal
      - The signal to record. A number sets the maximum delay in ms (up to the maxdelay argument) and clears the line. Also takes 'clear' and 'freeze <0/1>'.
 
@@ -633,7 +633,7 @@ argument is one tap with its own delay inlet and output, so
      - Description
    * - 0
      - line, delay 1
-     - BUFFER, FLOAT, INT, LIST
+     - BUFFER, FLOAT, INT, LIST, LINK
      - one block - the ~tapin's maximum
      - The link from ~tapin's outlet, and the delay of tap 1. Delay of tap 1 in ms: a signal (interpolated) or a number (a fixed delay used while no signal is connected). A list sets the fixed delays of several taps.
 
@@ -711,32 +711,32 @@ numbers in that order; ``clear`` silences the lines.
      - Description
    * - 0
      - in
-     - BUFFER
+     - BUFFER, LIST
      - —
      - The signal to filter (unconnected reads 0). 'clear' silences the delay lines; a list of up to five numbers (feedforward delay, feedback delay, a, b, c) sets the numbers the other inlets read.
    * - 1
      - ffdelay
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - 1 sample to the maximum delay
      - The feedforward delay F in ms, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Fractional delays are interpolated. Clamped to one sample at the least and the maximum delay at the most. 'clear' and a list act as in the left inlet.
    * - 2
      - fbdelay
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - 1 sample to the maximum delay
      - The feedback delay B in ms, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Interpolated and clamped as the feedforward delay. 'clear' and a list act as in the left inlet.
    * - 3
      - gain
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - —
      - The gain a of the direct input, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). 'clear' and a list act as in the left inlet.
    * - 4
      - feedforward
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - —
      - The gain b of the input F ms ago, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). 'clear' and a list act as in the left inlet.
    * - 5
      - feedback
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - -1 to 1
      - The gain c of the output B ms ago, a number or a signal read per sample (unconnected, the last number sent here or the creation argument): how much of each echo returns. Clamped to -1 to 1; at 1 or -1 it rings until 'clear'. 'clear' and a list act as in the left inlet.
 

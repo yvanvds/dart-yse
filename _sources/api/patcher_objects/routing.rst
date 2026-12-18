@@ -1223,7 +1223,7 @@ arguments, which are saved with the patch; later messages are not.
      - Description
    * - 0
      - outlet
-     - BUFFER, FLOAT, INT, BANG
+     - BUFFER, FLOAT, INT, BANG, LIST
      - 0 or more
      - The open outlet, from 1, as a number (truncated) or a signal read per sample; 0 or less closes every outlet, above the count opens the last. Unconnected, the last number sent here. 'next' or bang opens the next outlet, wrapping; 'ramptime <ms>' crossfades each switch over that time (0, the default, switches hard); 'stepmode 1' makes each whole-number change of the signal open the next outlet.
    * - 1
@@ -1528,7 +1528,7 @@ An input with nothing connected is silent.
      - Description
    * - 0
      - input
-     - BUFFER, FLOAT, INT, BANG
+     - BUFFER, FLOAT, INT, BANG, LIST
      - 0 or more
      - The open input, from 1, as a number (truncated) or a signal read per sample; 0 or less closes every input, above the count opens the last. Unconnected, the last number sent here. 'next' or bang opens the next input, wrapping; 'ramptime <ms>' crossfades each switch over that time (0, the default, switches hard); 'stepmode 1' makes each whole-number change of the signal open the next input.
    * - 1

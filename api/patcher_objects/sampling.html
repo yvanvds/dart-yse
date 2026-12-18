@@ -1083,8 +1083,14 @@ them.</p></li>
 <p>Every message is carried out in the background, in the order it was sent,
 so the audio never waits for a file. A query answers after the messages sent
 before it. The left outlet bangs when a <code class="docutils literal notranslate"><span class="pre">read</span></code>, <code class="docutils literal notranslate"><span class="pre">replace</span></code> or
-<code class="docutils literal notranslate"><span class="pre">readagain</span></code> has finished; a file that cannot be read sends nothing. Up to
-four messages can be waiting at once in one patcher; more are ignored.</p>
+<code class="docutils literal notranslate"><span class="pre">readagain</span></code> has finished; a file that cannot be read sends nothing.</p>
+<p>The background work of one patcher goes through four places, shared by every
+object that loads or saves files, and a place stays taken until the next
+audio block has collected its result. A message that finds them all taken
+waits in the <code class="docutils literal notranslate"><span class="pre">~buffer</span></code> and moves on at a later block, still in order. Up to
+64 messages can wait in one <code class="docutils literal notranslate"><span class="pre">~buffer</span></code>. A message sent while 64 are waiting
+is dropped, and a line in the log names the <code class="docutils literal notranslate"><span class="pre">~buffer</span></code> and the message.
+Waiting messages move only while the patch renders.</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~buffer drums kit.wav]       loads kit.wav when the patch opens
 [~buffer scratch 2000 2]      two seconds of silence, in stereo
 </pre></div>
@@ -1109,7 +1115,7 @@ four messages can be waiting at once in one patcher; more are ignored.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>messages</p></td>
-<td><p>—</p></td>
+<td><p>LIST</p></td>
 <td><p>—</p></td>
 <td><p>read, replace, readagain, write (writewave, writeaiff, writeflac), clear, fill, apply, normalize, setsize, sizeinsamps, crop, crop_samples, duplicate, sr, and the queries getsamps, getsize, getsr, getchans. Each runs in the background, in the order sent.</p></td>
 </tr>
@@ -1245,7 +1251,7 @@ them. Messages and numbers are not saved with the patch: a reloaded
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>input</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>The signal filtered, or a number used while no signal is connected. ‘clear’ sets the filter’s input history to 0. ‘chan &lt;n&gt;’, ‘offset &lt;n&gt;’ and ‘size &lt;n&gt;’ change the channel and the taps; ‘set &lt;name&gt; [offset] [size]’ switches to another buffer from a later block (none of them saved with the patch).</p></td>
 </tr>
@@ -1420,7 +1426,7 @@ settings of its arguments.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>speed</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>The speed to play at, a signal: 1 is normal speed, 2 twice as fast, -1 backward, 0 holds the sample at the position. Unconnected, the speed is 0. A number jumps to that position, in milliseconds into the buffer, and plays from there, also after a stop. Also takes ‘setloop &lt;start&gt; &lt;end&gt;’, ‘startloop’ and ‘endloop’ (jump to a loop point and play), ‘stop’, ‘reset’ (the loop is the whole buffer), ‘loop &lt;0/1/2&gt;’, ‘loopinterp &lt;0/1&gt;’, ‘interptime &lt;ms&gt;’, ‘loopstart &lt;ms&gt;’, ‘loopend &lt;ms&gt;’ and ‘set &lt;name&gt;’ (another buffer, from a later block). None of them is saved.</p></td>
 </tr>
@@ -1584,7 +1590,7 @@ buffer of its argument.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>index</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>0 or higher</p></td>
 <td><p>Where to read, in samples from 0: a signal, or a number used while no signal is connected. Below 0 reads the first sample, past the end the last. ‘set &lt;name&gt;’ switches to another buffer (from a later block; not saved with the patch).</p></td>
 </tr>
@@ -1721,7 +1727,7 @@ into <code class="docutils literal notranslate"><span class="pre">~info</span></
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>messages</p></td>
-<td><p>BANG</p></td>
+<td><p>BANG, LIST</p></td>
 <td><p>—</p></td>
 <td><p>bang reports on the buffer; set &lt;name&gt; picks another buffer (set alone, none).</p></td>
 </tr>
@@ -1898,7 +1904,7 @@ reloaded <code class="docutils literal notranslate"><span class="pre">~lookup</s
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>input</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>-1 to 1</p></td>
 <td><p>The signal looked up, -1 to 1, or a number used while no signal is connected. Beyond -1 or 1 outputs 0. ‘chan &lt;n&gt;’, ‘offset &lt;n&gt;’ and ‘size &lt;n&gt;’ change the channel and the table; ‘set &lt;name&gt;’ switches to another buffer from a later block (none of them saved with the patch).</p></td>
 </tr>
@@ -2200,7 +2206,7 @@ uses the buffer and the settings of its arguments.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>phase</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>Where in the loop to read, a signal: 0 is the loop start, rising to 1 at the loop end, and a phase outside that wraps round the loop. Unconnected, it is the last number sent, else 0. Also takes ‘setloop &lt;start&gt; &lt;end&gt;’, ‘reset’ (the loop is the whole buffer), ‘loopinterp &lt;0/1&gt;’, ‘interptime &lt;ms&gt;’, ‘loopstart &lt;ms&gt;’, ‘loopend &lt;ms&gt;’ and ‘set &lt;name&gt;’ (another buffer, from a later block). None of them is saved.</p></td>
 </tr>
@@ -2387,7 +2393,7 @@ starts stopped.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>position</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>0 or higher</p></td>
 <td><p>A connected signal is the position to play, in milliseconds into the buffer: rising plays forward, falling backward. Unconnected, a number other than 0 plays the whole buffer and 0 stops. Also takes ‘start [start] [end] [duration]’ (in ms: from start to end, backward when end comes first, over duration or at normal speed), ‘stop’, ‘pause’, ‘resume’, ‘loop &lt;0/1&gt;’, ‘loopinterp &lt;0/1&gt;’, ‘interptime &lt;ms&gt;’ and ‘set &lt;name&gt;’ (another buffer, from a later block). None of them is saved.</p></td>
 </tr>
@@ -2529,7 +2535,10 @@ Without a value the clip follows the object’s again.</p></li>
 objects find them (see <a class="extlink-yse-cpp reference external" href="https://yvanvds.github.io/yse-soundengine/patcher/files.html">File input and output</a>), the host’s path resolver
 included. A file that cannot be opened adds nothing. A clip number,
 <code class="docutils literal notranslate"><span class="pre">next</span></code>, <code class="docutils literal notranslate"><span class="pre">pause</span></code>, <code class="docutils literal notranslate"><span class="pre">resume</span></code> or <code class="docutils literal notranslate"><span class="pre">getcontent</span></code> waits until the files sent
-before it are open, so <code class="docutils literal notranslate"><span class="pre">[append</span> <span class="pre">song.wav,</span> <span class="pre">1(</span></code> plays the song.</p>
+before it are open, so <code class="docutils literal notranslate"><span class="pre">[append</span> <span class="pre">song.wav,</span> <span class="pre">1(</span></code> plays the song. Messages past
+the patch’s four places for background work wait in the <code class="docutils literal notranslate"><span class="pre">~playlist</span></code>, up to
+64, and move on at later blocks in order; one sent while 64 are waiting is
+dropped, with a line in the log.</p>
 <p><strong>Playing</strong></p>
 <ul class="simple">
 <li><p>A number plays that clip from the start of its selection; <code class="docutils literal notranslate"><span class="pre">0</span></code> stops.</p></li>
@@ -2858,7 +2867,11 @@ memory the samples take.</p></li>
 <p>The answers come out of the left outlet. The right outlet bangs when a change
 has finished. As with <code class="docutils literal notranslate"><span class="pre">~buffer</span></code>, every message is carried out in the
 background, in the order it was sent; a file that cannot be read sends no
-bang. An answer is limited to 16 KB; lines past that are left out.</p>
+bang. An answer is limited to 16 KB; lines past that are left out. A message
+that finds the patch’s four places for background work taken waits in the
+<code class="docutils literal notranslate"><span class="pre">~polybuffer</span></code> and moves on at a later block, still in order, as it does in
+a <code class="docutils literal notranslate"><span class="pre">~buffer</span></code>: up to 64 of them, and a message sent while 64 are waiting is
+dropped, with a line in the log.</p>
 <p>With <code class="docutils literal notranslate"><span class="pre">embed</span></code> 1 the patch saves the collection: the file each buffer was
 loaded from, or the length and channel count of an empty one, never the
 samples. Opening the patch loads them again, in the same order. If the
@@ -2896,7 +2909,7 @@ on the object do nothing. The host sends the messages instead.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>messages</p></td>
-<td><p>—</p></td>
+<td><p>LIST</p></td>
 <td><p>—</p></td>
 <td><p>append &lt;file&gt;, appendempty &lt;ms&gt; &lt;channels&gt;, readfolder &lt;folder&gt;, writetofolder &lt;folder&gt;, clear, send &lt;index&gt; &lt;buffer message&gt; (index 0 is every buffer), and the queries dump, getbufferlist, getcount, getshortname, getsize. Each runs in the background, in the order sent.</p></td>
 </tr>
@@ -3049,7 +3062,7 @@ settings of its arguments.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>signal</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>The signal to record into channel 1; unconnected it records silence. A number other than 0 starts recording, 0 stops it. Also takes ‘append &lt;0/1&gt;’, ‘loop &lt;0/1&gt;’, ‘loopstart &lt;ms&gt;’, ‘loopend &lt;ms&gt;’, ‘reset’ (the whole buffer again) and ‘set &lt;name&gt;’ (another buffer, from a later block). None of them is saved.</p></td>
 </tr>
@@ -3204,7 +3217,7 @@ bang.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>messages</p></td>
-<td><p>BANG</p></td>
+<td><p>BANG, LIST</p></td>
 <td><p>—</p></td>
 <td><p>open &lt;file&gt; names a sound file and reports on it; bang reports on the last file named.</p></td>
 </tr>
@@ -3506,7 +3519,9 @@ loads, unless the name already has cues by then.</p></li>
 </ul>
 <p>A file is checked in the background before its cue is defined; one that
 cannot be opened defines nothing. Without a name there is nothing for an
-<code class="docutils literal notranslate"><span class="pre">~sfplay</span></code> to find.</p>
+<code class="docutils literal notranslate"><span class="pre">~sfplay</span></code> to find. Messages past the patch’s four places for background
+work wait in the <code class="docutils literal notranslate"><span class="pre">~sflist</span></code>, up to 64, and move on at later blocks in
+order; one sent while 64 are waiting is dropped, with a line in the log.</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[preload 2 drums.wav 0 500, preload 3 drums.wav 500 1000(
 |
 [~sflist beats]
@@ -3536,7 +3551,7 @@ cannot be opened defines nothing. Without a name there is nothing for an
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>messages</p></td>
-<td><p>—</p></td>
+<td><p>LIST</p></td>
 <td><p>—</p></td>
 <td><p>‘open &lt;file&gt;’ (the file a preload without one uses), ‘fclose [file]’ (its cues removed; none: the open file), ‘preload &lt;cue&gt; [file] [start ms] [end ms] [direction] [speed]’, ‘preloadn’ (the same with start and end from 0 to 1), ‘clear [cues]’ and ‘embed &lt;0/1&gt;’.</p></td>
 </tr>
@@ -3661,7 +3676,11 @@ saved by the <code class="docutils literal notranslate"><span class="pre">~sflis
 objects find them (see <a class="extlink-yse-cpp reference external" href="https://yvanvds.github.io/yse-soundengine/patcher/files.html">File input and output</a>), the host’s path resolver
 included. A number, a list, <code class="docutils literal notranslate"><span class="pre">seek</span></code>, <code class="docutils literal notranslate"><span class="pre">pause</span></code> or <code class="docutils literal notranslate"><span class="pre">resume</span></code> waits until the
 files sent before it are open, so <code class="docutils literal notranslate"><span class="pre">[open</span> <span class="pre">song.wav,</span> <span class="pre">1(</span></code> plays the song. A file
-that cannot be opened changes nothing. To correct its pitch, send it into
+that cannot be opened changes nothing. A message box of more <code class="docutils literal notranslate"><span class="pre">preload</span></code>
+lines than the patch’s four places for background work holds loses none: the
+rest wait in the <code class="docutils literal notranslate"><span class="pre">~sfplay</span></code>, up to 64, and move on at later blocks in
+order. A message sent while 64 are waiting is dropped, with a line in the
+log. To correct its pitch, send it into
 <code class="docutils literal notranslate"><span class="pre">~retune</span></code>.</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[open speech.wav, preload 2 1500 3000(
 |
@@ -3871,7 +3890,7 @@ for instance, leaves nothing to record into.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>signal</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>The signal to record into channel 1; unconnected it records silence. A number other than 0 starts recording into the open file, 0 stops it and closes the file. Also takes ‘open &lt;file&gt; [type]’, ‘start [file] [channels]’, ‘stop’, ‘record &lt;ms&gt;’, ‘loop &lt;ms&gt;’, ‘samptype &lt;int8|int16|int24|int32|float32|float64|mulaw|alaw&gt; [swap]’, ‘bitdepth &lt;bits&gt;’, ‘beginramp &lt;ms&gt;’, ‘endramp &lt;ms&gt;’, ‘dither &lt;0-2&gt;’, ‘quantization &lt;0/1&gt;’, ‘nchans &lt;n&gt;’ and ‘sortloop &lt;0/1&gt;’.</p></td>
 </tr>
@@ -4108,9 +4127,11 @@ the same way: a clock in YSE has a tempo but no meter to count bars by.</p>
 <p><code class="docutils literal notranslate"><span class="pre">formant</span></code> and <code class="docutils literal notranslate"><span class="pre">formantcorrection</span></code> are accepted and do nothing: the pitch
 is shifted with the formants, so a voice moved up sounds smaller. Messages
 are not saved with the patch: a reloaded <code class="docutils literal notranslate"><span class="pre">~stretch</span></code> uses its argument.</p>
-<p>The work for one patcher waits in a queue of four, with the buffer objects’
-loading and editing: a bang sent while four are waiting is ignored. A
-<code class="docutils literal notranslate"><span class="pre">~stretch</span></code> deleted while working stops.</p>
+<p>The work goes through the patch’s four places for background work, shared
+with the buffer objects’ loading and editing, and a place stays taken until
+the next audio block has collected its result. A bang sent while all four are
+taken is dropped, and a line in the log says so. A <code class="docutils literal notranslate"><span class="pre">~stretch</span></code> deleted while
+working stops.</p>
 <p><strong>Inlets</strong></p>
 <div class="pst-scrollable-table-container"><table class="table">
 <colgroup>
@@ -4131,7 +4152,7 @@ loading and editing: a bang sent while four are waiting is ignored. A
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>messages</p></td>
-<td><p>BANG</p></td>
+<td><p>BANG, LIST</p></td>
 <td><p>—</p></td>
 <td><p>bang or apply processes the buffer; cancel stops it; set &lt;name&gt; picks another buffer. Also the attribute messages: stretch, pitchshift, pitchshiftcent, quality, mode, readagain, pitchcorrection, basictuning, slurtime, dictionary &lt;name&gt; (a .dict of markers mapping source times to destination times), followglobaltempo, originaltempo, originallength, transport and progress_enable.</p></td>
 </tr>
@@ -4282,7 +4303,7 @@ trigger. Messages and numbers are not saved with the patch: a reloaded
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>input</p></td>
-<td><p>BUFFER, FLOAT, INT, BANG</p></td>
+<td><p>BUFFER, FLOAT, INT, BANG, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>The signal recorded, all the time; unconnected it records silence. A bang copies the most recent samples into the fragment at the next block; a number sets how many a trigger copies. ‘clear’ sets the recording and the fragment to 0; ‘maxsize &lt;n&gt;’ holds the size to n (within the first argument); ‘polarity &lt;0|1&gt;’ picks negative or positive triggers; ‘ampvar &lt;0-1&gt;’ varies each trigger’s gain at random; ‘dropout &lt;%&gt;’ and ‘repeat &lt;%&gt;’ are the chances that a trigger silences the outputs or keeps the old fragment; ‘setbuf &lt;name&gt; [offset] [chan]’ writes the fragment into a buffer. None of them is saved with the patch.</p></td>
 </tr>
@@ -4426,7 +4447,7 @@ the buffer and uses the settings of its arguments.</p>
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>input</p></td>
-<td><p>BUFFER, FLOAT, INT, BANG</p></td>
+<td><p>BUFFER, FLOAT, INT, BANG, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>A signal, or a number used while no signal is connected. In inputmode 0 the index to read, in 1 and 2 a trigger. ‘bang’ jumps to a random entry; ‘goto &lt;index&gt;’, ‘next’ and ‘prev’ move the position. ‘interp’, ‘extend’, ‘inmap’, ‘outscale’, ‘inputmode’, ‘triggermode’, ‘range’ and ‘signed’ set the attributes, ‘name &lt;name&gt;’ or ‘set &lt;name&gt;’ switches buffers (none of them saved with the patch).</p></td>
 </tr>
@@ -4792,8 +4813,10 @@ message or audio block. <code class="docutils literal notranslate"><span class="
 <p><code class="docutils literal notranslate"><span class="pre">crop</span></code> keeps only the selection, <code class="docutils literal notranslate"><span class="pre">normalize</span> <span class="pre">[peak]</span></code> scales the buffer so
 its largest sample is <code class="docutils literal notranslate"><span class="pre">peak</span></code> (1 by default), and <code class="docutils literal notranslate"><span class="pre">replacebuffercontents</span>
 <span class="pre">&lt;file&gt;</span></code> reads a sound file into it. They run in the background, in the
-order sent, in the same queue of four as the buffer objects’ work; the
-display then shows the whole buffer.</p>
+order sent, through the same four places for background work as the buffer
+objects’ work; the display then shows the whole buffer. An edit that finds
+them all taken waits in the <code class="docutils literal notranslate"><span class="pre">~waveform</span></code>, up to 64, and moves on at a later
+block; one sent while 64 are waiting is dropped, with a line in the log.</p>
 <p>Every parameter can also be sent as a message by its name. Messages are not
 saved with the patch: a reloaded <code class="docutils literal notranslate"><span class="pre">~waveform</span></code> uses its arguments.</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[~buffer drums]

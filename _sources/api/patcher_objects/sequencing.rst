@@ -618,7 +618,7 @@ Messages are not saved with the patch; the argument is.
      - Description
    * - 0
      - phase
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - 0-1
      - The phase over the whole sequence, clamped to 0-1 (a ~phasor); a number while no signal is connected. Also takes 'pitch', 'amplitude', 'curve', 'attack', 'decay' and 'pos', each '<step> <value>', 'length <n>' and 'repeatpos <v> ...'.
 

@@ -1768,7 +1768,7 @@ Messages are not saved with the patch; the arguments are.
      - Description
    * - 0
      - enable
-     - BUFFER, FLOAT, INT, BANG
+     - BUFFER, FLOAT, INT, BANG, LIST
      - any
      - A signal counts while it is not 0. bang restarts from the initial value; an int sets it and restarts; a float, 'min <n>' and 'set <n>' set it without a restart; 'stop' stops; '<initial> <limit> <enable>' sets all three.
    * - 1

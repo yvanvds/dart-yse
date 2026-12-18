@@ -935,7 +935,7 @@ a mix held under control without the kick pumping it, 2 ms late
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>left</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>The left signal (unconnected, the last number sent here, else 0). Takes threshold &lt;dB&gt;, ratio &lt;n&gt;, attack &lt;ms&gt;, release &lt;ms&gt;, makeup &lt;dB&gt;, detector &lt;0|1&gt;, mix &lt;0-1&gt;, bypass &lt;0|1&gt;, range &lt;dB&gt;, smoothgain &lt;ms&gt;, freezelevel &lt;0|1&gt;, progressiverelease &lt;0|1&gt;, ngenabled &lt;0|1&gt;, ngthreshold &lt;dB&gt;, delay &lt;ms&gt;, sidechainfilterenabled &lt;0|1&gt;, sidechainfilterfreq &lt;Hz&gt;, channelcoupling &lt;0|1&gt;, meters &lt;0|1&gt;, meterrate &lt;ms&gt; and meterdata.</p></td>
 </tr>
@@ -1230,7 +1230,7 @@ a stereo master limiter holding both channels under -1 dB, 64 samples late
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>channel 1</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>The signal of channel 1 (unconnected, the last number sent here, else 0). Takes the settings as messages: threshold &lt;dB&gt;, release &lt;ms&gt;, lookahead &lt;samples&gt;, preamp &lt;dB&gt;, postamp &lt;dB&gt;, mode &lt;0|1&gt;, dcblock &lt;0|1&gt;, bypass &lt;0|1&gt;, and clear.</p></td>
 </tr>
@@ -1367,7 +1367,7 @@ a mix held together, the lowest band held hardest, 2 dB louder overall
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>left</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>The left signal (unconnected, the last number sent here, else 0). Takes the settings as messages: threshold, ratio, attack, release, makeup, drive and level &lt;value&gt; (every band, or one with its number after the word: threshold2 &lt;dB&gt;), freq1-freq4 &lt;Hz&gt;, output &lt;dB&gt;, detector &lt;0|1&gt;, bypass &lt;0|1&gt;, meters &lt;0|1&gt;, meterrate &lt;ms&gt;, and meterdata.</p></td>
 </tr>
@@ -1511,13 +1511,13 @@ a quiet input brought up so its loudest moment so far is at 0.8
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>in</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>The signal to normalize (unconnected reads 0). A number sets the peak, the largest input amplitude so far. ‘reset’ sets the peak to 0.000001, ‘reset &lt;peak&gt;’ to that value.</p></td>
 </tr>
 <tr class="row-odd"><td><p>1</p></td>
 <td><p>amplitude</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>The amplitude the peak is scaled to, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Negative inverts the signal. Takes ‘reset’ as the left inlet does.</p></td>
 </tr>
@@ -1632,7 +1632,7 @@ a louder master held under -0.3 dB, with the gain reduction shown in a number bo
 <tbody>
 <tr class="row-even"><td><p>0</p></td>
 <td><p>left</p></td>
-<td><p>BUFFER, FLOAT, INT</p></td>
+<td><p>BUFFER, FLOAT, INT, LIST</p></td>
 <td><p>any float</p></td>
 <td><p>The left signal (unconnected, the last number sent here, else 0). Takes threshold &lt;dB&gt;, ingain &lt;dB&gt;, outgain &lt;dB&gt;, mode &lt;0|1&gt;, bypass &lt;0|1&gt;, meters &lt;0|1&gt;, meterrate &lt;ms&gt; and meterdata.</p></td>
 </tr>

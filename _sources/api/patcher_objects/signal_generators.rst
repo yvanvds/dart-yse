@@ -220,7 +220,7 @@ with the patch; the arguments are.
      - Description
    * - 0
      - trigger
-     - BUFFER, FLOAT, INT, BANG
+     - BUFFER, FLOAT, INT, BANG, LIST
      - any float
      - A bang plays the waveform once; a number plays it scaled by that number; 'set <values...>' stores a new waveform of up to 256 values ('set' alone is the single-sample impulse again). A signal triggers it at every sample where it moves from 0 to a value that is not 0. A bang or a number lands at the start of the next block; the signal is sample-accurate.
 
@@ -435,7 +435,7 @@ patch starts from that again.
      - Description
    * - 0
      - freq
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any float
      - Frequency in Hz: a signal, or a number used while no signal is connected. Also takes 'reset [phase]', 'frequency <hz>', 'phase <0-1>', 'buffer_offset <n>', 'buffer_sizeinsamps <n>', and 'set [name] [offset]', 'setall <name>' and 'buffer <name>' to read another buffer (in the background, from a later block; not saved with the patch).
    * - 1
@@ -523,7 +523,7 @@ frequency and magnitude smoothing.
      - Description
    * - 0
      - freq
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any float
      - Frequency in Hz of the oscillator the index names. A signal sets it sample by sample; a number sets it once while no inlet carries a signal. Also takes 'set f m f m ...', 'clear', 'silence', 'size <n>', 'freqsmooth <n>', 'magsmooth <n>' and 'framesync <0/1>', and 'copybuf <buffer> [offset]' to make the table from a buffer's first channel (in the background, from a later block; not saved with the patch).
    * - 1
@@ -886,7 +886,7 @@ saved with the patch.
      - Description
    * - 0
      - freq
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any float
      - Frequency in Hz of the oscillator the index names. A signal sets it sample by sample; a number sets it once while no inlet carries a signal. Also takes 'set f m f m ...', 'clear', 'silence', 'size <n>', 'freqsmooth <n>', 'magsmooth <n>' and 'framesync <0/1>', 'tabpoints <n>', and 'copybuf <buffer> [offset]' to make the table from a buffer's first channel (in the background, from a later block; not saved with the patch).
    * - 1
@@ -1022,7 +1022,7 @@ goes back to a frequency in Hz.
      - Description
    * - 0
      - freq
-     - BUFFER, FLOAT, INT, BANG
+     - BUFFER, FLOAT, INT, BANG, LIST
      - any float, note value
      - Frequency in Hz: a signal, or a number used while no signal is connected. A note value such as '4n' or '8nt', or '<n> ticks', sets an interval on the transport clock instead; a number sets it back to 0. Also takes 'reset' (jump to phaseoffset), 'phaseoffset <0-1>', 'lock <0/1>', 'syncupdate <0/1>' and bang (take a held frequency now).
    * - 1
@@ -1174,7 +1174,7 @@ but are not saved.
      - Description
    * - 0
      - trigger
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any float
      - A signal; a ramp starts when it goes from 0 to non-zero (unconnected reads 0). A number sets the duration. 'duration <ms>', 'start <x>', 'end <x>', 'curve <x>', 'mode <0\|1>', 'reset <0\|1>' and 'retrigger <0\|1>' set the attributes (not saved); 'interval <n>' is accepted and ignored.
    * - 1
@@ -1371,7 +1371,7 @@ they are saved with the patch.
      - Description
    * - 0
      - phase
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - 0-1
      - The ramp to follow, a signal from 0 to 1 (unconnected reads 0). A number jumps the output to it. 'goto <value> [<time>]' jumps now, or when the input reaches time; 'reset' restarts in phase on the next input wrap; 'oneshot <0\|1>'; 'sync <0\|1\|2>' or 'sync <cycle\|lock\|off>'.
    * - 1
@@ -1456,7 +1456,7 @@ analog original does. Frequency, the sync inlet (on the right) and
      - Description
    * - 0
      - freq
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - 0-20000 Hz
      - Frequency in Hz: a signal (FM), or a number used while no signal is connected. Also takes 'synctrig <x>', the level the sync signal must rise across.
    * - 1
@@ -1548,7 +1548,7 @@ Without an argument the frequency is 440 Hz.
      - Description
    * - 0
      - freq
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - 0-20000 Hz
      - Frequency in Hz: a signal (FM), or a number used while no signal is connected. A negative frequency runs the ramp backwards. Also takes 'synctrig <x>', the level the sync signal must rise across.
    * - 1
@@ -1771,9 +1771,9 @@ Audio-rate sine oscillator. Frequency can be set with a float or modulated with 
      - Description
    * - 0
      - freq
-     - BUFFER, FLOAT
+     - BUFFER, FLOAT, INT
      - 0-20000 Hz
-     - Oscillator frequency in Hz. Accepts a DSP buffer (FM) or a float.
+     - Oscillator frequency in Hz. Accepts a DSP buffer (FM) or a number.
 
 
 **Outlets**
@@ -2158,7 +2158,7 @@ not.
      - Description
    * - 0
      - phase
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - 0-1
      - The ramp to subdivide, a signal from 0 to 1 (unconnected reads 0). A number sets the subdivisions. 'div <n>'; 'pattern <steps...>' sets step lengths in subdivisions (none clears); 'prob <chances...>' sets a chance 0-1 per step ('prob none' clears); 'lockprob <0\|1>'; 'silentmode <0\|1>'; 'syncupdate <0\|1\|2>'.
 
@@ -2252,7 +2252,7 @@ with the patch.
      - Description
    * - 0
      - phase
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - 0-1
      - The ramp to swing, a signal from 0 to 1 (unconnected reads 0). A number sets the swing. 'swing <value>'; 'syncupdate <0\|1>'.
 
@@ -2388,7 +2388,7 @@ Without a clock of that name the ramp holds and nothing is sent.
      - Description
    * - 0
      - in
-     - BUFFER, FLOAT, INT, BANG
+     - BUFFER, FLOAT, INT, BANG, LIST
      - signal, bang, 248-252, BPM
      - A click track (a signal with a peak above 0.1 on every beat); a bang is a tap; an int is a MIDI byte (248 tick, 250 start, 251 continue, 252 stop); a float sets the tempo. Takes 'bpm <x>', 'offset <0-1>', 'midioffset <0-1>', 'ppq <n>', 'start' and 'stop' (not saved).
 
@@ -2507,7 +2507,7 @@ several pulses in one block are one bang.
      - Description
    * - 0
      - interval
-     - BUFFER, FLOAT, INT, BANG
+     - BUFFER, FLOAT, INT, BANG, LIST
      - 0 or more ms
      - Period in milliseconds: a signal, or a number used while no signal is connected. 0 stops the train. A bang restarts the cycle so a pulse begins at the next block. Also takes 'interval <ms>', 'width <0-1>', 'phase <0-1>' and 'resetmode <0\|1>'.
    * - 1
@@ -2610,7 +2610,7 @@ mode. ``lo``, ``hi`` and ``wrapmode`` messages are not saved with the patch.
      - Description
    * - 0
      - phase
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - 0-1
      - The phase: a signal, or a number used while no signal is connected. Wrapped into 0-1, or clipped with wrapmode 0. 'lo <x>', 'hi <x>' and 'wrapmode <0\|1>' set the range and the wrap mode (not saved).
    * - 1
@@ -2707,7 +2707,7 @@ for ``~saw``.
      - Description
    * - 0
      - freq
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - 0-20000 Hz
      - Frequency in Hz: a signal (FM), or a number used while no signal is connected. Also takes 'synctrig <x>', the level the sync signal must rise across.
    * - 1
@@ -2796,7 +2796,7 @@ the range while it plays, but are not saved with the patch.
      - Description
    * - 0
      - phase
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - 0-1
      - The phase, wrapped into 0-1: a signal, or a number used while no signal is connected. 'lo <x>' and 'hi <x>' set the output range (not saved).
    * - 1
@@ -2890,7 +2890,7 @@ and they are saved with the patch.
      - Description
    * - 0
      - phase
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - 0-1
      - The ramp to bend, a signal from 0 to 1 (unconnected reads 0). A number sets the curve. 'curve <value>'; 'shapemode <0\|1>'; 'syncupdate <0\|1>'.
 
@@ -2981,7 +2981,7 @@ are not saved.
      - Description
    * - 0
      - ramp
-     - BUFFER, FLOAT, INT, BANG
+     - BUFFER, FLOAT, INT, BANG, LIST
      - any float
      - A 0-1 or 1-0 ramp, or a gate: a signal, or a number used while no signal is connected. The rise starts when it leaves 0 or jumps by more than reset; while it is 0 the envelope falls to 0. bang restarts the rise from 0. 'up <ms>', 'down <ms>', 'level <x>' and 'reset <x>' set the attributes (not saved).
 

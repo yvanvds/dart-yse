@@ -118,7 +118,7 @@ else 0.
      - Description
    * - 0
      - left
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any float
      - The left signal (unconnected, the last number sent here, else 0). Takes threshold <dB>, ratio <n>, attack <ms>, release <ms>, makeup <dB>, detector <0\|1>, mix <0-1>, bypass <0\|1>, range <dB>, smoothgain <ms>, freezelevel <0\|1>, progressiverelease <0\|1>, ngenabled <0\|1>, ngthreshold <dB>, delay <ms>, sidechainfilterenabled <0\|1>, sidechainfilterfreq <Hz>, channelcoupling <0\|1>, meters <0\|1>, meterrate <ms> and meterdata.
    * - 1
@@ -353,7 +353,7 @@ unconnected inlet reads the last number sent to it, else 0.
      - Description
    * - 0
      - channel 1
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any float
      - The signal of channel 1 (unconnected, the last number sent here, else 0). Takes the settings as messages: threshold <dB>, release <ms>, lookahead <samples>, preamp <dB>, postamp <dB>, mode <0\|1>, dcblock <0\|1>, bypass <0\|1>, and clear.
 
@@ -464,7 +464,7 @@ off. An unconnected inlet reads the last number sent to it, else 0.
      - Description
    * - 0
      - left
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any float
      - The left signal (unconnected, the last number sent here, else 0). Takes the settings as messages: threshold, ratio, attack, release, makeup, drive and level <value> (every band, or one with its number after the word: threshold2 <dB>), freq1-freq4 <Hz>, output <dB>, detector <0\|1>, bypass <0\|1>, meters <0\|1>, meterrate <ms>, and meterdata.
    * - 1
@@ -576,12 +576,12 @@ and leaves the peak alone. Unconnected, the left inlet reads 0.
      - Description
    * - 0
      - in
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any float
      - The signal to normalize (unconnected reads 0). A number sets the peak, the largest input amplitude so far. 'reset' sets the peak to 0.000001, 'reset <peak>' to that value.
    * - 1
      - amplitude
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any float
      - The amplitude the peak is scaled to, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Negative inverts the signal. Takes 'reset' as the left inlet does.
 
@@ -669,7 +669,7 @@ unconnected inlet reads the last number sent to it, else 0.
      - Description
    * - 0
      - left
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any float
      - The left signal (unconnected, the last number sent here, else 0). Takes threshold <dB>, ingain <dB>, outgain <dB>, mode <0\|1>, bypass <0\|1>, meters <0\|1>, meterrate <ms> and meterdata.
    * - 1

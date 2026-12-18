@@ -35,7 +35,10 @@ Designs a Butterworth or Chebyshev lowpass, highpass, bandpass or bandstop filte
 Designs a classic filter and sends it as second-order sections: a list of
 coefficients in sets of five, ``a0 a1 a2 b1 b2`` per section, which
 ``~cascade`` runs and ``.filterdetail`` analyses as they are. Nothing is sent
-until a bang; the settings only change what the next bang designs.
+until a bang; the settings only change what the next bang designs. The overall
+gain is shared evenly between the sections, so even a high order at a low
+cutoff, where that gain is tiny, keeps every coefficient well within what a
+float holds.
 
 Settings are a word and a value, several in one list if you like, and the
 creation arguments use the same words:
@@ -104,7 +107,7 @@ edges are equal, designs nothing and sends nothing.
      - sections
      - LIST
      - a list of coefficients in sets of five
-     - The second-order sections, five coefficients a0 a1 a2 b1 b2 per section, the overall gain in the first; sent when sos_output is on (the default).
+     - The second-order sections, five coefficients a0 a1 a2 b1 b2 per section, the overall gain shared evenly between them; sent when sos_output is on (the default).
    * - 1
      - details
      - LIST
@@ -284,17 +287,17 @@ reads as 0. Unconnected, the left inlet reads 0.
      - Description
    * - 0
      - in
-     - BUFFER
+     - BUFFER, LIST
      - —
      - The signal to filter (unconnected reads 0). 'clear' silences the delay lines; a list of up to two numbers (delay in ms, gain) sets the numbers the other inlets read.
    * - 1
      - delay
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - 1 sample to the maximum delay
      - The delay in ms, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Fractional delays are interpolated. Clamped to one sample at the least and the maximum delay at the most. 'clear' and a list of two numbers act as in the left inlet.
    * - 2
      - gain
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - -1 to 1
      - The gain, a number or a signal read per sample (unconnected, the last number sent here or the creation argument): how much of each echo feeds back. 0 is a plain delay; at 1 or -1 the filter passes the signal times -gain. Clamped to -1 to 1. 'clear' and a list of two numbers act as in the left inlet.
 
@@ -391,32 +394,32 @@ inlet reads 0.
      - Description
    * - 0
      - in
-     - BUFFER
+     - BUFFER, LIST
      - —
      - The signal to filter (unconnected reads 0). 'clear' sets the previous inputs and outputs to 0 (it recovers a filter made to explode); 'smooth 0' or 'smooth 1' turns the smoothing of number changes off or on; 'stoke <y1> <y2> <x1> <x2>' preloads the previous outputs and inputs (missing ones 0); a list of up to five numbers (a0, a1, a2, b1, b2) sets the numbers the coefficient inlets read.
    * - 1
      - a0
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any number
      - The coefficient a0 of the current input, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Takes the same words as the left inlet.
    * - 2
      - a1
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any number
      - The coefficient a1 of the previous input, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Takes the same words as the left inlet.
    * - 3
      - a2
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any number
      - The coefficient a2 of the input two samples back, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Takes the same words as the left inlet.
    * - 4
      - b1
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any number; stable inside the triangle \|b2\| < 1, \|b1\| < 1 + b2
      - The coefficient b1 of the previous output, subtracted, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Takes the same words as the left inlet.
    * - 5
      - b2
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any number; stable inside the triangle \|b2\| < 1, \|b1\| < 1 + b2
      - The coefficient b2 of the output two samples back, subtracted, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Takes the same words as the left inlet.
 
@@ -488,12 +491,12 @@ unchanged.
      - Audio input buffer.
    * - 1
      - freq
-     - FLOAT
+     - FLOAT, INT
      - 0-20000 Hz
      - Center frequency in Hz.
    * - 2
      - Q
-     - FLOAT
+     - FLOAT, INT
      - 0.1-100
      - Resonance / inverse bandwidth — higher narrows the band.
 
@@ -566,10 +569,18 @@ object. A list with more sets than that uses only as many as fit. Starting
 coefficients and ``smooth 0`` may follow (``~cascade 2`` and then two sets of
 five).
 
-A section already running moves to its new coefficients in a straight line over
-64 samples, so a new design does not click; ``smooth 0`` makes changes apply at
-once, ``smooth 1`` turns the smoothing back on. A section that starts running
-starts from silence at its coefficients. ``clear`` sets every coefficient and
+A list with as many sections as are running, each changed only a little, as
+when a cutoff is swept in small steps, moves the running sections to their new
+coefficients in a straight line over 64 samples, so the sweep does not click;
+``smooth 0`` makes such changes apply at once, ``smooth 1`` turns the smoothing
+back on. Any other list, with another number of sections or a section that
+changes a lot (another order, response, topology or band from
+``.filterdesign``), starts every section again from silence at its new
+coefficients, as ``clear`` followed by the list would. Carrying the old
+sections' state into a design that filters that differently can make the output
+blow up. A section changes only a little when its gain, how near its poles are
+to 0 Hz, to the Nyquist frequency and to the unit circle, and the same for its
+zeroes, each stay within a factor of two. ``clear`` sets every coefficient and
 the previous inputs and outputs to 0, which silences the output until the next
 list, which then applies at once. ``bypass 1`` passes the input unfiltered and
 ``zero 1`` silences the output, each turned off again with 0; bypass wins over
@@ -599,12 +610,12 @@ inlet reads 0.
      - Description
    * - 0
      - in
-     - BUFFER
+     - BUFFER, LIST
      - —
      - The signal to filter (unconnected reads 0). A list of coefficients in sets of five (a0 a1 a2 b1 b2 per section) sets the sections; 'clear' sets every coefficient and the previous inputs and outputs to 0; 'bypass 1' passes the input unfiltered; 'zero 1' silences the output; 'smooth 0' or 'smooth 1' turns the smoothing of coefficient changes off or on.
    * - 1
      - coefficients
-     - —
+     - LIST
      - up to the number of sections of the creation argument
      - A list of coefficients in sets of five, a0 a1 a2 b1 b2 per section, the first five for the first section; an incomplete last set is ignored. Takes the same words as the left inlet.
 
@@ -688,12 +699,12 @@ reads 0.
      - Description
    * - 0
      - in
-     - BUFFER
+     - BUFFER, FLOAT, INT, LIST
      - —
      - The signal to split (unconnected reads 0). 'clear' sets the filter state to 0; a number sets the cutoff the right inlet reads.
    * - 1
      - cutoff
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - 0 to 0.49 * samplerate Hz
      - The cutoff in Hz for both bands, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Clamped to 0.49 times the sample rate; at 0 the lowpass is silent and the highpass passes the input. Takes the same words as the left inlet.
 
@@ -783,17 +794,17 @@ inlet reads 0.
      - Description
    * - 0
      - in
-     - BUFFER
+     - BUFFER, FLOAT, INT, LIST
      - —
      - The signal to limit (unconnected reads 0). 'reset' sets both limit numbers to 0; a number, or a list of up to two numbers (minimum, maximum), sets the numbers the other inlets read.
    * - 1
      - minimum
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any float
      - The smallest change per sample, normally negative: the steepest fall. A number or a signal read per sample (unconnected, the last number sent here or the creation argument). Takes the same words as the left inlet.
    * - 2
      - maximum
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any float
      - The largest change per sample, normally positive: the steepest rise. A number or a signal read per sample (unconnected, the last number sent here or the creation argument). Above the minimum, as a rule; below it the output always moves by the maximum. Takes the same words as the left inlet.
 
@@ -884,7 +895,7 @@ not a finite number is skipped. Unconnected, the inlet reads 0.
      - Description
    * - 0
      - in
-     - BUFFER
+     - BUFFER, LIST
      - —
      - The signal every filter reads (unconnected reads 0), and the messages, indexes from 0: 'freq <index> <hz>...', 'q <index> <q>...' and 'gain <index> <gain>...' set filters from the index on; 'freqall', 'qall' and 'gainall' set every filter; 'freqratio <first> <ratio>' spreads the frequencies as first * ratio^i, 'freqratio <first> H' as a harmonic series; a list '<index> <hz> [<q>]' sets one filter; 'clear' sets every filter's state to 0.
 
@@ -1003,17 +1014,17 @@ coefficients. The coefficients follow the sample rate as it is now.
      - Description
    * - 0
      - frequency
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - 0 to samplerate/2 Hz
      - The cutoff or center frequency in Hz, a number or a signal read per sample (unconnected, the last number sent here; 1000 at first). A filter type word ('lowpass', 'peaknotch', 'off' ...) sets the type, followed by the frequency and the Q, or the frequency, the gain and the Q for a type with a gain; 'resamp <n>' computes on one sample in n; a list of up to three numbers sets the frequency, the gain and the Q.
    * - 1
      - gain
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any number, usually 0-4
      - The linear gain, a number or a signal read per sample (unconnected, the last number sent here; 1 at first). Read by peaknotch, the shelves and the gain types only. Takes the same words as the left inlet.
    * - 2
      - q
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - 0.01-10000
      - The Q, or the slope of a shelf, a number or a signal read per sample (unconnected, the last number sent here; 0.7071 at first). Clamped to 0.01-10000. Takes the same words as the left inlet.
 
@@ -1307,12 +1318,12 @@ shift that is not a finite number. Unconnected, the left inlet reads 0.
      - Description
    * - 0
      - in
-     - BUFFER
+     - BUFFER, LIST
      - —
      - The signal to shift (unconnected reads 0). 'clear' sets the filter state to 0; 'resetphase' sets the oscillator phase to 0.
    * - 1
      - shift
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any Hz
      - The shift in Hz, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Negative swaps the outlets. Takes the same words as the left inlet.
 
@@ -1400,7 +1411,7 @@ not a finite number is skipped. Unconnected, the inlet reads 0.
      - Description
    * - 0
      - in
-     - BUFFER
+     - BUFFER, LIST
      - —
      - The signal to transform (unconnected reads 0). 'clear' sets the filter state to 0.
 
@@ -1459,7 +1470,7 @@ the sample rate up, the output is the difference between successive samples.
      - Audio input buffer.
    * - 1
      - cutoff
-     - FLOAT
+     - FLOAT, INT
      - 0-20000 Hz
      - Cutoff frequency in Hz.
 
@@ -1543,17 +1554,17 @@ is not a finite number is skipped. Unconnected, the left inlet reads 0.
      - Description
    * - 0
      - in
-     - BUFFER
+     - BUFFER, LIST
      - —
      - The signal to filter (unconnected reads 0). 'clear' sets the filter state to 0; 'cutoff <x>' and 'resonance <x>' set the numbers the other inlets read.
    * - 1
      - cutoff
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - 0 to samplerate/2 Hz
      - The cutoff in Hz, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Clamped to half the sample rate; 0 passes nothing. Takes the same words as the left inlet.
    * - 2
      - resonance
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - 0-1
      - The resonance, a number or a signal read per sample (unconnected, the last number sent here or the creation argument): 0 is a flat roll-off, values toward 1 a sharper peak at the cutoff, clamped to 0.999. Takes the same words as the left inlet.
 
@@ -1623,7 +1634,7 @@ well at low frequencies. From about a sixth of the sample rate up (about
      - Audio input buffer.
    * - 1
      - cutoff
-     - FLOAT
+     - FLOAT, INT
      - 0-20000 Hz
      - Cutoff frequency in Hz.
 
@@ -1711,12 +1722,12 @@ is not a finite number is skipped. Unconnected, the left inlet reads 0.
      - Description
    * - 0
      - in
-     - BUFFER
+     - BUFFER, LIST
      - —
      - The signal to filter (unconnected reads 0). 'hz', 'linear' and 'radians' set how the frequency is read; 'clear' sets the filter state to 0.
    * - 1
      - frequency
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - 0 to samplerate/4 Hz, or 0-1
      - The cutoff, a number or a signal read once per block (unconnected, the last number sent here or the creation argument). In hz mode 0 to a quarter of the sample rate; in linear mode 0-1 across that range; in radians mode 0-1 as the filter coefficient. Takes the same words as the left inlet.
 
@@ -1799,17 +1810,17 @@ Unconnected, the left inlet reads 0.
      - Description
    * - 0
      - in
-     - BUFFER
+     - BUFFER, FLOAT, INT, LIST
      - —
      - The signal to filter (unconnected reads 0). 'clear' sets the filter state to 0; a number, or a list of up to two numbers (center frequency, Q), sets the numbers the other inlets read.
    * - 1
      - frequency
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - 0 to samplerate/2 Hz
      - The center frequency in Hz, where the phase is -180 degrees, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Clamped to just inside 0 to half the sample rate. Takes the same words as the left inlet.
    * - 2
      - q
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - 0.01-10000
      - The Q, a number or a signal read per sample (unconnected, the last number sent here or the creation argument): higher turns the phase over a narrower band. Clamped to 0.01-10000. Takes the same words as the left inlet.
 
@@ -1892,17 +1903,17 @@ skipped. Unconnected, the left inlet reads 0.
      - Description
    * - 0
      - in
-     - BUFFER
+     - BUFFER, FLOAT, INT, LIST
      - —
      - The signal to smooth (unconnected reads 0). 'ramp <n>' sets both lengths, 'rampup <n>' and 'rampdown <n>' one each; a number, or a list of up to two numbers (ramp up, ramp down), sets the numbers the other inlets read.
    * - 1
      - rampUp
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - 1+
      - Ramp-up length in whole samples, used when the input moves above the output: a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Below 1 counts as 1. A ramp keeps the length it started with. Takes the same words as the left inlet.
    * - 2
      - rampDown
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - 1+
      - Ramp-down length in whole samples, used when the input moves to or below the output: a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Below 1 counts as 1. A ramp keeps the length it started with. Takes the same words as the left inlet.
 
@@ -1990,22 +2001,22 @@ the left inlet reads 0.
      - Description
    * - 0
      - in
-     - BUFFER
+     - BUFFER, LIST
      - —
      - The signal to filter (unconnected reads 0). 'clear' sets the filter state to 0; 'gain <x>', 'cf <x>' (or 'freq <x>') and 'q <x>', or a list of up to three numbers (gain, center frequency, Q), set the numbers the other inlets read.
    * - 1
      - gain
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - any number, usually 0-1
      - The gain at the center frequency, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Takes the same words as the left inlet.
    * - 2
      - cf
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - 0 to samplerate/2 Hz
      - The center frequency in Hz, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Clamped to half the sample rate; 0 passes nothing. Takes the same words as the left inlet.
    * - 3
      - q
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - 0.01-10000
      - The Q, the center frequency over the bandwidth, a number or a signal read per sample (unconnected, the last number sent here or the creation argument): higher is narrower and rings longer. Clamped to 0.01-10000. Takes the same words as the left inlet.
 
@@ -2047,23 +2058,35 @@ the left inlet reads 0.
 ``~sah``
 --------
 
-Samples its input each time a trigger signal crosses a threshold and holds that value until the next trigger: classic sample-and-hold modulation, or latching one value per step of a ~phasor.
+Samples its input each time a trigger signal crosses a threshold and holds that value until the next trigger: classic sample-and-hold modulation, or, with triggermode 6, latching one value per cycle of a ~phasor.
 
 :Dart: ``Obj.dSah``
 :Kind: DSP (audio-rate)
 
 Samples the left inlet each time the trigger signal in the right inlet
 meets the trigger condition, and outputs that value until the next
-trigger. Clocked by a ``~phasor`` it latches one value per cycle: a stepped
-random melody from noise, or one LFO value per beat. A number in the right
-inlet, ``thresh <x>`` or the first creation argument sets the threshold
-(default 0).
+trigger. Clocked by a ``~phasor`` with ``triggermode 6`` it latches one
+value per cycle: a stepped random melody from noise, or one LFO value per
+beat. A number in the right inlet, ``thresh <x>`` or the first creation
+argument sets the threshold (default 0).
+
+.. note::
+
+   The defaults, threshold 0 and trigger mode 0, wait for the trigger to
+   rise from 0 or below to above 0. A ``~phasor`` never goes below 0 and
+   after a reset it starts just above 0 rather than on it, so with the
+   defaults it triggers on its first step only and misses its resets. Use
+   ``triggermode 6`` (``~sah triggermode 6``), or fall through a threshold
+   inside the ramp with ``~sah 0.5 triggermode 1``. The defaults suit a
+   trigger that starts from 0 or swings below it, such as a gate, a
+   ``~train`` or a sine.
 
 ``triggermode`` sets the condition:
 
 - 0, the default: the trigger rises from at or below the threshold to above
-  it. On a rising ``~phasor`` with threshold 0 that is the first sample of
-  each cycle after the reset.
+  it. A rising ``~phasor`` does that once a cycle for a threshold inside the
+  ramp, such as 0.5, half a cycle after the reset; with threshold 0 it
+  triggers only where a reset lands exactly on 0, which most do not.
 - 1: it falls from at or above the threshold to below it.
 - 2: either of the two.
 - 3: it is exactly the threshold. Every such sample is taken, so the output
@@ -2084,7 +2107,7 @@ the patch, later messages are not.
 
 .. code-block:: text
 
-   [~noise] -> [~sah]   right inlet: [~phasor 4]   four new values a second
+   [~noise] -> [~sah triggermode 6]   right inlet: [~phasor 4]   four new values a second
 
 **Inlets**
 
@@ -2101,7 +2124,7 @@ the patch, later messages are not.
      - in
      - BUFFER, FLOAT, INT, LIST
      - —
-     - The signal to sample (unconnected, the last number sent here, 0 at first). 'thresh <x>' sets the threshold; 'triggermode <0-6>' (0 rising above the threshold, 1 falling below it, 2 either, 3 equal to it, 4 from zero to nonzero, 5 from nonzero to zero, 6 passing it as a phase, so threshold 0 triggers at each reset of a ~phasor); 'duration <samples>' or 'dur <samples>' (above 0, the held value lasts that many samples, then 0).
+     - The signal to sample (unconnected, the last number sent here, 0 at first). 'thresh <x>' sets the threshold; 'triggermode <0-6>' (0 rising from at or below the threshold to above it, which a ~phasor's resets miss at threshold 0, 1 falling below it, 2 either, 3 equal to it, 4 from zero to nonzero, 5 from nonzero to zero, 6 passing it as a phase, so threshold 0 triggers at each reset of a ~phasor); 'duration <samples>' or 'dur <samples>' (above 0, the held value lasts that many samples, then 0).
    * - 1
      - trigger
      - BUFFER, FLOAT, INT
@@ -2292,17 +2315,17 @@ inlet reads 0.
      - Description
    * - 0
      - in
-     - BUFFER
+     - BUFFER, FLOAT, INT, LIST
      - —
      - The signal to smooth (unconnected reads 0). 'reset' sets the output to 0; 'slideup <n>' and 'slidedown <n>' set the amounts; a number, or a list of up to two numbers (slide up, slide down), sets the numbers the other inlets read.
    * - 1
      - slideUp
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - 1+
      - Slide-up amount in samples, used while the input is above the output: a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Below 1 counts as 1. Takes the same words as the left inlet.
    * - 2
      - slideDown
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - 1+
      - Slide-down amount in samples, used while the input is at or below the output: a number or a signal read per sample (unconnected, the last number sent here or the creation argument). Below 1 counts as 1. Takes the same words as the left inlet.
 
@@ -2526,17 +2549,17 @@ reads 0.
      - Description
    * - 0
      - in
-     - BUFFER
+     - BUFFER, LIST
      - —
      - The signal to filter (unconnected reads 0). 'hz', 'linear' and 'radians' set how the frequency is read; 'clear' sets the filter state to 0; 'freq <x>' (or 'cf <x>') and 'q <x>' (or 'resonance <x>'), or a list of up to two numbers (frequency, resonance), set the numbers the other inlets read.
    * - 1
      - frequency
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - 0 to samplerate/4 Hz, or 0-1
      - The center frequency, a number or a signal read per sample (unconnected, the last number sent here or the creation argument). In hz mode 0 to a quarter of the sample rate; in linear mode 0-1 across that range; in radians mode 0-1 as the sine of the frequency in radians per sample. Takes the same words as the left inlet.
    * - 2
      - resonance
-     - BUFFER, FLOAT, INT
+     - BUFFER, FLOAT, INT, LIST
      - 0-1
      - The resonance, a number or a signal read per sample (unconnected, the last number sent here or the creation argument): 0 is no peak, 0.5 a Q of 1, 1 a Q of 1000. Clamped to 0-1. Takes the same words as the left inlet.
 
@@ -2598,16 +2621,18 @@ Resonant bandpass filter whose center frequency is a signal, so it can sweep at 
 :Dart: ``Obj.dVcf``
 :Kind: DSP (audio-rate)
 
-Unlike ``~bp``, the center frequency comes in as a signal, in Hz, so it can
-be swept smoothly or modulated at audio rate. Feed it from ``~line`` or an
-oscillator scaled to a frequency range.
+Unlike ``~bp``, the center frequency, in Hz, can come in as a signal, so it
+can be swept smoothly or modulated at audio rate. Feed it from ``~line`` or
+an oscillator scaled to a frequency range.
+
+While no signal is connected to the center inlet, a number sets the center
+frequency instead: the second creation argument, or a number sent to that
+inlet (``~vcf 5 1000`` filters at 1000 Hz with sharpness 5). It defaults to
+0 Hz. A connected signal wins over the number.
 
 ``sharpness`` sets how narrow the band is: higher is narrower. At 0, the
 default, the left outlet passes the input unchanged and the right outlet is
 silent.
-
-Nothing comes out unless both the audio input and the center frequency are
-connected.
 
 **Inlets**
 
@@ -2627,12 +2652,12 @@ connected.
      - Audio input.
    * - 1
      - center
-     - BUFFER, FLOAT
+     - BUFFER, FLOAT, INT
      - 0-20000 Hz
      - Center frequency in Hz: a signal, or a number used while no signal is connected.
    * - 2
      - sharpness
-     - FLOAT
+     - FLOAT, INT
      - 0+
      - How narrow the band is: higher is narrower. 0 turns filtering off.
 

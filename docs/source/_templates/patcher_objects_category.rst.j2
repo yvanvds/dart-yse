@@ -108,7 +108,7 @@ files, ...) lead to the libYSE documentation, which also has this
      - Default
      - Range
      - Description
-{% for param in obj.params %}   * - {{ param.name }}
+{% for param in obj.params %}   * - {{ param.name }}{{ ' (variadic)' if param.variadic }}
      - {{ param.default or '—' }}
      - {{ (param.range|rst_text) or '—' }}
      - {{ (param.doc|rst_text) or '—' }}

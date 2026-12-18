@@ -1661,6 +1661,7 @@ class PatcherObjectType {
       doc: _ownedString(doc.value),
       defaultValue: _ownedString(defaultValue.value),
       range: _ownedString(range.value),
+      variadic: bindings.patcher_get_param_variadic(namePtr.cast(), idx) != 0,
     );
   });
 
@@ -1750,13 +1751,25 @@ class PatcherParam {
   /// Documented value range (free-form text, may be empty).
   final String range;
 
+  /// Whether this parameter takes every remaining creation argument rather
+  /// than one: `.pack 0 0 0` gives all three words to `elements`.
+  ///
+  /// Only the last parameter of an object can be variadic. A host checking
+  /// typed arguments allows any number of words from there on. Without one,
+  /// words past the last parameter are ignored (`~sine 440 999` ignores
+  /// `999`).
+  final bool variadic;
+
   PatcherParam._({
     required this.name,
     required this.doc,
     required this.defaultValue,
     required this.range,
+    required this.variadic,
   });
 
   @override
-  String toString() => 'PatcherParam($name, default: $defaultValue)';
+  String toString() =>
+      'PatcherParam($name, default: $defaultValue'
+      '${variadic ? ', variadic' : ''})';
 }

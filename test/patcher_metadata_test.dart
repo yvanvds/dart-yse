@@ -128,6 +128,35 @@ void main() {
       );
     });
 
+    test(
+      'parameters that take the rest of the arguments are marked (#145)',
+      () {
+        for (final (type, name) in [
+          (Obj.gPack, 'elements'),
+          (Obj.gPrepend, 'message'),
+        ]) {
+          final param = PatcherRegistry.type(type)!.params().last;
+          expect(param.name, name);
+          expect(param.variadic, isTrue, reason: type);
+          expect(param.toString(), contains('variadic'));
+        }
+
+        final frequency = PatcherRegistry.type(Obj.dSine)!.paramAt(0);
+        expect(frequency.variadic, isFalse);
+        expect(frequency.toString(), isNot(contains('variadic')));
+
+        // Only an object's last parameter can be variadic.
+        for (final t in PatcherRegistry.types()) {
+          final params = t.params();
+          for (final p in params) {
+            if (p.variadic) {
+              expect(p, same(params.last), reason: '${t.name} ${p.name}');
+            }
+          }
+        }
+      },
+    );
+
     test('a control-rate object reports isDsp false', () {
       final add = PatcherRegistry.type(Obj.gAdd);
       expect(add, isNotNull);

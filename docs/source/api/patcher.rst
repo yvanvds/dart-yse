@@ -361,6 +361,12 @@ an object such as ``~dac`` that runs none). Each is a standalone
 :doc:`DSP processor <dsp_processors>` a Dart program can run on its own
 samples: ``~lores`` runs ``YSE::DSP::lores``, which is ``dsp.Lores``.
 
+A creation parameter whose :py:attr:`PatcherParam.variadic` is true takes
+every remaining argument: ``.pack 0 0 0`` gives all three words to
+``elements``. It is always the last one, so an editor that checks typed
+arguments allows any number of words from there on. Without one, words past
+the last parameter are ignored.
+
 .. include:: _generated/patcher_registry.rst
 
 .. include:: _generated/patcher_object_type.rst

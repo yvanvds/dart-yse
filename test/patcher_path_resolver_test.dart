@@ -251,6 +251,37 @@ void main() {
     expect(accesses, [PatcherFileAccess.write, PatcherFileAccess.read]);
   });
 
+  test('answers out of order still write in the order sent', () async {
+    // Upstream #1376.
+    final p = newPatcher();
+    final answers = <Completer<String?>>[];
+    p.pathResolver = (r) {
+      final answer = Completer<String?>();
+      answers.add(answer);
+      return answer.future;
+    };
+    final c = p.createObject(Obj.gColl);
+    c.sendList(0, 'store 1 first');
+    c.sendList(0, 'write same.txt');
+    c.sendList(0, 'store 1 second');
+    c.sendList(0, 'write same.txt');
+    await pumpUntil(() => answers.length == 2);
+
+    final file = File(inStore('same.txt'));
+    answers[1].complete(file.path);
+    await pumpFor(const Duration(milliseconds: 100));
+    expect(file.existsSync(), isFalse, reason: 'the second waits its turn');
+
+    answers[0].complete(file.path);
+    await pumpUntil(
+      () => file.existsSync() && file.readAsStringSync().contains('second'),
+      reason: 'the second write did not land last',
+    );
+    await pumpFor(const Duration(milliseconds: 100));
+    expect(file.readAsStringSync(), contains('second'));
+    expect(file.readAsStringSync(), isNot(contains('first')));
+  });
+
   test('a refusal writes nothing, and the job thread carries on', () async {
     final p = newPatcher();
     final seen = <String>[];

@@ -21,6 +21,7 @@ import 'package:test/test.dart';
 import 'package:yse/yse.dart';
 
 import 'support/engine_pin.dart';
+import 'support/sound_ready.dart';
 
 void main() {
   setUpAll(noticeUnpinnedEngine);
@@ -123,6 +124,57 @@ void main() {
       ch.send(0, notAReturn, level: 0.5);
       expect(ch.getSendLevel(0), 0.0);
       sys.renderOffline(64);
+    });
+  });
+
+  group('Peak meters', () {
+    /// A `~sig` holding [level], played on [ch].
+    Sound constant(double level, Channel ch) {
+      final p = Patcher(mainOutputs: 1);
+      addTearDown(p.dispose);
+      final sig = p.createObject(Obj.dSig, args: '$level');
+      final dac = p.createObject(Obj.dDac);
+      p.connect(sig, outlet: 0, to: dac, inlet: 0);
+      final sound = Sound.fromPatcher(p, channel: ch)..play();
+      addTearDown(sound.dispose);
+      pumpUntilReady(sys, sound);
+      return sound;
+    }
+
+    void settle() {
+      for (var i = 0; i < 200; i++) {
+        sys.update();
+        sys.renderOffline(4);
+      }
+    }
+
+    test('a signal below 0 reads its magnitude, and 0 once it is gone', () {
+      // Upstream #1360 (magnitude) and #1349 (no held level).
+      final above = Channel.create('above', parent: Channel.master);
+      addTearDown(above.dispose);
+      final below = Channel.create('below', parent: Channel.master);
+      addTearDown(below.dispose);
+      constant(0.5, above);
+      final negative = constant(-0.5, below);
+      settle();
+
+      expect(above.peakLinearPre(), greaterThan(0.1));
+      expect(below.peakLinearPre(), closeTo(above.peakLinearPre(), 1e-4));
+      expect(below.peakLinearPost(), closeTo(above.peakLinearPost(), 1e-4));
+      for (var i = 0; i < below.numOutputs; i++) {
+        expect(
+          below.peakLinearPre(output: i),
+          closeTo(above.peakLinearPre(output: i), 1e-4),
+          reason: 'output $i',
+        );
+      }
+
+      negative.dispose();
+      settle();
+      expect(below.peakLinearPre(), 0);
+      expect(below.peakLinearPost(), 0);
+      expect(below.peakDbPost(), -120);
+      expect(above.peakLinearPre(), greaterThan(0.1));
     });
   });
 

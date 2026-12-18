@@ -216,6 +216,13 @@ the process working directory, on every platform (on Windows since libYSE
   data a user may have downloaded, and a write truncates whatever it
   names.
 
+A patcher has room for **four file requests at a time**, and a finished one
+keeps its place until the patcher renders. When all four are taken, messages
+to ``~buffer``, ``~polybuffer``, ``~waveform``, ``~sfplay``, ``~sflist`` and
+``~playlist`` wait their turn, up to 64 per object. Requests from other
+objects, such as a ``.coll``'s ``write``, are dropped and the engine logs the
+loss.
+
 A host lifts the confinement, and takes over every file decision, with a
 **path resolver** (:py:attr:`Patcher.pathResolver`). Upstream:
 :yse-cpp:`File input and output <patcher/files.html>`.
@@ -249,6 +256,10 @@ resolver answers with the absolute path to open, or ``null`` to refuse:
   thread and parks the file job; the wrapper posts each request to the
   isolate through a ``NativeCallable.listener``, and the resolver's
   ``FutureOr<String?>`` is the answer.
+- **Requests keep their order.** The resolver can be asked about several
+  requests at once and answer them in any order; the engine does their work
+  in the order the patch sent them, so two writes to one file leave the
+  contents of the second.
 - **Failures fail the request** the way a missing file does: a ``null``
   answer, an empty path, a path of 512 UTF-8 bytes or more, a resolver
   that throws (or whose future completes with an error), and a request
@@ -257,7 +268,9 @@ resolver answers with the absolute path to open, or ``null`` to refuse:
   path are also written to the engine log.
 - **Removing it** (``pathResolver = null``) restores the working-directory
   rules. :py:meth:`Patcher.dispose` and ``System.close()`` remove it too;
-  install it again after the next init. Requests still queued to the
+  install it again after the next init. A request made while a resolver was
+  installed is never answered by the engine's own rules: one the resolver
+  was not asked about yet fails, requests still queued to the
   isolate at that point are refused, and an answer that arrives after its
   request timed out or its patcher was disposed is harmlessly ignored.
 

@@ -825,6 +825,36 @@ void main() {
     });
   });
 
+  group('setParams without a render (#152)', () {
+    // Upstream #1409 and #1414: the new arguments used to wait for a block.
+    Future<void> check(Patcher p) async {
+      final add = p.createObject(Obj.gAdd, args: '1');
+      final send = p.createObject(Obj.gSend, args: 'sum');
+      p.connect(add, outlet: 0, to: send, inlet: 0);
+      final got = <BusValue>[];
+      final sub = p.messages.listen((m) => got.add(m.value));
+      addTearDown(sub.cancel);
+
+      add.sendFloat(0, 5);
+      add.setParams('10');
+      add.sendFloat(0, 5);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(got, const [BusFloat(6), BusFloat(15)]);
+    }
+
+    test('takes effect at once on an unmounted patcher', () async {
+      await check(newPatcher());
+    });
+
+    test('takes effect at once when its sound is stopped', () async {
+      final p = newPatcher();
+      final sound = Sound.fromPatcher(p);
+      addTearDown(sound.dispose);
+      pumpUntilReady(sys, sound);
+      await check(p);
+    });
+  });
+
   group('libYSE 3.2 behaviour (#116)', () {
     /// Master post-fader peak over a few update + render cycles.
     double renderPeak() {

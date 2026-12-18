@@ -422,6 +422,21 @@ class Patcher implements Finalizable {
   /// answered within [pathResolverTimeout] fails the same way; the timeout
   /// is checked while the patcher renders.
   ///
+  /// ## Order and limits
+  ///
+  /// The resolver may be asked about several requests at once and answer
+  /// them in any order: the engine does their work, and delivers their
+  /// results, in the order the patch sent them. Two writes to one file
+  /// leave the contents of the second. A slow answer therefore holds up the
+  /// patcher's later requests.
+  ///
+  /// With or without a resolver, a patcher has room for four file requests
+  /// at a time, and a finished one keeps its place until the patcher
+  /// renders. When all four are taken, messages to `~buffer`,
+  /// `~polybuffer`, `~waveform`, `~sfplay`, `~sflist` and `~playlist` wait
+  /// their turn, up to 64 per object. Requests from any other object are
+  /// dropped, as are messages past those 64; the engine logs the loss.
+  ///
   /// With a resolver installed the engine applies **no rules of its own**:
   /// the write confinement to the working directory is lifted, and the
   /// resolver is the host's policy for reads and writes alike. A patch is
@@ -429,9 +444,12 @@ class Patcher implements Finalizable {
   /// your choosing rather than passing them through unchecked.
   ///
   /// Setting `null` removes the resolver: relative names resolve against
-  /// the working directory again and writes are confined to it. Replacing
-  /// one resolver with another needs no engine call; requests already
-  /// handed to the old one are still answered by it.
+  /// the working directory again and writes are confined to it. That holds
+  /// for new requests only: one made while a resolver was installed is never
+  /// answered by the engine's own rules, so if the resolver goes before it
+  /// was asked, the request fails. Replacing one resolver with another needs
+  /// no engine call. Either way, a request already handed to the old
+  /// resolver is still answered by it.
   ///
   /// ## Threading
   ///
@@ -1213,6 +1231,11 @@ class PHandle {
   });
 
   /// Reconfigure the object with a new argument string.
+  ///
+  /// While the patcher renders, the change lands at the start of its next
+  /// block. On a patcher that renders no block (not mounted on a sound, or
+  /// its sound stopped, paused or virtual) it takes effect at once, so a
+  /// message sent right after it meets the new arguments.
   void setParams(String args) => using((arena) {
     final cstr = args.toNativeUtf8(allocator: arena);
     bindings.phandle_set_params(_handle, cstr.cast());
@@ -1512,6 +1535,9 @@ class PatcherInlet {
   final String range;
 
   /// The set of message kinds this inlet accepts.
+  ///
+  /// A host that only offers cords this set allows should treat
+  /// [InletAccepts.list] as "takes lists or word messages".
   final Set<InletAccepts> accepts;
 
   PatcherInlet._({

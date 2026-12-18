@@ -255,6 +255,13 @@ class MidiOut implements Finalizable {
   Pointer<YseMidiOut> get handle => _handle;
 
   /// Destroy the underlying native port and detach the finalizer.
+  ///
+  /// Every [MidiOut] and `.midiout` patcher object on the same device shares
+  /// one native output port, and a [ClipTransport] connected to it holds it
+  /// too. When the last of them lets go, the engine sends what is still
+  /// queued and then closes the port, which frees the device for other
+  /// applications (since libYSE 3.3; before, it stayed open until the process
+  /// exited). The close happens in the background, shortly after this returns.
   void dispose() {
     if (_handle.address == 0) return;
     _finalizer.detach(this);

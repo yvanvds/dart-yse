@@ -64,6 +64,35 @@ GUI metadata.
 
 .. include:: _generated/p_handle.rst
 
+Copying an object
+-----------------
+
+Type, arguments and GUI properties do not describe every object: a ``.coll``
+has entries, a ``.function`` points, a ``.preset`` slots.
+:py:meth:`PHandle.dumpState` reads those contents as JSON and
+:py:meth:`PHandle.restoreState` writes them onto another object, also while
+the patch plays:
+
+.. code-block:: dart
+
+   final copy = patcher.createObject(original.type, args: original.params);
+   copy.restoreState(original.dumpState());
+
+- An object with nothing to save has an empty state, and restoring that
+  changes nothing.
+- ``dumpState`` throws a :class:`YseException` when the contents stay busy;
+  try again later. ``restoreState`` throws one for JSON the object cannot
+  read, and leaves the object as it was.
+- **Contents shared by name are kept**, not overwritten: a named ``.coll``,
+  ``.dict`` or ``.array``, a ``~polybuffer`` set, an ``~sflist`` table. A copy
+  with the same name already shares them.
+- **A** ``.preset`` names the objects in its slots by :py:attr:`PHandle.id`
+  here, in the ``"object"`` fields. When the controlled objects are copied
+  too, replace each ID with the copy's before restoring; otherwise the copied
+  preset controls the originals. In :py:meth:`Patcher.dumpJson` the same
+  fields hold a position among the saved objects instead, so a state taken
+  from a dump does not fit ``restoreState`` for a ``.preset``.
+
 GUI controls
 ------------
 

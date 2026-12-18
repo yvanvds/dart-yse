@@ -943,6 +943,148 @@ void main() {
     });
   });
 
+  group('PHandle.dumpState / restoreState (#111)', () {
+    test('copies an unnamed .coll, keeping the copy\'s ID and cords', () {
+      final p = newPatcher();
+      final coll = p.createObject(Obj.gColl);
+      coll.sendList(0, '1 60 64 67');
+      coll.sendList(0, '2 72');
+      final copy = p.createObject(Obj.gColl);
+      final sink = p.createObject(Obj.gInt);
+      p.connect(copy, outlet: 0, to: sink, inlet: 0);
+      final id = copy.id;
+
+      final state = coll.dumpState();
+      expect(copy.dumpState(), isEmpty);
+      expect(sink.dumpState(), isEmpty, reason: 'a .i saves nothing');
+
+      copy.restoreState(state);
+      expect(copy.dumpState(), state);
+      expect(copy.id, id);
+      expect(copy.connectionTargetId(0, 0), sink.id);
+      copy.sendInt(0, 2);
+      expect(sink.guiValue, '72');
+      expect(coll.dumpState(), state);
+    });
+
+    test('is the state of the object\'s dump record', () {
+      final p = newPatcher();
+      final coll = p.createObject(Obj.gColl);
+      // Longer than the first read buffer, and not ASCII only.
+      for (var i = 0; i < 100; i++) {
+        coll.sendList(0, '$i é$i');
+      }
+      final state = coll.dumpState();
+      expect(state.length, greaterThan(256));
+      final dump = p.dumpJson();
+
+      Object? found;
+      void visit(Object? node) {
+        if (node is Map) {
+          found ??= node['state'];
+          node.values.forEach(visit);
+        } else if (node is List) {
+          node.forEach(visit);
+        }
+      }
+
+      visit(jsonDecode(dump));
+      expect(found, isNotNull);
+      expect(jsonDecode(state), found);
+    });
+
+    test('copies a .function\'s points', () {
+      final p = newPatcher();
+      final original = p.createObject(Obj.gFunction);
+      original.sendList(0, '0.25 0.75');
+      final copy = p.createObject(Obj.gFunction);
+      expect(original.guiValue, isNot(copy.guiValue));
+
+      copy.restoreState(original.dumpState());
+      expect(copy.dumpState(), original.dumpState());
+      expect(copy.guiValue, original.guiValue);
+    });
+
+    test('an empty state changes nothing', () {
+      final p = newPatcher();
+      final coll = p.createObject(Obj.gColl);
+      coll.sendList(0, '1 5');
+      final before = coll.dumpState();
+      coll.restoreState('');
+      coll.restoreState('null');
+      expect(coll.dumpState(), before);
+    });
+
+    test('a bad state throws and leaves the object as it was', () {
+      final p = newPatcher();
+      final coll = p.createObject(Obj.gColl);
+      coll.sendList(0, '1 5');
+      final before = coll.dumpState();
+      for (final bad in [
+        '{ not json',
+        // Well-formed, but a .coll cannot read it.
+        '{"entries": [{"key": 1, "value": "7"}]}',
+      ]) {
+        expect(
+          () => coll.restoreState(bad),
+          throwsA(
+            isA<YseException>().having(
+              (e) => e.message,
+              'message',
+              allOf(isNotEmpty, isNot('<no detail>')),
+            ),
+          ),
+        );
+        expect(coll.dumpState(), before);
+      }
+    });
+
+    test('a named .coll keeps the contents its name holds', () {
+      final p = newPatcher();
+      final named = p.createObject(Obj.gColl, args: 'shared111');
+      named.sendList(0, '1 11');
+      final other = p.createObject(Obj.gColl);
+      other.sendList(0, '1 99');
+      final before = named.dumpState();
+      named.restoreState(other.dumpState());
+      expect(named.dumpState(), before);
+    });
+
+    test('a .preset names objects by ID, which a copy remaps', () {
+      final p = newPatcher();
+      // Deleting an object leaves a hole, so the pad's ID is not its rank.
+      final gap = p.createObject(Obj.gInt);
+      final pad = p.createObject(Obj.gXyslider, args: '0 127 0 127');
+      p.deleteObject(gap);
+      final preset = p.createObject(Obj.gPreset, args: '4');
+      pad.sendList(0, '10 20');
+      preset.sendList(0, 'store 0');
+      final stored = pad.guiValue;
+      final padCopy = p.createObject(Obj.gXyslider, args: '0 127 0 127');
+      final presetCopy = p.createObject(Obj.gPreset, args: '4');
+
+      final ids = <Object?>[];
+      final remapped = jsonEncode(
+        jsonDecode(
+          preset.dumpState(),
+          reviver: (key, value) {
+            if (key != 'object') return value;
+            ids.add(value);
+            return value == pad.id ? padCopy.id : value;
+          },
+        ),
+      );
+      expect(ids, contains(pad.id));
+      presetCopy.restoreState(remapped);
+
+      pad.sendList(0, '1 2');
+      final moved = pad.guiValue;
+      presetCopy.sendInt(0, 0);
+      expect(padCopy.guiValue, stored);
+      expect(pad.guiValue, moved);
+    });
+  });
+
   group('setParams without a render (#152)', () {
     // Upstream #1409 and #1414: the new arguments used to wait for a block.
     Future<void> check(Patcher p) async {

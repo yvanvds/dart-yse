@@ -10,7 +10,12 @@ import 'dart:ffi';
 import 'package:ffi/ffi.dart';
 import 'package:test/test.dart';
 import 'package:yse/src/ffi_helpers.dart'
-    show SingleReadString, decodeBytes, decodeCString, fetchString;
+    show
+        SingleReadString,
+        decodeBytes,
+        decodeCString,
+        fetchString,
+        fetchStringOrNull;
 
 /// A fake `(buf, cap) → length` getter: it writes the next value [values]
 /// yields, snprintf style (truncated, always terminated when cap > 0), and
@@ -103,6 +108,29 @@ void main() {
     final getter = FakeGetter(() => 'a');
     final reader = SingleReadString(0);
     expect(reader.read(getter.call), 'a');
+  });
+
+  group('fetchStringOrNull (#111)', () {
+    test('the sentinel is null, an empty value is not', () {
+      expect(fetchStringOrNull((_, _) => -1, unreadable: -1), isNull);
+      expect(fetchStringOrNull((_, _) => 0, unreadable: -1), '');
+    });
+
+    test('a value that outgrows the measured length is read again', () {
+      var size = 200;
+      final getter = FakeGetter(() => 'z' * (size += 200));
+      expect(fetchStringOrNull(getter.call, unreadable: -1), 'z' * size);
+      expect(getter.calls, greaterThan(1));
+    });
+
+    test('a value that turns unreadable before the retry is null', () {
+      var calls = 0;
+      expect(
+        fetchStringOrNull((_, _) => calls++ == 0 ? 5000 : -1, unreadable: -1),
+        isNull,
+      );
+      expect(calls, 2);
+    });
   });
 
   // The older MIDI builders send a list whose characters are the raw message

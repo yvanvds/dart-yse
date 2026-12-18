@@ -1411,6 +1411,68 @@ class PHandle {
     final valPtr = value.toNativeUtf8(allocator: arena);
     bindings.phandle_set_gui_property(_handle, keyPtr.cast(), valPtr.cast());
   });
+
+  // ─── saved state (#111) ────────────────────────────────────────────────
+
+  /// What this object saves with the patch beyond its arguments, as JSON: a
+  /// `.coll`'s entries, a `.function`'s points, a `.preset`'s slots. It is
+  /// the `"state"` value of the object's [Patcher.dumpJson] record, or `''`
+  /// for an object with nothing to save.
+  ///
+  /// Together with [type], [params] and the GUI properties this is what a
+  /// host needs to copy one object; give it to the copy with
+  /// [restoreState].
+  ///
+  /// A `.preset` is the exception to "the same as the dump": here its slots
+  /// name the objects they captured by [id] (the `"object"` fields), while a
+  /// dump numbers them by their position among its records. A host that
+  /// copies a `.preset` together with the objects it controls replaces each
+  /// ID with the copy's before [restoreState]; unchanged, the new preset
+  /// controls the original objects. Do not mix the two forms.
+  ///
+  /// Throws [YseException] when the contents stayed busy (another thread
+  /// kept writing them) through all of the engine's retries. Nothing is
+  /// wrong with the object then; try again later.
+  String dumpState() {
+    final state = fetchStringOrNull(
+      (buf, cap) => bindings.phandle_get_state(_handle, buf, cap),
+      unreadable: YSE_PHANDLE_STATE_UNREADABLE,
+    );
+    return state ?? (throw _lastError());
+  }
+
+  /// Replace what this object saves with [json], in the format [dumpState]
+  /// returns.
+  ///
+  /// Safe while the patch plays. The engine rebuilds the object with its
+  /// arguments, GUI properties, cords, [id] and container, and this handle
+  /// stays valid. What the object does not save (a `.i`'s value, a filter's
+  /// memory, a playing file's position) starts over, as after a load.
+  ///
+  /// - `''` (an object with nothing to save) and `'null'` change nothing.
+  /// - A state this type of object does not save is ignored.
+  /// - Contents shared by name are **kept, not overwritten**: a named
+  ///   `.coll`, `.dict` or `.array`, a `~polybuffer` set, an `~sflist`
+  ///   table. They belong to the name; change them with messages.
+  /// - A `.preset`'s slots name objects by [id]; see [dumpState] for copying
+  ///   one.
+  ///
+  /// Throws [YseException], with the engine's reason, when [json] is
+  /// malformed or a state the object cannot read. The object is then left
+  /// as it was.
+  void restoreState(String json) => using((arena) {
+    final cstr = json.toNativeUtf8(allocator: arena);
+    if (bindings.phandle_set_state(_handle, cstr.cast()) == 0) {
+      throw _lastError();
+    }
+  });
+
+  /// The engine's last error, taken out of its slot.
+  static YseException _lastError() {
+    final detail = decodeCString(bindings.last_error());
+    bindings.clear_last_error();
+    return YseException(detail.isEmpty ? '<no detail>' : detail);
+  }
 }
 
 /// Reads an engine-owned `const char*` into a Dart string.

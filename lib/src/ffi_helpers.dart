@@ -101,6 +101,25 @@ String fetchString(int Function(Pointer<Char> buf, int cap) fetch) {
   });
 }
 
+/// Like [fetchString], for a getter that answers the length [unreadable]
+/// when it could not read the value: `null` then, never a length (#111).
+///
+/// The value may change between two calls. Each try is one call into a
+/// buffer, repeated with a larger one while the value does not fit (see
+/// [SingleReadString]), so the result is never truncated or torn.
+String? fetchStringOrNull(
+  int Function(Pointer<Char> buf, int cap) fetch, {
+  required int unreadable,
+}) {
+  var failed = false;
+  final value = SingleReadString().read((buf, cap) {
+    final length = fetch(buf, cap);
+    failed = length == unreadable;
+    return failed ? 0 : length;
+  });
+  return failed ? null : value;
+}
+
 /// Reads a snprintf-style `(buf, cap) → required_length` string in **one**
 /// native call whenever it fits, for values where every call is a fresh
 /// sample (#106).

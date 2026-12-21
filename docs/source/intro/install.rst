@@ -10,7 +10,7 @@ x86_64) the package brings that library with it:
    dart pub add yse        # or, in a Flutter app: flutter pub add yse
 
 The package's native-assets build hook downloads the prebuilt libYSE
-release its bindings were generated from (**v3.3.0**), checks it against
+release its bindings were generated from (**v3.4.0**), checks it against
 the sha256 digest embedded in the package and bundles it into your app,
 together with the engine's runtime DLLs on Windows. ``dart run``,
 ``dart test``, ``dart build cli``, ``flutter run`` and ``flutter build``
@@ -56,7 +56,7 @@ again.
    cd dart-yse
    dart pub get
    dart run tool/fetch_engine.dart
-   $env:YSE_DLL_PATH = "$PWD\.engine\v3.3.0\libyse-v3.3.0-windows-x64\bin"
+   $env:YSE_DLL_PATH = "$PWD\.engine\v3.4.0\libyse-v3.4.0-windows-x64\bin"
    dart run example/hello_sound.dart
 
 .. code-block:: sh
@@ -68,7 +68,7 @@ again.
    cd dart-yse
    dart pub get
    dart run tool/fetch_engine.dart
-   export YSE_DLL_PATH="$PWD/.engine/v3.3.0/libyse-v3.3.0-linux-x64/lib"
+   export YSE_DLL_PATH="$PWD/.engine/v3.4.0/libyse-v3.4.0-linux-x64/lib"
    dart run example/hello_sound.dart
 
 The tool prints the ``YSE_DLL_PATH`` for the pinned tag as its last line.

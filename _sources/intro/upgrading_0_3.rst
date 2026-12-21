@@ -18,7 +18,8 @@ not here. The engine-side list is upstream's `libYSE 3.2 release notes
 <https://github.com/yvanvds/yse-soundengine/blob/v3.2.1/docs/release-notes/v3.2.md>`_.
 Issue numbers below are dart-yse issues unless they say *upstream*.
 Coming from 0.1.0? Read :doc:`upgrading` first. Moving on to 0.4.0
-(libYSE 3.3)? Continue with :doc:`upgrading_0_4`.
+(libYSE 3.3)? Continue with :doc:`upgrading_0_4`, and then
+:doc:`upgrading_0_5`.
 
 Quick checklist
 ---------------

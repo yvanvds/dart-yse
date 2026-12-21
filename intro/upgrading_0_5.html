@@ -1,0 +1,1028 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Upgrading to package:yse 0.5.0 (libYSE 3.4) &#8212; dart-yse 0.5</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=e4e9a439"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'intro/upgrading_0_5';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Upgrading to package:yse 0.4.0 (libYSE 3.3)" href="upgrading_0_4.html" />
+    <link rel="prev" title="Sessions and devices" href="sessions_and_devices.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.5" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">dart-yse 0.5</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    dart-yse
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="index.html">What is dart-yse?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mental_model.html">Mental model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hello_sound.html">Hello, sound</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sessions_and_devices.html">Sessions and devices</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Upgrading to package:yse 0.5.0 (libYSE 3.4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="upgrading_0_4.html">Upgrading to package:yse 0.4.0 (libYSE 3.3)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="upgrading_0_3.html">Upgrading to package:yse 0.3.0 (libYSE 3.2)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="upgrading.html">Upgrading to package:yse 0.2.0 (libYSE 3.1)</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../tutorials/index.html">Tutorials</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/06_clocks_and_clips.html">Clocks and clips</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/05_patcher.html">Patcher: modular synthesis in code</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">API reference</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API Reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/core.html">Core</a></li>
+
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../api/sounds.html">Sound</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../api/channels.html">Channel</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../api/devices.html">Devices</a></li>
+
+
+<li class="toctree-l2"><a class="reference internal" href="../api/listener.html">Listener</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../api/reverb.html">Reverb</a></li>
+
+
+<li class="toctree-l2"><a class="reference internal" href="../api/dsp.html">DSP</a></li>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../api/dsp_processors.html">DSP processors</a></li>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../api/midi.html">MIDI</a></li>
+
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../api/clip.html">Clip transport</a></li>
+
+
+<li class="toctree-l2"><a class="reference internal" href="../api/synth.html">Synth</a></li>
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../api/music.html">Music</a></li>
+
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../api/patcher.html">Patcher</a></li>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<li class="toctree-l2 has-children"><a class="reference internal" href="../api/patcher_objects/index.html">Patcher object reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/signal_generators.html">Signal generators</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/filters.html">Filters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/delay.html">Delay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/dynamics.html">Dynamics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/sampling.html">Sampling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/spectral.html">Spectral</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/analysis.html">Analysis</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/math.html">Math</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/random.html">Random</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/routing.html">Routing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/control_flow.html">Control flow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/lists.html">Lists</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/strings.html">Strings and symbols</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/collections.html">Collections</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/dictionaries.html">Dictionaries</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/arrays.html">Arrays</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/time.html">Time</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/sequencing.html">Sequencing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/midi.html">MIDI</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/gui.html">GUI controls</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/input_output.html">Input and output</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/patcher_objects/subpatchers.html">Subpatchers</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/utils.html">Utilities</a></li>
+
+
+<li class="toctree-l2"><a class="reference internal" href="../api/buffer_io.html">BufferIO</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../api/log.html">Log</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../api/bus.html">Bus</a></li>
+
+
+
+
+
+
+
+
+<li class="toctree-l2"><a class="reference internal" href="../api/live_coding.html">LiveCoding</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../api/enums.html">Enums</a></li>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</ul>
+</details></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/yvanvds/dart-yse" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/yvanvds/dart-yse/issues/new?title=Issue%20on%20page%20%2Fintro/upgrading_0_5.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../_sources/intro/upgrading_0_5.rst" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.rst</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Upgrading to package:yse 0.5.0 (libYSE 3.4)</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#quick-checklist">Quick checklist</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#letting-go-of-a-synth-ends-its-notes">Letting go of a synth ends its notes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#disconnecting-waits-for-the-audio-thread">Disconnecting waits for the audio thread</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#midi-ports">MIDI ports</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#patcher">Patcher</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#where-to-go-next">Where to go next</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="upgrading-to-package-yse-0-5-0-libyse-3-4">
+<h1>Upgrading to package:yse 0.5.0 (libYSE 3.4)<a class="headerlink" href="#upgrading-to-package-yse-0-5-0-libyse-3-4" title="Link to this heading">#</a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">package:yse</span></code> 0.5.0 moves the binding from libYSE v3.3.0 to <strong>libYSE
+v3.4.0</strong>. No Dart signature changed, so code written for 0.4.0 builds as it
+is. What changed is how MIDI connections end: letting go of a synth now ends
+the notes a clip or MIDI file started on it, and disconnecting waits for the
+audio thread. This page lists what a program written against
+<code class="docutils literal notranslate"><span class="pre">package:yse</span></code> 0.4.0 can notice.</p>
+<p>New features that change nothing existing, such as starting and stopping a
+clip on a beat (<code class="xref py py-meth docutils literal notranslate"><span class="pre">ClipTransport.playAt()</span></code>,
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">ClipTransport.stopAt()</span></code>), are in the <a class="reference external" href="https://github.com/yvanvds/dart-yse/blob/main/CHANGELOG.md">CHANGELOG</a>, not here.
+The engine-side list is upstream’s <a class="reference external" href="https://github.com/yvanvds/yse-soundengine/releases/tag/v3.4.0">libYSE 3.4 release notes</a>.
+Issue numbers below are upstream yse-soundengine issues. Coming from 0.3.0?
+Read <a class="reference internal" href="upgrading_0_4.html"><span class="doc">Upgrading to package:yse 0.4.0 (libYSE 3.3)</span></a> first.</p>
+<section id="quick-checklist">
+<h2>Quick checklist<a class="headerlink" href="#quick-checklist" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>Hanging notes on purpose?</strong> Code that disconnected a synth from a clip
+or MIDI file and let the notes ring on now hears them stop. See
+<a class="reference internal" href="#letting-go-of-a-synth-ends-its-notes">Letting go of a synth ends its notes</a>.</p></li>
+<li><p><strong>Your own note-offs after a disconnect</strong> are no longer needed. See the
+same section.</p></li>
+<li><p><strong>Waiting before disposing a synth</strong> after <code class="docutils literal notranslate"><span class="pre">disconnectSynth</span></code> is no
+longer needed. See <a class="reference internal" href="#disconnecting-waits-for-the-audio-thread">Disconnecting waits for the audio thread</a>.</p></li>
+<li><p><strong>Workarounds for a stale MIDI port</strong> (0.4.0’s known issue) can go. See
+<a class="reference internal" href="#midi-ports">MIDI ports</a>.</p></li>
+</ul>
+</section>
+<section id="letting-go-of-a-synth-ends-its-notes">
+<h2>Letting go of a synth ends its notes<a class="headerlink" href="#letting-go-of-a-synth-ends-its-notes" title="Link to this heading">#</a></h2>
+<p>(#1442, #1443, #1449, #1453) A <code class="xref py py-class docutils literal notranslate"><span class="pre">ClipTransport</span></code> or <code class="xref py py-class docutils literal notranslate"><span class="pre">MidiFile</span></code>
+that lets go of a <code class="xref py py-class docutils literal notranslate"><span class="pre">Synth</span></code> or <code class="xref py py-class docutils literal notranslate"><span class="pre">MidiOut</span></code> sends note-offs for the
+notes it started there. That happens on <code class="docutils literal notranslate"><span class="pre">disconnectSynth</span></code>, on
+<code class="docutils literal notranslate"><span class="pre">ClipTransport.disconnectMidiOut</span></code>, when a playing clip or file is
+disposed, and when <code class="xref py py-meth docutils literal notranslate"><span class="pre">System.close()</span></code> tears the session down. Before,
+those notes kept sounding until something else released them.</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="c1">// 0.4.0: release the notes yourself, or they hang.</span>
+<span class="n">clip</span><span class="p">.</span><span class="n">disconnectSynth</span><span class="p">(</span><span class="n">synth</span><span class="p">);</span>
+<span class="n">synth</span><span class="p">.</span><span class="n">allNotesOff</span><span class="p">();</span>
+
+<span class="c1">// 0.5.0: the disconnect releases them.</span>
+<span class="n">clip</span><span class="p">.</span><span class="n">disconnectSynth</span><span class="p">(</span><span class="n">synth</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>Notes the synth got from elsewhere (another clip, a <code class="xref py py-class docutils literal notranslate"><span class="pre">MidiIn</span></code>, the
+host) are left alone: a clip or file only ends its own notes.</p>
+</section>
+<section id="disconnecting-waits-for-the-audio-thread">
+<h2>Disconnecting waits for the audio thread<a class="headerlink" href="#disconnecting-waits-for-the-audio-thread" title="Link to this heading">#</a></h2>
+<p>(#1436, #1439, #1440) When <code class="docutils literal notranslate"><span class="pre">disconnectSynth</span></code> on a <code class="xref py py-class docutils literal notranslate"><span class="pre">ClipTransport</span></code>,
+<code class="xref py py-class docutils literal notranslate"><span class="pre">MidiFile</span></code> or <code class="xref py py-class docutils literal notranslate"><span class="pre">MidiIn</span></code> returns, or the clip or file has been
+disposed, no engine thread still uses the synth. Disposing the synth right
+after is safe:</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="n">clip</span><span class="p">.</span><span class="n">disconnectSynth</span><span class="p">(</span><span class="n">synth</span><span class="p">);</span>
+<span class="n">synth</span><span class="p">.</span><span class="n">dispose</span><span class="p">();</span><span class="w"> </span><span class="c1">// safe in 0.5.0, no delay needed</span>
+</pre></div>
+</div>
+<p>The wait happens on the calling thread only and is short (the audio
+thread finishes the block it is rendering). Avoid calling it in a loop
+that must not block.</p>
+</section>
+<section id="midi-ports">
+<h2>MIDI ports<a class="headerlink" href="#midi-ports" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>One backend on Linux</strong> (#1445). The engine chooses ALSA or JACK once and
+lists and opens every MIDI port on it, so an index from
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">System.midiOutDeviceName()</span></code> or <code class="xref py py-meth docutils literal notranslate"><span class="pre">System.midiInDeviceName()</span></code>
+always names the port that <code class="xref py py-meth docutils literal notranslate"><span class="pre">MidiOut.open()</span></code> or
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">MidiIn.open()</span></code> opens. A list read from JACK used to open ALSA
+ports by its indices.</p></li>
+<li><p><strong>An open port is shared only while it is the same port</strong> (#1425, #1429,
+#1430, #1433). The engine shares an output port between
+<code class="xref py py-class docutils literal notranslate"><span class="pre">MidiOut</span></code>s only while its index still names it and, on ALSA and
+JACK, its connection still exists. Otherwise a new port opens. 0.4.0
+listed this as a known issue: there, <code class="docutils literal notranslate"><span class="pre">MidiOut.open(index)</span></code> could hand
+out a dead connection after a port went away.</p></li>
+<li><p><strong>A deleted</strong> <code class="docutils literal notranslate"><span class="pre">.midiout</span></code> <strong>frees its port</strong> (#1426). Removing a
+<code class="docutils literal notranslate"><span class="pre">.midiout</span></code> with <code class="xref py py-meth docutils literal notranslate"><span class="pre">Patcher.deleteObject()</span></code>, or emptying the patch
+with <code class="xref py py-meth docutils literal notranslate"><span class="pre">Patcher.clear()</span></code>, closes the port shortly after, also on a
+patcher that is not rendering. Before, the port stayed open until the next
+edit or until the patcher was disposed.</p></li>
+</ul>
+</section>
+<section id="patcher">
+<h2>Patcher<a class="headerlink" href="#patcher" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>A <code class="docutils literal notranslate"><span class="pre">.table</span></code> send that arrives while another is going out is dropped
+(#1441), as <code class="docutils literal notranslate"><span class="pre">.bag</span></code> already did.</p></li>
+</ul>
+</section>
+<section id="where-to-go-next">
+<h2>Where to go next<a class="headerlink" href="#where-to-go-next" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../tutorials/06_clocks_and_clips.html"><span class="doc">Clocks and clips</span></a>: starting and stopping a clip on a
+beat.</p></li>
+<li><p><a class="reference internal" href="../api/clip.html"><span class="doc">Clip transport</span></a>: <code class="xref py py-class docutils literal notranslate"><span class="pre">ClipTransport</span></code> and its new <code class="docutils literal notranslate"><span class="pre">playAt</span></code>,
+<code class="docutils literal notranslate"><span class="pre">stopAt</span></code>, <code class="docutils literal notranslate"><span class="pre">cancelPlayAt</span></code> and <code class="docutils literal notranslate"><span class="pre">cancelStopAt</span></code>.</p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="sessions_and_devices.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Sessions and devices</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="upgrading_0_4.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Upgrading to package:yse 0.4.0 (libYSE 3.3)</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#quick-checklist">Quick checklist</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#letting-go-of-a-synth-ends-its-notes">Letting go of a synth ends its notes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#disconnecting-waits-for-the-audio-thread">Disconnecting waits for the audio thread</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#midi-ports">MIDI ports</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#patcher">Patcher</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#where-to-go-next">Where to go next</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Yvan Vander Sanden
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2025-2026, Yvan Vander Sanden.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

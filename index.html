@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>dart-yse &#8212; dart-yse 0.4</title>
+    <title>dart-yse &#8212; dart-yse 0.5</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="_static/documentation_options.js?v=183391d5"></script>
+    <script src="_static/documentation_options.js?v=e4e9a439"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
@@ -50,7 +50,7 @@
     <link rel="next" title="What is dart-yse?" href="intro/index.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.4" />
+  <meta name="docsearch:version" content="0.5" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -173,7 +173,7 @@
   
   
   
-    <p class="title logo__title">dart-yse 0.4</p>
+    <p class="title logo__title">dart-yse 0.5</p>
   
 </a></div>
         <div class="sidebar-primary-item">
@@ -200,6 +200,7 @@
 <li class="toctree-l1"><a class="reference internal" href="intro/install.html">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="intro/hello_sound.html">Hello, sound</a></li>
 <li class="toctree-l1"><a class="reference internal" href="intro/sessions_and_devices.html">Sessions and devices</a></li>
+<li class="toctree-l1"><a class="reference internal" href="intro/upgrading_0_5.html">Upgrading to package:yse 0.5.0 (libYSE 3.4)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="intro/upgrading_0_4.html">Upgrading to package:yse 0.4.0 (libYSE 3.3)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="intro/upgrading_0_3.html">Upgrading to package:yse 0.3.0 (libYSE 3.2)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="intro/upgrading.html">Upgrading to package:yse 0.2.0 (libYSE 3.1)</a></li>
@@ -807,10 +808,11 @@ ABI; everything you can do in the C++ API has a Dart equivalent on the
 <a class="reference internal" href="api/index.html"><span class="doc">API Reference</span></a>.</p>
 <p>New here? Start with <a class="reference internal" href="intro/index.html"><span class="doc">What is dart-yse?</span></a>, then <a class="reference internal" href="intro/mental_model.html"><span class="doc">Mental model</span></a>,
 then <a class="reference internal" href="intro/hello_sound.html"><span class="doc">Hello, sound</span></a>. Looking for a specific class? The
-<a class="reference internal" href="api/index.html"><span class="doc">API Reference</span></a> is the full reference. Coming from <code class="docutils literal notranslate"><span class="pre">package:yse</span></code> 0.3.0
-(libYSE 3.2)? Read <a class="reference internal" href="intro/upgrading_0_4.html"><span class="doc">Upgrading to package:yse 0.4.0 (libYSE 3.3)</span></a>; from 0.2.0 (libYSE 3.1),
-<a class="reference internal" href="intro/upgrading_0_3.html"><span class="doc">Upgrading to package:yse 0.3.0 (libYSE 3.2)</span></a> first; from 0.1.0 (libYSE 2.4),
-<a class="reference internal" href="intro/upgrading.html"><span class="doc">Upgrading to package:yse 0.2.0 (libYSE 3.1)</span></a> before both.</p>
+<a class="reference internal" href="api/index.html"><span class="doc">API Reference</span></a> is the full reference. Coming from <code class="docutils literal notranslate"><span class="pre">package:yse</span></code> 0.4.0
+(libYSE 3.3)? Read <a class="reference internal" href="intro/upgrading_0_5.html"><span class="doc">Upgrading to package:yse 0.5.0 (libYSE 3.4)</span></a>; from 0.3.0 (libYSE 3.2),
+<a class="reference internal" href="intro/upgrading_0_4.html"><span class="doc">Upgrading to package:yse 0.4.0 (libYSE 3.3)</span></a> first; from 0.2.0 (libYSE 3.1),
+<a class="reference internal" href="intro/upgrading_0_3.html"><span class="doc">Upgrading to package:yse 0.3.0 (libYSE 3.2)</span></a> before that; from 0.1.0 (libYSE 2.4),
+<a class="reference internal" href="intro/upgrading.html"><span class="doc">Upgrading to package:yse 0.2.0 (libYSE 3.1)</span></a> before all of them.</p>
 <div class="toctree-wrapper compound">
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Get started</span></p>
 <ul>
@@ -857,6 +859,15 @@ then <a class="reference internal" href="intro/hello_sound.html"><span class="do
 <li class="toctree-l2"><a class="reference internal" href="intro/sessions_and_devices.html#where-to-go-next">Where to go next</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="intro/upgrading_0_5.html">Upgrading to package:yse 0.5.0 (libYSE 3.4)</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="intro/upgrading_0_5.html#quick-checklist">Quick checklist</a></li>
+<li class="toctree-l2"><a class="reference internal" href="intro/upgrading_0_5.html#letting-go-of-a-synth-ends-its-notes">Letting go of a synth ends its notes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="intro/upgrading_0_5.html#disconnecting-waits-for-the-audio-thread">Disconnecting waits for the audio thread</a></li>
+<li class="toctree-l2"><a class="reference internal" href="intro/upgrading_0_5.html#midi-ports">MIDI ports</a></li>
+<li class="toctree-l2"><a class="reference internal" href="intro/upgrading_0_5.html#patcher">Patcher</a></li>
+<li class="toctree-l2"><a class="reference internal" href="intro/upgrading_0_5.html#where-to-go-next">Where to go next</a></li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="intro/upgrading_0_4.html">Upgrading to package:yse 0.4.0 (libYSE 3.3)</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="intro/upgrading_0_4.html#quick-checklist">Quick checklist</a></li>
 <li class="toctree-l2"><a class="reference internal" href="intro/upgrading_0_4.html#linux-runtime-packages">Linux runtime packages</a></li>
@@ -867,7 +878,7 @@ then <a class="reference internal" href="intro/hello_sound.html"><span class="do
 <li class="toctree-l2"><a class="reference internal" href="intro/upgrading_0_4.html#log">Log</a></li>
 <li class="toctree-l2"><a class="reference internal" href="intro/upgrading_0_4.html#midi-and-devices">MIDI and devices</a></li>
 <li class="toctree-l2"><a class="reference internal" href="intro/upgrading_0_4.html#sound-of-filters-and-phasor-objects">Sound of filters and phasor objects</a></li>
-<li class="toctree-l2"><a class="reference internal" href="intro/upgrading_0_4.html#still-open-upstream">Still open upstream</a></li>
+<li class="toctree-l2"><a class="reference internal" href="intro/upgrading_0_4.html#fixed-in-libyse-3-4">Fixed in libYSE 3.4</a></li>
 <li class="toctree-l2"><a class="reference internal" href="intro/upgrading_0_4.html#where-to-go-next">Where to go next</a></li>
 </ul>
 </li>

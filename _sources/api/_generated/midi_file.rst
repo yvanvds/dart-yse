@@ -62,6 +62,10 @@ until then, so garbage collection never frees it under the connection.
 Stop routing this file's playback into [synth]. Safe to call for a synth
 that was never connected.
 
+Notes this file started on [synth] are released. When this returns, no
+engine thread still uses [synth], so it may be disposed right after
+(since libYSE 3.4).
+
 .. code-block:: dart
 
    void dispose()

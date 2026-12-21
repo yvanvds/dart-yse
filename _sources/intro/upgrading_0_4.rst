@@ -15,7 +15,8 @@ New features that change nothing existing are in the `CHANGELOG
 The engine-side list is upstream's `libYSE 3.3 release notes
 <https://github.com/yvanvds/yse-soundengine/releases/tag/v3.3.0>`_.
 Issue numbers below are dart-yse issues unless they say *upstream*.
-Coming from 0.2.0? Read :doc:`upgrading_0_3` first.
+Coming from 0.2.0? Read :doc:`upgrading_0_3` first. Moving on to 0.5.0
+(libYSE 3.4)? Continue with :doc:`upgrading_0_5`.
 
 Quick checklist
 ---------------
@@ -270,7 +271,8 @@ MIDI output ports close when nothing uses them (#152; upstream #1407)
    or patcher with a ``.midiout`` on it is disposed (for a
    ``ClipTransport``, at the next rendered block), and other applications can
    open the device. Deleting only the ``.midiout``, or clearing the patcher,
-   can leave the port open until the patcher is disposed. Keep one
+   can leave the port open until the patcher is disposed (fixed in 0.5.0,
+   see :doc:`upgrading_0_5`). Keep one
    ``MidiOut`` alive if you want to hold the port between uses:
 
    .. code-block:: dart
@@ -314,8 +316,11 @@ These fixes change what a patch, or the matching class of
 - ``~sine``, ``~bp``, ``~lp``, ``~hp`` and ``~vcf`` (upstream #1386) take an
   int on their number inlets.
 
-Still open upstream
+Fixed in libYSE 3.4
 -------------------
+
+This was open when 0.4.0 was released; 0.5.0 has the fix
+(:doc:`upgrading_0_5`).
 
 - `#1425 <https://github.com/yvanvds/yse-soundengine/issues/1425>`_:
   ``MidiOut.open(index)`` can return a connection to the wrong port. The

@@ -78,7 +78,8 @@ The clip holds a Dart reference to [out] until [disconnectMidiOut] or
 
    void disconnectMidiOut(MidiOut out)
 
-Stop routing this clip to [out].
+Stop routing this clip to [out]. Notes this clip started on [out] are
+released (since libYSE 3.4).
 
 .. code-block:: dart
 
@@ -96,7 +97,9 @@ The clip holds a Dart reference to [synth] until [disconnectSynth] or
 
    void disconnectSynth(Synth synth)
 
-Stop routing this clip to [synth].
+Stop routing this clip to [synth]. Notes this clip started on [synth]
+are released, and when this returns no engine thread still uses
+[synth], so it may be disposed right after (since libYSE 3.4).
 
 .. code-block:: dart
 

@@ -201,6 +201,9 @@ or [dispose], so garbage collection never frees it under the connection.
 Stop routing incoming device MIDI into [synth]. Safe to call for a synth
 that was never connected.
 
+When this returns, no engine thread still uses [synth], so it may be
+disposed right after (since libYSE 3.4).
+
 .. code-block:: dart
 
    void dispose()

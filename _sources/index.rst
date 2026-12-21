@@ -9,10 +9,11 @@ ABI; everything you can do in the C++ API has a Dart equivalent on the
 
 New here? Start with :doc:`intro/index`, then :doc:`intro/mental_model`,
 then :doc:`intro/hello_sound`. Looking for a specific class? The
-:doc:`api/index` is the full reference. Coming from ``package:yse`` 0.3.0
-(libYSE 3.2)? Read :doc:`intro/upgrading_0_4`; from 0.2.0 (libYSE 3.1),
-:doc:`intro/upgrading_0_3` first; from 0.1.0 (libYSE 2.4),
-:doc:`intro/upgrading` before both.
+:doc:`api/index` is the full reference. Coming from ``package:yse`` 0.4.0
+(libYSE 3.3)? Read :doc:`intro/upgrading_0_5`; from 0.3.0 (libYSE 3.2),
+:doc:`intro/upgrading_0_4` first; from 0.2.0 (libYSE 3.1),
+:doc:`intro/upgrading_0_3` before that; from 0.1.0 (libYSE 2.4),
+:doc:`intro/upgrading` before all of them.
 
 .. toctree::
    :maxdepth: 2
@@ -23,6 +24,7 @@ then :doc:`intro/hello_sound`. Looking for a specific class? The
    intro/install
    intro/hello_sound
    intro/sessions_and_devices
+   intro/upgrading_0_5
    intro/upgrading_0_4
    intro/upgrading_0_3
    intro/upgrading

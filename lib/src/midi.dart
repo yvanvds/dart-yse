@@ -76,6 +76,10 @@ class MidiFile implements Finalizable {
 
   /// Stop routing this file's playback into [synth]. Safe to call for a synth
   /// that was never connected.
+  ///
+  /// Notes this file started on [synth] are released. When this returns, no
+  /// engine thread still uses [synth], so it may be disposed right after
+  /// (since libYSE 3.4).
   void disconnectSynth(Synth synth) {
     _b.midi_file_disconnect_synth(_handle, synth.handle);
     _synths.remove(synth);
@@ -298,8 +302,6 @@ class MidiOut implements Finalizable {
   /// queued and then closes the port, which frees the device for other
   /// applications (since libYSE 3.3; before, it stayed open until the process
   /// exited). The close happens in the background, shortly after this returns.
-  /// A `.midiout` that was deleted from a live patcher can keep the port until
-  /// the patcher itself is disposed.
   void dispose() {
     if (_handle.address == 0) return;
     _finalizer.detach(this);
@@ -646,6 +648,9 @@ class MidiIn implements Finalizable {
 
   /// Stop routing incoming device MIDI into [synth]. Safe to call for a synth
   /// that was never connected.
+  ///
+  /// When this returns, no engine thread still uses [synth], so it may be
+  /// disposed right after (since libYSE 3.4).
   void disconnectSynth(Synth synth) {
     _b.midi_in_disconnect_synth(_handle, synth.handle);
     _synths.remove(synth);

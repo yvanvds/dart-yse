@@ -27,6 +27,16 @@ pick it up with no further setup. Requirements and caveats:
 - On Windows, a second ``dart run`` / ``dart test`` in the same project
   fails while a program using ``yse`` is still running there (the SDK
   re-copies the bundled DLLs, which Windows locks while loaded).
+- On a fresh Windows install the first build can fail with
+  ``CERTIFICATE_VERIFY_FAILED: unable to get local issuer certificate``.
+  The network is fine: Windows adds many trusted root certificates only
+  when its own TLS stack first needs one, and Dart doesn't trigger that.
+  Let Windows fetch the root once, with the release URL the error names,
+  then build again:
+
+  .. code-block:: powershell
+
+     powershell -Command "Invoke-WebRequest -UseBasicParsing -Method Head <url>"
 - Android apps need ``minSdk`` 26 (below); macOS and iOS have no engine
   release yet.
 

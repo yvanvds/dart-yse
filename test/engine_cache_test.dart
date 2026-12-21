@@ -1,7 +1,9 @@
 // The build hook's download cache (lib/src/hook/engine_cache.dart, #95,
 // #101), against a fake release served from localhost: download, sha256 check, unpack, reuse
-// without network, and rejection of a tampered archive. Needs the system
-// `tar` (Windows 10+ / Linux) but no engine and no internet.
+// without network, rejection of a tampered archive, and the message for a
+// failed certificate check (#163). Needs the system `tar` (Windows 10+ /
+// Linux) but no engine and no internet; the certificate test also needs
+// `openssl` and is skipped without it.
 
 import 'dart:io';
 
@@ -14,6 +16,14 @@ const _tag = 'v9.9.9';
 const _platform = ReleasePlatform.linuxX64;
 
 String _p(List<String> parts) => parts.join(Platform.pathSeparator);
+
+bool _hasOpenssl() {
+  try {
+    return Process.runSync('openssl', ['version']).exitCode == 0;
+  } on ProcessException {
+    return false;
+  }
+}
 
 void main() {
   late Directory tmp;
@@ -163,6 +173,113 @@ void main() {
       );
     },
   );
+
+  group('a failed certificate check (#163)', () {
+    final from = Uri.parse(
+      'https://github.com/yvanvds/yse-soundengine/releases/download/'
+      'v3.4.0/libyse-v3.4.0-windows-x64.zip',
+    );
+    const os = OSError(
+      'CERTIFICATE_VERIFY_FAILED: unable to get local issuer certificate'
+      '(handshake.cc:297)',
+    );
+    const certFailure = HandshakeException('Handshake error in client', os);
+
+    test('shows the full reason and names the Windows fix', () {
+      final m = tlsFailureMessage(from, certFailure, windows: true);
+      expect(m, contains('Handshake error in client'));
+      expect(m, contains('unable to get local issuer certificate'));
+      expect(m, contains('could not be verified'));
+      expect(m, isNot(contains('needs network access once')));
+      expect(
+        m,
+        contains(
+          'powershell -Command "Invoke-WebRequest -UseBasicParsing '
+          '-Method Head $from"',
+        ),
+      );
+    });
+
+    test('points at the CA certificates elsewhere', () {
+      final m = tlsFailureMessage(from, certFailure, windows: false);
+      expect(m, contains('unable to get local issuer certificate'));
+      expect(m, contains('ca-certificates'));
+      expect(m, isNot(contains('powershell')));
+    });
+
+    test('another handshake failure keeps the network hint, in full', () {
+      final m = tlsFailureMessage(
+        from,
+        const HandshakeException(
+          'Handshake error in client',
+          OSError('WRONG_VERSION_NUMBER'),
+        ),
+        windows: true,
+      );
+      expect(m, contains('Handshake error in client: WRONG_VERSION_NUMBER'));
+      expect(m, contains('needs network access once'));
+      expect(m, isNot(contains('powershell')));
+    });
+
+    test('a server with an untrusted certificate gets that message', () async {
+      // A self-signed certificate for 127.0.0.1, which no trust store holds.
+      final certs = Directory(_p([tmp.path, 'tls']))..createSync();
+      final key = _p([certs.path, 'key.pem']);
+      final cert = _p([certs.path, 'cert.pem']);
+      final r = await Process.run('openssl', [
+        'req',
+        '-x509',
+        '-newkey',
+        'rsa:2048',
+        '-nodes',
+        '-keyout',
+        key,
+        '-out',
+        cert,
+        '-days',
+        '1',
+        '-subj',
+        '/CN=127.0.0.1',
+      ]);
+      expect(r.exitCode, 0, reason: '${r.stderr}');
+      final ctx = SecurityContext()
+        ..useCertificateChain(cert)
+        ..usePrivateKey(key);
+      final tls = await HttpServer.bindSecure(
+        InternetAddress.loopbackIPv4,
+        0,
+        ctx,
+      );
+      tls.listen((req) async {
+        await req.response.addStream(archive.openRead());
+        await req.response.close();
+      });
+      try {
+        await expectLater(
+          ensureRelease(
+            cacheRoot(),
+            _platform,
+            tag: _tag,
+            sha256: digest,
+            url: Uri.https('127.0.0.1:${tls.port}', '/release.tar.gz'),
+          ),
+          throwsA(
+            isA<EngineFetchError>().having(
+              (e) => e.message,
+              'message',
+              allOf(
+                contains('CERTIFICATE_VERIFY_FAILED'),
+                contains('could not be verified'),
+              ),
+            ),
+          ),
+        );
+      } finally {
+        await tls.close(force: true);
+      }
+      expect(isCached(cacheRoot(), _tag, _platform, digest), isFalse);
+    }, skip: _hasOpenssl() ? false : 'needs openssl to make a certificate');
+  });
 
   test('on Windows every DLL in bin/ is bundled with libyse.dll', () {
     final bin = Directory(_p([tmp.path, 'bin']))..createSync();

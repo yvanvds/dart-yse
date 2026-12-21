@@ -231,8 +231,8 @@ Future<void> _download(Uri url, File to) async {
     throw EngineFetchError(_offline(url, e.message));
   } on HttpException catch (e) {
     throw EngineFetchError(_offline(url, e.message));
-  } on HandshakeException catch (e) {
-    throw EngineFetchError(_offline(url, e.message));
+  } on TlsException catch (e) {
+    throw EngineFetchError(tlsFailureMessage(url, e));
   } finally {
     client.close();
   }
@@ -242,6 +242,45 @@ String _offline(Uri url, String reason) =>
     'could not download the prebuilt engine from $url ($reason). The first '
     'build of a project that uses package:yse needs network access once; '
     'later builds reuse the copy under .dart_tool/.';
+
+/// The full text of [e]: its message and the TLS library's reason, which
+/// holds the part that matters (`CERTIFICATE_VERIFY_FAILED: unable to get
+/// local issuer certificate`, #163).
+String _tlsReason(TlsException e) {
+  final os = e.osError?.message.trim() ?? '';
+  final msg = e.message.trim();
+  if (os.isEmpty) return msg.isEmpty ? e.type : msg;
+  return msg.isEmpty ? os : '$msg: $os';
+}
+
+/// The [EngineFetchError] message for a TLS failure [e] while downloading
+/// [url]. A failed certificate check is not a network problem: the message
+/// says so and names the fix, which on Windows ([windows], by default the
+/// host platform) is to let the Windows TLS stack fetch the missing root
+/// certificate once (#163). Certificate checking is never turned off.
+String tlsFailureMessage(Uri url, TlsException e, {bool? windows}) {
+  final reason = _tlsReason(e);
+  if (!reason.contains('CERTIFICATE_VERIFY_FAILED') &&
+      e is! CertificateException) {
+    return _offline(url, reason);
+  }
+  final head =
+      'could not download the prebuilt engine from $url: the server\'s TLS '
+      'certificate could not be verified ($reason). The network is '
+      'reachable, but this machine does not trust the certificate the '
+      'server sent.';
+  if (windows ?? Platform.isWindows) {
+    return '$head Windows adds many trusted root certificates only when its '
+        'own TLS stack first needs one, and Dart does not trigger that, so a '
+        'fresh install can lack the root this server uses. Run once\n'
+        '  powershell -Command "Invoke-WebRequest -UseBasicParsing -Method '
+        'Head $url"\n'
+        'and build again.';
+  }
+  return '$head Check that the system\'s CA certificates are installed and '
+      'current (the ca-certificates package), and whether a proxy or '
+      'antivirus intercepts TLS, then build again.';
+}
 
 /// The `tar` to unpack with. On Windows this is the bsdtar that ships in
 /// System32 (Windows 10 1803+), which also reads .zip; a Git or MSYS2 `tar`

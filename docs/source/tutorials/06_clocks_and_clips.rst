@@ -152,6 +152,38 @@ the notes this clip still has sounding — not a global all-notes-off, so
 other clips on the same synth or port keep theirs. ``play()`` starts again,
 and :py:attr:`ClipTransport.isPlaying` reports the state.
 
+Starting and stopping on a beat
+-------------------------------
+
+``play()`` and ``stop()`` act at once. To change clips on a bar line, let
+the engine do it at an exact beat of the clock:
+
+.. code-block:: dart
+
+   final next = (clock.beatPosition / 4).ceil() * 4.0; // the next bar
+   verse.stopAt(next);
+   chorus.playAt(next);
+
+:py:meth:`ClipTransport.playAt` puts the clip's beat 0 on that clock beat:
+event times and loop passes count from there, and an event at
+``startBeat: 0`` plays. A clip that is already playing plays on until the
+beat, releases its notes and starts over. If the beat has already passed,
+the clip starts at once, in phase with that beat, without the events it
+missed.
+
+:py:meth:`ClipTransport.stopAt` lets no note start at or after the beat and
+releases the notes still sounding there; a beat already passed stops at
+once. When one clip stops and another starts on the same beat, the first
+clip's note-offs reach a shared synth or port before the second clip's
+note-ons. A pending ``playAt`` on the same or a later beat survives a
+``stopAt``.
+
+A new call replaces the pending beat, ``cancelPlayAt()`` and
+``cancelStopAt()`` drop it, ``play()`` cancels a pending ``playAt`` and
+``stop()`` cancels both. ``isPlaying`` changes when the start or stop
+happens, not when you schedule it. A beat that is not finite throws
+``ArgumentError``.
+
 Timing rules
 ------------
 

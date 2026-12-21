@@ -587,6 +587,193 @@ void main() {
     });
   });
 
+  group('ClipTransport beat-scheduled start/stop (#168)', () {
+    // A synth whose voice for pitch 60 on channel 1 reports a non-zero
+    // position exactly while the note sounds, wired to a fresh clip on a
+    // fresh 240 BPM clock (a beat is a quarter second).
+    var seq = 0;
+    late Synth synth;
+    late DomainClock clock;
+    late ClipTransport clip;
+
+    bool sounding() =>
+        synth.getVoicePosition(60, channel: 1) != const Pos.zero();
+
+    /// Render until the clock reaches [beat]; true if [sounding] held in
+    /// none of the checks on the way.
+    bool silentUntil(double beat) {
+      var silent = true;
+      renderUntil(sys, () {
+        if (sounding()) silent = false;
+        return clock.beatPosition >= beat;
+      });
+      return silent;
+    }
+
+    setUp(() {
+      synth = newSynth();
+      synth.addSineVoices(2, channel: 0, attack: 0.001, release: 0.005);
+      synth.setPositionHandler(const PositionHandler.fixed(1, 2, 3));
+      final sound = Sound.fromSynth(synth);
+      addTearDown(sound.dispose);
+      sound.play();
+      expect(pumpVoices(sys, synth, 2), 2);
+
+      clock = DomainClock('at-${seq++}', tempo: 240);
+      addTearDown(clock.dispose);
+      clip = ClipTransport(clock);
+      // Dispose the clip before the sound and synth (tear-downs run LIFO).
+      addTearDown(clip.dispose);
+      clip.connectSynth(synth);
+    });
+
+    /// One long note on the clip's beat 0, played once.
+    void heldNote() => clip.setEvents(const [
+      ClipEvent(startBeat: 0, durationBeats: 1000, channel: 1, pitch: 60),
+    ], loopBeats: 0);
+
+    /// Start [heldNote] through playAt and wait until it sounds.
+    void startHeld() {
+      heldNote();
+      clip.playAt(clock.beatPosition + 0.25);
+      expect(renderUntil(sys, sounding), isTrue, reason: 'note starts');
+      expect(clip.isPlaying, isTrue);
+    }
+
+    test('playAt starts on the beat, with the clip\'s beat 0 there', () {
+      heldNote();
+      renderUntil(sys, () => clock.beatPosition >= 1);
+      final target = clock.beatPosition + 2;
+      clip.playAt(target);
+      expect(clip.isPlaying, isFalse, reason: 'nothing happened yet');
+
+      expect(silentUntil(target - 0.1), isTrue, reason: 'silent before');
+      expect(clip.isPlaying, isFalse);
+      expect(renderUntil(sys, sounding), isTrue, reason: 'event at 0 plays');
+      expect(clock.beatPosition, greaterThanOrEqualTo(target));
+      expect(clip.isPlaying, isTrue);
+    });
+
+    test('playAt on a beat already passed starts at once, in phase', () {
+      // A 1-beat loop with a note on its first half.
+      clip.setEvents(const [
+        ClipEvent(startBeat: 0, durationBeats: 0.5, channel: 1, pitch: 60),
+      ], loopBeats: 1);
+      renderUntil(sys, () => clock.beatPosition >= 2);
+      final origin = clock.beatPosition - 0.6; // missed one note start
+      clip.playAt(origin);
+
+      expect(
+        renderUntil(sys, () => clip.isPlaying, maxBlocks: 16),
+        isTrue,
+        reason: 'starts at once',
+      );
+      // The missed start at `origin` is not played late: the next note is
+      // the one on the following loop pass, at origin + 1.
+      expect(silentUntil(origin + 0.9), isTrue, reason: 'missed note skipped');
+      expect(renderUntil(sys, sounding), isTrue, reason: 'next pass plays');
+      expect(clock.beatPosition, greaterThanOrEqualTo(origin + 1));
+    });
+
+    test('cancelPlayAt and stop() drop a pending start', () {
+      heldNote();
+      var target = clock.beatPosition + 1;
+      clip.playAt(target);
+      clip.cancelPlayAt();
+      expect(silentUntil(target + 1), isTrue);
+      expect(clip.isPlaying, isFalse);
+
+      target = clock.beatPosition + 1;
+      clip.playAt(target);
+      clip.stop();
+      expect(silentUntil(target + 1), isTrue);
+      expect(clip.isPlaying, isFalse);
+    });
+
+    test('stopAt releases the notes on the beat', () {
+      startHeld();
+      final target = clock.beatPosition + 1;
+      clip.stopAt(target);
+
+      renderUntil(sys, () => clock.beatPosition >= target - 0.1);
+      expect(sounding(), isTrue, reason: 'still sounding before the beat');
+      expect(clip.isPlaying, isTrue);
+      expect(renderUntil(sys, () => !clip.isPlaying), isTrue, reason: 'stops');
+      expect(clock.beatPosition, greaterThanOrEqualTo(target));
+      expect(clock.beatPosition, lessThan(target + 0.1), reason: 'on time');
+      expect(renderUntil(sys, () => !sounding()), isTrue, reason: 'released');
+    });
+
+    test('stopAt on a beat already passed stops at once', () {
+      startHeld();
+      clip.stopAt(clock.beatPosition - 0.5);
+      expect(
+        renderUntil(sys, () => !clip.isPlaying, maxBlocks: 8),
+        isTrue,
+        reason: 'stops at once',
+      );
+      // The voice then runs out its release.
+      expect(renderUntil(sys, () => !sounding()), isTrue, reason: 'released');
+    });
+
+    test('cancelStopAt keeps the clip playing', () {
+      startHeld();
+      final target = clock.beatPosition + 0.5;
+      clip.stopAt(target);
+      clip.cancelStopAt();
+      renderUntil(sys, () => clock.beatPosition >= target + 1);
+      expect(sounding(), isTrue);
+      expect(clip.isPlaying, isTrue);
+    });
+
+    test('switch clips on a shared clock: stopAt + playAt on one beat '
+        '(#165)', () {
+      // Clip A holds pitch 60; clip B, on the same clock, plays pitch 62
+      // once, half a beat into its own time line.
+      startHeld();
+      final b = ClipTransport(clock);
+      addTearDown(b.dispose);
+      b.connectSynth(synth);
+      b.setEvents(const [
+        ClipEvent(startBeat: 0.5, durationBeats: 1000, channel: 1, pitch: 62),
+      ], loopBeats: 0);
+      bool bSounding() =>
+          synth.getVoicePosition(62, channel: 1) != const Pos.zero();
+
+      // An off-grid beat on an advanced clock: B's event lands on
+      // target + 0.5, which no clock-aligned reading would give.
+      renderUntil(sys, () => clock.beatPosition >= 3);
+      final target = clock.beatPosition + 1.25;
+      clip.stopAt(target);
+      b.playAt(target);
+
+      var early = false;
+      renderUntil(sys, () {
+        if (bSounding()) early = true;
+        return clock.beatPosition >= target + 0.4;
+      });
+      expect(early, isFalse, reason: 'B silent before its beat 0.5');
+      expect(clip.isPlaying, isFalse, reason: 'A stopped on the beat');
+      expect(b.isPlaying, isTrue, reason: 'B started on the beat');
+
+      expect(renderUntil(sys, bSounding), isTrue, reason: 'B event plays');
+      expect(clock.beatPosition, greaterThanOrEqualTo(target + 0.5));
+      expect(clock.beatPosition, lessThan(target + 0.6), reason: 'on time');
+      expect(sounding(), isFalse, reason: 'A released');
+    });
+
+    test('a beat that is not finite throws', () {
+      for (final beat in [
+        double.nan,
+        double.infinity,
+        double.negativeInfinity,
+      ]) {
+        expect(() => clip.playAt(beat), throwsArgumentError);
+        expect(() => clip.stopAt(beat), throwsArgumentError);
+      }
+    });
+  });
+
   group('Voice pool sealing (#81, #114)', () {
     test('adding voices or a handler after the attach throws', () {
       final synth = newSynth();

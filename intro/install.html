@@ -829,7 +829,7 @@ x86_64) the package brings that library with it:</p>
 </pre></div>
 </div>
 <p>The package’s native-assets build hook downloads the prebuilt libYSE
-release its bindings were generated from (<strong>v3.3.0</strong>), checks it against
+release its bindings were generated from (<strong>v3.4.0</strong>), checks it against
 the sha256 digest embedded in the package and bundles it into your app,
 together with the engine’s runtime DLLs on Windows. <code class="docutils literal notranslate"><span class="pre">dart</span> <span class="pre">run</span></code>,
 <code class="docutils literal notranslate"><span class="pre">dart</span> <span class="pre">test</span></code>, <code class="docutils literal notranslate"><span class="pre">dart</span> <span class="pre">build</span> <span class="pre">cli</span></code>, <code class="docutils literal notranslate"><span class="pre">flutter</span> <span class="pre">run</span></code> and <code class="docutils literal notranslate"><span class="pre">flutter</span> <span class="pre">build</span></code>
@@ -870,7 +870,7 @@ again.</p>
 <span class="nb">cd </span><span class="n">dart-yse</span>
 <span class="n">dart</span> <span class="n">pub</span> <span class="n">get</span>
 <span class="n">dart</span> <span class="n">run</span> <span class="n">tool</span><span class="p">/</span><span class="n">fetch_engine</span><span class="p">.</span><span class="n">dart</span>
-<span class="nv">$env:YSE_DLL_PATH</span> <span class="p">=</span> <span class="s2">"$PWD\.engine\v3.3.0\libyse-v3.3.0-windows-x64\bin"</span>
+<span class="nv">$env:YSE_DLL_PATH</span> <span class="p">=</span> <span class="s2">"$PWD\.engine\v3.4.0\libyse-v3.4.0-windows-x64\bin"</span>
 <span class="n">dart</span> <span class="n">run</span> <span class="n">example</span><span class="p">/</span><span class="n">hello_sound</span><span class="p">.</span><span class="n">dart</span>
 </pre></div>
 </div>
@@ -881,7 +881,7 @@ git<span class="w"> </span>clone<span class="w"> </span>--recurse-submodules<spa
 <span class="nb">cd</span><span class="w"> </span>dart-yse
 dart<span class="w"> </span>pub<span class="w"> </span>get
 dart<span class="w"> </span>run<span class="w"> </span>tool/fetch_engine.dart
-<span class="nb">export</span><span class="w"> </span><span class="nv">YSE_DLL_PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/.engine/v3.3.0/libyse-v3.3.0-linux-x64/lib"</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">YSE_DLL_PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/.engine/v3.4.0/libyse-v3.4.0-linux-x64/lib"</span>
 dart<span class="w"> </span>run<span class="w"> </span>example/hello_sound.dart
 </pre></div>
 </div>

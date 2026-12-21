@@ -1,5 +1,75 @@
 # Changelog
 
+## 0.5.0
+
+Binds libYSE 3.4.0.
+
+**Engine bumped to libYSE v3.4.0** (from v3.3.0, #166). The C ABI only
+gained the four beat-scheduling clip functions; no Dart signature changed.
+The engine changed some behaviour around MIDI teardown. The new docs page
+*Upgrading to package:yse 0.5.0* (`docs/source/intro/upgrading_0_5.rst`,
+published at https://yvanvds.github.io/dart-yse/intro/upgrading_0_5.html)
+lists it (#170). The engine-side list is upstream's
+[libYSE 3.4 release notes](https://github.com/yvanvds/yse-soundengine/releases/tag/v3.4.0).
+
+### Behaviour changes
+
+- **Letting go of a synth ends its notes** (upstream #1442, #1443, #1449,
+  #1453). `ClipTransport.disconnectSynth` / `disconnectMidiOut`,
+  `MidiFile.disconnectSynth`, disposing a playing `ClipTransport` or
+  `MidiFile`, and `System.close()` send note-offs for the notes the clip or
+  file started there. Before, those notes kept sounding.
+- **Disconnecting waits for the audio thread** (upstream #1436, #1439,
+  #1440). When `disconnectSynth` on a `ClipTransport`, `MidiFile` or
+  `MidiIn` returns, or the clip or file is disposed, no thread still uses
+  the synth, so it can be disposed right after. Only the calling thread
+  waits.
+- **MIDI ports on Linux open on one backend** (upstream #1445): ALSA or
+  JACK, chosen once for both directions, so an index from
+  `System.midiOutDeviceName` / `midiInDeviceName` always names the port
+  that `MidiOut.open` / `MidiIn.open` opens.
+- **An open MIDI port is shared only while it is the same port**
+  (upstream #1425, #1429, #1430, #1433). `MidiOut.open(index)` no longer
+  hands out a dead connection after a port went away or the device list
+  shifted; this was the known issue listed for 0.4.0.
+- **A `.table` send that arrives while another is going out is dropped**,
+  as `.bag` already did (upstream #1441).
+
+### Clips
+
+- **Start and stop on a clock beat** (#168): `ClipTransport.playAt(beat)`
+  puts the clip's beat 0 on that beat of its clock, so events and loop
+  passes count from there; `stopAt(beat)` plays nothing at or after it and
+  releases the notes still sounding. `cancelPlayAt()` and `cancelStopAt()`
+  drop a pending one, `play()` cancels a pending `playAt` and `stop()`
+  both. A beat that is not finite throws `ArgumentError`. When one clip
+  stops and another starts on the same beat, the first clip's note-offs
+  reach a shared `Synth` or `MidiOut` before the second clip's note-ons, so
+  two transports can hand over in time (#165). The *Clocks and clips*
+  tutorial has a new section on it.
+
+### Build hook
+
+- **A failed certificate check names its cause** (#163). When the hook's
+  engine download fails TLS verification, the error now shows the full
+  reason (`CERTIFICATE_VERIFY_FAILED: ...`) instead of blaming the network,
+  and on Windows gives the one-line PowerShell command that makes Windows
+  fetch the missing root certificate. Certificate checking stays on.
+
+### Fixes from the engine
+
+- A `.midiout` removed from a live patcher (`Patcher.deleteObject`,
+  `Patcher.clear`) frees its port without waiting for another edit or for
+  the patcher to be disposed (upstream #1426).
+- A destroyed clip keeps its synths alive until its note-offs are sent
+  (upstream #1447, #1450), and a clip's bound clock reaches the audio
+  thread atomically (upstream #1444).
+- A message that arrives on a `MidiIn` while it closes no longer crashes
+  (upstream #1434).
+- Renaming a patcher (`Patcher.name`) while it renders no longer frees the shared stores
+  (`.coll`, `.value`, `.dict*`, `.array*`) or bus addresses under a reader
+  (upstream #1427, #1435).
+
 ## 0.4.0
 
 Binds libYSE 3.3.0.

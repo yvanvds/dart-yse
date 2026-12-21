@@ -133,7 +133,8 @@ class ClipTransport implements Finalizable {
     _sinks.add(out);
   }
 
-  /// Stop routing this clip to [out].
+  /// Stop routing this clip to [out]. Notes this clip started on [out] are
+  /// released (since libYSE 3.4).
   void disconnectMidiOut(MidiOut out) {
     _b.clip_disconnect_midi_out(_handle, out.handle);
     _sinks.remove(out);
@@ -151,7 +152,9 @@ class ClipTransport implements Finalizable {
     _sinks.add(synth);
   }
 
-  /// Stop routing this clip to [synth].
+  /// Stop routing this clip to [synth]. Notes this clip started on [synth]
+  /// are released, and when this returns no engine thread still uses
+  /// [synth], so it may be disposed right after (since libYSE 3.4).
   void disconnectSynth(Synth synth) {
     _b.clip_disconnect_synth(_handle, synth.handle);
     _sinks.remove(synth);

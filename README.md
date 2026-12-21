@@ -67,25 +67,24 @@ Full documentation, tutorials and the API reference:
 **Pre-release.** v0.x supports **Windows, Linux, and Android**; iOS / macOS
 have no engine release yet.
 
-**0.4.0 binds libYSE v3.3.0.** Most code written for 0.3.0 runs as it is,
-but some behaviour changed: channel peak meters read the largest magnitude
-and fall to 0 by themselves, `setParams` lands at once on a patcher that is
-not rendering, `Patcher.messages` also receives what a patch sends while it
-renders, many more inlets report that they take lists, the log file opens
-only when something is written to it, and MIDI output ports close when
-nothing uses them. An exhaustive `switch` over `InletAccepts` needs a case
-for the new `link` value. The
-[0.4.0 upgrade guide](https://yvanvds.github.io/dart-yse/intro/upgrading_0_4.html)
-lists every change with before / after code, and the
+**0.5.0 binds libYSE v3.4.0.** No Dart signature changed from 0.4.0, but
+MIDI connections end differently: disconnecting a synth from a clip or MIDI
+file, or disposing a playing one, releases the notes it started there, and
+`disconnectSynth` returns only once the audio thread no longer uses the
+synth. The
+[0.5.0 upgrade guide](https://yvanvds.github.io/dart-yse/intro/upgrading_0_5.html)
+lists every change, and the
 [changelog](https://pub.dev/packages/yse/changelog) has the full release
-notes. New in 0.4.0: the reason a patch cord was refused, reading and
-writing one object's saved state, `Patcher.close` and file request counts,
-virtual MIDI ports (Linux), and a Linux engine that loads on Ubuntu 24.04
-and 26.04 alike. Coming from 0.2.0 (libYSE 3.1), read the
+notes. New in 0.5.0: `ClipTransport.playAt` / `stopAt` start and stop a
+clip on a clock beat, so two clips can hand over on the same beat, and the
+build hook names the cause when the engine download fails its certificate
+check. Coming from 0.3.0 (libYSE 3.2), read the
+[0.4.0 upgrade guide](https://yvanvds.github.io/dart-yse/intro/upgrading_0_4.html)
+first; from 0.2.0 (libYSE 3.1), the
 [0.3.0 upgrade guide](https://yvanvds.github.io/dart-yse/intro/upgrading_0_3.html)
-first; from 0.1.0 (libYSE 2.4), the
+before that; from 0.1.0 (libYSE 2.4), the
 [0.2.0 upgrade guide](https://yvanvds.github.io/dart-yse/intro/upgrading.html)
-before that.
+before all of them.
 
 The full C++ API is wrapped except for these areas:
 
@@ -212,7 +211,7 @@ bit-identical); the Android sample does this.
 | Subsystem | Coverage | Notes |
 |-----------|----------|-------|
 | `System`     | Device and offline sessions, `requestedSampleRate`, headless speaker layout, device listing without a stream (`refreshDevices`), auto-reconnect with outcome (`reconnectState`, `activeDevice`), render threads, block size, RNG seeding, occlusion callback, MIDI device enumeration, global reverb, underwater FX, update loop, version / CPU load | full |
-| `DomainClock` / `ClipTransport` | Named, rampable beat clocks, host-owned (read-only to patches) with `hostOwned`; beat-timed clips played on the audio thread into synths and MIDI ports | full |
+| `DomainClock` / `ClipTransport` | Named, rampable beat clocks, host-owned (read-only to patches) with `hostOwned`; beat-timed clips played on the audio thread into synths and MIDI ports, started and stopped now or on a given beat (`playAt` / `stopAt`) | full |
 | `Listener`   | Position, velocity, orientation | full |
 | `Sound`      | File / buffer / multichannel buffer / patcher / synth sources, transport, 3D, occlusion, mixing, DSP-chain attachment, `busName` | full |
 | `Channel`    | Pre-built singletons, user channels, aux sends and return buses, insert DSP, peak metering, virtualisation, reverb attach, `busName` | full |

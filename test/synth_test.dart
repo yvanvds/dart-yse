@@ -716,6 +716,25 @@ void main() {
       expect(renderUntil(sys, () => !sounding()), isTrue, reason: 'released');
     });
 
+    test('disconnectSynth releases the notes the clip started (libYSE 3.4, '
+        '#170)', () {
+      // play(), not playAt, so this also runs on libYSE 3.3, where the note
+      // keeps sounding. play() counts from the clock's beat 0.
+      clip.setEvents([
+        ClipEvent(
+          startBeat: clock.beatPosition + 0.25,
+          durationBeats: 1000,
+          channel: 1,
+          pitch: 60,
+        ),
+      ], loopBeats: 0);
+      clip.play();
+      expect(renderUntil(sys, sounding), isTrue, reason: 'note starts');
+      clip.disconnectSynth(synth);
+      expect(clip.isPlaying, isTrue, reason: 'the clip plays on');
+      expect(renderUntil(sys, () => !sounding()), isTrue, reason: 'released');
+    });
+
     test('cancelStopAt keeps the clip playing', () {
       startHeld();
       final target = clock.beatPosition + 0.5;

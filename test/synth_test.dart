@@ -726,6 +726,42 @@ void main() {
       expect(clip.isPlaying, isTrue);
     });
 
+    test('switch clips on a shared clock: stopAt + playAt on one beat '
+        '(#165)', () {
+      // Clip A holds pitch 60; clip B, on the same clock, plays pitch 62
+      // once, half a beat into its own time line.
+      startHeld();
+      final b = ClipTransport(clock);
+      addTearDown(b.dispose);
+      b.connectSynth(synth);
+      b.setEvents(const [
+        ClipEvent(startBeat: 0.5, durationBeats: 1000, channel: 1, pitch: 62),
+      ], loopBeats: 0);
+      bool bSounding() =>
+          synth.getVoicePosition(62, channel: 1) != const Pos.zero();
+
+      // An off-grid beat on an advanced clock: B's event lands on
+      // target + 0.5, which no clock-aligned reading would give.
+      renderUntil(sys, () => clock.beatPosition >= 3);
+      final target = clock.beatPosition + 1.25;
+      clip.stopAt(target);
+      b.playAt(target);
+
+      var early = false;
+      renderUntil(sys, () {
+        if (bSounding()) early = true;
+        return clock.beatPosition >= target + 0.4;
+      });
+      expect(early, isFalse, reason: 'B silent before its beat 0.5');
+      expect(clip.isPlaying, isFalse, reason: 'A stopped on the beat');
+      expect(b.isPlaying, isTrue, reason: 'B started on the beat');
+
+      expect(renderUntil(sys, bSounding), isTrue, reason: 'B event plays');
+      expect(clock.beatPosition, greaterThanOrEqualTo(target + 0.5));
+      expect(clock.beatPosition, lessThan(target + 0.6), reason: 'on time');
+      expect(sounding(), isFalse, reason: 'A released');
+    });
+
     test('a beat that is not finite throws', () {
       for (final beat in [
         double.nan,

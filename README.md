@@ -52,6 +52,12 @@ if you prefer event-driven code.
   fails with `PathAccessException ... .dart_tool\lib\...dll`. The Dart
   SDK re-copies the bundled DLLs on every start and Windows locks the
   ones in use. Stop the running program first.
+- **Windows, fresh install:** the first build can fail with
+  `CERTIFICATE_VERIFY_FAILED: unable to get local issuer certificate`.
+  Windows adds many root certificates only when its own TLS stack first
+  needs one, and Dart doesn't trigger that. Run
+  `powershell -Command "Invoke-WebRequest -UseBasicParsing -Method Head <url>"`
+  once with the URL the error names, then build again.
 
 Full documentation, tutorials and the API reference:
 <https://yvanvds.github.io/dart-yse/>.

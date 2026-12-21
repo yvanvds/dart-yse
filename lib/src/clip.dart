@@ -187,10 +187,62 @@ class ClipTransport implements Finalizable {
     _b.clip_set_loop_length(_handle, loopBeats);
   }
 
-  /// Start (or resume) playback.
+  /// Start now, in step with the bound clock: event times count from the
+  /// clock's beat 0. Cancels a pending [playAt].
   void play() => _b.clip_play(_handle);
 
-  /// Stop playback.
+  /// Start when the bound clock reaches [beat], with the clip's beat 0 at
+  /// [beat].
+  ///
+  /// Event times and loop passes count from [beat], and an event at
+  /// `startBeat` 0 plays. If [beat] has already passed, the clip starts at
+  /// once, in phase with that origin, without the events it missed. A clip
+  /// that is already playing plays on until [beat], releases its notes and
+  /// starts over there. A new call replaces the pending beat; [play] and
+  /// [stop] cancel it, and so does [cancelPlayAt].
+  ///
+  /// [isPlaying] turns true when the start happens, not on this call.
+  ///
+  /// Throws [ArgumentError] when [beat] is not finite (the engine would
+  /// ignore it silently).
+  void playAt(double beat) {
+    _checkBeat(beat);
+    _b.clip_play_at(_handle, beat);
+  }
+
+  /// Drop a pending [playAt]. No effect once the start has happened.
+  void cancelPlayAt() => _b.clip_cancel_play_at(_handle);
+
+  /// Stop when the bound clock reaches [beat].
+  ///
+  /// No note starts at or after [beat], and notes still sounding are
+  /// released there, exactly as [stop] releases them. If [beat] has already
+  /// passed, the clip stops at once. A pending [playAt] on the same or a
+  /// later beat stays, so `stopAt(8)` + `playAt(8)` restarts the clip on
+  /// beat 8. When one clip stops and another starts on the same beat, the
+  /// first clip's note-offs reach a shared [Synth] or [MidiOut] before the
+  /// second clip's note-ons. A new call replaces the pending beat; [stop]
+  /// cancels it, and so does [cancelStopAt].
+  ///
+  /// [isPlaying] turns false when the stop happens, not on this call.
+  ///
+  /// Throws [ArgumentError] when [beat] is not finite (the engine would
+  /// ignore it silently).
+  void stopAt(double beat) {
+    _checkBeat(beat);
+    _b.clip_stop_at(_handle, beat);
+  }
+
+  /// Drop a pending [stopAt]. No effect once the stop has happened.
+  void cancelStopAt() => _b.clip_cancel_stop_at(_handle);
+
+  static void _checkBeat(double beat) {
+    if (!beat.isFinite) {
+      throw ArgumentError.value(beat, 'beat', 'must be finite');
+    }
+  }
+
+  /// Stop playback now. Cancels a pending [playAt] and [stopAt].
   ///
   /// On stop the engine flushes note-offs for exactly the notes this transport
   /// still has sounding — its own `(channel, pitch)` pairs — to every connected

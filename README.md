@@ -91,7 +91,7 @@ The full C++ API is wrapped except for these areas:
 ## How the engine gets into your app
 
 The package's native-assets build hook (`hook/build.dart`) downloads the
-prebuilt engine its bindings were generated from (libYSE **v3.3.0**)
+prebuilt engine its bindings were generated from (libYSE **v3.4.0**)
 from the [engine's GitHub release](https://github.com/yvanvds/yse-soundengine/releases),
 checks it against the sha256 digest embedded in the package, and
 bundles it into your app. `dart run`, `dart test`, `dart build cli` and
@@ -292,9 +292,9 @@ pinned tree, so a local checkout sees exactly what CI sees.
 
   ```bash
   git -C third_party/yse-soundengine fetch --tags
-  git -C third_party/yse-soundengine checkout v3.3.0   # the new tag
+  git -C third_party/yse-soundengine checkout v3.4.0   # the new tag
   git add third_party/yse-soundengine
-  git commit -m "chore(infra): bump libYSE to v3.3.0"
+  git commit -m "chore(infra): bump libYSE to v3.4.0"
   ```
 
   Then regenerate the bindings (`dart run ffigen --config ffigen.yaml`),
@@ -342,7 +342,7 @@ git clone --recurse-submodules https://github.com/yvanvds/dart-yse
 cd dart-yse
 dart pub get
 dart run tool/fetch_engine.dart
-$env:YSE_DLL_PATH = "$PWD\.engine\v3.3.0\libyse-v3.3.0-windows-x64\bin"
+$env:YSE_DLL_PATH = "$PWD\.engine\v3.4.0\libyse-v3.4.0-windows-x64\bin"
 dart test
 ```
 
@@ -354,7 +354,7 @@ git clone --recurse-submodules https://github.com/yvanvds/dart-yse
 cd dart-yse
 dart pub get
 dart run tool/fetch_engine.dart
-export YSE_DLL_PATH="$PWD/.engine/v3.3.0/libyse-v3.3.0-linux-x64/lib"
+export YSE_DLL_PATH="$PWD/.engine/v3.4.0/libyse-v3.4.0-linux-x64/lib"
 dart test
 ```
 
@@ -468,7 +468,7 @@ This mode is only ever entered on purpose; nothing in the default flow
 reads or builds a dev clone. While it is active, every engine test suite
 prints an `UNRELEASED ENGINE` banner in its setup output, naming the
 pinned tag and the library actually loaded. The banner appears when
-`System.version` differs from the pinned tag (`3.3.0` for `v3.3.0`) or
+`System.version` differs from the pinned tag (`3.4.0` for `v3.4.0`) or
 when the library comes from anywhere other than the build hook's bundled
 release, `.engine/<tag>/` or the submodule's own `build/bin` (libYSE's
 version string only changes

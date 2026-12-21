@@ -94,7 +94,7 @@ separate clone of yse-soundengine, never through the submodule.
 # Windows.
 dart pub get
 dart run tool/fetch_engine.dart
-$env:YSE_DLL_PATH = "$PWD\.engine\v3.3.0\libyse-v3.3.0-windows-x64\bin"
+$env:YSE_DLL_PATH = "$PWD\.engine\v3.4.0\libyse-v3.4.0-windows-x64\bin"
 
 dart analyze
 dart test
@@ -105,7 +105,7 @@ dart run example/hello_sound.dart
 # Linux.
 dart pub get
 dart run tool/fetch_engine.dart
-export YSE_DLL_PATH="$PWD/.engine/v3.3.0/libyse-v3.3.0-linux-x64/lib"
+export YSE_DLL_PATH="$PWD/.engine/v3.4.0/libyse-v3.4.0-linux-x64/lib"
 
 dart analyze
 dart test

@@ -46626,6 +46626,12 @@ class YseBindings {
   late final _midi_file_create = _midi_file_createPtr
       .asFunction<ffi.Pointer<YseMidiFile> Function()>();
 
+  /// Destroy the file and stop its playback. Waits for the audio thread to finish
+  /// the block it is playing from this file, if any: once this returns, the file no
+  /// longer uses any connected synth, so they may be destroyed (issue #1440). The
+  /// notes the file was sounding in them are released on the next block, as
+  /// yse_midi_file_stop would (issue #1442). This is a control-thread call; do not
+  /// call it from the audio thread.
   void midi_file_destroy(ffi.Pointer<YseMidiFile> f) {
     return _midi_file_destroy(f);
   }
@@ -46721,7 +46727,12 @@ class YseBindings {
       >();
 
   /// Stop routing this file's playback into `synth` (issue #372). Safe to call for
-  /// a synth that was never connected.
+  /// a synth that was never connected. Waits for the audio thread to finish the
+  /// block it is playing from this file, if any: once this returns, the file no
+  /// longer uses the synth, so it may be destroyed (issue #1436). The notes the
+  /// file was sounding in it are released on the next block, as yse_midi_file_stop
+  /// would (issue #1442). This is a control-thread call; do not call it from the
+  /// audio thread.
   void midi_file_disconnect_synth(
     ffi.Pointer<YseMidiFile> f,
     ffi.Pointer<YseSynth> synth,
@@ -47253,7 +47264,10 @@ class YseBindings {
       >();
 
   /// Stop routing incoming device MIDI into `synth` (issue #155). Safe to call for
-  /// a synth that was never connected.
+  /// a synth that was never connected. Waits for a message being delivered on the
+  /// input thread, callbacks included: once this returns, the port no longer uses
+  /// the synth, so it may be destroyed (issue #1436). Do not call it while holding
+  /// a lock a callback may take.
   void midi_in_disconnect_synth(
     ffi.Pointer<YseMidiIn> m,
     ffi.Pointer<YseSynth> synth,
@@ -47398,6 +47412,10 @@ class YseBindings {
   late final _clip_create = _clip_createPtr
       .asFunction<ffi.Pointer<YseClip> Function()>();
 
+  /// Destroy the clip and stop its playback. Waits for the audio thread to finish
+  /// the block it is playing from this clip, if any: once this returns, the clip no
+  /// longer uses any connected synth, so they may be destroyed (issue #1439). This
+  /// is a control-thread call; do not call it from the audio thread.
   void clip_destroy(ffi.Pointer<YseClip> c) {
     return _clip_destroy(c);
   }
@@ -47484,6 +47502,12 @@ class YseBindings {
   late final _clip_connect_synth = _clip_connect_synthPtr
       .asFunction<void Function(ffi.Pointer<YseClip>, ffi.Pointer<YseSynth>)>();
 
+  /// Stop routing this clip's playback into `synth`. Waits for the audio thread to
+  /// finish the block it is playing from this clip, if any: once this returns, the
+  /// clip no longer uses the synth, so it may be destroyed (issue #1439). The
+  /// notes the clip was sounding in it are released on the next block, as
+  /// yse_clip_stop would (issue #1443). This is a control-thread call; do not
+  /// call it from the audio thread.
   void clip_disconnect_synth(
     ffi.Pointer<YseClip> c,
     ffi.Pointer<YseSynth> synth,
@@ -47527,6 +47551,9 @@ class YseBindings {
         void Function(ffi.Pointer<YseClip>, ffi.Pointer<YseMidiOut>)
       >();
 
+  /// Stop routing this clip's playback to `m`'s port. The notes the clip was
+  /// sounding on it get their note-offs on the next block (issue #1443), and the
+  /// clip holds the port open until they are queued.
   void clip_disconnect_midi_out(
     ffi.Pointer<YseClip> c,
     ffi.Pointer<YseMidiOut> m,
@@ -47545,6 +47572,8 @@ class YseBindings {
         void Function(ffi.Pointer<YseClip>, ffi.Pointer<YseMidiOut>)
       >();
 
+  /// Start now, in step with the clock: event times count from the clock's
+  /// beat 0. Replaces a pending yse_clip_play_at.
   void clip_play(ffi.Pointer<YseClip> c) {
     return _clip_play(c);
   }
@@ -47556,6 +47585,8 @@ class YseBindings {
   late final _clip_play = _clip_playPtr
       .asFunction<void Function(ffi.Pointer<YseClip>)>();
 
+  /// Stop now and release every sounding note. Also drops a pending
+  /// yse_clip_play_at or yse_clip_stop_at.
   void clip_stop(ffi.Pointer<YseClip> c) {
     return _clip_stop(c);
   }
@@ -47567,6 +47598,67 @@ class YseBindings {
   late final _clip_stop = _clip_stopPtr
       .asFunction<void Function(ffi.Pointer<YseClip>)>();
 
+  /// Start when the bound clock reaches `beat`, with the clip's beat 0 at `beat`
+  /// (issue #1428). Event times and loop passes count from there, and an event at
+  /// start_beat 0 plays. A beat already passed starts at once, in phase with that
+  /// origin, without the events it missed. A clip that is playing plays on until
+  /// `beat`, releases its notes and starts over. A new call replaces the pending
+  /// beat; a beat that is not finite is ignored.
+  void clip_play_at(ffi.Pointer<YseClip> c, double beat) {
+    return _clip_play_at(c, beat);
+  }
+
+  late final _clip_play_atPtr =
+      _lookup<
+        ffi.NativeFunction<ffi.Void Function(ffi.Pointer<YseClip>, ffi.Double)>
+      >('yse_clip_play_at');
+  late final _clip_play_at = _clip_play_atPtr
+      .asFunction<void Function(ffi.Pointer<YseClip>, double)>();
+
+  /// Drop a pending yse_clip_play_at. No effect once the start happened.
+  void clip_cancel_play_at(ffi.Pointer<YseClip> c) {
+    return _clip_cancel_play_at(c);
+  }
+
+  late final _clip_cancel_play_atPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<YseClip>)>>(
+        'yse_clip_cancel_play_at',
+      );
+  late final _clip_cancel_play_at = _clip_cancel_play_atPtr
+      .asFunction<void Function(ffi.Pointer<YseClip>)>();
+
+  /// Stop when the bound clock reaches `beat` (issue #1428): no note starts at or
+  /// after `beat`, and notes still sounding are released there. A beat already
+  /// passed stops at once. A pending yse_clip_play_at on the same or a later beat
+  /// stays. With one clip stopping and another starting on the same beat, the
+  /// note-offs of the first reach a shared synth or MIDI port before the note-ons
+  /// of the second. A new call replaces the pending beat; a beat that is not
+  /// finite is ignored.
+  void clip_stop_at(ffi.Pointer<YseClip> c, double beat) {
+    return _clip_stop_at(c, beat);
+  }
+
+  late final _clip_stop_atPtr =
+      _lookup<
+        ffi.NativeFunction<ffi.Void Function(ffi.Pointer<YseClip>, ffi.Double)>
+      >('yse_clip_stop_at');
+  late final _clip_stop_at = _clip_stop_atPtr
+      .asFunction<void Function(ffi.Pointer<YseClip>, double)>();
+
+  /// Drop a pending yse_clip_stop_at. No effect once the stop happened.
+  void clip_cancel_stop_at(ffi.Pointer<YseClip> c) {
+    return _clip_cancel_stop_at(c);
+  }
+
+  late final _clip_cancel_stop_atPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<YseClip>)>>(
+        'yse_clip_cancel_stop_at',
+      );
+  late final _clip_cancel_stop_at = _clip_cancel_stop_atPtr
+      .asFunction<void Function(ffi.Pointer<YseClip>)>();
+
+  /// 1 while the clip plays. A scheduled start or stop counts from the moment it
+  /// happens, not from the call that scheduled it.
   int clip_is_playing(ffi.Pointer<YseClip> c) {
     return _clip_is_playing(c);
   }

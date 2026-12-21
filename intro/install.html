@@ -834,7 +834,7 @@ the sha256 digest embedded in the package and bundles it into your app,
 together with the engine’s runtime DLLs on Windows. <code class="docutils literal notranslate"><span class="pre">dart</span> <span class="pre">run</span></code>,
 <code class="docutils literal notranslate"><span class="pre">dart</span> <span class="pre">test</span></code>, <code class="docutils literal notranslate"><span class="pre">dart</span> <span class="pre">build</span> <span class="pre">cli</span></code>, <code class="docutils literal notranslate"><span class="pre">flutter</span> <span class="pre">run</span></code> and <code class="docutils literal notranslate"><span class="pre">flutter</span> <span class="pre">build</span></code>
 pick it up with no further setup. Requirements and caveats:</p>
-<ul class="simple">
+<ul>
 <li><p>Dart SDK ≥ 3.10 (Flutter ≥ 3.38), where build hooks are stable.</p></li>
 <li><p>The first build of a project needs network access once; the download
 (about 11 MB on Windows, 5 MB on Linux, 8 MB for Android) is cached
@@ -846,6 +846,16 @@ newer, which is Ubuntu 24.04 and later.</p></li>
 <li><p>On Windows, a second <code class="docutils literal notranslate"><span class="pre">dart</span> <span class="pre">run</span></code> / <code class="docutils literal notranslate"><span class="pre">dart</span> <span class="pre">test</span></code> in the same project
 fails while a program using <code class="docutils literal notranslate"><span class="pre">yse</span></code> is still running there (the SDK
 re-copies the bundled DLLs, which Windows locks while loaded).</p></li>
+<li><p>On a fresh Windows install the first build can fail with
+<code class="docutils literal notranslate"><span class="pre">CERTIFICATE_VERIFY_FAILED:</span> <span class="pre">unable</span> <span class="pre">to</span> <span class="pre">get</span> <span class="pre">local</span> <span class="pre">issuer</span> <span class="pre">certificate</span></code>.
+The network is fine: Windows adds many trusted root certificates only
+when its own TLS stack first needs one, and Dart doesn’t trigger that.
+Let Windows fetch the root once, with the release URL the error names,
+then build again:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">powershell</span> <span class="n">-Command</span> <span class="s2">"Invoke-WebRequest -UseBasicParsing -Method Head &lt;url&gt;"</span>
+</pre></div>
+</div>
+</li>
 <li><p>Android apps need <code class="docutils literal notranslate"><span class="pre">minSdk</span></code> 26 (below); macOS and iOS have no engine
 release yet.</p></li>
 </ul>

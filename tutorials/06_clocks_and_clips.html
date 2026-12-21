@@ -803,6 +803,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#creating-and-steering-a-clock">Creating and steering a clock</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#playing-a-clip-into-a-synth">Playing a clip into a synth</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#changing-a-clip-while-it-plays">Changing a clip while it plays</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#starting-and-stopping-on-a-beat">Starting and stopping on a beat</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#timing-rules">Timing rules</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#targets">Targets</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lifetime">Lifetime</a></li>
@@ -957,6 +958,33 @@ clip.</p>
 the notes this clip still has sounding — not a global all-notes-off, so
 other clips on the same synth or port keep theirs. <code class="docutils literal notranslate"><span class="pre">play()</span></code> starts again,
 and <code class="xref py py-attr docutils literal notranslate"><span class="pre">ClipTransport.isPlaying</span></code> reports the state.</p>
+</section>
+<section id="starting-and-stopping-on-a-beat">
+<h2>Starting and stopping on a beat<a class="headerlink" href="#starting-and-stopping-on-a-beat" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">play()</span></code> and <code class="docutils literal notranslate"><span class="pre">stop()</span></code> act at once. To change clips on a bar line, let
+the engine do it at an exact beat of the clock:</p>
+<div class="highlight-dart notranslate"><div class="highlight"><pre><span></span><span class="kd">final</span><span class="w"> </span><span class="n">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">clock</span><span class="p">.</span><span class="n">beatPosition</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="m">4</span><span class="p">).</span><span class="n">ceil</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="m">4.0</span><span class="p">;</span><span class="w"> </span><span class="c1">// the next bar</span>
+<span class="n">verse</span><span class="p">.</span><span class="n">stopAt</span><span class="p">(</span><span class="n">next</span><span class="p">);</span>
+<span class="n">chorus</span><span class="p">.</span><span class="n">playAt</span><span class="p">(</span><span class="n">next</span><span class="p">);</span>
+</pre></div>
+</div>
+<p><code class="xref py py-meth docutils literal notranslate"><span class="pre">ClipTransport.playAt()</span></code> puts the clip’s beat 0 on that clock beat:
+event times and loop passes count from there, and an event at
+<code class="docutils literal notranslate"><span class="pre">startBeat:</span> <span class="pre">0</span></code> plays. A clip that is already playing plays on until the
+beat, releases its notes and starts over. If the beat has already passed,
+the clip starts at once, in phase with that beat, without the events it
+missed.</p>
+<p><code class="xref py py-meth docutils literal notranslate"><span class="pre">ClipTransport.stopAt()</span></code> lets no note start at or after the beat and
+releases the notes still sounding there; a beat already passed stops at
+once. When one clip stops and another starts on the same beat, the first
+clip’s note-offs reach a shared synth or port before the second clip’s
+note-ons. A pending <code class="docutils literal notranslate"><span class="pre">playAt</span></code> on the same or a later beat survives a
+<code class="docutils literal notranslate"><span class="pre">stopAt</span></code>.</p>
+<p>A new call replaces the pending beat, <code class="docutils literal notranslate"><span class="pre">cancelPlayAt()</span></code> and
+<code class="docutils literal notranslate"><span class="pre">cancelStopAt()</span></code> drop it, <code class="docutils literal notranslate"><span class="pre">play()</span></code> cancels a pending <code class="docutils literal notranslate"><span class="pre">playAt</span></code> and
+<code class="docutils literal notranslate"><span class="pre">stop()</span></code> cancels both. <code class="docutils literal notranslate"><span class="pre">isPlaying</span></code> changes when the start or stop
+happens, not when you schedule it. A beat that is not finite throws
+<code class="docutils literal notranslate"><span class="pre">ArgumentError</span></code>.</p>
 </section>
 <section id="timing-rules">
 <h2>Timing rules<a class="headerlink" href="#timing-rules" title="Link to this heading">#</a></h2>
@@ -1117,6 +1145,7 @@ disposing a clip releases the notes it is sounding.</p></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#creating-and-steering-a-clock">Creating and steering a clock</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#playing-a-clip-into-a-synth">Playing a clip into a synth</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#changing-a-clip-while-it-plays">Changing a clip while it plays</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#starting-and-stopping-on-a-beat">Starting and stopping on a beat</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#timing-rules">Timing rules</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#targets">Targets</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lifetime">Lifetime</a></li>
